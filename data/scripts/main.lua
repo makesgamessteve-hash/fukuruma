@@ -169,6 +169,7 @@ function game.init()
   story.install()
   if story_start then story.state().sibling = story_start.sibling end -- (whom the Commander is looking for: saved)
   contracts.install()
+  require("story.search").install()
   dialogue.register("sites", { start = {}, nodes = { sites = { -- (landing-sites spec: where on the world to set down)
     text = function()
       local g = universe.view()
@@ -739,6 +740,8 @@ function game.draw(alpha, dt)
   game.settlement_view, game.ruin_view, game.boarder_view = game.settlement_view or {}, game.ruin_view or {}, game.boarder_view or {}
   settlements.draw(game.settlement_view, { inv_x, inv_y, inv_z })
   artifacts.draw(game.ruin_view, { inv_x, inv_y, inv_z }, feel.time)
+  game.search_view = game.search_view or {}
+  require("story.search").draw(game.search_view, { inv_x, inv_y, inv_z }, game.suit_model)
   game.marvel_view = game.marvel_view or {}
   require("marvels").draw(game.marvel_view, { inv_x, inv_y, inv_z }, feel.time)
   thieves.draw(game.boarder_view, chain.interior_frame)
@@ -1019,6 +1022,8 @@ function game.draw(alpha, dt)
   if game.in_story() and not title.active and game.view == "helmet" then -- the journal: what to do next
     local line = contracts.objective()
     fk.gfx.text(math.floor(w / 2 - #line * 4), 26, line, { 1, 0.85, 0.45 })
+    local quest = require("story.search").objective() -- the search for the sibling, under it
+    if quest then fk.gfx.text(math.floor(w / 2 - #quest * 4), 37, quest, { 0.7, 0.9, 1 }) end
   end
   if net.active() then -- co-op: who is in, or whom the game waits for
     local line = net.count() < net.PLAYERS and S("coop.waiting") or S("coop.player", net.me or 0,

@@ -14,6 +14,7 @@ story.register(require("story.signal"))
 story.register(require("story.tyrant"))
 story.register(require("story.wreck"))
 story.register(require("story.vault"))
+story.register(require("story.search")) -- (the main thread: the sibling's chain; only in story games)
 
 function story.state() return sim.get(story.id, "story") end
 
