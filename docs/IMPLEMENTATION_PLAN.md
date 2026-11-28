@@ -836,6 +836,36 @@ and the showcase scenes are reviewed on desktop, phone and VR.
   Delivered (add-coop): lockstep over a relay (`tools/relay.py`, TCP and WebSockets), a co-pilot at the controls of
   another doll; see `docs/COOP.md`.
 
+### 1.1 — The Eighth Doll (decided 2026-11-28)
+
+The story of CONCEPT §3.2 and the content the review of 1.0 found missing (CONCEPT §10, decisions 13 to 18). The
+order follows what depends on what: contracts need a place to take them and a place to go; the search needs marvels
+that are places.
+
+- **M15 — The story spine.** OpenSpec: `add-new-game`, `add-harbour`, `add-contracts`, `add-journal`.
+  A title and new-game screen (seed, death mode, brother or sister). Harbour: an interior the Jump Ship berths in,
+  with a dock, a mission board and suited crews walking it; the game starts there, and the test pad with its crates
+  and spheres goes. Survey contracts: three on the board, taken, done in the system, handed in and paid. The first
+  contract is the guided tutorial (the whole descent, step by step). A journal: the contract's steps and the story so
+  far. *Test:* from the title to a jump, a descent, a hand-in at Harbour.
+- **M16 — Choosing where to go.** OpenSpec: `add-landing-sites`.
+  The system map chooses the planet; the Space Station's scan shows several sites per world (a marvel, a
+  settlement, a ruin, a signal) and the chain goes down to the chosen one. Contracts name a world and a site.
+- **M17 — Marvels on the ground.** OpenSpec: `add-ground-marvels`.
+  Eight marvels become places with a danger or a reward each: crystal forests, the glass desert, floating islands,
+  geyser fields, ice cathedrals, the fungal network, the planet-wide city's ruins, the alien Jump Ship wreck.
+- **M18 — The search.** OpenSpec: `add-the-search`, `add-voices`.
+  The sibling's six dolls as finds, each for the sensors of its scale, each with a spoken log (Castor's or Mira's
+  voice; the ship AI's story lines too); the ship AI's copied memory; the rival Commander on the same trail; the odd
+  contract on the board.
+- **M19 — The ending.** OpenSpec: `add-ending`.
+  Harbour's hidden bridge, the sibling in its seat, the three choices and what each leaves behind; free play after.
+- **M20 — Danger and variety.** OpenSpec: `add-vehicle-danger`, `add-creature-roles`, `add-ruin-puzzles`.
+  Storms that hurt, megafauna that threaten the Walker, swarms, dangerous plants; several kinds of ruin puzzle.
+- **M21 — Secrets and progression.** OpenSpec: `add-secrets`, `add-deeper-progression`.
+  Finds only close sensors reveal (the sibling's field notes, lore, rare items); a research tree of twenty and more;
+  more recipes and goods.
+
 ---
 
 ## 7. Risks and Mitigations

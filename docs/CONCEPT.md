@@ -61,6 +61,7 @@ step can therefore carry a handful of the next doll, not a hundred.
 | 5 | **Space Station** | 100 × Continental Explorer volume | **≈ 31 km** | larger than Mars's moon Phobos |
 | 6 | **Jump Ship** | 100 × Space Station volume | **144 km** | a small moon |
 | — | **Drop Ship** | between the station and the Continental Explorer | ≈ 12 km | holds one Continental Explorer; carries it between a station and the sky, and the Commander between dolls |
+| 7 | **Harbour** | 20 × Jump Ship | **≈ 2,880 km** | between Pluto and the Moon: the hub where the Jump Ships berth (§3.2). Nobody deploys it, and nobody has noticed that it fits the rule |
 
 Every size is Lua data (`data/scripts/dolls/*.lua`), so retuning the chain changes content, not code.
 
@@ -220,6 +221,7 @@ The game is seen **only through the Commander's eyes**. There is no chase camera
 ## 3. Core Loop
 
 ```
+ At Harbour: take a survey contract from the board, walk aboard the Jump Ship
  Jump into a system
    → survey from the Jump Ship (marvels and signals flagged)
    → deploy a Space Station to a planet, teleport there
@@ -229,7 +231,7 @@ The game is seen **only through the Commander's eyes**. There is no chase camera
    → scan the region → deploy a Walker → step out in the Exosuit
    → discover: samples, creatures, ruins, artefacts, peoples, trade
    → get out alive, recall the chain, research, upgrade, build
- Jump onward
+ Jump home to Harbour: hand the contract in, get paid, take the next (or jump onward)
 ```
 
 The tension comes from **over-extension**. Every doll you deploy is valuable and exposed. A storm
@@ -247,13 +249,59 @@ smell: the further down you are, the longer the way back up.
 - **Terrain deformation:** dig, blast and tunnel at Exosuit and Walker scale. The changes persist.
 - **Codex (xenopedia):** every discovery is catalogued; you may name planets, species and marvels.
 
-### 3.2 Story: sandbox plus story threads
+### 3.2 Story: The Eighth Doll (decided 2026-11-28)
 
-The galaxy is endless and procedural. A loose overarching mystery runs through it, told through
-artefacts, ruins and encounters and written in Lua. Working proposal, for discussion: *the nesting
-pattern of your own dolls appears in alien ruins everywhere. Who built the first Jump Ship, and why
-does the ship AI remember places you have never been?* Smaller threads attach to factions,
-villains and marvels.
+The galaxy is random and endless; the story is the same in every galaxy, with its places picked from the seed.
+
+**Premise.** Humanity did not build the Jump Ships. They were found drifting, each with its smaller dolls nested
+inside, all dormant. People learned to crew them, and **the Survey** sends Commanders out to chart the galaxy with
+them. Nobody knows who the **Makers** were or what the chains were for.
+
+**The motivation.** The Commander's brother or sister (the player chooses at the start of a game: **Castor** or
+**Mira**) was the Survey's best alien archaeologist and a Commander too, the first to notice the carving of nested
+shapes in the ruins. Eighteen months ago they jumped out with a full chain and never came back, and the Survey closed
+the file. The player takes a Commander's licence to find them. The survey contracts are the cover and the income.
+
+**Harbour.** The game starts at Harbour, the moon-sized station where the Jump Ships berth (§2.1). It is a busy
+place: suited, helmeted crews walk its docks (generated figures in the style of the Exosuit, no faces). The
+Commander walks the dock, reads the mission board, walks up the gangway into their own Jump Ship, sits down on the
+bridge and jumps, in first person and without a cut, as between all the dolls.
+
+**Contracts.** The board offers three survey contracts at a time, each a star system with an unusual signature:
+chart a marvel from the ground, sample a world's life, make contact with its people, recover a lost chain. A
+contract is done with the full descent, handed in at Harbour and paid. Farther contracts need a better drive. The
+smaller threads (the tyrant, the wreck, the seed vault) are side contracts.
+
+**The search goes down the sibling's chain.** Their dolls are found in order, largest first, each visible only to
+the sensors of the matching scale. Each holds a spoken log and the clue to the next:
+
+1. their **Jump Ship**, drifting and dormant in a system far off the charts;
+2. their **Space Station**, still orbiting a marvel they were studying;
+3. their **Continental Explorer**, grounded on a continent and half looted by thieves;
+4. their **Land Explorer**, parked at the edge of a tyrant's land;
+5. their **Walker**, standing inside the alien Jump Ship wreck;
+6. their **Exosuit**, in the wreck's innermost chamber, in front of a carving with an eighth shape. It is empty.
+
+The seventh doll, the person, is missing. Their field notes are hidden at sites along the way; only the Exosuit's
+sensors find them (the game's secrets and its lore).
+
+**Three acts.**
+- *The surveyor.* Routine contracts. The ruins show the same carving: seven shapes, one inside the other. The ship AI
+  says things it should not know.
+- *The trail.* The artefacts point from star to star. A rival Commander follows the same trail, and the Survey
+  quietly buries the reports. Someone at Harbour keeps slipping one odd contract onto the board, always on the trail.
+- *Going up.* The Makers were surveyors too; the chains are how they touched a world gently, with a hand the size of
+  a hand. Before leaving, the sibling copied their own ship's memory into the ship that would one day be the
+  player's: that is why the ship AI remembers places the Commander has never been. The eighth shape is Harbour, and
+  it has a bridge nobody has found. The whole game goes down the chain; the ending goes up one step.
+
+**The ending.** The sibling found Harbour's bridge and sat down, and like every doll it does not let its Commander go
+while it is awake. They have been watching the board and guiding the player home. The player chooses: take their
+seat so they walk free; wake Harbour together and go on with the survey the Makers never finished; or pull them out
+and leave Harbour asleep. After the ending the contracts go on without end (free play).
+
+**Voices.** The sibling's logs and the ship AI's story lines are spoken (generated with ElevenLabs, in two voices
+for the logs: Castor's and Mira's). Everything else is text.
 
 ---
 
@@ -661,8 +709,8 @@ ElevenLabs, which ships only as part of the game under ElevenLabs' terms (`LICEN
 
 ## 9. Out of Scope for 1.0
 
-Networking and co-op (prepared for, not built) · voice acting beyond the ship AI ·
-a story campaign with an ending · VR on native desktop (OpenXR) · console ports.
+Voice acting beyond the ship AI and the sibling's logs (§3.2) · VR on native desktop (OpenXR) · console ports.
+(Co-op and a story with an ending were out of scope for 1.0; co-op is built, `docs/COOP.md`, and the story is §3.2.)
 
 ---
 
@@ -682,3 +730,9 @@ a story campaign with an ending · VR on native desktop (OpenXR) · console port
 | 10 | Art and audio | **Audio generated with the ElevenLabs API** (epic sound effects, ambient space music). Visual art was not specified; the default is procedural generators, CC0 material libraries and replaceable placeholder models. |
 | 11 | Detail levels | **Low, Medium, High, Ultra and Custom**, switched live in the in-game menu (follow-up, 2026-11-26). The levels differ mostly in light, shadows and effects, only a little in model detail (§6.2). |
 | 12 | View | **First person from the Commander's perspective, always** (follow-up, 2026-11-26): from the Exosuit's helmet on foot, from the seat at the controls in every doll. All walking and steering happens from inside. An outside view exists only for orientation and allows no movement or actions (§2.6). |
+| 13 | Story | **The Eighth Doll** (2026-11-28; replaces the working proposal of #5): the search for the Commander's missing sibling, an alien archaeologist, down their abandoned chain; an **ending, then free play** (§3.2). |
+| 14 | The sibling | **Found alive, with a hard choice** at Harbour's bridge. The player **chooses brother or sister** at the start (Castor or Mira, fixed names, two voices). |
+| 15 | The hub | The game starts at **Harbour**, a **busy station**: suited crews with helmets (generated figures, no faces). This amends #7: no human crew aboard the Commander's own dolls. |
+| 16 | Voices | **The sibling's logs and the ship AI's story lines** are spoken; everything else is text. |
+| 17 | Content after 1.0 | All four: **marvels on the ground**, **choosing the planet and the landing site**, **more danger and variety**, **secrets and deeper progression**. |
+| 18 | Order | **Story spine first** (Harbour, the board, a title and new-game screen, the first contract as the tutorial, a journal), then the rest (plan, "1.1"). |
