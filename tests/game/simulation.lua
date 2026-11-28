@@ -2,7 +2,7 @@
 -- then the state hash must equal the value recorded below on Linux, Windows, macOS and in the browser.
 local sim = require("fk.sim")
 
-local RECORDED_HASH = "64ebf650b47d0621"
+local RECORDED_HASH = "3aa5cb769558dbb7"
 
 return scenario {
   seed = 1,

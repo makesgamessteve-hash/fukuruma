@@ -7,6 +7,7 @@
 
 #define FK_MAX_LIGHTS 32
 #define FK_MAX_POINT_SHADOWS 4 /* point lights that cast shadows (each a cube of six shadow maps) */
+#define FK_MAX_VOLUMES 4       /* local fog volumes a frame: gas clouds, hot haze */
 
 typedef struct {
     int width, height;   /* internal resolution */
@@ -81,6 +82,12 @@ typedef struct {
     bool shadow; /* casts shadows (when the settings allow another) */
 } fk_point_light;
 
+/* A local fog volume: a soft sphere of coloured haze (toxic gas, the heat over a vent), denser at its centre; glow:
+   how much it shines by itself (linear, times its colour). */
+typedef struct {
+    float centre[3], radius, color[3], density, glow;
+} fk_volume;
+
 /* The sea of the world the camera is at (water spec): a sphere about centre at radius (sea level). */
 typedef struct {
     bool on;
@@ -115,6 +122,8 @@ typedef struct {
     float exposure, contrast, saturation, tint[3];
     fk_point_light lights[FK_MAX_LIGHTS];
     int nlights;
+    fk_volume volumes[FK_MAX_VOLUMES];
+    int nvolumes;
     fk_draw *draws;
     int ndraws, draw_cap;
     fk_overlay *overlays;
@@ -147,6 +156,7 @@ int fk_frame_bones(const float *matrices, int count);
 void fk_frame_draw_skinned(const fk_mesh *mesh, const float model[16], const fk_material *material, int bone_offset);
 void fk_frame_overlay(const fk_mesh *mesh, const float matrix[16]);
 void fk_frame_light(const fk_point_light *light); /* lights beyond FK_MAX_LIGHTS are ignored */
+void fk_frame_volume(const fk_volume *volume);    /* volumes beyond FK_MAX_VOLUMES are ignored */
 /* Text in the 8x8 font at whole pixels; characters outside printable ASCII are drawn as '?'. */
 void fk_frame_text(float x, float y, const char *text, const float color[4]);
 void fk_frame_rect(float x, float y, float w, float h, const float color[4]);

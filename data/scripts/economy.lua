@@ -184,7 +184,7 @@ local function sample_target()
     local rule = economy.SAMPLE[h.kind]
     local dx, dz = h.x - p.x, h.z - p.z
     if rule and not h.sampled and dx * dx + dz * dz < economy.REACH * economy.REACH
-      and (rule == true or (h.stunned and h.stunned > sim.tick)) then return h end
+      and (rule == true or h.dead or (h.stunned and h.stunned > sim.tick)) then return h end
   end
 end
 

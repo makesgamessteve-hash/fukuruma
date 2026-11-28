@@ -154,7 +154,10 @@ function actions.update()
       values[name] = best
     else
       local down = any_key(def.keys) or (def.touch ~= nil and touch_held(def.touch))
-      for _, button in ipairs(def.gamepad or {}) do down = down or fk.input.button(button) end
+      for _, button in ipairs(def.gamepad or {}) do -- (a trigger, an axis, counts when pressed past half way)
+        if button:find("trigger", 1, true) then down = down or fk.input.axis(button) > 0.5
+        else down = down or fk.input.button(button) end
+      end
       held[name] = down
     end
   end

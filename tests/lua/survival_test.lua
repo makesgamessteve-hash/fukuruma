@@ -146,6 +146,51 @@ return {
     assert(#ecology.state().decoys == 1, "fired from the seat too")
     assert(threat.kind == "predator" and ecology.draw({}, { p.x, p.y, p.z }, 0) > 0, "drawn")
   end,
+  ["creatures come from their world's biome"] = function()
+    local ice, desert = ecology.species("b/1", "ice"), ecology.species("b/1", "desert")
+    assert(ice.grazer.color[1] > 0.65 and ice.grazer.legs == 4, "ice: pale and four-legged")
+    assert(desert.grazer.neck >= 0.4, "desert: long necks")
+    assert(ecology.species("b/1", "nowhere").grazer.length == ecology.species("b/1", "terran").grazer.length, "unknown: terran")
+    assert(ecology.class_of("b/1"), "a class for any key")
+  end,
+  ["the sidearm: three hits kill, a dead creature lies still and can be sampled; the shield takes harm"] = function()
+    start()
+    local p = suit()
+    local h = sensors.place("predator", p.x, p.z + 12, 2.5)
+    sim.send("move", { x = 0, z = 0, fx = 0, fz = 1 })
+    step()
+    local power = survival.state().power
+    for _ = 1, 3 do
+      sim.send("fire", {})
+      step(math.ceil(ecology.SIDEARM.cooldown / sim.dt) + 1)
+    end
+    assert(h.dead and survival.state().power < power, "three shots, at the cost of power")
+    local x, z = h.x, h.z
+    step(ecology.THINK * 5)
+    assert(h.x == x and h.z == z and not h.hunting, "it lies still")
+    local state = {}
+    local r = ecology.ragdoll(state, h, 4, 2)
+    assert(r.roll > 1 and #r.legs == 4, "its ragdoll fell over")
+    assert(ecology.draw({}, { p.x, p.y, p.z }, 1) >= 1)
+    sim.send("fire", {}) -- nothing in front any more
+    step(30)
+    local life = survival.state()
+    sim.send("shield", {})
+    step()
+    assert(life.shield, "the shield is on")
+    local before = life.integrity
+    survival.hurt(0.1)
+    assert(math.abs(before - life.integrity - 0.1 * (1 - survival.SHIELD.absorb)) < 1e-6, "it takes most of the harm")
+    assert(survival.lines()[3]:find("SHIELD ON", 1, true))
+    life.power = 0.001
+    step(10)
+    assert(not life.shield, "spent: it drops")
+    sim.send("shield", {})
+    step()
+    sim.send("shield", {})
+    step()
+    assert(not life.shield, "on and off")
+  end,
   ["fire spreads through dry plants, burns out, and sets off gas"] = function()
     start()
     local real = fire.dryness

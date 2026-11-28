@@ -69,6 +69,7 @@ marvels, new sounds and accessibility; M14 release packaging and a [press kit](w
 | Sensor scan (an active ping) | E | X | SCAN button |
 | Use what is in reach (doors, seats, ramps, trams, the suit bay) | F | B | USE button |
 | Stun pulse / flare (decoy) | Q / C | left shoulder / left stick | STUN / FLARE buttons |
+| Sidearm / shield (on and off; both run on the suit's power) | Z / Y | right trigger / left trigger | FIRE / SHIELD buttons |
 | Seal the sectors (all doors) | L | right stick | SEAL button |
 | Workshop (craft, research, outpost modules) / codex | K / X | – | WORKSHOP / CODEX buttons |
 | Unpack an outpost kit | H | – | OUTPOST button |

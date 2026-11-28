@@ -4,7 +4,7 @@ local actions = require("fk.actions")
 
 local controls = {}
 
-controls.NAMES = { "use", "scan", "sprint", "dig", "stun", "flare", "seal", "workshop", "outpost", "codex" }
+controls.NAMES = { "use", "scan", "sprint", "dig", "stun", "flare", "fire", "shield", "seal", "workshop", "outpost", "codex" }
 
 local function valid(key) return type(key) == "string" and pcall(fk.input.key, key) end
 

@@ -93,6 +93,19 @@ return scenario {
     local dx, dz = hunter.x - p.x, hunter.z - p.z
     t.expect(not hunter.hunting and dx * dx + dz * dz > 15 * 15, "the flare drew it away")
     t.screenshot("survival_flare")
+    -- the sidearm: three hits drop it, and its body falls over; the shield takes a bite
+    t.frames(ecology.STUN.cooldown * 60) -- (the stun is ready again)
+    local q = sim.get(game.suit, "suit")
+    local prey = sensors.place("predator", q.x, q.z + 9, 3)
+    game.helmet.yaw, game.helmet.pitch = 0, -0.15
+    t.frames(2)
+    press(t, "Q", 2) -- stunned first, it holds still
+    for _ = 1, 3 do press(t, "Z", 30) end
+    t.expect(prey.dead, "three shots: dead (health " .. tostring(prey.health) .. ")")
+    t.frames(90) -- (the ragdoll falls and settles)
+    t.screenshot("survival_sidearm")
+    press(t, "Y", 2)
+    t.expect(survival.state().shield, "the shield is on")
     print("survival state hash " .. sim.hash())
   end,
 }

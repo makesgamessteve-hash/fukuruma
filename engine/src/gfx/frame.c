@@ -57,7 +57,7 @@ void fk_frame_reset(void) {
 }
 
 void fk_frame_begin(void) {
-    frame.ndraws = frame.noverlays = frame.nlights = frame.nsprites = frame.nbones = frame.triangles = 0;
+    frame.ndraws = frame.noverlays = frame.nlights = frame.nsprites = frame.nbones = frame.triangles = frame.nvolumes = 0;
     frame.atmosphere.on = false; /* set every frame, like the draws */
     frame.water.on = false;
 }
@@ -151,6 +151,10 @@ float fk_halton(int index, int base) {
         r += f * (float)(i % base);
     }
     return r - 0.5f;
+}
+
+void fk_frame_volume(const fk_volume *volume) {
+    if (frame.nvolumes < FK_MAX_VOLUMES) frame.volumes[frame.nvolumes++] = *volume;
 }
 
 void fk_frame_light(const fk_point_light *light) {

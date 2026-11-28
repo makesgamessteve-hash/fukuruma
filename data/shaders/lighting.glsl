@@ -32,6 +32,10 @@ uniform float u_sky_strength;
 uniform mat3 u_sky_rotation;  // world directions into the sky's
 uniform float u_exposure_bias;
 uniform int u_nlights;
+uniform int u_nvolumes;            // local fog volumes (gas, hot haze): soft spheres, densest at their centres
+uniform vec4 u_volume_pos[4];      // centre, radius
+uniform vec4 u_volume_color[4];    // linear colour, density per metre at the centre
+uniform vec4 u_volume_glow;        // how much each shines by itself
 #if MAX_LIGHTS > 0
 uniform vec4 u_light_pos[MAX_LIGHTS];
 uniform vec4 u_light_color[MAX_LIGHTS];
@@ -72,6 +76,26 @@ float point_shadow(int slot, vec3 world, vec3 n, vec3 light_pos) {
 #else
     return 1.0;
 #endif
+}
+
+// Seen through the local fog volumes along the ray from eye (dir, unit) to dist: each a soft sphere whose optical depth
+// grows with how near its centre the ray passes; lit by the ambient and the star, and by its own glow.
+vec3 through_volumes(vec3 color, vec3 eye, vec3 dir, float dist, vec3 ambient) {
+    for (int i = 0; i < 4; i++) {
+        if (i >= u_nvolumes) break;
+        vec3 oc = eye - u_volume_pos[i].xyz;
+        float r = u_volume_pos[i].w, b = dot(oc, dir), c = dot(oc, oc) - r * r, h = b * b - c;
+        if (h <= 0.0) continue;
+        h = sqrt(h);
+        float t0 = max(-b - h, 0.0), t1 = min(-b + h, dist);
+        if (t1 <= t0) continue;
+        float closest = length(oc + dir * clamp(-b, t0, t1)) / r; // 0 at the centre, 1 at the edge
+        float tau = u_volume_color[i].w * (t1 - t0) * (1.0 - closest * closest);
+        float fade = 1.0 - exp(-tau);
+        vec3 lit = u_volume_color[i].rgb * (ambient + u_sun_color * 0.25 + vec3(u_volume_glow[i]));
+        color = mix(color, lit, fade);
+    }
+    return color;
 }
 
 vec3 brdf(vec3 n, vec3 v, vec3 l, vec3 albedo, float rough, float metal) { // GGX, Smith, Schlick; Lambert
@@ -133,6 +157,19 @@ void main() {
         if (nr.a < 0.5) hemisphere = environment = u_indoor_ambient * (0.75 + 0.25 * n.y); // indoors: no sky, a dim fill
         color += (hemisphere * albedo * (1.0 - metal) * (1.0 - fresnel) + environment * fresnel * (1.0 - 0.7 * rough)) * ao;
         color += em.rgb * em.a * 16.0;
+    }
+    if (u_nvolumes > 0) { // the gas clouds and hot haze between the eye and what it sees
+        vec3 to;
+        float dist = 1e30;
+        if (is_sky(depth)) {
+            vec4 far = u_slice_inv_proj[1] * vec4(v_uv * 2.0 - 1.0, 1.0, 1.0);
+            to = normalize(mat3(u_inv_view) * (far.xyz / far.w));
+        } else {
+            vec3 p = (u_inv_view * vec4(view_position(v_uv, depth), 1.0)).xyz - u_camera;
+            dist = length(p);
+            to = p / max(dist, 1e-6);
+        }
+        color = through_volumes(color, u_camera, to, dist, mix(u_ground, u_sky, 0.6));
     }
 #ifndef HDR
     const float LDR_EXPOSURE = 4.0; // LDR fallback: no auto exposure, so a typical value for lit scenes

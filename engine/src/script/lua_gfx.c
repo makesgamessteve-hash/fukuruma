@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "assets/model.h"
 #include "core/jobs.h"
 #include "fx/particles.h"
 #include "gen/sky.h"
@@ -232,16 +233,18 @@ void fk_script_frame_begin(lua_State *L) {
 }
 
 /* fk.gfx.mesh{ positions = {x, y, z, ...}, colors = {r, g, b, ...} (sRGB), indices = {1, 2, 3, ...},
-   normals = {...} (optional: computed from the triangles), uvs = {u, v, ...} (optional) } */
+   normals = {...} (optional: computed from the triangles), uvs = {u, v, ...} (optional),
+   joints = {j, ...} (optional: each vertex's bone, 1-based, wholly; drawn with fk.gfx.draw's bones) } */
 static int l_mesh(lua_State *L) {
     luaL_checktype(L, 1, LUA_TTABLE);
     lua_settop(L, 1);
     lua_Integer np = field_table(L, "positions"), nc = field_table(L, "colors"), ni = field_table(L, "indices");
-    int nt = lua_getfield(L, 1, "normals"), nu = lua_getfield(L, 1, "uvs");
+    int nt = lua_getfield(L, 1, "normals"), nu = lua_getfield(L, 1, "uvs"), nj = lua_getfield(L, 1, "joints");
     if (np == 0 || np % 3) return luaL_error(L, "mesh: positions must hold x, y, z for at least one vertex");
     if (nc != np) return luaL_error(L, "mesh: colors must hold r, g, b for every vertex");
     if (nt != LUA_TNIL && (nt != LUA_TTABLE || luaL_len(L, 5) != np)) return luaL_error(L, "mesh: normals must hold x, y, z for every vertex");
     if (nu != LUA_TNIL && (nu != LUA_TTABLE || luaL_len(L, 6) != np / 3 * 2)) return luaL_error(L, "mesh: uvs must hold u, v for every vertex");
+    if (nj != LUA_TNIL && (nj != LUA_TTABLE || luaL_len(L, 7) != np / 3)) return luaL_error(L, "mesh: joints must hold a bone for every vertex");
     if (ni == 0 || ni % 3) return luaL_error(L, "mesh: indices must describe whole triangles");
     lua_Integer nv = np / 3;
     if (nv > FK_MAX_VERTICES || ni > 3 * FK_MAX_VERTICES) return luaL_error(L, "mesh: too large");
@@ -257,6 +260,11 @@ static int l_mesh(lua_State *L) {
         }
         for (int k = 0; nu == LUA_TTABLE && k < 2; k++) v[i].uv[k] = number_at(L, 6, i * 2 + k + 1, "uvs");
         v[i].tangent[0] = v[i].tangent[3] = v[i].weights[0] = 1;
+        if (nj == LUA_TTABLE) {
+            float j = number_at(L, 7, i + 1, "joints");
+            if (j < 1 || j > FK_MAX_JOINTS) return luaL_error(L, "mesh: joints[%d] must be a bone from 1 to %d", (int)i + 1, FK_MAX_JOINTS);
+            v[i].joints[0] = j - 1;
+        }
     }
     for (lua_Integer i = 0; i < ni; i++) {
         lua_rawgeti(L, 4, i + 1);
@@ -434,6 +442,19 @@ static int l_draw(lua_State *L) {
             }
             mat.instances = in;
             keep_alive(L, lua_gettop(L));
+        }
+        lua_pop(L, 1);
+        if (lua_getfield(L, 3, "bones") == LUA_TTABLE) { /* {16 numbers per bone, ...}: the mesh's joints move with them */
+            int n = (int)luaL_len(L, -1) / 16;
+            if (n < 1 || n > FK_MAX_JOINTS || luaL_len(L, -1) % 16) return luaL_error(L, "draw: 'bones' must hold 16 numbers per bone");
+            float skin[FK_MAX_JOINTS * 16];
+            for (int i = 0; i < n * 16; i++) skin[i] = number_at(L, lua_gettop(L), i + 1, "bones");
+            lua_pop(L, 1);
+            int offset = fk_frame_bones(skin, n);
+            keep_alive(L, 1);
+            fk_frame_draw_skinned(m, model, &mat, offset); /* (-1 when the frame is full: drawn unposed) */
+            fk_frame_get()->slice = FK_SLICE_LOCAL;
+            return 0;
         }
         lua_pop(L, 1);
     }
@@ -623,6 +644,22 @@ static int l_light(lua_State *L) {
     light.shadow = lua_toboolean(L, -1);
     lua_pop(L, 1);
     fk_frame_light(&light);
+    return 0;
+}
+
+/* fk.gfx.volume{position, radius, color (sRGB), density (per metre at the centre), glow} adds a local fog volume to
+   this frame (at most FK_MAX_VOLUMES). */
+static int l_volume(lua_State *L) {
+    luaL_checktype(L, 1, LUA_TTABLE);
+    fk_volume v;
+    float color[3];
+    field_world(L, 1, "position", v.centre, ZERO, "volume");
+    v.radius = field_number(L, 1, "radius", 10, 0.01f, 1e5f, "volume");
+    field_vec3(L, 1, "color", color, ONE, 0, 1, "volume");
+    linear_times(v.color, color, 1);
+    v.density = field_number(L, 1, "density", 0.02f, 0, 10, "volume");
+    v.glow = field_number(L, 1, "glow", 0, 0, 1000, "volume");
+    fk_frame_volume(&v);
     return 0;
 }
 
@@ -844,7 +881,7 @@ static int l_particles(lua_State *L) {
 void fk_lua_gfx_open(lua_State *L, bool render) {
     static const luaL_Reg gfx[] = {{"mesh", l_mesh},       {"draw", l_draw},         {"overlay", l_overlay},
                                    {"camera", l_camera},   {"sun", l_sun},           {"ambient", l_ambient},
-                                   {"light", l_light},     {"clear", l_clear},       {"grade", l_grade},
+                                   {"light", l_light},     {"volume", l_volume},   {"clear", l_clear},       {"grade", l_grade},
                                    {"configure", l_configure}, {"settings", l_settings}, {"size", l_size},
                                    {"text", l_text},       {"rect", l_rect},         {"origin", l_origin},         {"stereo", l_stereo},         {"palette", l_palette}, {"colour", l_colour},
                                    {"device", l_device},   {"emit", l_emit},         {"particles", l_particles},

@@ -75,6 +75,10 @@
   "date": "2026-11-27",
   "hash": "f01f9f62ee14d610"
  },
+ "kill": {
+  "date": "2026-11-28",
+  "hash": "af9aa568fd2537f7"
+ },
  "lift": {
   "date": "2026-11-28",
   "hash": "9792e55cde617139"
@@ -110,6 +114,18 @@
  "scan": {
   "date": "2026-11-26",
   "hash": "c127a5f76962fa36"
+ },
+ "shield": {
+  "date": "2026-11-28",
+  "hash": "3bcde46d7e01bc8d"
+ },
+ "shield_hit": {
+  "date": "2026-11-28",
+  "hash": "66db063dae4c0d81"
+ },
+ "shot": {
+  "date": "2026-11-28",
+  "hash": "a8d8637cbd141bea"
  },
  "sleep": {
   "date": "2026-11-28",

@@ -268,5 +268,33 @@
     "seconds": 2.5,
     "path": "sounds/lift.ogg",
     "prompt": "Spaceship lift ride: doors slide shut with a soft thud, a short smooth electric hum rising, a gentle chime and doors sliding open"
+  },
+  {
+    "id": "shot",
+    "kind": "sfx",
+    "seconds": 0.8,
+    "path": "sounds/shot.ogg",
+    "prompt": "Compact sci-fi energy sidearm shot from a space suit, a sharp zap with a short electric crack"
+  },
+  {
+    "id": "shield",
+    "kind": "sfx",
+    "seconds": 1.2,
+    "path": "sounds/shield.ogg",
+    "prompt": "Personal energy shield switching on around a space suit, a rising shimmering hum with a soft power-up"
+  },
+  {
+    "id": "shield_hit",
+    "kind": "sfx",
+    "seconds": 0.8,
+    "path": "sounds/shield_hit.ogg",
+    "prompt": "Something striking a personal energy shield, a dull electric thud with a crackling ripple"
+  },
+  {
+    "id": "kill",
+    "kind": "sfx",
+    "seconds": 1.2,
+    "path": "sounds/kill.ogg",
+    "prompt": "An alien beast collapsing to the ground after being shot, a heavy thud and a last low groan"
   }
 ]

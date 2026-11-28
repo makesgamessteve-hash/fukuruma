@@ -687,6 +687,20 @@ static void render_once(double dt, int window_w, int window_h, bool to_window) {
         colors[i * 4 + 3] = (float)(slot_of[i] + 1); /* its shadow's slot + 1, 0: none */
     }
     gl.Uniform1i(LOC("u_nlights"), nlights);
+    float vpos[FK_MAX_VOLUMES * 4], vcol[FK_MAX_VOLUMES * 4], vglow[4] = {0, 0, 0, 0};
+    for (int i = 0; i < f->nvolumes; i++) { /* the gas clouds and hot haze near the eye */
+        memcpy(&vpos[i * 4], f->volumes[i].centre, 3 * sizeof(float));
+        vpos[i * 4 + 3] = f->volumes[i].radius;
+        memcpy(&vcol[i * 4], f->volumes[i].color, 3 * sizeof(float));
+        vcol[i * 4 + 3] = f->volumes[i].density;
+        vglow[i] = f->volumes[i].glow;
+    }
+    gl.Uniform1i(LOC("u_nvolumes"), f->nvolumes);
+    if (f->nvolumes) {
+        gl.Uniform4fv(LOC("u_volume_pos"), f->nvolumes, vpos);
+        gl.Uniform4fv(LOC("u_volume_color"), f->nvolumes, vcol);
+        gl.Uniform4fv(LOC("u_volume_glow"), 1, vglow); /* (four volumes: one vec4) */
+    }
     cloud_uniforms(program, &f->atmosphere); /* the clouds' shadows on the ground */
     water_uniforms(program, &f->water);       /* caustics under the sea */
     if (nlights) {

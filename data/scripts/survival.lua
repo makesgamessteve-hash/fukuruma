@@ -57,13 +57,27 @@ function survival.install()
   survival.id = sim.create()
   sim.set(survival.id, "survival", { oxygen = 1, filter = 1, power = 1, integrity = 1, dose = 0,
     mode = survival.setting().death, deaths = 0, over = false, found = { hazards = {}, worlds = {}, species = {}, artifacts = {}, threads = {} } })
+  sim.on("shield", function() -- on and off; it runs on the suit's power
+    local s = survival.state()
+    if not chain.on_foot() then return end
+    s.shield = not s.shield or nil
+    local p = chain.suit()
+    sim.emit("shield", { position = { p.x, p.y + 1.5, p.z }, on = s.shield ~= nil, strength = 0.4 })
+  end)
   sim.on("mode", function(args) -- (a new run's mode; tests)
     if args.mode == "clone" or args.mode == "legacy" then survival.state().mode = args.mode end
   end)
 end
 
+survival.SHIELD = { absorb = 0.7, drain = 120 } -- the suit's shield: takes this share of harm; seconds of power it lasts
+
 local function hurt(s, amount)
   amount = amount * (survival.armour and survival.armour() or 1) -- (research.lua: tougher armour)
+  if s.shield and s.power > 0 then -- the shield takes most of it, and shows where
+    amount = amount * (1 - survival.SHIELD.absorb)
+    local p = chain.suit()
+    sim.emit("shield_hit", { position = { p.x, p.y + 1.5, p.z }, strength = 0.5 })
+  end
   local before = s.integrity
   s.integrity = math.max(0, s.integrity - amount)
   if math.ceil(before * 4) > math.ceil(s.integrity * 4) and s.integrity > 0 then -- below each quarter: a breach
@@ -128,6 +142,10 @@ function survival.tick()
     end
     local extreme = math.max(0, math.abs(e.temperature - 293) - 60) / 100
     s.power = math.max(0, s.power - dt * (1 + extreme * 20) / survival.POWER)
+    if s.shield then
+      s.power = math.max(0, s.power - dt / survival.SHIELD.drain)
+      if s.power <= 0 then s.shield = nil end -- (spent: it drops)
+    end
     if s.power <= 0 then hurt(s, dt * 0.02 * (1 + extreme)) end
     if e.fire > 0 then hurt(s, dt * e.fire * 0.08) end
     s.dose = s.dose + e.radiation * dt
@@ -245,7 +263,7 @@ function survival.lines()
   local s = survival.state()
   local function pct(v) return string.format("%3d%%", math.floor(v * 100 + 0.5)) end
   return { "O2 " .. pct(s.oxygen) .. "  FILTER " .. pct(s.filter), "PWR " .. pct(s.power) .. "  HULL " .. pct(s.integrity),
-    string.format("DOSE %.1f", s.dose) }
+    string.format("DOSE %.1f", s.dose) .. (s.shield and "  SHIELD ON" or "") }
 end
 
 return survival

@@ -19,22 +19,41 @@ ecology.NOTICE = { walk = 22, run = 70, pinged = 320 } -- metres at which a pred
 ecology.BITE = 2.5        -- metres
 ecology.DECOY = { range = 160, life = 20 } -- metres a decoy draws predators from; seconds it burns
 ecology.STUN = { range = 15, cone = 0.5, time = 6, cooldown = 5 }
+-- The suit's sidearm: a bolt along the look, hitting the nearest creature within reach and width of it; three hits
+-- kill. Each shot costs suit power. (Survival first: it is the last answer, and the herds scatter at the sound.)
+ecology.SIDEARM = { range = 40, width = 0.8, damage = 0.34, cooldown = 0.4, power = 0.02 }
 local SYLLABLES = { "ka", "ro", "vi", "tum", "esh", "or", "ba", "lin", "qua", "zet", "mo", "ur", "dra", "fen" }
 
 sensors.HAZARDS.grazer = { signature = "bio", size = { 1, 3 }, stealth = 0.2, name = "GRAZERS" }
 sensors.HAZARDS.predator.roam = nil -- (ecology moves the predators)
 
--- The species of world key: {grazer, predator}, each {name, legs, length, height, color, speed, stride}.
-function ecology.species(key)
+ecology.BIOMES = require("ecology.biomes") -- body plans per world class (data)
+
+-- The class of world key, for its biome: the world the range is on (a hook: universe.lua's view), else "terran".
+function ecology.class_of(key)
+  local ok, view = pcall(function() return require("universe").view() end)
+  local g = ok and view and view.ground
+  return g and g.desc and g.desc.class or "terran"
+end
+
+-- The species of world key: {grazer, predator}, each {name, legs, length, height, color, speed, stride}, drawn from
+-- its class's biome (ecology/biomes.lua).
+function ecology.species(key, class)
+  local biome = ecology.BIOMES[class or ecology.class_of(key)] or ecology.BIOMES.terran
   local rng, out = fk.rng("species", key), {}
   for _, role in ipairs({ "grazer", "predator" }) do
+    local plan = biome[role]
     local name = ""
     for _ = 1, rng:range(2, 3) do name = name .. SYLLABLES[rng:range(1, #SYLLABLES)] end
-    local length = role == "grazer" and 1.2 + rng:float() * 2 or 1.5 + rng:float() * 2.5
-    local legs = ({ 2, 4, 4, 6 })[rng:range(1, 4)]
+    local length = plan.size[1] + rng:float() * (plan.size[2] - plan.size[1])
+    local legs = plan.legs[rng:range(1, #plan.legs)]
+    local a, b = plan.palette[rng:range(1, #plan.palette)], plan.palette[rng:range(1, #plan.palette)]
+    local k = rng:float()
+    local color = { a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k }
     out[role] = { role = role, name = name:upper(), legs = legs, length = length, height = length * (0.5 + rng:float() * 0.4),
-      color = { 0.2 + rng:float() * 0.7, 0.2 + rng:float() * 0.6, 0.15 + rng:float() * 0.5 }, tail = rng:float() * 0.8,
-      neck = rng:float() * 0.6, speed = (role == "grazer" and 2 or 3) + rng:float() * 2, stride = length * 0.8 }
+      color = color, tail = plan.tail[1] + rng:float() * (plan.tail[2] - plan.tail[1]),
+      neck = plan.neck[1] + rng:float() * (plan.neck[2] - plan.neck[1]), speed = (role == "grazer" and 2 or 3) + rng:float() * 2,
+      stride = length * 0.8 }
   end
   return out
 end
@@ -92,6 +111,34 @@ function ecology.install()
     end
     sim.emit("stun", { position = { p.x, p.y + 1.5, p.z }, strength = 0.7 })
   end)
+  sim.on("fire", function() -- the sidearm
+    local s, p = ecology.state(), chain.suit()
+    local life = require("survival").state()
+    if not chain.on_foot() or sim.tick < (s.fire_at or 0) or life.power < ecology.SIDEARM.power then return end
+    s.fire_at = sim.tick + ecology.SIDEARM.cooldown / sim.dt
+    life.power = life.power - ecology.SIDEARM.power
+    local fx, fz = p.lx or 0, p.lz or 1
+    local best, target = ecology.SIDEARM.range, nil
+    for _, h in ipairs(sensors.hazards()) do
+      if ecology.role(h) and not h.dead then
+        local dx, dz = h.x - p.x, h.z - p.z
+        local along = dx * fx + dz * fz
+        local across = math.abs(dx * fz - dz * fx)
+        if along > 0 and along < best and across < (h.size or 2) * 0.5 + ecology.SIDEARM.width then best, target = along, h end
+      end
+    end
+    sim.emit("shot", { position = { p.x + fx, p.y + 1.6, p.z + fz }, direction = { fx, 0, fz }, reach = best, strength = 0.5 })
+    if not target then return end
+    target.health = (target.health or 1) - ecology.SIDEARM.damage
+    local at = { target.x, chain.ground(target.x, target.z) + 1, target.z }
+    if target.health <= 0 then
+      target.dead, target.hunting, target.stunned = sim.tick, nil, nil
+      sim.emit("kill", { position = at, id = target.id, kind = target.kind, strength = 0.8 })
+    else
+      if target.kind == "predator" then target.hunting = true else target.alerted = true end -- (it knows where it came from)
+      sim.emit("hit", { position = at, id = target.id, strength = 0.5 })
+    end
+  end)
 end
 
 -- A hazard's part in the ecology: "grazer", "predator" (every predator, the lone ones of the hazard table too), or nil.
@@ -125,7 +172,7 @@ function ecology.tick(hurt)
   local list = sensors.hazards()
   for _, h in ipairs(list) do
     local sp = ecology.role(h) and species[h.kind]
-    if sp and not (h.stunned and h.stunned > sim.tick) then
+    if sp and not h.dead and not (h.stunned and h.stunned > sim.tick) then
       if h.kind == "grazer" then
         local threat
         for _, o in ipairs(list) do
@@ -175,9 +222,45 @@ end
 
 -- Draws the creatures near eye (presentation): a body, a head on a neck, a tail, and legs that swing with the
 -- distance walked (a gait per leg count: pairs in turn), the body bobbing with the steps.
+-- Where a species' legs join its body (body frame): pairs from front to back.
+function ecology.hips(sp)
+  local out, pairs_n = {}, sp.legs // 2
+  for i = 0, sp.legs - 1 do
+    local side, row = i % 2 == 0 and 1 or -1, i // 2
+    out[#out + 1] = { side * sp.length * 0.17, 0, pairs_n > 1 and sp.length * (0.35 - 0.7 * row / (pairs_n - 1)) or 0 }
+  end
+  return out
+end
+
+-- A dead creature's ragdoll (presentation): the body's roll onto its side under gravity, bouncing to rest, and each
+-- leg's swing, a damped spring towards a limp angle, kicked by the fall. Kept per creature in state.
+function ecology.ragdoll(state, h, legs, dt)
+  state.rag = state.rag or {}
+  local r = state.rag[h.id]
+  if not r then
+    r = { roll = 0, spin = 0, legs = {} }
+    for i = 1, legs do r.legs[i] = { 0, ((h.id * 7 + i * 13) % 9 - 4) * 1.5, ((h.id + i * 5) % 7 - 3) * 0.25 } end -- {angle, speed, rest}
+    state.rag[h.id] = r
+  end
+  local steps = math.min(10, math.ceil(dt / 0.01))
+  for _ = 1, steps do
+    local step = dt / steps
+    r.spin = r.spin + 9 * math.sin(r.roll + 0.25) * step -- (toppling, faster the further over)
+    r.roll = r.roll + r.spin * step
+    if r.roll > 1.5 then r.roll, r.spin = 1.5, -r.spin * 0.3 end -- (it hits the ground and bounces a little)
+    for _, l in ipairs(r.legs) do
+      l[2] = l[2] + (-14 * (l[1] - l[3]) - 2.5 * l[2]) * step
+      l[1] = l[1] + l[2] * step
+    end
+  end
+  return r
+end
+
 function ecology.draw(state, eye, now)
   local key = sensors.state().world
   if not key then return 0 end
+  local dt = state.now and math.max(0, math.min(0.1, now - state.now)) or 0
+  state.now = now
   local species, mat4, hull = ecology.species_cached(key), require("mat4"), require("dolls.hull")
   state.meshes = state.meshes or {}
   local n = 0
@@ -209,14 +292,22 @@ function ecology.draw(state, eye, now)
         end
         local eyes = { { "ball", at = { H * 0.11, hy + H * 0.06, hx + H * 0.14 }, r = H * 0.045, sides = 6, mirror = true,
           color = predator and { 1, 0.25, 0.1 } or { 0.9, 0.95, 0.6 }, glow = true } }
-        state.meshes[id] = {
-          body = fk.gfx.mesh(hull.build(parts, 1)),
-          eyes = fk.gfx.mesh(hull.build(eyes, 1, "glow")),
-          leg = fk.gfx.mesh(hull.build({ -- thigh to foot, from the hip down
-            { "strut", from = { 0, 0, 0 }, to = { 0, -hip * 0.55, L * 0.04 }, size = { L * 0.13, L * 0.13 }, color = c },
-            { "strut", from = { 0, -hip * 0.55, L * 0.04 }, to = { 0, -hip, -L * 0.02 }, size = { L * 0.08, L * 0.08 }, color = dark },
-            { "ball", at = { 0, -hip, 0 }, r = L * 0.06, sides = 6, color = dark } }, 1)),
-        }
+        -- one skinned mesh: bone 1 the body, bones 2.. the legs (thigh to foot, from each hip down)
+        local skin = { positions = {}, colors = {}, indices = {}, joints = {} }
+        local function merge(mesh, joint)
+          local base = #skin.positions // 3
+          for k = 1, #mesh.positions do skin.positions[#skin.positions + 1], skin.colors[#skin.colors + 1] = mesh.positions[k], mesh.colors[k] end
+          for _ = 1, #mesh.positions // 3 do skin.joints[#skin.joints + 1] = joint end
+          for k = 1, #mesh.indices do skin.indices[#skin.indices + 1] = base + mesh.indices[k] end
+        end
+        merge(hull.build(parts, 1), 1)
+        for i, at in ipairs(ecology.hips(sp)) do
+          merge(hull.build({
+            { "strut", from = at, to = { at[1], at[2] - hip * 0.55, at[3] + L * 0.04 }, size = { L * 0.13, L * 0.13 }, color = c },
+            { "strut", from = { at[1], at[2] - hip * 0.55, at[3] + L * 0.04 }, to = { at[1], at[2] - hip, at[3] - L * 0.02 }, size = { L * 0.08, L * 0.08 }, color = dark },
+            { "ball", at = { at[1], at[2] - hip, at[3] }, r = L * 0.06, sides = 6, color = dark } }, 1), i + 1)
+        end
+        state.meshes[id] = { skin = fk.gfx.mesh(skin), eyes = fk.gfx.mesh(hull.build(eyes, 1, "glow")) }
       end
       local m = state.meshes[id]
       local ground = chain.ground(h.x, h.z)
@@ -227,16 +318,25 @@ function ecology.draw(state, eye, now)
         mat4.rotation_y(yaw))
       local stunned = h.stunned and h.stunned > sim.tick
       if stunned then base = mat4.multiply(base, mat4.rotation_z(0.6)) end -- (keeled over)
-      fk.gfx.draw(m.body, base, { roughness = 0.7 })
-      fk.gfx.draw(m.eyes, base, { emission = { 3, 3, 3 }, emissive_colors = true }) -- (eyes that catch the eye, at night too)
-      local pairs_n = sp.legs // 2
-      for i = 0, sp.legs - 1 do
-        local side, row = i % 2 == 0 and 1 or -1, i // 2
-        local z = pairs_n > 1 and sp.length * (0.35 - 0.7 * row / (pairs_n - 1)) or 0
-        local swing = stunned and 0 or math.sin(phase + (row + (side > 0 and 0 or 1)) * math.pi) * 0.5
-        local leg = mat4.multiply(base, mat4.multiply(mat4.translation(side * sp.length * 0.17, 0, z), mat4.rotation_x(swing)))
-        fk.gfx.draw(m.leg, leg, { roughness = 0.8 })
+      local angles = {}
+      local hips = ecology.hips(sp)
+      if h.dead then -- a ragdoll: it rolls onto its side and drops, its legs swinging loose until they settle
+        local r = ecology.ragdoll(state, h, #hips, dt)
+        base = mat4.multiply(mat4.translation(h.x, ground + hip * (1 - 0.6 * r.roll / 1.5), h.z), mat4.multiply(mat4.rotation_y(yaw), mat4.rotation_z(r.roll)))
+        for i = 1, #hips do angles[i] = r.legs[i][1] end
+      else
+        for i = 1, #hips do
+          local side, row = (i - 1) % 2 == 0 and 1 or -1, (i - 1) // 2
+          angles[i] = stunned and 0 or math.sin(phase + (row + (side > 0 and 0 or 1)) * math.pi) * 0.5
+        end
       end
+      local bones = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 }
+      for i, at in ipairs(hips) do -- each leg turns about its hip
+        local b = mat4.multiply(mat4.translation(at[1], at[2], at[3]), mat4.multiply(mat4.rotation_x(angles[i]), mat4.translation(-at[1], -at[2], -at[3])))
+        for k = 1, 16 do bones[#bones + 1] = b[k] end
+      end
+      fk.gfx.draw(m.skin, base, { roughness = 0.7, bones = bones })
+      fk.gfx.draw(m.eyes, base, { emission = h.dead and { 0, 0, 0 } or { 3, 3, 3 }, emissive_colors = true }) -- (they go out)
       n = n + 1
     end
   end

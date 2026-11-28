@@ -40,3 +40,7 @@ Generated for this project with the ElevenLabs API by `tools/audio/generate.py` 
 - `heal.ogg` (eleven_text_to_sound_v2, 2026-11-28): Sci-fi medical bay scanner: a soft rising hum with a gentle confirmation tone
 - `sleep.ogg` (eleven_text_to_sound_v2, 2026-11-28): Bunk in a quiet spaceship: a soft lights-down tone, a fabric rustle and a calm low ventilation hum
 - `lift.ogg` (eleven_text_to_sound_v2, 2026-11-28): Spaceship lift ride: doors slide shut with a soft thud, a short smooth electric hum rising, a gentle chime and doors sliding open
+- `shot.ogg` (eleven_text_to_sound_v2, 2026-11-28): Compact sci-fi energy sidearm shot from a space suit, a sharp zap with a short electric crack
+- `shield.ogg` (eleven_text_to_sound_v2, 2026-11-28): Personal energy shield switching on around a space suit, a rising shimmering hum with a soft power-up
+- `shield_hit.ogg` (eleven_text_to_sound_v2, 2026-11-28): Something striking a personal energy shield, a dull electric thud with a crackling ripple
+- `kill.ogg` (eleven_text_to_sound_v2, 2026-11-28): An alien beast collapsing to the ground after being shot, a heavy thud and a last low groan

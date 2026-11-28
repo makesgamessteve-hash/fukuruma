@@ -67,8 +67,9 @@ end
 -- Plays a feedback bundle at a position with a strength (0..1, default 1). bundle fields (all optional):
 -- particles = { emitter fields, or a list of them }, light = { color, intensity, radius, duration, offset },
 -- trauma = amount, hitpause = seconds, rumble = { low, high, seconds }, sound = name.
--- listener = { position, mass }: the camera's doll, for the shake falloff.
-function feel.play(bundle, position, strength, listener)
+-- listener = { position, mass }: the camera's doll, for the shake falloff. direction (optional): emitters with aim = true
+-- fly that way (a shot's bolt).
+function feel.play(bundle, position, strength, listener, direction)
   strength = strength or 1
   position = position or { 0, 0, 0 }
   local particles = bundle.particles
@@ -79,6 +80,7 @@ function feel.play(bundle, position, strength, listener)
       burst.position = { position[1] + (e.offset and e.offset[1] or 0), position[2] + (e.offset and e.offset[2] or 0),
         position[3] + (e.offset and e.offset[3] or 0) }
       burst.offset = nil
+      if burst.aim then burst.direction, burst.aim = direction or burst.direction, nil end
       burst.count = math.max(1, math.floor((e.count or 1) * strength + 0.5))
       fk.gfx.emit(burst)
     end
@@ -104,7 +106,7 @@ end
 function feel.listen(sim, table_, listener)
   for name, bundle in pairs(table_) do
     sim.listen(name, function(data)
-      feel.play(bundle, data and data.position, data and data.strength, listener and listener())
+      feel.play(bundle, data and data.position, data and data.strength, listener and listener(), data and data.direction)
     end)
   end
 end

@@ -62,4 +62,34 @@ function environment.at(x, z)
   return e
 end
 
+-- The toxic zones and the heat over vents near eye as local fog (presentation): yellow-green gas lying low in a
+-- zone (a sphere sunk into the ground, so a dome of haze shows), and a glowing orange haze over each vent; the four
+-- nearest. Returns how many were added.
+function environment.draw(eye, ground)
+  local key = require("sensors").state().world
+  if not key then return 0 end
+  local list = {}
+  for _, z in ipairs(environment.zones(key)) do
+    local dx, dz = z.x - eye[1], z.z - eye[3]
+    local d = math.sqrt(dx * dx + dz * dz) - z.radius
+    if d < 400 then
+      list[#list + 1] = { d, { position = { z.x, ground(z.x, z.z) - z.radius * 0.6, z.z }, radius = z.radius,
+        color = { 0.72, 0.78, 0.32 }, density = 0.012 * z.toxin } }
+    end
+  end
+  for _, h in ipairs(require("sensors").hazards()) do
+    if h.kind == "vent" then
+      local dx, dz = h.x - eye[1], h.z - eye[3]
+      local d = math.sqrt(dx * dx + dz * dz)
+      if d < 300 then
+        list[#list + 1] = { d, { position = { h.x, ground(h.x, h.z) + h.size, h.z }, radius = 6 + h.size * 1.5,
+          color = { 1, 0.45, 0.15 }, density = 0.12, glow = 3 } }
+      end
+    end
+  end
+  table.sort(list, function(a, b) return a[1] < b[1] end)
+  for i = 1, math.min(4, #list) do fk.gfx.volume(list[i][2]) end
+  return math.min(4, #list)
+end
+
 return environment

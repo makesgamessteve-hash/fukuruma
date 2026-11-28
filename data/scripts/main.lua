@@ -200,6 +200,8 @@ function game.init()
   actions.define("use", { kind = "button", keys = { "F" }, gamepad = { "b" }, touch = "use" }) -- sit, doors, ramps, suit
   actions.define("stun", { kind = "button", keys = { "Q" }, gamepad = { "leftshoulder" }, touch = "stun" }) -- defensive tools
   actions.define("flare", { kind = "button", keys = { "C" }, gamepad = { "leftstick" }, touch = "flare" })
+  actions.define("fire", { kind = "button", keys = { "Z" }, gamepad = { "righttrigger" }, touch = "fire" }) -- the sidearm
+  actions.define("shield", { kind = "button", keys = { "Y" }, gamepad = { "lefttrigger" }, touch = "shield" })
   actions.define("seal", { kind = "button", keys = { "L" }, gamepad = { "rightstick" }, touch = "seal" }) -- all doors shut
   actions.define("workshop", { kind = "button", keys = { "K" }, touch = "workshop" }) -- craft, research (gamepad: none free yet)
   actions.define("outpost", { kind = "button", keys = { "H" }, touch = "outpost" }) -- unpack an outpost kit
@@ -219,6 +221,8 @@ function game.init()
   actions.touch_button("dig", 0.6, 0.9, 0.06)
   actions.touch_button("stun", 0.48, 0.9, 0.05)
   actions.touch_button("flare", 0.37, 0.9, 0.05)
+  actions.touch_button("fire", 0.72, 0.72, 0.05)
+  actions.touch_button("shield", 0.25, 0.78, 0.05)
   actions.touch_button("seal", 0.48, 0.9, 0.05)
   actions.touch_button("workshop", 0.37, 0.78, 0.05)
   actions.touch_button("outpost", 0.25, 0.9, 0.05)
@@ -313,6 +317,7 @@ function game.touch_layout()
     add("sprint", true) add("seal", true) add("workshop", true)
   elseif chain.on_foot() then
     add("sprint", true) add("scan", true) add("dig", true) add("stun", true) add("flare", true)
+    add("fire", true) add("shield", true)
     add("outpost", (economy.state().items.outpost or 0) > 0) add("workshop", economy.outpost_near() ~= nil)
   else
     local c = chain.current()
@@ -383,6 +388,8 @@ function game.input()
     end
   end
   if actions.pressed("flare") and not busy then sim.send("flare", {}) end
+  if actions.pressed("fire") and not busy then sim.send("fire", {}) end
+  if actions.pressed("shield") and not busy then sim.send("shield", {}) end
   if not chain.on_foot() and not chain.walking() then -- at a doll's controls: the move keys steer it (vehicle controllers)
     local lift = (busy or game.view == "drone") and 0 or
       math.max(-1, math.min(1, actions.value("lift") + (actions.held("lift_up") and 1 or 0) - (actions.held("lift_down") and 1 or 0)))
@@ -613,6 +620,7 @@ function game.draw(alpha, dt)
   game.creature_view = game.creature_view or {}
   ecology.draw(game.creature_view, { inv_x, inv_y, inv_z }, feel.time)
   fire.draw({ inv_x, inv_y, inv_z }, pdt, feel.time)
+  if not chain.walking() then environment.draw({ inv_x, inv_y, inv_z }, chain.ground) end -- (gas and hot haze; not indoors)
   game.settlement_view, game.ruin_view, game.boarder_view = game.settlement_view or {}, game.ruin_view or {}, game.boarder_view or {}
   settlements.draw(game.settlement_view, { inv_x, inv_y, inv_z })
   artifacts.draw(game.ruin_view, { inv_x, inv_y, inv_z }, feel.time)

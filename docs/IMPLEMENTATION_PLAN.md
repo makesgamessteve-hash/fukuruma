@@ -742,8 +742,14 @@ and the showcase scenes are reviewed on desktop, phone and VR.
 
 - **Delivered (2026-11-28):** `add-exosuit-survival` (environment model, suit systems, doll damage, Clone and Legacy
   modes, the codex), `add-ecology` (species from a body-plan grammar, herds and packs, behaviours, stealth, flares and
-  the stun, procedural legs) and `add-fire-and-destruction` (spreading fire, explosions). Still open: skinned creature
-  meshes and ragdolls, biome ecology tables, sidearm and shields, lava and toxic-gas volumes drawn as fog.
+  the stun, procedural legs) and `add-fire-and-destruction` (spreading fire, explosions). `finish-life`
+  (2026-11-28) added:
+  - skinned creatures and ragdolls;
+  - biome ecology tables;
+  - the sidearm and shield;
+  - gas and heat drawn as local fog volumes.
+
+  Nothing of M10 is open.
 
 - **OpenSpec:** `add-environment-model`, `add-exosuit-survival`, `add-death-modes`, `add-ecology`,
   `add-creature-generation`, `add-procedural-animation`, `add-fire-and-destruction`,
