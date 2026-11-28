@@ -149,14 +149,27 @@ rooms.register("lab", { lights = function(w, d) return {
 end })
 
 rooms.register("suit bay", { lights = function(w, d) return {
-  { 0, 3.0, 0, { 1, 0.9, 0.75 }, 5, 9, true }, { w / 2 - 0.5, 2.4, 0, { 1, 0.5, 0.15 }, 1.5, 4 } } end, fixture = "suit", parts = function(w, d)
-  return {
-    { "box", at = { w / 2 - 0.4, 0.1, 0 }, size = { 0.8, 0.2, 2.4 }, color = DARK }, -- the suit's cradle and frame
-    { "strut", from = { w / 2 - 0.2, 0.2, -1.1 }, to = { w / 2 - 0.2, 4.0, -1.1 }, size = { 0.2, 0.2 }, color = STEEL },
-    { "strut", from = { w / 2 - 0.2, 0.2, 1.1 }, to = { w / 2 - 0.2, 4.0, 1.1 }, size = { 0.2, 0.2 }, color = STEEL },
-    { "box", at = { w / 2 - 0.2, 3.0, 0 }, size = { 0.3, 0.3, 2.4 }, color = STEEL },
-    { "box", at = { w / 2 - 0.3, 2.4, 0 }, size = { 0.05, 0.2, 1.6 }, color = WARN, glow = true },
+  { -0.5, 4.0, 0, { 1, 0.9, 0.75 }, 6, 10, true }, { w / 2 - 1.6, 4.1, 0, { 0.85, 0.92, 1 }, 4, 6 },
+  { w / 2 - 0.4, 0.5, 0, { 1, 0.5, 0.15 }, 1.2, 4 } } end, fixture = "suit", parts = function(w, d)
+  local x = w / 2 - 0.9 -- (the suit stands here, its back to the far wall: main.lua draws it while the doll holds it)
+  local p = {
+    { "lathe", axis = "y", at = { x, 0, 0 }, stations = { { 0, 1.5 }, { 0.12, 1.5 }, { 0.12, 1.3 }, { 0.2, 1.3 } }, sides = 20, cap = true, color = DARK }, -- the turntable
+    { "torus", at = { x, 0.205, 0 }, axis = "y", r = 1.36, tube = 0.03, sides = 4, segments = 32, color = WARN, glow = true },
+    { "box", at = { w / 2 - 0.15, 2.2, 0 }, size = { 0.3, 4.4, 2.8 }, color = { 0.3, 0.31, 0.34 } }, -- the back frame
+    { "strut", from = { w / 2 - 0.3, 0.2, -1.3 }, to = { w / 2 - 0.3, 4.4, -1.3 }, size = { 0.22, 0.22 }, color = STEEL },
+    { "strut", from = { w / 2 - 0.3, 0.2, 1.3 }, to = { w / 2 - 0.3, 4.4, 1.3 }, size = { 0.22, 0.22 }, color = STEEL },
+    { "box", at = { w / 2 - 0.7, 2.6, -1.15 }, size = { 0.9, 0.14, 0.14 }, color = STEEL }, -- the arms that hold it at the shoulders
+    { "box", at = { w / 2 - 0.7, 2.6, 1.15 }, size = { 0.9, 0.14, 0.14 }, color = STEEL },
+    { "box", at = { x, 4.45, 0 }, size = { 2.2, 0.25, 3.0 }, color = STEEL }, -- the charging gantry overhead
+    { "box", at = { x, 4.31, 0 }, size = { 1.6, 0.04, 2.4 }, color = { 0.85, 0.92, 1 }, glow = true },
+    { "strut", from = { x - 0.4, 4.3, -0.5 }, to = { w / 2 - 0.5, 2.3, -0.35 }, size = { 0.06, 0.06 }, color = { 0.12, 0.12, 0.13 } }, -- its cables
+    { "strut", from = { x - 0.4, 4.3, 0.5 }, to = { w / 2 - 0.5, 2.3, 0.35 }, size = { 0.06, 0.06 }, color = { 0.12, 0.12, 0.13 } },
+    { "box", at = { w / 2 - 0.32, 3.2, 0 }, size = { 0.05, 0.12, 1.4 }, color = WARN, glow = true },
   }
+  for i = -3, 3 do -- hazard chevrons round the turntable's front
+    p[#p + 1] = { "box", at = { x - 1.75, 0.012, i * 0.45 }, size = { 0.12, 0.02, 0.3 }, color = { 0.9, 0.7, 0.1 } }
+  end
+  return p
 end })
 
 rooms.register("clone bay", { lights = function(w, d) return {

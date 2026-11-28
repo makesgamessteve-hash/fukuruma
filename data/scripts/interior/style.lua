@@ -26,7 +26,7 @@ style.ROOMS = {
   ["med bay"] = { floor = { 1, { 0.62, 0.66, 0.68 } }, wall = { 7, { 0.88, 0.9, 0.9 } }, window = { 2.0, 1.2, 2.1 }, sign = 3 },
   ["engine room"] = { floor = { 11, { 0.42, 0.42, 0.45 } }, height = 4.6, sign = 4 },
   ["cargo deck"] = { floor = { 1, { 0.3, 0.31, 0.34 } }, height = 4.2, sign = 5 },
-  ["suit bay"] = { floor = { 1, { 0.34, 0.35, 0.38 } }, wall = { 7, { 0.66, 0.67, 0.7 } }, sign = 6 },
+  ["suit bay"] = { floor = { 11, { 0.38, 0.39, 0.42 } }, wall = { 7, { 0.66, 0.67, 0.7 } }, height = 4.8, sign = 6 },
   workshop = { floor = { 1, { 0.36, 0.34, 0.32 } }, wall = { 10, { 0.5, 0.38, 0.27 } }, height = 3.8, sign = 7 },
   lab = { floor = { 9, { 0.6, 0.64, 0.66 } }, wall = { 7, { 0.82, 0.86, 0.88 } }, window = { 2.0, 1.2, 2.1 }, sign = 8 },
   ["life support"] = { floor = { 11, { 0.4, 0.44, 0.42 } }, height = 4.0, sign = 9 },
@@ -46,7 +46,7 @@ function style.surfaces(r)
   if r.name == "corridor" or r.name == "doorway" or r.name == "passage" then
     return { 6, SHELL_FLOOR }, { 7, { 0.56, 0.54, 0.5 } }, { 5, SHELL }, { 5, SHELL }
   end
-  if r.docked then return { 1, { 0.4, 0.39, 0.4 } }, nil, { 5, { 0.34, 0.31, 0.31 } }, { 5, { 0.34, 0.31, 0.31 } } end -- (a hangar: a paler shell, to show in its floodlights)
+  if r.docked then return { 1, { 0.3, 0.31, 0.33 } }, nil, { 15, { 0.12, 0.125, 0.14 } }, { 15, { 0.16, 0.165, 0.18 } } end -- (a hangar: people's steel cladding on the Makers' ribs, at the hall's scale)
   if r.type == "biotope" then return { 1, { 0.36, 0.3, 0.22 } }, nil, { 5, SHELL }, { 5, SHELL } end -- (soil underfoot)
   return t.floor or { 6, SHELL_FLOOR }, t.wall, { 5, SHELL }, { 5, SHELL }
 end
@@ -162,6 +162,21 @@ function style.parts(r, shut, ctx)
     add(p, { "box", at = { -0.7, 0.015, 0 }, size = { 0.1, 0.02, d - 1.5 }, color = { 0.9, 0.7, 0.1 } }, -- the lane's edges
       { "box", at = { 0.7, 0.015, 0 }, size = { 0.1, 0.02, d - 1.5 }, color = { 0.9, 0.7, 0.1 } })
   elseif t == "suit bay" then
+    add(p, { "box", at = { far - 0.12, 1.4, -d / 2 + 2.1 }, size = { 0.08, 1.4, 1.2 }, color = { 0.05, 0.12, 0.16 } }, -- the suit's diagnostics
+      { "box", at = { far - 0.17, 1.6, -d / 2 + 2.1 }, size = { 0.02, 0.9, 1.0 }, color = { 0.2, 0.6, 0.8 }, glow = true },
+      { "box", at = { far - 0.18, 1.1, -d / 2 + 1.75 }, size = { 0.02, 0.06, 0.06 }, color = { 0.3, 1, 0.5 }, glow = true, blink = 1 },
+      { "box", at = { far - 0.18, 1.1, -d / 2 + 1.9 }, size = { 0.02, 0.06, 0.06 }, color = { 1, 0.6, 0.2 }, glow = true, blink = 2 },
+      { "box", at = { far - 0.2, 0.9, d / 2 - 1.4 }, size = { 0.3, 1.8, 1.4 }, color = DARK }) -- a rack of filter cartridges
+    for row = 0, 3 do
+      for col = 0, 4 do
+        add(p, { "lathe", axis = "x", at = { far - 0.4, 0.35 + row * 0.42, d / 2 - 1.95 + col * 0.27 }, stations = { { 0, 0.08 }, { 0.22, 0.08 } }, sides = 8,
+          color = (row * 5 + col) % 4 == 0 and { 0.5, 0.5, 0.48 } or { 0.9, 0.75, 0.2 } })
+      end
+    end
+    add(p, { "box", at = { -far + 0.06, 1.5, -d / 2 + 2.6 }, size = { 0.04, 1.2, 1.8 }, color = { 0.5, 0.4, 0.3 } }) -- the tool board
+    for i = 0, 5 do
+      add(p, { "box", at = { -far + 0.12, 1.3 + (i % 2) * 0.45, -d / 2 + 1.9 + (i // 2) * 0.55 }, size = { 0.06, 0.35, 0.06 }, color = THINGS[i % 5 + 1] })
+    end
     add(p, { "box", at = { -far + 0.3, 1.0, d / 2 - 1.2 }, size = { 0.5, 2.0, 1.6 }, color = { 0.4, 0.42, 0.46 } }, -- lockers
       { "box", at = { -far + 0.56, 1.5, d / 2 - 1.6 }, size = { 0.02, 0.1, 0.3 }, color = WHITE },
       { "box", at = { -far + 0.56, 1.5, d / 2 - 0.8 }, size = { 0.02, 0.1, 0.3 }, color = WHITE },

@@ -776,7 +776,8 @@ function game.draw(alpha, dt)
         if r.docked then -- a floodlight high in the hall, strong enough to light a doll kilometres away
           local p, span = chain.frame_point(frame, cx, (r.x1 - r.x0) * 0.6 - 1, cz), r.x1 - r.x0
           local dx, dz = p[1] - game.eye[1], p[3] - game.eye[3]
-          lights[#lights + 1] = { p, dx * dx + dz * dz, { 0.9, 0.95, 1 }, span * span * 0.15, span * 1.5 }
+          local inside_hall = walk.x >= r.x0 and walk.x <= r.x1 and walk.z >= r.z0 and walk.z <= r.z1
+          lights[#lights + 1] = { p, inside_hall and -1 or dx * dx + dz * dz, { 0.9, 0.95, 1 }, span * span * 0.15, span * 1.5 } -- (in the hall: first)
           if styled and span > 1000 then -- a berth's own floodlight by the ramp, set to reach the hull that hangs over it
             for _, f in ipairs(layout.fixtures) do
               if f[1] == "ramp" and f.kind == r.docked then
@@ -835,6 +836,23 @@ function game.draw(alpha, dt)
             local blink = math.floor(feel.time * 2 + k) % 2 == 0 and 2 or 0
             fk.gfx.draw(game.drone_mesh, mat4.translation(p[1], p[2], p[3]),
               { roughness = 0.4, metalness = 0.6, indoor = true, emission = { blink, blink * 0.2, blink * 0.1 } })
+          end
+        end
+      end
+      if (inside.hold.exosuit or 0) > 0 and not walk.docked then -- the Exosuit waiting in its cradle in the suit bay
+        for _, r in ipairs(layout.rooms) do
+          if r.type == "suit bay" and interior.distance(r, walk.x, walk.z) < interior.LOAD then
+            if not game.bay_pose then
+              game.bay_pose = fk.anim.pose(game.suit_model)
+              local idle = anim.machine({ model = game.suit_model, start = "rest",
+                states = { rest = { tree = anim.blend1d(game.suit_model, { { clip = "idle", at = 0 } }, "speed") } } })
+              idle:update(0.5, { speed = 0 })
+              idle:apply(game.bay_pose)
+            end
+            local p = chain.frame_point(frame, (r.x0 + r.x1) / 2 + r.side * ((r.x1 - r.x0) / 2 - 0.9), 0.21, (r.z0 + r.z1) / 2)
+            local a = frame.yaw + math.atan(-r.side, 0)
+            local c, sn = math.cos(a), math.sin(a)
+            fk.gfx.draw(game.suit_model, { c, 0, -sn, 0, 0, 1, 0, 0, sn, 0, c, 0, p[1], p[2], p[3], 1 }, { pose = game.bay_pose, indoor = true })
           end
         end
       end

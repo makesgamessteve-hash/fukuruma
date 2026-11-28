@@ -282,7 +282,22 @@ float interior_surface(inout vec3 base, inout vec3 n, float rough) {
         h = bar * 0.012 * (1.0 - far);
         tint = mix(0.22, 1.0, bar) * (0.9 + 0.1 * mottle);
         rough = 0.45;
-    } else if (kind >= 12.0) { // a picture: a painting in its frame, the crew's mural, or a sign with a pictogram
+    } else if (kind == 15.0) { // a hangar's walls: steel plates, bronze ribs, a dark band at the foot; all of it grows
+        // with the hall (v: its scale), so a kilometre-long hangar has plates the eye can still tell apart
+        float k = max(v_uv.y, 1.0);
+        vec2 plate_size = vec2(3.0, 2.4) * k;
+        float along = q.x;
+        float s = seam(q, plate_size, 0.03 * k);
+        float fr = abs(fract(along / (12.0 * k) + 0.5) - 0.5) * 12.0 * k; // metres to the nearest rib
+        float w = max(fwidth(along), 1e-4);
+        float rib = 1.0 - smoothstep(0.35 * k - w, 0.35 * k + w, fr);
+        float plate = lattice(vec3(floor(q / plate_size + 0.5), 15.0), 4096.0);
+        float foot = abs(on.y) > 0.7 ? 0.0 : 1.0 - step(2.2, p.y);
+        h = -s * 0.01 + rib * 0.05;
+        base = mix(base, vec3(0.3, 0.22, 0.13), rib);
+        tint = (0.85 + 0.25 * plate) * (1.0 - 0.45 * s) * (1.0 - 0.4 * foot) * (0.92 + 0.08 * mottle);
+        rough = clamp(0.5 + 0.2 * plate - 0.2 * rib, 0.2, 1.0);
+    } else if (kind >= 12.0 && kind < 15.0) { // a picture: a painting in its frame, the crew's mural, or a sign with a pictogram
         vec2 uv = v_color.rg;
         vec3 c;
         if (kind == 12.0) {

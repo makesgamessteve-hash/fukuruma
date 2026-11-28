@@ -312,6 +312,7 @@ function interior.context() return { rev = 0, worlds = {}, artifacts = 0 } end
 local function walls(mesh, r, closed, st)
   local style = require("interior.style")
   local hue = st and st.livery or 0
+  if st and r.docked then hue = math.max(1, (r.x1 - r.x0) / 90) end -- (a hangar: its cladding's scale, for the shader)
   local function quad(a, b, c, d, color, kind)
     local base = #mesh.positions // 3
     for _, p in ipairs({ a, b, c, d }) do
