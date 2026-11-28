@@ -9,6 +9,7 @@ return {
   sensors = { range = 1e6, resolution = 50, kinds = { "thermal", "EM", "seismic", "bio" } }, -- (sensor-system spec: how far, how small, which signatures)
   cockpit = { width = 22, height = 7, depth = 14, posts = 5, screens = 6 },
   controller = { kind = "flight", speed = 250, accel = 15, turn = 0.08, climb = 60, min_altitude = 1500 },
+  style = { livery = 0.58 }, -- (interior/style.lua: the Makers' shell with people's fittings)
   hull = {
     -- the mountain: a craggy inverted peak under a flat rim
     { "lathe", axis = "y", at = { 0, 0, 0 }, stations = { { -0.32, 0 }, { -0.26, 0.08 }, { -0.18, 0.2 }, { -0.08, 0.33 }, { 0.0, 0.4 }, { 0.04, 0.41 } }, sides = 11, color = ROCK },

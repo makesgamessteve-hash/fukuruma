@@ -10,7 +10,8 @@ local dolls = require("dolls")
 
 local style = {}
 
-style.CLAD = 2.2 -- metres: how high the human cladding reaches up the Makers' walls
+style.CLAD = 1.35 -- metres: how high people's cladding reaches up the Makers' walls (a wainscot: the shell shows above)
+style.LAMPS = { power = 0.55, tint = { 1, 0.84, 0.66 }, rest = 0.18, ambient = { 0.5, 0.38, 0.28 }, ambient_power = 0.03 } -- moody: dim and warm
 local SHELL, SHELL_FLOOR = { 0.2, 0.185, 0.2 }, { 0.17, 0.16, 0.18 }
 local BRONZE, COPPER, CABLE = { 0.36, 0.27, 0.17 }, { 0.62, 0.38, 0.22 }, { 0.12, 0.12, 0.13 }
 local STEEL, DARK, WHITE, WOOD = { 0.55, 0.57, 0.6 }, { 0.22, 0.23, 0.26 }, { 0.86, 0.87, 0.88 }, { 0.48, 0.34, 0.22 }
@@ -19,17 +20,20 @@ local LEAF, POT, STRIP = { 0.26, 0.5, 0.24 }, { 0.6, 0.36, 0.26 }, { 1, 0.8, 0.5
 -- Each room type's surfaces {kind, colour}, its height, its window {width, sill, top} in the hull-side wall, and the
 -- sign by its door (the pictogram's number). A room without a wall entry shows the bare shell.
 style.ROOMS = {
-  galley = { floor = { 9, { 0.7, 0.66, 0.58 } }, wall = { 9, { 0.86, 0.85, 0.8 } }, ceiling = { 3, { 0.62, 0.62, 0.6 } },
-    window = { 3.2, 1.05, 2.1 }, sign = 0 },
-  quarters = { floor = { 8, { 0.42, 0.22, 0.2 } }, wall = { 10, { 0.6, 0.44, 0.3 } }, ceiling = { 3, { 0.6, 0.58, 0.54 } },
-    height = 2.9, window = { 2.4, 0.9, 2.0 }, sign = 1 },
-  bath = { floor = { 9, { 0.55, 0.68, 0.72 } }, wall = { 9, { 0.84, 0.9, 0.92 } }, ceiling = { 3, { 0.7, 0.72, 0.74 } },
-    height = 2.9, window = { 1.4, 1.7, 2.2 }, sign = 2 },
-  ["med bay"] = { floor = { 1, { 0.62, 0.66, 0.68 } }, wall = { 7, { 0.88, 0.9, 0.9 } }, ceiling = { 3, { 0.72, 0.74, 0.76 } },
-    window = { 2.0, 1.2, 2.1 }, sign = 3 },
+  galley = { floor = { 9, { 0.7, 0.66, 0.58 } }, wall = { 9, { 0.86, 0.85, 0.8 } }, window = { 3.2, 1.05, 2.1 }, sign = 0 },
+  quarters = { floor = { 8, { 0.42, 0.22, 0.2 } }, wall = { 10, { 0.6, 0.44, 0.3 } }, height = 2.9, window = { 2.4, 0.9, 2.0 }, sign = 1 },
+  bath = { floor = { 9, { 0.55, 0.68, 0.72 } }, wall = { 9, { 0.84, 0.9, 0.92 } }, height = 2.9, window = { 1.4, 1.7, 2.2 }, sign = 2 },
+  ["med bay"] = { floor = { 1, { 0.62, 0.66, 0.68 } }, wall = { 7, { 0.88, 0.9, 0.9 } }, window = { 2.0, 1.2, 2.1 }, sign = 3 },
   ["engine room"] = { floor = { 11, { 0.42, 0.42, 0.45 } }, height = 4.6, sign = 4 },
   ["cargo deck"] = { floor = { 1, { 0.3, 0.31, 0.34 } }, height = 4.2, sign = 5 },
   ["suit bay"] = { floor = { 1, { 0.34, 0.35, 0.38 } }, wall = { 7, { 0.66, 0.67, 0.7 } }, sign = 6 },
+  workshop = { floor = { 1, { 0.36, 0.34, 0.32 } }, wall = { 10, { 0.5, 0.38, 0.27 } }, height = 3.8, sign = 7 },
+  lab = { floor = { 9, { 0.6, 0.64, 0.66 } }, wall = { 7, { 0.82, 0.86, 0.88 } }, window = { 2.0, 1.2, 2.1 }, sign = 8 },
+  ["life support"] = { floor = { 11, { 0.4, 0.44, 0.42 } }, height = 4.0, sign = 9 },
+  ["drone bay"] = { floor = { 1, { 0.3, 0.31, 0.34 } }, height = 4.2, sign = 10 },
+  biotope = { sign = 11 },
+  ["clone bay"] = { floor = { 9, { 0.5, 0.6, 0.62 } }, wall = { 7, { 0.8, 0.86, 0.86 } }, sign = 12 },
+  lift = { floor = { 1, { 0.34, 0.33, 0.32 } }, sign = 13 },
 }
 
 -- The style of a doll kind (its definition's), or nil: the plain look.
@@ -41,7 +45,9 @@ function style.surfaces(r)
   if r.name == "corridor" or r.name == "doorway" or r.name == "passage" then
     return { 6, SHELL_FLOOR }, { 7, { 0.56, 0.54, 0.5 } }, { 5, SHELL }, { 5, SHELL }
   end
-  return t.floor or { 6, SHELL_FLOOR }, t.wall, t.ceiling or { 5, SHELL }, { 5, SHELL }
+  if r.docked then return { 1, { 0.4, 0.39, 0.4 } }, nil, { 5, { 0.34, 0.31, 0.31 } }, { 5, { 0.34, 0.31, 0.31 } } end -- (a hangar: a paler shell, to show in its floodlights)
+  if r.type == "biotope" then return { 1, { 0.36, 0.3, 0.22 } }, nil, { 5, SHELL }, { 5, SHELL } end -- (soil underfoot)
+  return t.floor or { 6, SHELL_FLOOR }, t.wall, { 5, SHELL }, { 5, SHELL }
 end
 
 function style.height(r) return style.ROOMS[r.type] and style.ROOMS[r.type].height end
@@ -159,7 +165,17 @@ function style.parts(r, shut, ctx)
       { "box", at = { -far + 0.56, 1.5, d / 2 - 1.6 }, size = { 0.02, 0.1, 0.3 }, color = WHITE },
       { "box", at = { -far + 0.56, 1.5, d / 2 - 0.8 }, size = { 0.02, 0.1, 0.3 }, color = WHITE },
       { "box", at = { -far + 0.4, 0.25, -d / 2 + 1.2 }, size = { 0.6, 0.5, 1.4 }, color = WOOD }) -- a bench
+  elseif t == "workshop" or t == "lab" then
+    for _, q in ipairs(shelf(-far + 0.2, 1.5, d / 2 - 2.2, 2.4, 8)) do p[#p + 1] = q end
+    for _, q in ipairs(shelf(-far + 0.2, 1.95, d / 2 - 2.2, 2.4, 6)) do p[#p + 1] = q end
+    add(p, plant(-far + 0.5, -d / 2 + 0.6, 1.0),
+      { "box", at = { -far + 0.66, 1.1, -d / 2 + 1.8 }, size = { 0.02, 0.3, 0.5 }, color = { 0.3, 0.8, 1 }, glow = true, blink = 1 })
+  elseif t == "life support" or t == "drone bay" or t == "clone bay" then
+    add(p, { "strut", from = { -far + 0.4, 0, -d / 2 + 0.5 }, to = { -far + 0.4, 3.6, -d / 2 + 0.5 }, size = { 0.2, 0.2 }, color = COPPER },
+      { "strut", from = { -far + 0.4, 3.5, -d / 2 + 0.5 }, to = { far - 0.4, 3.5, -d / 2 + 0.5 }, size = { 0.2, 0.2 }, color = COPPER },
+      { "box", at = { -far + 0.3, 2.6, 1.6 }, size = { 0.05, 0.3, 0.5 }, color = { 0.3, 1, 0.5 }, glow = true, blink = 2 })
   end
+  for _, q in ipairs(style.clutter(r, 7)) do p[#p + 1] = q end -- small things along the walls by the door
   local win = style.ROOMS[t] and style.ROOMS[t].window
   if win then -- the window's frame: a sill to put things on, and two mullions
     add(p, { "box", at = { far - 0.12, win[2] - 0.03, 0 }, size = { 0.3, 0.06, win[1] + 0.2 }, color = WOOD })
@@ -199,6 +215,19 @@ function style.corridor(r, H)
     end
     add(p, { "box", at = { 0, H - 0.09, z }, size = { 3, 0.18, 0.26 }, color = BRONZE })
   end
+  for z = r.z0 + 3, r.z1 - 2, 3 do -- between the ribs, where no door is: a wall box, an extinguisher, a crate, a hose
+    local h = fk.hash("corridor", z // 1)
+    local s = h % 2 == 0 and { "x0", -1 } or { "x1", 1 }
+    if clear(s[1], z) then
+      local x, kind = s[2] * 1.36, (h // 2) % 4
+      if kind == 0 then add(p, { "box", at = { x, 1.5, z }, size = { 0.22, 0.4, 0.3 }, color = { 0.34, 0.35, 0.38 } },
+        { "box", at = { x - s[2] * 0.12, 1.6, z }, size = { 0.02, 0.05, 0.05 }, color = { 0.3, 1, 0.5 }, glow = true, blink = h % 2 + 1 },
+        { "strut", from = { x, 1.7, z }, to = { x, H - 0.3, z }, size = { 0.03, 0.03 }, color = CABLE })
+      elseif kind == 1 then add(p, { "lathe", axis = "y", at = { x, 0.9, z }, stations = { { 0, 0.07 }, { 0.4, 0.07 }, { 0.5, 0.03 } }, sides = 8, color = { 0.8, 0.15, 0.1 } })
+      elseif kind == 2 then add(p, { "box", at = { s[2] * 1.33, 0.18, z }, size = { 0.3, 0.36, 0.5 }, color = { 0.5, 0.42, 0.28 } })
+      else add(p, { "torus", at = { s[2] * 1.44, 1.3, z }, axis = "x", r = 0.22, tube = 0.04, sides = 5, segments = 12, color = CABLE }) end
+    end
+  end
   add(p, { "box", at = { 1.22, H - 0.32, mid }, size = { 0.1, 0.1, len }, color = COPPER },
     { "box", at = { 1.06, H - 0.3, mid }, size = { 0.07, 0.07, len }, color = STEEL },
     { "box", at = { -1.12, H - 0.26, mid }, size = { 0.36, 0.04, len }, color = CABLE },
@@ -207,6 +236,112 @@ function style.corridor(r, H)
     { "box", at = { 1.44, 0.04, mid }, size = { 0.04, 0.04, len }, color = STRIP, glow = true },
     { "box", at = { -1.44, 0.04, mid }, size = { 0.04, 0.04, len }, color = STRIP, glow = true })
   return p
+end
+
+-- Small things along the walls by the door (parts, room frame): crates, bags, buckets, toolboxes, coils, bottles,
+-- a wall box with its light. Which and where follows from the room's name, the same every time. They stand within
+-- reach of a wall, out of the way.
+function style.clutter(r, n)
+  local w, d, p = r.x1 - r.x0, r.z1 - r.z0, {}
+  for i = 1, n do
+    local h = fk.hash("clutter", r.name, i)
+    local kind, side_wall, t = h % 7, (h // 7) % 3, ((h // 21) % 1000) / 1000
+    local x, z
+    if side_wall == 0 then x, z = -w / 2 + 0.35, (t < 0.5 and -1 or 1) * (1.5 + (t * 2 % 1) * (d / 2 - 2.2)) -- the door's wall
+    else x, z = -w / 2 + 0.9 + t * 2.2, (side_wall == 1 and -1 or 1) * (d / 2 - 0.35) end -- a side wall, near the door
+    local c = THINGS[h % 5 + 1]
+    if kind == 0 then add(p, { "box", at = { x, 0.22, z }, size = { 0.45, 0.44, 0.45 }, color = { 0.5, 0.42, 0.28 } },
+      { "box", at = { x + 0.03, 0.56, z - 0.04 }, size = { 0.3, 0.24, 0.3 }, color = c })
+    elseif kind == 1 then add(p, { "lathe", axis = "y", at = { x, 0, z }, stations = { { 0, 0.16 }, { 0.2, 0.2 }, { 0.42, 0.1 } }, sides = 8, color = { 0.5, 0.46, 0.36 } }) -- a bag
+    elseif kind == 2 then add(p, { "lathe", axis = "y", at = { x, 0, z }, stations = { { 0, 0.13 }, { 0.3, 0.16 } }, sides = 10, color = c }) -- a bucket
+    elseif kind == 3 then add(p, { "box", at = { x, 0.14, z }, size = { 0.5, 0.28, 0.26 }, color = { 0.72, 0.2, 0.15 } },
+      { "box", at = { x, 0.3, z }, size = { 0.3, 0.04, 0.04 }, color = DARK }) -- a toolbox
+    elseif kind == 4 then add(p, { "torus", at = { x, 0.05, z }, axis = "y", r = 0.2, tube = 0.045, sides = 5, segments = 12, color = CABLE }) -- a coil
+    elseif kind == 5 then
+      for k = 0, 2 do add(p, { "lathe", axis = "y", at = { x + k * 0.1 - 0.1, 0, z + (k % 2) * 0.08 }, stations = { { 0, 0.04 }, { 0.2, 0.04 }, { 0.3, 0.015 } }, sides = 6, color = THINGS[(h + k) % 5 + 1] }) end
+    else add(p, { "box", at = { x, 1.5, z }, size = { 0.3, 0.4, 0.3 }, color = { 0.34, 0.35, 0.38 } }, -- a wall box, its lamp, its cable down
+      { "box", at = { x, 1.62, z }, size = { 0.32, 0.05, 0.05 }, color = { 1, 0.7, 0.2 }, glow = true, blink = h % 2 + 1 },
+      { "strut", from = { x, 1.3, z }, to = { x, 0, z }, size = { 0.03, 0.03 }, color = CABLE }) end
+  end
+  return p
+end
+
+-- A hangar's fittings (parts, doll frame; the door is in the middle of its near end, z1): the Makers' arches across
+-- the hall, floodlight pylons down both sides, the lane's markings, and by the door what people left: a gantry,
+-- crates, drums and a catwalk.
+function style.hangar(r)
+  local s, zn, p = r.x1 - r.x0, r.z1, {}
+  local h, t = math.max(3.2, s * 0.6), math.max(0.3, s * 0.012)
+  for i = 1, 7 do -- arches and pylons, sized with the hall
+    local z = zn - s * i / 8
+    add(p, { "box", at = { s / 2 - t / 2, h / 2, z }, size = { t, h, t * 1.6 }, color = BRONZE, mirror = true },
+      { "box", at = { 0, h - t / 2, z }, size = { s, t, t * 1.6 }, color = BRONZE },
+      { "strut", from = { s / 2 - t, h * 0.62, z }, to = { s / 2 - s * 0.16, h - t, z }, size = { t * 0.8, t * 0.8 }, color = BRONZE, mirror = true },
+      { "strut", from = { s * 0.36, 0, z + s / 16 }, to = { s * 0.36, h * 0.45, z + s / 16 }, size = { t * 0.5, t * 0.5 }, color = DARK, mirror = true },
+      { "box", at = { s * 0.36 - t * 0.5, h * 0.45, z + s / 16 }, size = { t * 1.6, t * 0.8, t * 1.2 }, color = { 1, 0.92, 0.75 }, glow = true, mirror = true })
+  end
+  local lane = math.min(s * 0.45, 400)
+  add(p, { "box", at = { 2.2, 0.015, zn - lane / 2 }, size = { 0.15, 0.02, lane }, color = { 0.9, 0.7, 0.1 }, mirror = true })
+  for i = 1, math.min(10, math.floor(lane / 6)) do -- chevrons down the lane
+    add(p, { "box", at = { 0, 0.015, zn - i * 6 }, size = { 1.6, 0.02, 0.25 }, color = { 0.9, 0.7, 0.1 } })
+  end
+  -- by the door: a gantry over the lane, stacked crates and drums, a catwalk along the wall
+  add(p, { "box", at = { 5, 3, zn - 9 }, size = { 0.3, 6, 0.3 }, color = { 0.8, 0.6, 0.15 }, mirror = true },
+    { "box", at = { 0, 6.1, zn - 9 }, size = { 10.6, 0.4, 0.4 }, color = { 0.8, 0.6, 0.15 } },
+    { "strut", from = { 1.5, 5.9, zn - 9 }, to = { 1.5, 4.2, zn - 9 }, size = { 0.06, 0.06 }, color = CABLE },
+    { "box", at = { 1.5, 4.0, zn - 9 }, size = { 0.5, 0.4, 0.5 }, color = DARK },
+    { "box", at = { 0, 0.3, zn - 9 }, size = { 0.2, 0.1, 0.2 }, color = { 1, 0.5, 0.15 }, glow = true, blink = 1 })
+  for i = 0, 7 do
+    local x, z = 6.5 + (i % 3) * 1.4, zn - 2.5 - (i // 3) * 1.6
+    add(p, { "box", at = { x, 0.6, z }, size = { 1.2, 1.2, 1.2 }, color = ({ { 0.5, 0.42, 0.28 }, { 0.3, 0.42, 0.5 }, { 0.55, 0.3, 0.22 } })[i % 3 + 1] })
+    if i % 2 == 0 then add(p, { "box", at = { x, 1.6, z }, size = { 0.9, 0.8, 0.9 }, color = { 0.55, 0.5, 0.42 } }) end
+  end
+  for i = 0, 4 do
+    add(p, { "lathe", axis = "y", at = { -7 - (i % 2) * 0.8, 0, zn - 2.5 - (i // 2) * 0.9 }, stations = { { 0, 0.3 }, { 0.9, 0.3 } }, sides = 10, cap = true,
+      color = ({ { 0.2, 0.4, 0.6 }, { 0.7, 0.25, 0.2 } })[i % 2 + 1] })
+  end
+  local cat = math.min(s * 0.8, 60)
+  if s / 2 > 14 then
+    add(p, { "box", at = { -12, 3.5, zn - cat / 2 - 1 }, size = { 1.6, 0.12, cat }, color = DARK },
+      { "box", at = { -11.2, 4.5, zn - cat / 2 - 1 }, size = { 0.06, 0.06, cat }, color = STEEL })
+    for z = zn - 1, zn - cat, -6 do add(p, { "box", at = { -12.7, 1.75, z }, size = { 0.15, 3.5, 0.15 }, color = DARK }) end
+  end
+  return p
+end
+
+-- A livery hue (0..1) as a colour.
+function style.rgb(h)
+  local function k(o) return math.max(0, math.min(1, math.abs(((h + o) % 1) * 6 - 3) - 1)) end
+  return { k(0) * 0.75 + 0.05, k(2 / 3) * 0.75 + 0.05, k(1 / 3) * 0.75 + 0.05 }
+end
+
+-- A big bridge's fittings (dolls/cockpit.lua's frame: the eye at the origin, the floor at y0, the windows at front,
+-- the hall w wide, h high and d deep behind them): the Makers' arches, one inside the other, across the hall; pale
+-- inlays across the floor; the doll's livery along the walls; and people's light coves, floor strips, plants and
+-- crates. Returns the parts and the lights. The three metres down the middle stay clear.
+function style.bridge(w, h, d, y0, front, hue)
+  local p, lights, back = {}, {}, front - d
+  for z = back + 3, front - 3.5, 4.5 do
+    for i, a in ipairs({ { 0.3, 0.5, 0.25 }, { 1.0, 0.3, 0.8 } }) do -- {from the wall, thickness, below the ceiling}
+      local c = { BRONZE[1] * (1.15 - i * 0.2), BRONZE[2] * (1.15 - i * 0.2), BRONZE[3] * (1.15 - i * 0.2) }
+      add(p, { "box", at = { w / 2 - a[1], y0 + (h - a[3]) / 2, z }, size = { a[2], h - a[3], 0.6 - i * 0.15 }, color = c, mirror = true },
+        { "box", at = { 0, y0 + h - a[3], z }, size = { w - a[1] * 2, a[2], 0.6 - i * 0.15 }, color = c },
+        { "strut", from = { w / 2 - a[1] - 0.1, y0 + h * 0.55, z }, to = { w / 2 - a[1] - w * 0.14, y0 + h - a[3] - 0.1, z },
+          size = { a[2] * 0.7, a[2] * 0.7 }, color = c, mirror = true })
+    end
+  end
+  for z = back + 1.2, front - 1, 2.4 do add(p, { "box", at = { 0, y0 + 0.012, z }, size = { w - 1.2, 0.02, 0.07 }, color = { 0.44, 0.41, 0.43 } }) end
+  add(p, { "box", at = { w / 2 - 0.07, y0 + 1.05, front - d / 2 }, size = { 0.04, 0.2, d - 0.6 }, color = style.rgb(hue), mirror = true },
+    { "box", at = { w / 2 - 0.5, y0 + 0.4, back + 1.2 }, size = { 0.8, 0.8, 0.8 }, color = { 0.5, 0.42, 0.28 }, mirror = true },
+    { "box", at = { w / 2 - 0.5, y0 + 1.1, back + 1.2 }, size = { 0.6, 0.6, 0.6 }, color = { 0.3, 0.42, 0.5 } },
+    { "box", at = { w / 2 - 1.5, y0 + 0.3, back + 0.9 }, size = { 0.6, 0.6, 0.6 }, color = { 0.55, 0.3, 0.22 } })
+  for _, q in ipairs(add({}, plant(2.3, back + 0.8, 1.6), plant(-2.3, back + 0.8, 1.4))) do -- (plants stand on the floor: y0)
+    if q.at then q.at[2] = q.at[2] + y0 else q.from[2], q.to[2] = q.from[2] + y0, q.to[2] + y0 end
+    p[#p + 1] = q
+  end
+  add(lights, { "box", at = { w / 2 - 0.55, y0 + h - 0.12, front - d / 2 }, size = { 0.12, 0.06, d - 1.5 }, color = { 0.6, 0.42, 0.22 }, mirror = true },
+    { "box", at = { 1.6, y0 + 0.03, front - d / 2 - 1 }, size = { 0.05, 0.04, d - 4 }, color = { 0.5, 0.38, 0.2 }, mirror = true })
+  return p, lights
 end
 
 -- A picture: a quad for the shader to paint (kind 12 a painting, 13 a mural, 14 a sign). Its corners carry where in

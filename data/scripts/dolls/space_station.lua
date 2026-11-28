@@ -8,6 +8,7 @@ return {
   sensors = { range = 1e7, resolution = 1e4, kinds = { "thermal", "EM", "seismic" } }, -- (sensor-system spec: how far, how small, which signatures)
   cockpit = { width = 18, height = 6, depth = 14, posts = 4, screens = 6, color = { 0.5, 0.52, 0.56 } },
   controller = { kind = "orbit" },
+  style = { livery = 0.5 }, -- (interior/style.lua: the Makers' shell with people's fittings)
   hull = {
     -- the spindle: hub, modules and the docking spires at both ends
     { "lathe", axis = "y", at = { 0, 0, 0 }, stations = { { -0.5, 0.01 }, { -0.42, 0.03 }, { -0.3, 0.06 }, { -0.12, 0.08 }, { 0.12, 0.08 }, { 0.3, 0.06 }, { 0.42, 0.03 }, { 0.5, 0.01 } }, sides = 16, color = HULL },

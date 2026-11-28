@@ -14,6 +14,14 @@ only: it SHALL NOT change where the Commander can walk.
 - **WHEN** a room's door is shut
 - **THEN** the bar over its doorway is red, and green again when it is opened
 
+### Requirement: Big spaces
+In a styled doll the hangars SHALL show the Makers' arches, floodlights, lane markings and what people left by the
+door, and the big bridges SHALL show nested arches, floor inlays, the doll's livery and light coves.
+
+#### Scenario: A hangar
+- **WHEN** the Commander steps off the tram in a hangar of the Jump Ship
+- **THEN** the hall shows its arches and floodlights, and a gantry, crates and a catwalk stand by the door
+
 ### Requirement: Windows
 Rooms on the hull side of a styled doll SHALL have windows onto the world outside.
 

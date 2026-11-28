@@ -10,14 +10,18 @@ local function room(kind, room_type)
 end
 
 return {
-  ["only dolls that name a style are styled"] = function()
-    assert(style.of("walker") and style.of("walker").livery, "the Walker is the sample")
-    assert(style.of("jump_ship") == nil and style.of(nil) == nil and style.of("nothing") == nil)
+  ["dolls that name a style are styled, each in its own livery"] = function()
+    assert(style.of("walker") and style.of("walker").livery, "the Walker")
+    assert(style.of("jump_ship").livery ~= style.of("walker").livery, "each doll its own colour")
+    assert(style.of("exosuit") == nil and style.of(nil) == nil and style.of("nothing") == nil)
+    local c = style.rgb(0)
+    assert(c[1] > c[2] and c[1] > c[3], "hue 0 is red")
   end,
   ["surfaces, heights and windows follow the room's type"] = function()
     local galley, engine = room("walker", "galley"), room("walker", "engine room")
     local floor, clad, ceiling, shell = style.surfaces(galley)
-    assert(floor[1] == 9 and clad[1] == 9 and ceiling[1] == 3 and shell[1] == 5, "a tiled galley in the shell")
+    assert(floor[1] == 9 and clad[1] == 9 and ceiling[1] == 5 and shell[1] == 5, "a tiled galley in the shell")
+    assert(style.surfaces({ type = "biotope" })[1] == 1 and select(2, style.surfaces({ type = "biotope" })) == nil, "soil in the biotope")
     local _, bare = style.surfaces(engine)
     assert(bare == nil and style.height(engine) == 4.6, "the engine room: the bare shell, tall")
     local corridor = interior.layout("walker").rooms[1]
@@ -64,9 +68,22 @@ return {
     interior.context = saved
     assert(#found.indices > #plain.indices, "a painting for the world landed on")
     assert(#glow2.indices > #glow0.indices, "the artifacts glow on the sill")
-    local unstyled = interior.room_mesh(interior.layout("land_explorer"), 2, open)
-    assert(#unstyled.indices > 0, "the other dolls keep the plain look")
+    local plain_look = interior.mesh({ rooms = layout.rooms }, open) -- (a layout of no doll: the plain look)
+    for i = 1, #plain_look.uvs, 2 do assert(plain_look.uvs[i] <= 4, "plain surfaces only") end
+    local hangar
+    for i, r in ipairs(interior.layout("jump_ship").rooms) do if r.docked then hangar = i end end
+    local hall, lamps, beacons = interior.room_mesh(interior.layout("jump_ship"), hangar, open)
+    assert(#hall.indices > 0 and #lamps.indices > 0 and #beacons[1].indices > 0, "a hangar: arches, floodlights, the gantry's beacon")
     assert(interior.context().rev == 0 or interior.context().worlds, "the context is always there")
+  end,
+  ["small things, a big bridge"] = function()
+    local r = { name = "galley", x0 = 2, x1 = 11, z0 = 0, z1 = 9 }
+    assert(#style.clutter(r, 14) >= 14 and #style.clutter(r, 0) == 0, "as many things as asked for, the same every time")
+    local parts, lights = style.bridge(28, 8, 18, -2.7, 6.3, 0.66)
+    assert(#parts > 20 and #lights == 2, "arches, inlays, livery, plants; coves and strips")
+    local cockpit = require("dolls.cockpit")
+    local big, small = cockpit.parts(require("dolls").by_id.jump_ship.cockpit, "jump_ship"), cockpit.parts(require("dolls").by_id.walker.cockpit, "walker")
+    assert(#big > #small + 20, "the Jump Ship's bridge has the hall's fittings; the Walker's cab is too small for them")
   end,
   ["the corridor's ribs keep the doorways clear"] = function()
     local r = { z0 = 0, z1 = 12, open = { x1 = { { 3.9, 5.1 } } } }

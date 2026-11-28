@@ -554,7 +554,9 @@ local function draw_sky()
   if light.atmosphere then fk.gfx.atmosphere(light.atmosphere) end
   local flash = w and w.flash or 0 -- lightning: the sky and the land light up
   if light.sun.intensity > 0 then fk.gfx.sun(light.sun) else fk.gfx.sun({ direction = { 0, 1, 0 }, intensity = 0 }) end
-  fk.gfx.ambient({ sky = light.ambient.sky, ground = light.ambient.ground, intensity = (1 + 6 * flash) * (game.daylight or 1) })
+  local moody = chain.walking() and require("interior.style").of(chain.walk_kind()) and require("interior.style").LAMPS
+  fk.gfx.ambient({ sky = light.ambient.sky, ground = light.ambient.ground, intensity = (1 + 6 * flash) * (game.daylight or 1),
+    indoor = moody and moody.ambient or nil, indoor_intensity = moody and moody.ambient_power or nil }) -- (styled dolls: dim, warm rooms)
   fk.gfx.sky(universe.view().map, { strength = light.stars, rotation = light.galaxy_rotation })
   if light.sun2 then fk.gfx.sun2(light.sun2) end
   local _, h = fk.gfx.size()
@@ -723,6 +725,14 @@ function game.draw(alpha, dt)
         local c = dolls.by_id[kind].cockpit
         if c and c.depth > 8 then
           lights[2] = { chain.frame_point(frame, 0, c.height - 1.5, layout.seat[2] - c.depth * 0.45), 1, { 0.9, 0.92, 1 }, c.depth * 1.2, c.depth * 1.5 }
+          if styled then -- the Makers' hall: dim and warm, a lamp at each side to show its arches
+            lights[2][3], lights[2][4] = { 1, 0.8, 0.58 }, c.depth * 0.5
+            for side = -1, 1, 2 do -- (at their true distance: far from the bridge they give way to the rooms' lamps)
+              local p = chain.frame_point(frame, side * (c.width / 2 - 2.5), c.height * 0.55, layout.seat[2] - c.depth * 0.5)
+              local dx, dz = p[1] - game.eye[1], p[3] - game.eye[3]
+              lights[#lights + 1] = { p, 2 + dx * dx + dz * dz, { 1, 0.7, 0.42 }, c.depth * 0.45, c.width * 0.7 }
+            end
+          end
         end
       end
       for i, r in ipairs(layout.rooms) do
@@ -737,7 +747,9 @@ function game.draw(alpha, dt)
             local dx, dy, dz = p[1] - game.eye[1], p[2] - game.eye[2], p[3] - game.eye[3]
             local d2, color, power = dx * dx + dy * dy + dz * dz, l[4], l[5]
             if styled then -- the lamps come up where the Commander is and rest elsewhere; boarders aboard: red, pulsing
-              power = power * math.max(0.3, math.min(1, 1.6 - math.sqrt(d2) / 9))
+              local L = require("interior.style").LAMPS -- (dim and warm)
+              color = { color[1] * L.tint[1], color[2] * L.tint[2], color[3] * L.tint[3] }
+              power = power * L.power * math.max(L.rest, math.min(1, 1.6 - math.sqrt(d2) / 9))
               if alarm then color, power = { 1, 0.16, 0.1 }, power * (0.55 + 0.45 * math.sin(feel.time * 5)) end
             end
             lights[#lights + 1] = { p, d2, color, power, l[6], l[7] }
@@ -781,7 +793,7 @@ function game.draw(alpha, dt)
         end
       end
       if styled then -- life aboard: a service drone going up and down the corridor, steam off the engine room's pipes
-        local z = 2 + (layout.length - 14) * (0.5 + 0.5 * math.sin(feel.time * 0.25))
+        local z = 2 + (layout.rooms[1].z1 - 6) * (0.5 + 0.5 * math.sin(feel.time * 0.25)) -- (rooms[1]: the corridor)
         local p = chain.frame_point(frame, 0.75, 2.45 + math.sin(feel.time * 2.1) * 0.05, z)
         local blink = math.floor(feel.time * 2) % 2 == 0 and 2 or 0
         fk.gfx.draw(game.drone_mesh, mat4.translation(p[1], p[2], p[3]),

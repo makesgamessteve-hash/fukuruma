@@ -15,6 +15,9 @@ function cockpit.parts(c, id)
   local w, h, d, y0 = c.width, c.height, c.depth, -cockpit.EYE
   local col, trim, glove = c.color or { 0.32, 0.33, 0.36 }, c.trim or { 0.18, 0.18, 0.2 }, { 0.85, 0.85, 0.82 }
   local front, sill, head = math.max(d * 0.35, 3.6), 2.2, 0.6
+  local def = id and require("dolls").by_id[id]
+  local st = def and def.style and d > 8 and def.style -- (interior/style.lua: the big bridges in the Makers' shell)
+  if st then col = { 0.25, 0.23, 0.24 } end
   local span = math.min(w * 0.7, math.max(6, c.screens * 1.5)) -- the console: about 1.5 m for each screen
   local parts = {
     { "box", at = { 0, y0 - 0.05, front - d / 2 }, size = { w, 0.1, d }, color = trim }, -- floor
@@ -79,6 +82,11 @@ function cockpit.parts(c, id)
   local bridge = id and require("dolls.bridges")[id] -- (the big dolls' bridges, made by hand, behind the seat)
   if bridge then
     local more, glow = bridge(w, y0, front - d)
+    for _, p in ipairs(more) do parts[#parts + 1] = p end
+    for _, p in ipairs(glow) do lights[#lights + 1] = p end
+  end
+  if st then
+    local more, glow = require("interior.style").bridge(w, h, d, y0, front, st.livery)
     for _, p in ipairs(more) do parts[#parts + 1] = p end
     for _, p in ipairs(glow) do lights[#lights + 1] = p end
   end

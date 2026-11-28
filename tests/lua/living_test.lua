@@ -82,7 +82,8 @@ return {
       if r.type or r.name == "corridor" then assert(#lamps > 0 and lamps[1][7], r.name .. " has a key light") end
       for _, lamp in ipairs(lamps) do
         assert(lamp[1] >= r.x0 and lamp[1] <= r.x1 and lamp[3] >= r.z0 and lamp[3] <= r.z1, r.name .. ": a lamp inside")
-        assert(lamp[2] > 0 and lamp[2] <= (r.height or interior.HEIGHT) - 0.5 and lamp[5] > 0 and lamp[6] > 0, r.name)
+        local height = interior.room_height(r, require("interior.style").of("jump_ship")) -- (styled rooms differ in height)
+        assert(lamp[2] > 0 and lamp[2] <= height - 0.5 and lamp[5] > 0 and lamp[6] > 0, r.name)
       end
     end
     local m = interior.room_mesh(l, 2, function() return false end)

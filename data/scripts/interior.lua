@@ -416,6 +416,7 @@ function interior.room_mesh(layout, i, closed)
   if st then
     local ctx = interior.context()
     if r.name == "corridor" then put(style.corridor(r, interior.room_height(r, st)), 0, 0, 1) end
+    if r.docked then put(style.hangar(r), 0, 0, 1) end
     if t then
       put(style.parts(r, r.door and closed(r.name), ctx), cx, cz, side)
       for _, pic in ipairs(style.pictures(r, ctx, st.livery)) do -- pictures: quads the shader paints

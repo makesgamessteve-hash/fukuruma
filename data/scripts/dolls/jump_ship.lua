@@ -8,6 +8,7 @@ return {
   sensors = { range = 1.5e13, resolution = 1e6, kinds = { "thermal", "EM", "exotic" } }, -- (sensor-system spec: how far, how small, which signatures)
   cockpit = { width = 28, height = 8, depth = 18, posts = 6, screens = 8, color = { 0.4, 0.42, 0.46 } },
   controller = { kind = "orbit" },
+  style = { livery = 0.66 }, -- (interior/style.lua: the Makers' shell with people's fittings)
   hull = {
     -- the spine and its armoured upper and lower decks
     { "lathe", at = { 0, 0, 0 }, stations = { { -0.42, 0.06 }, { -0.3, 0.08 }, { 0.1, 0.085 }, { 0.3, 0.07 } }, sides = 8, color = HULL },

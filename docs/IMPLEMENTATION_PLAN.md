@@ -844,8 +844,9 @@ that are places.
 
 - **Interiors, before Harbour is built** (decision 19). OpenSpec: `add-interior-style`. Human fittings in a Maker
   shell: surfaces as shader patterns, fitted corridors, doorways of nested arches, windows, lamps that follow, paintings
-  of the worlds landed on. The Walker is the sample (2026-11-28); after the owner's approval the other dolls, the
-  hangars and bridges follow, and Harbour is built in the style from the start.
+  of the worlds landed on. Delivered (2026-11-28): the Walker as the sample, approved with adjustments (more shell,
+  more clutter, moodier lamps), then all six dolls, the hangars and the big bridges. Harbour is built in the style from
+  the start.
 - **M15 — The story spine.** OpenSpec: `add-new-game`, `add-harbour`, `add-contracts`, `add-journal`.
   A title and new-game screen (seed, death mode, brother or sister). Harbour: an interior the Jump Ship berths in,
   with a dock, a mission board and suited crews walking it; the game starts there, and the test pad with its crates

@@ -184,7 +184,14 @@ float pictogram(vec2 p, float id) { // below 0 inside the sign's picture (p: -0.
     if (id < 3.5) return min(box2(p, vec2(0.08, 0.26)), box2(p, vec2(0.26, 0.08))); // med bay: a cross
     if (id < 4.5) return min(abs(length(p) - 0.17) - 0.06, min(box2(p, vec2(0.045, 0.3)), box2(p, vec2(0.3, 0.045)))); // engine room: a gear
     if (id < 5.5) return min(abs(box2(p, vec2(0.23))) - 0.03, box2(p, vec2(0.23, 0.025))); // cargo deck: a crate
-    return min(abs(length(p - vec2(0.0, 0.03)) - 0.2) - 0.035, box2(p - vec2(0.0, 0.05), vec2(0.13, 0.05))); // suit bay: a helmet
+    if (id < 6.5) return min(abs(length(p - vec2(0.0, 0.03)) - 0.2) - 0.035, box2(p - vec2(0.0, 0.05), vec2(0.13, 0.05))); // suit bay: a helmet
+    if (id < 7.5) return min(box2(p - vec2(0.0, -0.06), vec2(0.045, 0.24)), abs(length(p - vec2(0.0, 0.22)) - 0.09) - 0.04); // workshop: a spanner
+    if (id < 8.5) return min(box2(p - vec2(0.0, 0.17), vec2(0.05, 0.13)), max(abs(p.x) * 1.6 + p.y - 0.06, -p.y - 0.26)); // lab: a flask
+    if (id < 9.5) return min(length(p) - 0.07, min(box2(p, vec2(0.05, 0.3)), box2(p, vec2(0.3, 0.05))) + 0.0 * p.x) - 0.0; // life support: a fan
+    if (id < 10.5) return min(abs(p.x) + abs(p.y) - 0.14, min(box2(p, vec2(0.32, 0.025)), box2(p - vec2(0.0, 0.0), vec2(0.025, 0.2)))); // drone bay: a drone
+    if (id < 11.5) return min(length(p * vec2(1.0, 0.6) - vec2(0.0, 0.03)) - 0.17, box2(p - vec2(0.0, -0.22), vec2(0.025, 0.1))); // biotope: a leaf
+    if (id < 12.5) return min(length(p - vec2(0.0, 0.2)) - 0.09, box2(p - vec2(0.0, -0.08), vec2(0.11, 0.17))); // clone bay: a person
+    return min(max(abs(p.x) * 1.4 - p.y + 0.06, p.y - 0.3), max(abs(p.x) * 1.4 + p.y + 0.06, -p.y - 0.3)); // lift: up and down
 }
 float interior_surface(inout vec3 base, inout vec3 n, float rough) {
     float kind = floor(v_uv.x + 0.5);

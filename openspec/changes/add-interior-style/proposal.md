@@ -9,8 +9,10 @@ materials, detail, windows, big spaces, motion, paintings, keepsakes and murals.
 
 ## What Changes
 
-- **A style per doll** (`interior/style.lua`), taken by a doll whose definition has `style = {livery}`. This change
-  styles the Walker only; the other dolls keep the plain look until the owner has approved the sample.
+- **A style per doll** (`interior/style.lua`), taken by a doll whose definition has `style = {livery}`. The Walker
+  was the sample; the owner approved it (2026-11-28) with three adjustments, now made: more of the Makers' shell (the
+  cladding is a wainscot, the ceilings are shell), more clutter, and dimmer, warmer lamps. All six dolls with an inside
+  are styled, each in its own livery.
 - **The shell and what people put on it.** The Makers' dark ribbed walls and planked floor; painted cladding with the
   doll's livery band up to 2.2 m; tiles, wood, carpet and gratings by room type; rooms of different heights. All of it
   shader patterns (no texture files).
@@ -30,9 +32,12 @@ materials, detail, windows, big spaces, motion, paintings, keepsakes and murals.
 
 ## Impact
 
-- New: `data/scripts/interior/style.lua`, `tests/game/style.lua` (11 reference images).
+- New: `data/scripts/interior/style.lua`, `tests/game/style.lua` (13 reference images), `tests/lua/style_test.lua`.
 - Changed: `interior.lua` (styled walls, windows, pictures, blinking lights), `gbuffer.glsl` (surface kinds 5 to 14),
-  `main.lua` (the lamps, the drone, the steam, what the rooms show), `dolls/walker.lua`. The Walker's reference images
-  change on purpose.
+  `main.lua` (the lamps, the drone, the steam, what the rooms show), `dolls/cockpit.lua` (the big bridges), the dolls'
+  definitions. Every reference image that shows a doll's inside changes on purpose.
 - Presentation only: where the Commander can walk, saves and the simulation do not change.
-- Left for the rollout: the other dolls, the hangars and bridges ("big spaces"), mission patches (they need contracts).
+- **Big spaces.** Hangars: the Makers' arches across the hall, floodlight pylons, lane markings, and by the door a
+  gantry, crates, drums and a catwalk. The big bridges: nested arches, floor inlays, the livery along the walls, light
+  coves and floor strips, plants; a warm, dim hall instead of a grey one.
+- Left for later: mission patches (they need contracts) and Harbour, which is built in the style from the start.
