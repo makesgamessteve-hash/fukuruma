@@ -34,6 +34,7 @@ style.ROOMS = {
   biotope = { sign = 11 },
   ["clone bay"] = { floor = { 9, { 0.5, 0.6, 0.62 } }, wall = { 7, { 0.8, 0.86, 0.86 } }, sign = 12 },
   lift = { floor = { 1, { 0.34, 0.33, 0.32 } }, sign = 13 },
+  concourse = { wall = { 7, { 0.6, 0.58, 0.54 } }, height = 9 }, -- (Harbour's hall: the dolls' definitions give its size)
 }
 
 -- The style of a doll kind (its definition's), or nil: the plain look.
@@ -107,7 +108,7 @@ end
 -- (interior.context: {artifacts, samples}).
 function style.parts(r, shut, ctx)
   local w, d = r.x1 - r.x0, r.z1 - r.z0
-  local p = doorway(w, shut)
+  local p = r.door and doorway(w, shut) or {} -- (a hall without a door of its own has no doorway to frame)
   local t, far = r.type, w / 2
   if t == "galley" then
     add(p, plant(-far + 0.6, d / 2 - 0.6, 1.3))

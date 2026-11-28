@@ -31,3 +31,11 @@ UTEST(cli, rejects_bad_input) {
     EXPECT_FALSE(PARSE(o, "--scenario"));
     EXPECT_FALSE(PARSE(o, "--frobnicate"));
 }
+
+UTEST(cli, sandbox) {
+    fk_options o;
+    ASSERT_TRUE(PARSE(o, "--sandbox"));
+    EXPECT_TRUE(o.sandbox);
+    ASSERT_TRUE(PARSE(o, "--headless"));
+    EXPECT_FALSE(o.sandbox);
+}

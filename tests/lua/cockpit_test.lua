@@ -10,7 +10,7 @@ local mat4 = require("mat4")
 return {
   ["every doll but the Exosuit has a cabin with its screens"] = function()
     for _, d in ipairs(dolls.list) do
-      if d.id == "exosuit" then assert(cockpit.build({}, d) == nil, "steered on foot")
+      if d.id == "exosuit" or d.id == "harbour" then assert(cockpit.build({}, d) == nil, "steered on foot; no bridge to find")
       else
         local parts, screens, spots = cockpit.parts(d.cockpit)
         local bridge = require("dolls.bridges")[d.id]

@@ -1,0 +1,85 @@
+-- story-start spec: the title screen over Harbour; a new game (a sister, a clone bay); the concourse with its crews and
+-- mission board; the tram to the Jump Ship's berth, up its ramp, to its seat; the launch; and docking at Harbour again,
+-- the same ship.
+local sim = require("fk.sim")
+
+local function press(t, key, frames)
+  t.key(key, true); t.frames(1)
+  t.key(key, false); t.frames(frames or 1)
+end
+
+return scenario {
+  seed = 1,
+  timeout_s = 240,
+  run = function(t)
+    local game = require("game")
+    local chain = require("chain")
+    local interior = require("interior")
+    local title = require("title")
+    local story = require("story")
+    fk.gfx.configure({ max_lights = 16, point_shadows = 2, shadow_cascades = 2 }) -- (the High level's lamps and shadows)
+    t.frames(3)
+    game.new_game({ sibling = "castor" }) -- (what a player's game shows behind its title: Harbour)
+    title.open(false, 1)
+    t.frames(12)
+    local tick = sim.tick
+    t.frames(3)
+    t.expect(sim.tick == tick, "the world waits behind the title")
+    t.screenshot("story_title")
+    press(t, "1", 2) -- a new game
+    t.expect(title.step == "sibling", "asked whom the Commander is looking for")
+    press(t, "1", 2) -- a sister
+    press(t, "1", 12) -- a clone wakes
+    t.expect(not title.active and game.in_story() and story.state().sibling == "mira", "a new game, looking for Mira")
+    local s = chain.state()
+    local harbour = s.dolls[1]
+    t.expect(harbour.kind == "harbour" and harbour.hold.jump_ship == 1 and s.walk and not s.walk.docked, "on foot at Harbour")
+    game.helmet.yaw, game.helmet.pitch = 0, 0
+    t.frames(14)
+    t.screenshot("story_concourse")
+    local function fixture(kind, name, at)
+      local n = 0
+      for _, f in ipairs(interior.layout(kind).fixtures) do
+        if f[1] == name then
+          n = n + 1
+          if n == (at or 1) then return f end
+        end
+      end
+    end
+    local function stand(f, dx, dz)
+      s.walk.x, s.walk.z = f[2] + (dx or 0), f[3] + (dz or 0)
+      t.frames(2)
+    end
+    stand(fixture("harbour", "tram")) -- the corridor's tram stop
+    t.expect(chain.use_hint():find("TRAM", 1, true), "the tram: " .. tostring(chain.use_hint()))
+    press(t, "F", 2)
+    for _ = 1, 900 do
+      if not s.walk.ride then break end
+      t.frames(1)
+    end
+    t.expect(not s.walk.ride and s.walk.z < -10000, "the tram came to the Jump Ship's berth, far down the hangar")
+    game.helmet.yaw, game.helmet.pitch = math.pi, 0.75 -- (the Jump Ship's bow hangs overhead)
+    t.frames(10)
+    t.screenshot("story_berth")
+    game.helmet.pitch = 0
+    stand(fixture("harbour", "ramp"))
+    t.expect(chain.use_hint():find("BOARD THE JUMP SHIP", 1, true), "the ramp: " .. tostring(chain.use_hint()))
+    press(t, "F", 3)
+    t.expect(s.walk.docked == "jump_ship", "aboard the docked Jump Ship")
+    stand(fixture("jump_ship", "seat"))
+    t.expect(chain.use_hint():find("LAUNCH", 1, true), "the seat: " .. tostring(chain.use_hint()))
+    press(t, "F", 6)
+    local ship = chain.current()
+    t.expect(ship.kind == "jump_ship" and not s.walk and harbour.hold.jump_ship == 0, "launched, at its controls")
+    game.helmet.yaw, game.helmet.pitch = 0, 0
+    t.frames(10)
+    t.screenshot("story_launched")
+    local id = ship.id
+    press(t, "B", 8) -- up to Harbour: the ship docks
+    t.expect(chain.current() == harbour and s.walk and s.walk.docked == "jump_ship" and harbour.hold.jump_ship == 1, "docked, on foot at its seat")
+    t.expect(game.ai.text and game.ai.text:find("HARBOUR", 1, true), "the ship AI says so: " .. tostring(game.ai.text))
+    press(t, "F", 6)
+    t.expect(chain.current().id == id and chain.current() == ship, "and launched again: the same ship")
+    game.story_start = nil
+  end,
+}

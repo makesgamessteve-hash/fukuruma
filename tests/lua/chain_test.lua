@@ -33,7 +33,8 @@ return {
     local sizes = { jump_ship = 144000, space_station = 31000, continental_explorer = 6700, land_explorer = 1440,
       walker = 72, exosuit = 3.6, drop_ship = 12000 }
     for id, size in pairs(sizes) do assert(dolls.by_id[id].size_m == size, id) end
-    assert(dolls.parent_of("walker").id == "land_explorer" and dolls.parent_of("jump_ship") == nil)
+    assert(dolls.parent_of("walker").id == "land_explorer" and dolls.parent_of("jump_ship").id == "harbour"
+      and dolls.parent_of("harbour") == nil) -- (Harbour berths the Jump Ship: the eighth doll)
     fails(function() dolls.register({ id = "walker", size_m = 1, place = "ground" }) end, "a new string 'id'")
     fails(function() dolls.register({ id = "x1", size_m = 0, place = "ground" }) end, "'size_m' above 0")
     fails(function() dolls.register({ id = "x2", size_m = 1, place = "sea" }) end, "'place' ground, sky or orbit")

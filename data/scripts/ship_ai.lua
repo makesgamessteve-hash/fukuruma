@@ -37,7 +37,7 @@ end
 function ship_ai.listen(sim, state, now, target)
   for _, event in ipairs({ "deploy", "recall", "board", "teleport", "autopilot", "arrived", "hazard_stop", "alerted", "breach", "clone", "collapse", "noticed", "theft",
     "recovered", "boarders", "sealed", "repelled", "looted", "artifact", "guardian", "researched", "outpost",
-    "repaired", "story", "rival", "hail", "rival_gift", "ransacked" }) do
+    "repaired", "story", "rival", "hail", "rival_gift", "ransacked", "dock" }) do
     sim.listen(event, function(data)
       state.text, state["until"] = ship_ai.line(event, data or {}, target), now() + ship_ai.SHOW
     end)

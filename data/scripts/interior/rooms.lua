@@ -188,6 +188,42 @@ end })
 
 -- The lift lobby: two lift cars in the far wall, up and down to the doll's other decks (interior.lua places their
 -- fixtures), with their doors framed in light and arrows over them.
+-- Harbour's concourse (story-start spec): the hall where Commanders wait between contracts. The mission board stands
+-- at its far wall behind a desk; benches, planters, stalls and the Makers' columns to the sides. The middle stays clear.
+rooms.register("concourse", { lights = function(w, d) return {
+  { 0, 7.5, d / 2 - 6, { 1, 0.9, 0.75 }, 60, 34, true }, { -w / 4, 7.5, -d / 6, { 1, 0.85, 0.7 }, 50, 32 },
+  { w / 4, 7.5, -d / 6, { 1, 0.85, 0.7 }, 50, 32 }, { 0, 7.5, -d / 2 + 5, { 1, 0.9, 0.8 }, 40, 28 } } end, parts = function(w, d)
+  local p = {
+    { "box", at = { 0, 2.7, d / 2 - 0.25 }, size = { 10, 3.4, 0.2 }, color = DARK }, -- the mission board
+    { "box", at = { 0, 4.55, d / 2 - 0.3 }, size = { 10.4, 0.3, 0.3 }, color = STEEL },
+    { "taper", at = { 0, 0.5, d / 2 - 2.4 }, size = { 5, 1.0, 0.8 }, top = { 4.8, 0.5 }, color = DARK }, -- its desk
+    { "box", at = { 0, 1.02, d / 2 - 2.4 }, size = { 1.2, 0.04, 0.4 }, color = SCREEN, glow = true },
+  }
+  for i = -1, 1 do -- three contracts on the board
+    add(p, { "box", at = { i * 3.2, 2.7, d / 2 - 0.37 }, size = { 2.8, 2.6, 0.03 }, color = { 0.1, 0.32, 0.42 }, glow = true },
+      { "box", at = { i * 3.2, 3.6, d / 2 - 0.4 }, size = { 2.2, 0.12, 0.02 }, color = SCREEN, glow = true },
+      { "box", at = { i * 3.2 - 0.3, 3.2, d / 2 - 0.4 }, size = { 1.6, 0.08, 0.02 }, color = WARN, glow = true })
+  end
+  for _, sx in ipairs({ -1, 1 }) do
+    for _, z in ipairs({ -d / 4, d / 8 }) do -- benches back to back, a planter between them
+      add(p, { "box", at = { sx * 7, 0.25, z - 0.6 }, size = { 3.2, 0.5, 0.7 }, color = WOOD }, { "box", at = { sx * 7, 0.25, z + 0.6 }, size = { 3.2, 0.5, 0.7 }, color = WOOD },
+        { "box", at = { sx * 7, 0.6, z }, size = { 3.2, 0.9, 0.2 }, color = DARK },
+        { "box", at = { sx * 10, 0.35, z }, size = { 1.4, 0.7, 1.4 }, color = STEEL }, { "box", at = { sx * 10, 1.3, z }, size = { 1.0, 1.2, 1.0 }, color = LEAF })
+    end
+    for _, z in ipairs({ -d / 2 + 4, 0, d / 2 - 6 }) do -- the Makers' columns
+      add(p, { "lathe", axis = "y", at = { sx * 13, 0, z }, stations = { { 0, 1.0 }, { 0.6, 0.7 }, { 8.2, 0.7 }, { 8.9, 1.1 } }, sides = 10, color = { 0.3, 0.24, 0.17 } })
+    end
+    -- stalls along the side walls: a counter, an awning, a lit sign
+    for k, z in ipairs({ -d / 2 + 7, d / 2 - 9 }) do
+      local c = ({ { 0.7, 0.3, 0.2 }, { 0.2, 0.45, 0.6 } })[(k + (sx > 0 and 1 or 0)) % 2 + 1]
+      add(p, { "box", at = { sx * (w / 2 - 1.2), 0.5, z }, size = { 1.6, 1.0, 4 }, color = STEEL },
+        { "taper", at = { sx * (w / 2 - 1.6), 2.6, z }, size = { 2.6, 0.3, 4.4 }, top = { 2.6, 4.4 }, shift = { sx * 0.4, 0 }, color = c },
+        { "box", at = { sx * (w / 2 - 0.2), 3.4, z }, size = { 0.06, 0.5, 2.4 }, color = LAMP, glow = true })
+    end
+  end
+  return p
+end })
+
 rooms.register("lift", { lights = function(w, d) return {
   { 0, 3.0, 0, { 0.95, 0.9, 0.8 }, 4, 8, true }, { w / 2 - 0.6, 2.6, -2, { 0.4, 0.8, 1 }, 1.2, 4 }, { w / 2 - 0.6, 2.6, 2, { 1, 0.7, 0.35 }, 1.2, 4 } } end,
   parts = function(w, d)

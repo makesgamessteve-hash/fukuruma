@@ -41,9 +41,9 @@ return {
     for _, def in ipairs(dolls.list) do
       local l = interior.layout(def.id)
       assert(interior.layout(def.id) == l, "built once")
-      assert(fixture(l, "seat") and fixture(l, "exit"), def.id)
+      assert((def.concourse or fixture(l, "seat")) and fixture(l, "exit"), def.id) -- (Harbour: a concourse, no seat)
       assert(interior.free(l, l.spawn[1], l.spawn[2], open), def.id .. ": the spawn is free")
-      assert(interior.free(l, fixture(l, "seat")[2], fixture(l, "seat")[3], open), def.id .. ": the seat is free")
+      if not def.concourse then assert(interior.free(l, fixture(l, "seat")[2], fixture(l, "seat")[3], open), def.id .. ": the seat is free") end
       for k in pairs(def.carries) do
         if k ~= "exosuit" then
           local r = fixture(l, "ramp", k)

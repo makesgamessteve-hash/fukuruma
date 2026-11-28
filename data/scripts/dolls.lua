@@ -29,7 +29,7 @@ function dolls.parent_of(kind)
 end
 
 for _, name in ipairs({ "jump_ship", "space_station", "continental_explorer", "land_explorer", "walker", "exosuit",
-  "drop_ship" }) do
+  "drop_ship", "harbour" }) do
   dolls.register(require("dolls." .. name))
 end
 

@@ -56,6 +56,7 @@ local rivals = require("rivals")
 local archetypes = require("archetypes")
 local net = require("net")
 local story = require("story")
+local title = require("title")
 mods.run() -- the mods register their content with the modules above
 local hull = require("dolls.hull")
 local dolls = require("dolls")
@@ -75,6 +76,10 @@ local CRATES = { { -6, 5 }, { -4.6, 7.2 }, { 9, -4 } }
 local CRATE_SIZE, CRATE_MASS = 1.6, 400 -- kg: the suit can push them
 
 function game.init()
+  -- A game started by a player (fk.story: the engine's word, and a seed for a new universe) opens on the title screen,
+  -- with Harbour behind it; scenarios, tests and --sandbox start on the range (story-start spec).
+  local first = fk.story and not fk.coop and not game.titled
+  if first then game.story_start = game.story_start or { sibling = "mira" } end
   game.graphics = graphics.load(fk.gfx.device())
   graphics.apply(game.graphics)
   comfort.load()
@@ -120,9 +125,10 @@ function game.init()
   game.world = fk.physics.world({ gravity = { 0, -9.81, 0 } })
   game.world:add({ shape = "box", size = { GROUND_SIZE, 1, GROUND_SIZE }, position = { 0, -0.5, 0 }, friction = 0.8 })
   game.ground_tile, game.ground_view, game.plants, game.dug, game.weather = {}, {}, {}, {}, {}
-  game.world:add({ shape = "box", size = { 0.8, 6, 0.8 }, position = { 6, 3, 4 } })
+  local story_start = game.story_start -- (story-start spec: a new game at Harbour; nil: the sandbox, on the range)
+  if not story_start then game.world:add({ shape = "box", size = { 0.8, 6, 0.8 }, position = { 6, 3, 4 } }) end -- the tower
   game.crates = {}
-  for i, p in ipairs(CRATES) do
+  for i, p in ipairs(story_start and {} or CRATES) do
     local a = i * 0.35 -- half of the yaw i * 0.7
     game.crates[i] = game.world:add({ shape = "box", size = { CRATE_SIZE, CRATE_SIZE, CRATE_SIZE }, mass = CRATE_MASS,
       position = { p[1], CRATE_SIZE / 2, p[2] }, rotation = { 0, fk.math.sin(a), 0, fk.math.cos(a) }, friction = 0.6 })
@@ -141,7 +147,7 @@ function game.init()
     local s = sim.get(game.suit, "suit")
     game.world:set(s.body, { position = { x, y + SUIT_HEIGHT / 2 + 0.05, z }, velocity = { 0, 0, 0 } })
     s.x, s.y, s.z, s.vx, s.vy, s.vz = x, y, z, 0, 0, 0
-  end, game.world)
+  end, game.world, story_start ~= nil)
   sensors.install()
   ecology.install()
   survival.install()
@@ -156,6 +162,7 @@ function game.init()
   research.install()
   survival.install_codex()
   story.install()
+  if story_start then story.state().sibling = story_start.sibling end -- (whom the Commander is looking for: saved)
   ecology.ignite = function(x, z) if fire.dryness() > 0 then fire.ignite(x, z) end end -- (a flare in dry plants)
   sim.on("move", function(args) -- the wanted velocity and the direction the Commander looks (on foot only)
     local body = sim.get(game.suit, "suit")
@@ -251,6 +258,10 @@ function game.init()
   actions.touch_button("lift_up", 0.52, 0.72, 0.05)
   actions.touch_button("lift_down", 0.52, 0.88, 0.05)
   game.control = { x = 0, z = 0, fx = 0, fz = 1 }
+  if first then
+    game.titled = true
+    title.open(fk.storage.load("save_quick") ~= nil, fk.story)
+  end
 end
 
 -- What the rooms show of the Commander's finds (interior/style.lua): a painting for each world landed on, in that
@@ -297,6 +308,24 @@ end
 function game.save()
   save.write("quick")
   game.notice("Game saved")
+end
+
+-- Whether this is a story game (started at Harbour), from its saved state.
+function game.in_story() return story.id ~= nil and sim.alive(story.id) and story.state().sibling ~= nil end
+
+-- A new story game (story-start spec): o = {sibling = "castor" | "mira", death = "clone" | "legacy" (kept as the
+-- setting), seed (the new universe's; else the current one)}. Starts at Harbour.
+function game.new_game(o)
+  if o.seed then fk.seed(o.seed) end
+  if o.death then
+    local setting = survival.setting()
+    setting.death = o.death
+    survival.save_setting(setting)
+  end
+  game.story_start = { sibling = o.sibling == "castor" and "castor" or "mira" }
+  sim.reset()
+  actions.reset()
+  game.init()
 end
 
 -- Legacy mode, after the run ended: a new Commander on a new run (the codex stays in fk.storage).
@@ -372,6 +401,12 @@ end
 
 function game.input()
   actions.update()
+  if title.active then -- the title screen: its choices only
+    for i = 1, 4 do
+      if actions.pressed("choice" .. i) then title.choose(i, game) end
+    end
+    return
+  end
   local send = net.active() and net.send or sim.send -- (co-op: commands go through the lockstep)
   if net.active() and (net.me or 1) > 1 then -- a co-pilot: the controls of another doll (B / N: the next or the last)
     if actions.pressed("menu") then menu.toggle() end
@@ -568,6 +603,7 @@ local function draw_stage(dt)
   local g0 = universe.ground() -- the world's own mood (archetypes.lua): its grade, and motes in the air on foot
   archetypes.grade(g0 and g0.desc.class)
   if g0 and chain.on_foot() and game.view == "helmet" then archetypes.motes(g0.desc.class, game.eye or { 0, 2, 0 }) end
+  if game.in_story() then return end -- (the pad, its crates, tower, spheres and model ship are the sandbox's)
   fk.gfx.light({ position = { 6, 5.8, 4 }, color = { 1, 0.62, 0.3 }, intensity = 22, radius = 14 })
   fk.gfx.draw(game.ground, mat4.identity(), { texture = game.deck, roughness = 0.9 })
   for _, id in ipairs(game.crates) do
@@ -741,6 +777,16 @@ function game.draw(alpha, dt)
           local p, span = chain.frame_point(frame, cx, (r.x1 - r.x0) * 0.6 - 1, cz), r.x1 - r.x0
           local dx, dz = p[1] - game.eye[1], p[3] - game.eye[3]
           lights[#lights + 1] = { p, dx * dx + dz * dz, { 0.9, 0.95, 1 }, span * span * 0.15, span * 1.5 }
+          if styled and span > 1000 then -- a berth's own floodlight by the ramp, set to reach the hull that hangs over it
+            for _, f in ipairs(layout.fixtures) do
+              if f[1] == "ramp" and f.kind == r.docked then
+                local up = span * 0.002
+                local q = chain.frame_point(frame, f[2], up, f[3])
+                local qx, qz = q[1] - game.eye[1], q[3] - game.eye[3]
+                lights[#lights + 1] = { q, qx * qx + qz * qz, { 1, 0.9, 0.75 }, 0.7 * up * up, up * 12 }
+              end
+            end
+          end
         elseif interior.distance(r, walk.x, walk.z) <= interior.LOAD then
           for _, l in ipairs(interior.lights(layout, i)) do
             local p = chain.frame_point(frame, l[1], l[2], l[3])
@@ -791,6 +837,11 @@ function game.draw(alpha, dt)
               { roughness = 0.4, metalness = 0.6, indoor = true, emission = { blink, blink * 0.2, blink * 0.1 } })
           end
         end
+      end
+      if layout.concourse then -- Harbour: its crews walk the concourse and the corridor (crew.lua)
+        game.crew = game.crew or {}
+        require("crew").draw(game.crew, game.suit_model, layout, function(x, y, z) return chain.frame_point(frame, x, y, z) end,
+          frame.yaw, feel.time, dt)
       end
       if styled then -- life aboard: a service drone going up and down the corridor, steam off the engine room's pipes
         local z = 2 + (layout.rooms[1].z1 - 6) * (0.5 + 0.5 * math.sin(feel.time * 0.25)) -- (rooms[1]: the corridor)
@@ -939,6 +990,7 @@ function game.draw(alpha, dt)
     if game.toast.fade:done() then game.toast = nil end
   end
   menu.draw(game.graphics, dt)
+  title.draw(w, h)
 end
 
 -- Fukuruma game entry point. The engine calls init() once; then every frame input(), the due tick()s

@@ -40,7 +40,7 @@ function terrain.draw(state, g, eye, forward, half_angle, focal, wait, weather)
   -- where the ground is (from orbit, the slice would otherwise spend it on empty space).
   local dx, dy, dz = eye[1] - g.centre[1], eye[2] - g.centre[2], eye[3] - g.centre[3]
   local clear = math.sqrt(dx * dx + dy * dy + dz * dz) - g.radius - (g.desc.relief or 0)
-  fk.gfx.slices({ planetary = { math.max(frames.LOCAL_FAR, clear * 0.5), frames.PLANETARY[2] } })
+  fk.gfx.slices({ planetary = { math.min(frames.PLANETARY[2] * 0.9, math.max(frames.LOCAL_FAR, clear * 0.5)), frames.PLANETARY[2] } }) -- (never past its far end, however high the eye)
   return state.view:draw(g.centre, g.to_local, focal, wait, { eye = eye, look = { forward, half_angle }, air = false,
     weather = weather })
 end

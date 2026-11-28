@@ -33,6 +33,7 @@
       onRuntimeInitialized: () => { if (webgl2) show(''); },
     };
     if (scenario && /^[a-z0-9_-]+$/.test(scenario)) Module.arguments = ['--scenario', '/tests/game/' + scenario + '.lua'];
+    if (params.has('sandbox')) Module.arguments.push('--sandbox'); // no title screen: the test range
     const coop = params.get('coop'); // co-op: ?coop=wss://relay.example:port (docs/COOP.md)
     if (coop && /^wss?:\/\/[A-Za-z0-9.:_\/-]+$/.test(coop)) Module.arguments.push('--coop', coop);
     if (!webgl2) {

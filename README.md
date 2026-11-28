@@ -86,6 +86,10 @@ device: Low on phones and software renderers, Medium in desktop browsers, High e
 light flashes, rumble and head bob can be turned down in the menu, which also sets the field of view and the
 vignette while turning.
 
+A game opens on the title screen and starts at Harbour, the station where the Jump Ships berth: walk the concourse,
+take the tram to your ship, go up its ramp and launch from its bridge. `fukuruma --sandbox` (or `?sandbox` on the web)
+starts on the old test range instead, with every doll already out.
+
 Co-op (two players, one as the Commander and one as a co-pilot in another doll): see [docs/COOP.md](docs/COOP.md).
 
 ## Technology

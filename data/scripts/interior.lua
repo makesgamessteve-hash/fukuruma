@@ -34,6 +34,11 @@ function interior.plan(kind)
   local function room(t, name, slots, width) out[#out + 1] = { name = name or t, type = t, slots = slots or 1, width = width or ROOM.w } end
   if def.carries.exosuit then room("suit bay") end
   if kind == "jump_ship" then room("clone bay") end
+  if def.concourse then -- Harbour's main deck: what a Commander between contracts needs, and the lift to the rest
+    room("galley") room("quarters") room("bath") room("med bay") room("engine room") room("life support") room("cargo deck")
+    room("biotope", nil, 3, 30) room("lift") -- (a garden, as in every doll this size)
+    return out
+  end
   if kind ~= "exosuit" then
     room("galley")
     local n = 1 + math.floor(math.log(def.size_m / 72, 10) * 1.5)
@@ -172,8 +177,16 @@ function interior.layout(kind)
   local c = def.cockpit or { width = 6, depth = 6 }
   local front = math.max(c.depth * 0.35, 3.6)
   local seat_z = spine + c.depth - front
-  rect(free, -c.width / 2 + 0.3, spine - 0.5, c.width / 2 - 0.3, seat_z + front - 1.9)
-  fixtures[#fixtures + 1] = { "seat", 1.2, seat_z - 0.5 } -- beside the seat
+  local hall = def.concourse -- (Harbour: a concourse at the front instead of a bridge, and no seat to take)
+  if hall then
+    seat_z, front = spine + hall.depth / 2, hall.depth / 2
+    rect(free, -hall.width / 2 + 0.3, spine - 0.5, hall.width / 2 - 0.3, spine + hall.depth - 0.3)
+    rooms[#rooms + 1] = { name = "concourse", type = "concourse", x0 = -hall.width / 2, z0 = spine, x1 = hall.width / 2,
+      z1 = spine + hall.depth, height = hall.height, open = { z0 = { { -1.5, 1.5 } } } }
+  else
+    rect(free, -c.width / 2 + 0.3, spine - 0.5, c.width / 2 - 0.3, seat_z + front - 1.9)
+    fixtures[#fixtures + 1] = { "seat", 1.2, seat_z - 0.5 } -- beside the seat
+  end
   local kinds = {}
   for k in pairs(def.carries) do
     if k ~= "exosuit" then kinds[#kinds + 1] = k end
@@ -197,7 +210,8 @@ function interior.layout(kind)
   if #kinds > 0 then table.insert(fixtures, #fixtures - #kinds * 2 + 1, { "tram", 0, 0.4, stop = "corridor" }) end
   fixtures[#fixtures + 1] = { "exit", 0, 1 } -- (only in a docked doll: down its ramp into the parent's hangar)
   local layout = furnish({ free = free, doors = doors, fixtures = fixtures, rooms = rooms, spawn = { 0, 2 },
-    seat = { 0, seat_z }, length = seat_z + front - z, deck = 1, kind = kind }, catalog)
+    seat = { 0, seat_z }, length = seat_z + front - z, deck = 1, kind = kind,
+    concourse = hall and { 0, spine + hall.depth * 0.4 } or nil }, catalog)
   layouts[kind] = layout
   return layout
 end

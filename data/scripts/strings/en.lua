@@ -60,4 +60,12 @@ return {
   ["coop.waiting"] = "CO-OP: WAITING FOR THE OTHER PLAYER", ["coop.player"] = "P%d: %s",
   ["coop.commander"] = "THE COMMANDER", ["coop.copilot"] = "CO-PILOT, %s", ["coop.choose"] = "B OR N: TAKE A DOLL",
   ["coop.unreachable"] = "CO-OP: CANNOT REACH %s",
+  -- the title screen and the story's start
+  ["title.name"] = "F U K U R U M A", ["title.subtitle"] = "THE EIGHTH DOLL",
+  ["title.tagline"] = "EIGHTEEN MONTHS AGO THEY JUMPED OUT, AND NEVER CAME BACK.",
+  ["title.continue"] = "CONTINUE", ["title.new"] = "A NEW GAME",
+  ["title.sibling"] = "WHO ARE YOU LOOKING FOR?", ["title.mira"] = "MY SISTER, MIRA", ["title.castor"] = "MY BROTHER, CASTOR",
+  ["title.death"] = "AND IF YOUR SUIT FAILS OUT THERE?", ["title.clone"] = "A CLONE WAKES ABOARD THE JUMP SHIP",
+  ["title.legacy"] = "THE RUN ENDS, AND THE NEXT COMMANDER INHERITS THE CODEX",
+  ["ship.dock"] = "DOCKED AT HARBOUR. WELCOME HOME, COMMANDER.",
 }

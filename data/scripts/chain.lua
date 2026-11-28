@@ -14,6 +14,7 @@ chain.REACH = 2.5 -- a doll deploys and boards only what stands within this many
 -- The chain at the start of a game: the Jump Ship far above, its station in orbit, the Continental Explorer in the
 -- sky to the south, the Land Explorer and the Walker on the ground south of the range, the Commander in the
 -- Exosuit on the range (the suit of main.lua). {kind, x, y (ground: above the ground; else above the range), z}
+chain.HARBOUR = { 0, 3.6e7, 0 } -- where Harbour is in orbit of the home world (the story's start): above the Jump Ship's orbit
 chain.START = {
   { "jump_ship", 0, 3.0e7, 0 }, -- high orbit (drawn with the floating origin: fk.gfx.origin)
   { "space_station", 0, 4.0e5, 0 },
@@ -67,7 +68,7 @@ end
 
 -- Is doll d in the star system the range is in? Only the Jump Ship leaves a system; what it deployed stays there.
 local function here(d)
-  return d.system == nil or d.system == require("universe").state().seed
+  return d ~= nil and (d.system == nil or d.system == require("universe").state().seed) -- (nil: docked away, at Harbour)
 end
 chain.here = here
 
@@ -119,11 +120,11 @@ end
 
 -- Sets up the component and the commands. suit(): the suit's state {x, y, z}; move_suit(x, y, z): puts the suit
 -- (feet) there; world (optional): the physics world the legged dolls stand in.
-function chain.install(suit, move_suit, world)
+function chain.install(suit, move_suit, world, story)
   chain.world, chain.hands = world, {}
   chain.id = sim.create()
   local list, parent = {}, nil
-  for i, s in ipairs(chain.START) do
+  for i, s in ipairs(story and {} or chain.START) do
     local x, y, z = place(s[1], s[2], s[3], s[4])
     local h = holds(s[1])
     local nxt = chain.START[i + 1]
@@ -134,6 +135,13 @@ function chain.install(suit, move_suit, world)
   end
   -- the Drop Ship that brought the Continental Explorer down from the station waits beside it, its hold empty: the
   -- Continental Explorer is its cargo, out (the station carries Drop Ships, and each Drop Ship a Continental Explorer)
+  if story then -- the story's start (story-start spec): Harbour alone, the Jump Ship docked in it with every other doll
+    -- in its holds, the Commander on foot in the concourse
+    local at = require("interior").layout("harbour").concourse
+    list[1] = { id = 1, kind = "harbour", x = chain.HARBOUR[1], y = chain.HARBOUR[2], z = chain.HARBOUR[3], yaw = 0, speed = 0, stride = 0,
+      hold = holds("harbour"), system = require("universe").state().seed }
+    sim.set(chain.id, "chain", { dolls = list, at = 1, next = 2, walk = { doll = 1, x = at[1], z = at[2] } })
+  else
   local ce, station = list[3], list[2]
   station.hold.drop_ship = (station.hold.drop_ship or 0) - 1
   local drop = holds("drop_ship")
@@ -142,6 +150,7 @@ function chain.install(suit, move_suit, world)
     speed = 0, stride = 0, hold = drop, system = ce.system }
   ce.parent = list[#list].id
   sim.set(chain.id, "chain", { dolls = list, at = #list - 1, next = #list + 1 })
+  end
   chain.suit, chain.move_suit = suit, move_suit
 
   -- a docked doll of kind out of doll c, beside it; returns it (or nil when c holds none)
@@ -152,9 +161,15 @@ function chain.install(suit, move_suit, world)
     local x, y, z = c.x + o[1], (dolls.by_id[kind].place == "orbit" and 0 or c.y) + o[2], c.z + o[3]
     if dolls.by_id[kind].place == "ground" then x, y, z = place(kind, x, o[2], z) end
     c.hold[kind] = c.hold[kind] - 1
-    local d = { id = s.next, kind = kind, parent = c.id, x = x, y = y, z = z, yaw = c.yaw or 0, speed = 0, stride = 0,
-      hold = holds(kind), system = c.system }
-    s.next = s.next + 1
+    local d = c.kept and c.kept[kind] -- (a doll docked whole, at Harbour: the same doll goes out again)
+    if d then
+      c.kept[kind] = nil
+      d.x, d.y, d.z, d.yaw, d.speed, d.system = x, y, z, c.yaw or 0, 0, c.system
+    else
+      d = { id = s.next, kind = kind, parent = c.id, x = x, y = y, z = z, yaw = c.yaw or 0, speed = 0, stride = 0,
+        hold = holds(kind), system = c.system }
+      s.next = s.next + 1
+    end
     s.dolls[#s.dolls + 1] = d
     if kind == "exosuit" then move_suit(x, y, z) end
     sim.emit("deploy", { position = { x, y, z }, kind = kind, id = d.id, strength = 1 })
@@ -189,6 +204,22 @@ function chain.install(suit, move_suit, world)
     local d = chain.find(args.id)
     if not d or not linked(c, d) then return end
     c.drive = nil -- the doll left behind stops
+    if d.kind == "harbour" then -- the Jump Ship docks at Harbour, whole; the Commander stands up from its seat in the berth
+      if c.kind ~= "jump_ship" then return end
+      local s = chain.state()
+      for i, o in ipairs(s.dolls) do
+        if o == c then table.remove(s.dolls, i) break end
+      end
+      d.kept = d.kept or {}
+      d.kept.jump_ship, d.hold.jump_ship, c.auto = c, (d.hold.jump_ship or 0) + 1, nil
+      local seat
+      for _, f in ipairs(require("interior").layout("jump_ship").fixtures) do
+        if f[1] == "seat" then seat = f end
+      end
+      s.at, s.walk = d.id, { doll = d.id, docked = "jump_ship", x = seat[2], z = seat[3] }
+      sim.emit("dock", { position = { d.x, d.y, d.z }, kind = c.kind, id = d.id, strength = 0.8 })
+      return
+    end
     chain.state().at, chain.state().walk = d.id, nil -- (at its controls)
     sim.emit("board", { position = { d.x, d.y, d.z }, kind = d.kind, id = d.id, strength = 0.6 })
   end)

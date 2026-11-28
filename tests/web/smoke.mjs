@@ -51,7 +51,7 @@ for (const scenario of ['boot', 'simulation', 'showcase_materials', 'showcase_sk
 }
 
 await test('the game renders the placeholder scene', async (page) => {
-  await page.goto(base);
+  await page.goto(`${base}?sandbox`);
   await page.waitForFunction(() => document.getElementById('message').hidden, null, { timeout: 60000 });
   await page.waitForTimeout(1000);
   const png = await page.locator('canvas').screenshot();
@@ -79,7 +79,7 @@ await test('the game opens a sound device', async (page) => {
     window.AudioContext = function (...args) { const c = new Real(...args); window.fkAudio.push(c); return c; };
     window.AudioContext.prototype = Real.prototype;
   });
-  await page.goto(base);
+  await page.goto(`${base}?sandbox`);
   await page.waitForFunction(() => document.getElementById('message').hidden, null, { timeout: 60000 });
   await page.mouse.click(10, 10); // browsers start sound after a gesture; SDL resumes the context then
   await page.waitForFunction(() => window.fkAudio.some((c) => c.state === 'running'), null, { timeout: 10000 });
@@ -125,7 +125,7 @@ const waitForStored = async (page, pattern) => {
 };
 
 await test('the menu opens with a tap and stored settings survive a reload', async (page) => {
-  await page.goto(base);
+  await page.goto(`${base}?sandbox`);
   await page.waitForFunction(() => document.getElementById('message').hidden, null, { timeout: 60000 });
   await waitForStored(page, /level=low/); // SwiftShader is a software renderer: Low, stored on the first start
   const box = await page.locator('canvas').boundingBox();
@@ -156,7 +156,7 @@ const tap = async (page, key, ms = 150) => {
 await test('a saved game survives a reload', async (page) => {
   const dialogs = [];
   page.on('dialog', (d) => { dialogs.push(d.message()); d.dismiss(); }); // script errors would show a message box
-  await page.goto(base);
+  await page.goto(`${base}?sandbox`);
   await page.waitForFunction(() => document.getElementById('message').hidden, null, { timeout: 60000 });
   await tap(page, 'KeyW', 600);
   await tap(page, 'F5'); // quick save (the game keeps the key from the browser: no page reload)
@@ -199,7 +199,7 @@ await test('a VR headset: ENTER VR starts the session, the game renders its fram
       requestSession: async () => session,
     } });
   });
-  await page.goto(base);
+  await page.goto(`${base}?sandbox`);
   await page.waitForFunction(() => document.getElementById('message').hidden, null, { timeout: 60000 });
   const button = page.locator('#enter-vr');
   await button.waitFor({ state: 'visible', timeout: 20000 });
@@ -219,7 +219,7 @@ await test('browsers without WebGL 2 get a message', async (page) => {
       return type === 'webgl2' ? null : getContext.call(this, type, ...args);
     };
   });
-  await page.goto(base);
+  await page.goto(`${base}?sandbox`);
   const text = await page.locator('#message').textContent();
   assert(text.includes('WebGL 2'), `message was: ${text}`);
 });

@@ -1,5 +1,6 @@
 #include "app/app.h"
 
+#include <time.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -369,6 +370,15 @@ static fk_status start_game(void) {
         lua_getfield(app.L, -1, "fk");
         lua_pushstring(app.L, app.opt.coop);
         lua_setfield(app.L, -2, "coop");
+        lua_pop(app.L, 2);
+    }
+    if (app.interactive && !app.opt.sandbox) { /* a player's game: the title screen and the story (fk.story), with the
+                                                  seed of a new universe (the one given, else from the clock) */
+        uint64_t seed = app.opt.seed_given ? app.opt.seed : (uint64_t)time(NULL) * 1000003u ^ fk_platform_ticks_ns();
+        fk_script_push_env(app.L);
+        lua_getfield(app.L, -1, "fk");
+        lua_pushinteger(app.L, (lua_Integer)(seed & 0x7fffffffffffull) + 1);
+        lua_setfield(app.L, -2, "story");
         lua_pop(app.L, 2);
     }
     app.last_ns = fk_platform_ticks_ns();
