@@ -42,13 +42,14 @@ function survival.codex()
   codex = ok and type(codex) == "table" and codex or {}
   codex.hazards, codex.worlds, codex.species = codex.hazards or {}, codex.worlds or {}, codex.species or {}
   codex.artifacts, codex.names, codex.threads = codex.artifacts or {}, codex.names or {}, codex.threads or {}
+  codex.marvels = codex.marvels or {} -- (marvels.lua: the ground marvels walked into)
   codex.commanders = codex.commanders or 0
   return codex
 end
 
 function survival.codex_size(codex)
   local n = 0
-  for _, group in ipairs({ codex.hazards, codex.worlds, codex.species, codex.artifacts or {}, codex.threads or {} }) do
+  for _, group in ipairs({ codex.hazards, codex.worlds, codex.species, codex.artifacts or {}, codex.threads or {}, codex.marvels or {} }) do
     for _ in pairs(group) do n = n + 1 end
   end
   return n

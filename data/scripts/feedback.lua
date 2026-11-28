@@ -133,6 +133,12 @@ return {
       life_max = 1.6, size = 0.3, size_end = 0.05, drag = 0.6, color = { 0.4, 0.95, 1 }, intensity = 10, alpha = 1, alpha_end = 0,
       glow = true } },
     light = { color = { 0.4, 0.95, 1 }, intensity = 80, radius = 30, duration = 1.2 } },
+  -- A ground marvel walked into for the first time (marvels.lua): a chime, a gold burst, a warm light.
+  marvel = { trauma = 0.2, rumble = { 0.4, 0.5, 0.4 }, sound = "chime",
+    particles = { { count = 80, radius = 3, direction = { 0, 1, 0 }, spread = 0.9, speed_min = 2, speed_max = 7, life_min = 1,
+      life_max = 2, size = 0.4, size_end = 0.05, drag = 0.5, color = { 1, 0.85, 0.4 }, intensity = 8, alpha = 1, alpha_end = 0,
+      glow = true } },
+    light = { color = { 1, 0.85, 0.5 }, intensity = 60, radius = 40, duration = 1.5 } },
   guardian = { trauma = 0.35, rumble = { 0.7, 0.5, 0.6 }, sound = "guardian",
     light = { color = { 1, 0.2, 0.15 }, intensity = 60, radius = 40, duration = 0.5 } },
   -- A native's spear hits; a talk begins.

@@ -68,6 +68,7 @@ return {
   ["title.death"] = "AND IF YOUR SUIT FAILS OUT THERE?", ["title.clone"] = "A CLONE WAKES ABOARD THE JUMP SHIP",
   ["title.legacy"] = "THE RUN ENDS, AND THE NEXT COMMANDER INHERITS THE CODEX",
   ["ship.dock"] = "DOCKED AT HARBOUR. WELCOME HOME, COMMANDER.",
+  ["marvel.found"] = "%s: RECORDED IN THE CODEX. WHAT COULD BE TAKEN IS ABOARD.",
   -- landing sites
   ["sites.text"] = "THE SURVEY OF %s: WHERE SHALL THE CHAIN SET DOWN?", ["sites.none"] = "%s HAS NO LAND TO SET DOWN ON.",
   ["sites.option"] = "Site %d: %s, %d m", ["sites.stay"] = "Stay where we are", ["sites.highlands"] = "highlands",
