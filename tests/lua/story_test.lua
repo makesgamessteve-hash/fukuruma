@@ -29,6 +29,34 @@ local function solve()
 end
 
 return {
+  ["the wreck: a distress call, the log, the cache"] = function()
+    start()
+    local heard = {}
+    sim.listen("story", function(e) heard[#heard + 1] = e.text end)
+    require("rivals").state().visits = 1 -- (a rival ship has come by)
+    step(story.CHECK + 1)
+    local pr = story.progress("the_wreck")
+    assert(pr.step == 2 and pr.wreck and heard[#heard]:find("DISTRESS", 1, true), "the distress call")
+    local wreck
+    for _, h in ipairs(sensors.hazards()) do if h.kind == "wreck" then wreck = h end end
+    assert(wreck and require("rivals").draw({}, { wreck.x, 0, wreck.z }) == 0, "on the sensors, drawn")
+    chain.move_suit(wreck.x + 5, chain.ground(wreck.x + 5, wreck.z), wreck.z)
+    local tools = economy.state().goods.tools
+    step(story.CHECK + 1)
+    assert(pr.step == 3 and economy.state().goods.tools == tools + 2, "the log, the salvage")
+    assert(pr.star == nil or pr.star.seed, "a star to make for (when one is in reach)")
+  end,
+  ["the seed vault: two species found, a harvest, faster crops"] = function()
+    start()
+    local found = require("survival").state().found.species
+    found.A, found.B = true, true
+    step(story.CHECK + 1)
+    local pr = story.progress("the_seed_vault")
+    assert(pr.step == 2, "the idea")
+    economy.state().items.food = (economy.state().items.food or 0) + 6 -- (a harvest)
+    step(story.CHECK + 1)
+    assert(pr.step == 3 and require("living").state().vault, "the vault is started")
+  end,
   ["the signal: heard, followed, answered"] = function()
     start()
     local lines = {}

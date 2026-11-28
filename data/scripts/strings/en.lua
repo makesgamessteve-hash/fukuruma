@@ -33,4 +33,28 @@ return {
   ["ship.target"] = "TARGET",
   ["ship.hazard"] = "HAZARD",
   ["ship.project"] = "PROJECT",
+  -- the cockpit screens
+  ["screen.hold"] = "IN THE HOLD", ["screen.out"] = "OUT", ["screen.empty"] = "EMPTY", ["screen.none"] = "NONE",
+  ["screen.controls"] = "AT THE CONTROLS", ["screen.altitude"] = "ALTITUDE", ["screen.keys_up"] = "B UP  N DOWN",
+  ["screen.keys_deploy"] = "T DEPLOY  R RECALL", ["screen.autopilot"] = "AUTOPILOT", ["screen.autopilot_off"] = "O: OFF",
+  ["screen.teleport"] = "TELEPORT", ["screen.teleport_ready"] = "P: READY", ["screen.no_node"] = "NO NODE",
+  ["screen.systems"] = "SYSTEMS", ["screen.nominal"] = "NOMINAL", ["screen.maintenance"] = "MAINTENANCE",
+  ["screen.engines"] = "ENGINES %s", ["screen.air"] = "  AIR %s",
+  -- what the hand (F) does
+  ["hint.prefix"] = "F: ", ["hint.enter"] = "ENTER THE %s", ["hint.stand"] = "STAND UP",
+  ["hint.close_door"] = "CLOSE THE %s DOOR", ["hint.open_door"] = "OPEN THE %s DOOR", ["hint.lift_up"] = "LIFT UP TO %s",
+  ["hint.lift_down"] = "LIFT DOWN TO %s", ["hint.main_deck"] = "THE MAIN DECK", ["hint.deck"] = "DECK %d: %s",
+  ["hint.launch"] = "LAUNCH THE %s", ["hint.controls"] = "TAKE THE CONTROLS", ["hint.board"] = "BOARD THE %s",
+  ["hint.ramp"] = "DOWN THE RAMP", ["hint.suit"] = "SUIT UP AND GO OUT", ["hint.on_tram"] = "ON THE TRAM",
+  ["hint.tram"] = "TRAM TO THE %s", ["hint.eat"] = "EAT", ["hint.galley_empty"] = "THE GALLEY IS EMPTY",
+  ["hint.sleep"] = "SLEEP", ["hint.wash"] = "WASH", ["hint.treatment"] = "TREATMENT",
+  ["hint.service"] = "SERVICE LIFE SUPPORT %s", ["hint.overhaul"] = "OVERHAUL THE ENGINES %s", ["hint.harvest"] = "HARVEST",
+  ["hint.crop"] = "CROP %s", ["hint.workshop"] = "WORKSHOP", ["hint.lab"] = "LAB",
+  -- the visor
+  ["warn.starving"] = "STARVING: EAT IN A GALLEY", ["warn.hungry"] = "HUNGRY", ["warn.exhausted"] = "EXHAUSTED: SLEEP IN QUARTERS",
+  ["warn.tired"] = "TIRED", ["warn.filthy"] = "FILTHY: WASH", ["warn.filtering"] = "TOXINS: FILTERING",
+  ["warn.saturated"] = "TOXINS: FILTER SATURATED", ["warn.oxygen"] = "OXYGEN LOW", ["warn.fire"] = "FIRE",
+  ["suit.air"] = "O2 %s  FILTER %s", ["suit.power"] = "PWR %s  HULL %s", ["suit.dose"] = "DOSE %.1f", ["suit.shield"] = "  SHIELD ON",
+  ["end.dead"] = "THE COMMANDER IS DEAD. THE RUN HAS ENDED.", ["end.codex"] = "CODEX: %d ENTRIES, %d COMMANDERS",
+  ["end.again"] = "F: A NEW COMMANDER", ["codex.name"] = "NAME THE %s:",
 }

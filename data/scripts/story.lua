@@ -12,6 +12,8 @@ story.CHECK = 30
 function story.register(thread) story.threads[#story.threads + 1] = thread end
 story.register(require("story.signal"))
 story.register(require("story.tyrant"))
+story.register(require("story.wreck"))
+story.register(require("story.vault"))
 
 function story.state() return sim.get(story.id, "story") end
 

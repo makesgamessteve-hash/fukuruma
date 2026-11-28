@@ -802,8 +802,15 @@ and the showcase scenes are reviewed on desktop, phone and VR.
 
 - **Delivered (2026-11-28):** `add-story-threads` (the thread framework and "The Signal", 40 marvels, mods with
   `docs/MODDING.md` and an example mod, an audio pass, the style guide and art replacement notes) and
-  `add-accessibility` (key bindings, colour vision, string tables for the ship AI). Still open: more threads, a
-  visual and juice pass per archetype, music layers, the rest of the UI text in string tables, balancing.
+  `add-accessibility` (key bindings, colour vision, string tables for the ship AI). `finish-content`
+  (2026-11-28) added:
+  - the Wreck and the Seed Vault threads;
+  - a mood per world class;
+  - the danger music layer;
+  - the interface's text in string tables;
+  - balancing (`docs/BALANCE.md`, a balance test).
+
+  Nothing of M13 is open.
 
 - **OpenSpec:** `add-story-threads`, `add-accessibility`, plus content changes.
 - **Work:** the mystery arc framework and its first threads; at least 40 marvels; an audio pass with

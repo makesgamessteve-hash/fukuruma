@@ -5,6 +5,7 @@
 local sim = require("fk.sim")
 local dolls = require("dolls")
 local hull = require("dolls.hull")
+local S = require("strings").t -- (text from the string tables)
 
 local chain = {}
 
@@ -278,26 +279,26 @@ end
 -- What the screens of the doll the Commander is in show (presentation): one list of lines per screen.
 function chain.screens()
   local c, s = chain.current(), chain.state()
-  local hold, out = { "IN THE HOLD" }, { "OUT" }
+  local hold, out = { S("screen.hold") }, { S("screen.out") }
   local kinds = {}
   for k, n in pairs(c.hold) do
     if n > 0 then kinds[#kinds + 1] = k end
   end
   table.sort(kinds)
   for _, k in ipairs(kinds) do hold[#hold + 1] = label(k) .. " " .. c.hold[k] end
-  if #hold == 1 then hold[2] = "EMPTY" end
+  if #hold == 1 then hold[2] = S("screen.empty") end
   for _, d in ipairs(s.dolls) do
     if here(d) and (d.parent == c.id or d.id == c.parent) then out[#out + 1] = label(d.kind) .. " " .. metres(distance(c, d)) end
   end
-  if #out == 1 then out[2] = "NONE" end
+  if #out == 1 then out[2] = S("screen.none") end
   local target = c.auto and chain.find(c.auto)
-  local list = { { label(c.kind), "AT THE CONTROLS" }, hold, out,
-    { "ALTITUDE", metres(math.max(0, c.y - chain.ground(c.x, c.z))) }, { "B UP  N DOWN", "T DEPLOY  R RECALL" },
-    target and { "AUTOPILOT", label(target.kind) .. " " .. metres(distance(c, target)) } or { "AUTOPILOT", "O: OFF" },
-    { "TELEPORT", chain.TELEPORT[c.kind] and "P: READY" or "NO NODE" } }
+  local list = { { label(c.kind), S("screen.controls") }, hold, out,
+    { S("screen.altitude"), metres(math.max(0, c.y - chain.ground(c.x, c.z))) }, { S("screen.keys_up"), S("screen.keys_deploy") },
+    target and { S("screen.autopilot"), label(target.kind) .. " " .. metres(distance(c, target)) } or { S("screen.autopilot"), S("screen.autopilot_off") },
+    { S("screen.teleport"), chain.TELEPORT[c.kind] and S("screen.teleport_ready") or S("screen.no_node") } }
   if chain.sensor_screen then list[#list + 1] = chain.sensor_screen(c) end -- (sensors.lua)
   if chain.wear_screen then list[#list + 1] = chain.wear_screen(c) end -- (living.lua)
-  for i = #list + 1, 8 do list[i] = { "SYSTEMS", "NOMINAL" } end
+  for i = #list + 1, 8 do list[i] = { S("screen.systems"), S("screen.nominal") } end
   return list
 end
 
@@ -563,24 +564,24 @@ function chain.use_hint()
   if not w then
     if c.kind == "exosuit" then
       local p = c.parent and chain.find(c.parent)
-      return p and linked(c, p) and here(p) and ("ENTER THE " .. label(p.kind)) or nil
+      return p and linked(c, p) and here(p) and S("hint.enter", label(p.kind)) or nil
     end
-    return "STAND UP"
+    return S("hint.stand")
   end
   local kind, layout = chain.walk_kind(w), chain.walk_layout(w)
   local f = interior.near(layout, w.x, w.z, w.docked ~= nil)
   if not f then return nil end
   local d = chain.find(w.doll)
-  if f[1] == "door" then return (door_open(kind, w.deck)(f.name) and "CLOSE" or "OPEN") .. " THE " .. f.name:upper() .. " DOOR"
+  if f[1] == "door" then return S(door_open(kind, w.deck)(f.name) and "hint.close_door" or "hint.open_door", f.name:upper())
   elseif f[1] == "lift" then
     local to = (w.deck or 1) + f.dir
     if to < 1 or to > interior.decks(kind) then return nil end
-    return (f.dir < 0 and "LIFT UP TO " or "LIFT DOWN TO ") .. (to == 1 and "THE MAIN DECK" or ("DECK " .. to .. ": " .. interior.deck(kind, to).theme:upper()))
-  elseif f[1] == "seat" then return w.docked and ("LAUNCH THE " .. label(w.docked)) or "TAKE THE CONTROLS"
-  elseif f[1] == "ramp" then return (d.hold[f.kind] or 0) > 0 and ("BOARD THE " .. label(f.kind)) or nil
-  elseif f[1] == "exit" then return "DOWN THE RAMP"
-  elseif f[1] == "suit" then return (d.hold.exosuit or 0) > 0 and "SUIT UP AND GO OUT" or nil
-  elseif f[1] == "tram" then return w.ride and "ON THE TRAM" or ("TRAM TO THE " .. interior.next_stop(layout, f).stop:upper())
+    return S(f.dir < 0 and "hint.lift_up" or "hint.lift_down", to == 1 and S("hint.main_deck") or S("hint.deck", to, interior.deck(kind, to).theme:upper()))
+  elseif f[1] == "seat" then return w.docked and S("hint.launch", label(w.docked)) or S("hint.controls")
+  elseif f[1] == "ramp" then return (d.hold[f.kind] or 0) > 0 and S("hint.board", label(f.kind)) or nil
+  elseif f[1] == "exit" then return S("hint.ramp")
+  elseif f[1] == "suit" then return (d.hold.exosuit or 0) > 0 and S("hint.suit") or nil
+  elseif f[1] == "tram" then return w.ride and S("hint.on_tram") or S("hint.tram", interior.next_stop(layout, f).stop:upper())
   elseif chain.fixtures[f[1]] and not w.docked then return chain.fixtures[f[1]].hint(d, f) -- (living.lua: the rooms' fixtures)
   end
 end

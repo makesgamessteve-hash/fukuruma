@@ -115,6 +115,13 @@
     "prompt": "Uplifting cinematic space exploration theme, shimmering arpeggiated synths over warm strings with soft timpani swells, a sense of discovery and awe, epic but calm, instrumental"
   },
   {
+    "id": "music_danger",
+    "kind": "music",
+    "seconds": 60,
+    "path": "music/danger.ogg",
+    "prompt": "Tense cinematic sci-fi suspense music, pulsing low synth ostinato, ominous brass swells and taiko hits building dread, something hunting in the alien dark, instrumental, loopable"
+  },
+  {
     "id": "engine_loop",
     "kind": "sfx",
     "seconds": 10,

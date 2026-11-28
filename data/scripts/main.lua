@@ -53,10 +53,12 @@ local economy = require("economy")
 local research = require("research")
 local living = require("living")
 local rivals = require("rivals")
+local archetypes = require("archetypes")
 local story = require("story")
 mods.run() -- the mods register their content with the modules above
 local hull = require("dolls.hull")
 local dolls = require("dolls")
+local S = require("strings").t -- (text from the string tables)
 local ship_ai = require("ship_ai")
 local weather = require("weather")
 
@@ -77,7 +79,7 @@ function game.init()
   comfort.load()
   audio.load()
   feel.reset()
-  music.load({ surface = "music/surface.ogg", discovery = "music/discovery.ogg" })
+  music.load({ surface = "music/surface.ogg", discovery = "music/discovery.ogg", danger = "music/danger.ogg" })
   music.play("surface", 4)
   for _, loop in ipairs({ game.wind, game.engine }) do fk.audio.stop(loop) end -- (a new run: the old loops end)
   game.engine = nil
@@ -214,6 +216,7 @@ function game.init()
   actions.define("lift_down", { kind = "button", touch = "lift_down" })
   actions.define("recall", { kind = "button", keys = { "R" }, gamepad = { "dpleft" }, touch = "recall" })
   actions.define("save", { kind = "button", keys = { "F5" } })
+  actions.define("perf", { kind = "button", keys = { "F3" } }) -- the performance overlay (the device pass: docs/PERFORMANCE.md)
   actions.define("load", { kind = "button", keys = { "F9" } })
   require("settings.controls").apply() -- the player's own key bindings
   menu.actions = { save = function() game.save() end, load = function() game.load() end }
@@ -517,7 +520,9 @@ end
 
 local function draw_stage(dt)
   draw_sky()
-  fk.gfx.grade({ exposure = -0.6, contrast = 1.1, saturation = 1.1 })
+  local g0 = universe.ground() -- the world's own mood (archetypes.lua): its grade, and motes in the air on foot
+  archetypes.grade(g0 and g0.desc.class)
+  if g0 and chain.on_foot() and game.view == "helmet" then archetypes.motes(g0.desc.class, game.eye or { 0, 2, 0 }) end
   fk.gfx.light({ position = { 6, 5.8, 4 }, color = { 1, 0.62, 0.3 }, intensity = 22, radius = 14 })
   fk.gfx.draw(game.ground, mat4.identity(), { texture = game.deck, roughness = 0.9 })
   for _, id in ipairs(game.crates) do
@@ -738,6 +743,14 @@ function game.draw(alpha, dt)
   fk.audio.listener({ position = { inv_x, inv_y, inv_z }, right = { view[1], view[5], view[9] } })
   reverb.update(game.suit_position())
   if music.current == "discovery" and feel.time > game.discovery_until then music.play("surface", 6) end
+  local danger = #thieves.state().parties > 0 -- the danger layer: hunted, or boarders aboard (at least 8 s at a time)
+  for _, h in ipairs(sensors.hazards()) do danger = danger or (h.hunting and not h.dead) or false end
+  if danger then
+    game.danger_until = feel.time + 8
+    if music.current ~= "danger" then music.play("danger", 2) end
+  elseif music.current == "danger" and feel.time > (game.danger_until or 0) then
+    music.play("surface", 6)
+  end
   feel.draw()
   ship_ai.draw(game.ai, feel.time, w, h)
   if game.view == "drone" then hud.drone(feel.time)
@@ -783,7 +796,7 @@ function game.draw(alpha, dt)
   dialogue.draw(w, h)
   local hint = game.view == "helmet" and chain.use_hint() -- what F does here
   if hint then
-    local text = "F: " .. hint
+    local text = S("hint.prefix") .. hint
     fk.gfx.text(math.floor(w / 2 - #text * 4), h - 48, text, { 1, 0.85, 0.5 })
   end
   if game.view == "helmet" then -- the Commander's needs (living.lua), over the hint
@@ -798,14 +811,13 @@ function game.draw(alpha, dt)
       fk.gfx.text(8, 82 + i * 10, line, low and { 1, 0.3, 0.2 } or { 0.3, 1, 0.9 }) -- (under the contacts)
     end
     local e = environment.at(body.x, body.z)
-    local warn = e.toxin > 0 and (life.filter > 0 and "TOXINS: FILTERING" or "TOXINS: FILTER SATURATED")
-      or not e.breathable and life.oxygen < 0.25 and "OXYGEN LOW" or e.fire > 0 and "FIRE" or nil
+    local warn = e.toxin > 0 and S(life.filter > 0 and "warn.filtering" or "warn.saturated")
+      or not e.breathable and life.oxygen < 0.25 and S("warn.oxygen") or e.fire > 0 and S("warn.fire") or nil
     if warn then fk.gfx.text(math.floor(w / 2 - #warn * 4), 90, warn, { 1, 0.35, 0.2 }) end
   end
   if life.over then -- Legacy mode: the run has ended
     local codex = survival.codex()
-    local lines = { "THE COMMANDER IS DEAD. THE RUN HAS ENDED.", "CODEX: " .. survival.codex_size(codex) .. " ENTRIES, "
-      .. codex.commanders .. " COMMANDERS", "F: A NEW COMMANDER" }
+    local lines = { S("end.dead"), S("end.codex", survival.codex_size(codex), codex.commanders), S("end.again") }
     for i, line in ipairs(lines) do fk.gfx.text(math.floor(w / 2 - #line * 4), math.floor(h / 2 - 20 + i * 14), line, { 1, 0.8, 0.5 }) end
   end
   if game.jump_fx then -- streaks racing out of the centre, then a flash that hides the arrival
@@ -822,6 +834,14 @@ function game.draw(alpha, dt)
     local flash = k < 0.5 and k / 0.5 or math.max(0, 1 - (k - 0.5) / 1.0)
     fk.gfx.rect(0, 0, w, h, { 0.9, 0.95, 1, flash })
     if k > 1.5 then game.jump_fx = nil end
+  end
+  if actions.pressed("perf") then game.perf = not game.perf end
+  if game.perf then -- frame time (smoothed), frames a second, and what the frame drew
+    game.frame_ms = (game.frame_ms or dt * 1000) * 0.95 + dt * 1000 * 0.05
+    local draws, triangles = fk.gfx.stats()
+    local lines = { string.format("%.1f MS  %d FPS", game.frame_ms, math.floor(1000 / math.max(game.frame_ms, 0.01) + 0.5)),
+      string.format("%d DRAWS  %dK TRIS", draws, triangles // 1000), string.format("%d X %d", w, h) }
+    for i, line in ipairs(lines) do fk.gfx.text(w - #line * 8 - 8, 30 + i * 10, line, { 0.6, 1, 0.6 }) end
   end
   navmap.draw(feel.time)
   touch_view.draw(actions.touch_controls())

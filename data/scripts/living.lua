@@ -14,6 +14,7 @@ local chain = require("chain")
 local interior = require("interior")
 local survival = require("survival")
 local environment = require("environment")
+local S = require("strings").t -- (text from the string tables)
 
 local living = {}
 
@@ -65,7 +66,7 @@ local function pct(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) en
 local function here(d) return { d.x, d.y, d.z } end
 living.FIXTURES = {
   eat = {
-    hint = function(d) return (upkeep(d).stores > 0 or (require("economy").state().items.food or 0) > 0) and "EAT" or "THE GALLEY IS EMPTY" end,
+    hint = function(d) return (upkeep(d).stores > 0 or (require("economy").state().items.food or 0) > 0) and S("hint.eat") or S("hint.galley_empty") end,
     act = function(d)
       local items = require("economy").state().items
       if upkeep(d).stores > 0 then d.stores = d.stores - 1
@@ -76,15 +77,15 @@ living.FIXTURES = {
     end,
   },
   sleep = {
-    hint = function() return "SLEEP" end,
+    hint = function() return S("hint.sleep") end,
     act = function(d) living.state().fatigue = 0 sim.emit("sleep", { position = here(d), strength = 0.4 }) end,
   },
   wash = {
-    hint = function() return "WASH" end,
+    hint = function() return S("hint.wash") end,
     act = function(d) living.state().grime = 0 sim.emit("wash", { position = here(d), strength = 0.3 }) end,
   },
   heal = {
-    hint = function() return "TREATMENT" end,
+    hint = function() return S("hint.treatment") end,
     act = function(d)
       local s = survival.state()
       s.dose, s.integrity = 0, 1
@@ -94,7 +95,7 @@ living.FIXTURES = {
   maintain = {
     hint = function(d, f)
       local what = f.room == "life support" and "air" or "wear"
-      return (f.room == "life support" and "SERVICE LIFE SUPPORT " or "OVERHAUL THE ENGINES ") .. pct(upkeep(d)[what])
+      return S(f.room == "life support" and "hint.service" or "hint.overhaul", pct(upkeep(d)[what]))
     end,
     act = function(d, f)
       upkeep(d)
@@ -103,7 +104,7 @@ living.FIXTURES = {
     end,
   },
   harvest = {
-    hint = function(d) return upkeep(d).crop >= 1 and "HARVEST" or ("CROP " .. pct(d.crop)) end,
+    hint = function(d) return upkeep(d).crop >= 1 and S("hint.harvest") or S("hint.crop", pct(d.crop)) end,
     act = function(d)
       if upkeep(d).crop < 1 then return end
       local items = require("economy").state().items
@@ -112,11 +113,11 @@ living.FIXTURES = {
     end,
   },
   workbench = {
-    hint = function() return "WORKSHOP" end,
+    hint = function() return S("hint.workshop") end,
     act = function() if not require("dialogue").open() then require("dialogue").menu("workshop", "workshop") end end,
   },
   lab = {
-    hint = function() return "LAB" end,
+    hint = function() return S("hint.lab") end,
     act = function() if not require("dialogue").open() then require("dialogue").menu("workshop", "lab") end end,
   },
 }
@@ -126,7 +127,7 @@ function living.install()
   chain.speed_factor = living.speed_factor
   chain.wear_screen = function(d)
     upkeep(d)
-    return { "MAINTENANCE", "ENGINES " .. pct(1 - d.wear) .. (has(d.kind, "life support") and ("  AIR " .. pct(1 - d.air)) or "") }
+    return { S("screen.maintenance"), S("screen.engines", pct(1 - d.wear)) .. (has(d.kind, "life support") and S("screen.air", pct(1 - d.air)) or "") }
   end
   survival.weary = function() -- (survival.lua: a tired Commander mends slower, aboard and out)
     local s = living.state()
@@ -154,7 +155,7 @@ function living.tick()
       if d == aboard and has(d.kind, "life support") then -- (air scrubbers: half the wear)
         d.air = math.min(1, d.air + dt / living.AIR * (d.modules and d.modules.scrubbers and 0.5 or 1))
       end
-      if has(d.kind, "biotope") then d.crop = math.min(1, d.crop + dt / living.CROP) end
+      if has(d.kind, "biotope") then d.crop = math.min(1, d.crop + dt / living.CROP * (s.vault and 1.5 or 1)) end -- (story/vault.lua)
     end
   end
 end
@@ -162,9 +163,9 @@ end
 -- The visor's warnings (presentation): needs nearly full.
 function living.warnings()
   local s, out = living.state(), {}
-  if s.hunger > 0.8 then out[#out + 1] = s.hunger >= 1 and "STARVING: EAT IN A GALLEY" or "HUNGRY" end
-  if s.fatigue > 0.8 then out[#out + 1] = s.fatigue >= 1 and "EXHAUSTED: SLEEP IN QUARTERS" or "TIRED" end
-  if s.grime > 0.8 then out[#out + 1] = "FILTHY: WASH" end
+  if s.hunger > 0.8 then out[#out + 1] = S(s.hunger >= 1 and "warn.starving" or "warn.hungry") end
+  if s.fatigue > 0.8 then out[#out + 1] = S(s.fatigue >= 1 and "warn.exhausted" or "warn.tired") end
+  if s.grime > 0.8 then out[#out + 1] = S("warn.filthy") end
   return out
 end
 

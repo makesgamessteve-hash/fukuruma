@@ -118,8 +118,19 @@ end
 local DARK, PANEL, GLOW, RED = { 0.18, 0.16, 0.2 }, { 0.42, 0.18, 0.16 }, { 1, 0.4, 0.2 }, { 1, 0.15, 0.1 }
 function rivals.draw(state, eye)
   local ship = rivals.ship()
-  if not ship then return 0 end
   local hull, mat4 = require("dolls.hull"), require("mat4")
+  for _, h in ipairs(sensors.hazards()) do -- a wreck (story/wreck.lua): a rival ship broken on the ground
+    local dx, dz = h.x - eye[1], h.z - eye[3]
+    if h.kind == "wreck" and dx * dx + dz * dz < 3000 * 3000 then
+      state.wreck = state.wreck or fk.gfx.mesh(hull.build({
+        { "taper", at = { 0, 0, 0 }, size = { 0.5, 0.12, 0.9 }, top = { 0.08, 0.6 }, shift = { 0, 0.2 }, color = { 0.14, 0.12, 0.13 } },
+        { "taper", at = { 0.3, -0.02, -0.25 }, size = { 0.3, 0.03, 0.3 }, top = { 0.1, 0.15 }, shift = { 0.12, -0.05 }, color = { 0.3, 0.15, 0.12 } },
+        { "lathe", at = { 0.16, 0, -0.42 }, stations = { { 0.2, 0.06 }, { -0.05, 0.08 } }, sides = 10, color = { 0.1, 0.1, 0.1 } } }, 60))
+      local m = mat4.multiply(mat4.translation(h.x, chain.ground(h.x, h.z) + 2, h.z), mat4.multiply(mat4.rotation_y(h.yaw or 0), mat4.rotation_z(0.5)))
+      for _, slice in ipairs({ "local", "planetary" }) do fk.gfx.draw(state.wreck, m, { roughness = 0.8, slice = slice }) end
+    end
+  end
+  if not ship then return 0 end
   if not state.mesh then
     local parts = {
       { "taper", at = { 0, 0, 0 }, size = { 0.5, 0.12, 0.9 }, top = { 0.08, 0.6 }, shift = { 0, 0.2 }, color = DARK },

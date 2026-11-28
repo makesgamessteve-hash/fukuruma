@@ -15,6 +15,7 @@ local chain = require("chain")
 local sensors = require("sensors")
 local environment = require("environment")
 local interior = require("interior")
+local S = require("strings").t -- (text from the string tables)
 
 local survival = {}
 
@@ -234,7 +235,7 @@ function survival.install_codex()
         return out
       end },
     name = {
-      text = function(o) return "NAME THE " .. o.species .. ":" end,
+      text = function(o) return S("codex.name", o.species) end,
       options = function(o)
         local out = {}
         for _, n in ipairs(survival.names_for(o.species)) do
@@ -263,8 +264,8 @@ end
 function survival.lines()
   local s = survival.state()
   local function pct(v) return string.format("%3d%%", math.floor(v * 100 + 0.5)) end
-  return { "O2 " .. pct(s.oxygen) .. "  FILTER " .. pct(s.filter), "PWR " .. pct(s.power) .. "  HULL " .. pct(s.integrity),
-    string.format("DOSE %.1f", s.dose) .. (s.shield and "  SHIELD ON" or "") }
+  return { S("suit.air", pct(s.oxygen), pct(s.filter)), S("suit.power", pct(s.power), pct(s.integrity)),
+    S("suit.dose", s.dose) .. (s.shield and S("suit.shield") or "") }
 end
 
 return survival

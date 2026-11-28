@@ -16,7 +16,7 @@ local thieves = {}
 
 thieves.CHECK = 600            -- ticks between raid checks
 thieves.FIRST = { 240, 600 }   -- seconds before the first raid on a world
-thieves.EVERY = { 180, 480 }   -- seconds between raids
+thieves.EVERY = { 420, 900 }   -- seconds between raids (balance: boarders search every room)
 thieves.UNATTENDED = 300       -- metres between the suit and a doll left alone
 thieves.SPEED = 14             -- m/s a stolen doll is driven at
 thieves.RECOVER = 40           -- metres to reach a stolen doll on foot
