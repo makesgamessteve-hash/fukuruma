@@ -823,7 +823,8 @@ and the showcase scenes are reviewed on desktop, phone and VR.
 ### M14 — Release 1.0 (M)
 
 - **Delivered (2026-11-28):** `add-release` (save compatibility with a 1.0 fixture, release packaging on tags, the
-  press kit on Pages). Still open: the performance pass on target devices.
+  press kit on Pages) and `add-performance-budgets` (2026-11-28: budgets for the heaviest scenes in CI, the F3 overlay,
+  `docs/PERFORMANCE.md`). Open: the device pass itself, done by the owner with the overlay on their devices.
 
 - Performance pass on the target devices, save compatibility tests, release packaging, a press kit
   page on Pages.

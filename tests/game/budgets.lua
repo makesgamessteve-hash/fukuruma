@@ -1,0 +1,46 @@
+-- The performance budgets (M14, docs/PERFORMANCE.md): the heaviest scenes, measured by what a frame asks of the GPU
+-- (draws, triangles, lights, particles), so a change that blows the budget fails on every machine, fast or slow. The
+-- device pass itself (frame times on phones, laptops and browsers) is done by hand with the F3 overlay.
+local sim = require("fk.sim")
+
+local BUDGET = { draws = 400, triangles = 6.0e5 } -- (the heaviest scenes sit near 120 draws and 110k triangles: room to grow, not to bloat)
+
+return scenario {
+  seed = 1,
+  timeout_s = 240,
+  run = function(t)
+    local game = require("game")
+    local chain = require("chain")
+    local interior = require("interior")
+    fk.gfx.configure({ max_lights = 32, point_shadows = 4, shadow_cascades = 4, max_particles = 12000 }) -- (Ultra's load)
+    local results = {}
+    local function measure(name)
+      t.frames(20) -- (streamed rooms and flora built)
+      local draws, triangles = fk.gfx.stats()
+      results[#results + 1] = string.format("%s: %d draws, %d triangles", name, draws, triangles)
+      t.expect(draws <= BUDGET.draws and triangles <= BUDGET.triangles, "within budget: " .. results[#results])
+    end
+    measure("on foot at the range")
+    local function find(kind)
+      for _, d in ipairs(chain.state().dolls) do if d.kind == kind then return d end end
+    end
+    local js = find("jump_ship")
+    chain.state().at, chain.state().walk = js.id, { doll = js.id, x = 0, z = 6 }
+    measure("the Jump Ship's corridor")
+    local l = interior.layout("jump_ship")
+    for _, f in ipairs(l.fixtures) do
+      if f[1] == "ramp" and f.kind == "space_station" then chain.state().walk.x, chain.state().walk.z = f[2], f[3] end
+    end
+    measure("the Jump Ship's station hangar")
+    local ce = find("continental_explorer")
+    chain.state().at, chain.state().walk = ce.id, { doll = ce.id, x = 0, z = 1 }
+    for _, r in ipairs(interior.layout("continental_explorer").rooms) do
+      if r.type == "biotope" then chain.state().walk.x, chain.state().walk.z = r.door.x + r.side * 2, r.door.z end
+    end
+    measure("the Continental Explorer's biotope")
+    chain.state().walk = nil
+    measure("at the Continental Explorer's controls")
+    for _, line in ipairs(results) do print("budget " .. line) end
+    print("budgets state hash " .. sim.hash())
+  end,
+}
