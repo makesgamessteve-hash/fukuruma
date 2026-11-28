@@ -646,10 +646,10 @@ function game.draw(alpha, dt)
       local lights = { { chain.frame_point(frame, 0, interior.HEIGHT - 0.3, layout.seat[2] - 1), 0, { 1, 0.9, 0.75 }, 6, 12, true } }
       for i, r in ipairs(layout.rooms) do
         local cx, cz = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2
-        if r.docked then -- (high enough to light the hall, at most the engine's limit)
+        if r.docked then -- a floodlight high in the hall, strong enough to light a doll kilometres away
           local p, span = chain.frame_point(frame, cx, (r.x1 - r.x0) * 0.6 - 1, cz), r.x1 - r.x0
           local dx, dz = p[1] - game.eye[1], p[3] - game.eye[3]
-          lights[#lights + 1] = { p, dx * dx + dz * dz, { 0.9, 0.95, 1 }, math.min(1e6, span * span * 0.15), span * 1.5 }
+          lights[#lights + 1] = { p, dx * dx + dz * dz, { 0.9, 0.95, 1 }, span * span * 0.15, span * 1.5 }
         elseif interior.distance(r, walk.x, walk.z) <= interior.LOAD then
           for _, l in ipairs(interior.lights(layout, i)) do
             local p = chain.frame_point(frame, l[1], l[2], l[3])

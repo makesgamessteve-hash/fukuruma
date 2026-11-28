@@ -4,7 +4,7 @@ local HULL, PANEL, DARK, SOLAR = { 0.76, 0.78, 0.82 }, { 0.58, 0.6, 0.66 }, { 0.
 local GLOW, WINDOW, BEACON = { 0.4, 0.85, 1 }, { 1, 0.9, 0.65 }, { 1, 0.3, 0.15 }
 return {
   id = "space_station", name = "Space Station", size_m = 31000, place = "orbit", offset = { 0, 4.0e5, 0 },
-  carries = { continental_explorer = 2, drop_ship = 1 }, seat = { 0, 0.18, 0.3 }, roughness = 0.4, metalness = 0.65,
+  carries = { drop_ship = 2 }, -- (each Drop Ship holds a Continental Explorer: the station sends them down in one) seat = { 0, 0.18, 0.3 }, roughness = 0.4, metalness = 0.65,
   sensors = { range = 1e7, resolution = 1e4, kinds = { "thermal", "EM", "seismic" } }, -- (sensor-system spec: how far, how small, which signatures)
   cockpit = { width = 18, height = 6, depth = 14, posts = 4, screens = 6, color = { 0.5, 0.52, 0.56 } },
   controller = { kind = "orbit" },

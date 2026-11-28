@@ -133,7 +133,11 @@ void fk_frame_text(float x, float y, const char *text, const float color[4]) {
             continue;
         }
         if (*c >= 0x80 && *c < 0xC0) continue; /* UTF-8 continuation byte: one '?' per character */
-        if (*c != ' ') sprite(x, y, 8, 8, *c >= 33 && *c <= 126 ? *c : '?', color);
+        if (*c != ' ') { /* a dark shadow under each letter: readable on bright walls and skies */
+            const float shade[4] = {0, 0, 0, color[3] * 0.75f};
+            sprite(x + 1, y + 1, 8, 8, *c >= 33 && *c <= 126 ? *c : '?', shade);
+            sprite(x, y, 8, 8, *c >= 33 && *c <= 126 ? *c : '?', color);
+        }
         x += 8;
     }
 }

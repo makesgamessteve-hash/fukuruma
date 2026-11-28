@@ -131,6 +131,14 @@ function artifacts.draw(state, eye, now)
     state.key, state.ruin = key, fk.gfx.mesh(hull.build(parts, 1))
     state.pylon = fk.gfx.mesh(hull.build({ { "box", at = { 0, 2, 0 }, size = { 1.2, 4, 1.2 }, color = dark } }, 1))
     state.glyph = fk.gfx.mesh(hull.build({ { "box", at = { 0, 0, 0 }, size = { 0.5, 0.25, 0.1 }, color = { 0.3, 0.9, 1 } } }, 1))
+    state.sentinel = fk.gfx.mesh(hull.build({ -- the guardian: a stone sentinel with a single eye, ringed
+      { "lathe", axis = "y", at = { 0, -1.6, 0 }, stations = { { 0, 0.2 }, { 0.6, 1.1 }, { 2.2, 1.3 }, { 3.0, 0.8 }, { 3.3, 0.2 } }, sides = 12, color = stone },
+      { "box", at = { 0, 0.2, 1.15 }, size = { 1.0, 0.7, 0.3 }, color = dark },
+      { "taper", at = { 0, -2.1, 0 }, size = { 0.6, 1.0, 0.6 }, top = { 0.1, 0.1 }, shift = { 0, 0 }, color = dark } }, 2.5)) -- (8 m tall)
+    state.eye = fk.gfx.mesh(hull.build({ { "ball", at = { 0, 0.2, 1.3 }, r = 0.32, sides = 10, color = { 1, 0.15, 0.1 }, glow = true } }, 2.5, "glow"))
+    state.rings = fk.gfx.mesh(hull.build({
+      { "torus", at = { 0, 0, 0 }, axis = "y", r = 2.2, tube = 0.08, sides = 6, segments = 28, color = { 1, 0.3, 0.15 }, glow = true },
+      { "torus", at = { 0, 0, 0 }, axis = "z", r = 1.8, tube = 0.06, sides = 6, segments = 24, color = { 1, 0.3, 0.15 }, glow = true } }, 2.5, "glow"))
   end
   local y = chain.ground(site.x, site.z)
   fk.gfx.draw(state.ruin, mat4.translation(site.x, y - 0.2, site.z), { roughness = 0.9 })
@@ -144,8 +152,21 @@ function artifacts.draw(state, eye, now)
         { emission = lit and { 3, 6, 8 } or { 0.3, 0.6, 0.8 }, emissive_colors = true })
     end
   end
-  if pr.guard > sim.tick then
-    fk.gfx.light({ position = { site.x, y + 6, site.z }, color = { 1, 0.2, 0.15 }, intensity = 60 * (0.7 + 0.3 * math.sin(now * 8)), radius = 45 })
+  local awake = pr.guard > sim.tick -- the guardian sleeps on the plinth, and rises when woken, turning to the eye
+  state.rise = (state.rise or 0) + ((awake and 1 or 0) - (state.rise or 0)) * 0.05
+  local r = state.rise
+  local hover = 6 + r * (8 + math.sin(now * 2))
+  local face = math.atan(eye[1] - site.x, eye[3] - site.z) * r
+  local m = mat4.multiply(mat4.translation(site.x, y + hover, site.z), mat4.rotation_y(face))
+  fk.gfx.draw(state.sentinel, m, { roughness = 0.85 })
+  local pulse = 0.7 + 0.3 * math.sin(now * 8)
+  fk.gfx.draw(state.eye, m, { emission = { 0.2 + 8 * r * pulse, 0.2 + 8 * r * pulse, 0.2 + 8 * r * pulse }, emissive_colors = true })
+  if r > 0.05 then
+    local spin = mat4.multiply(mat4.translation(site.x, y + hover, site.z), mat4.multiply(mat4.rotation_y(now * 1.5), mat4.rotation_x(now * 0.7)))
+    fk.gfx.draw(state.rings, spin, { emission = { 5 * r, 5 * r, 5 * r }, emissive_colors = true })
+  end
+  if awake then
+    fk.gfx.light({ position = { site.x, y + hover, site.z }, color = { 1, 0.2, 0.15 }, intensity = 60 * pulse, radius = 45 })
   end
   return 1
 end

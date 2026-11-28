@@ -118,15 +118,55 @@ function interior.layout(kind)
   if #kinds > 0 then table.insert(fixtures, #fixtures - #kinds * 2 + 1, { "tram", 0, 0.4, stop = "corridor" }) end
   fixtures[#fixtures + 1] = { "exit", 0, 1 } -- (only in a docked doll: down its ramp into the parent's hangar)
   local layout = { free = free, doors = doors, fixtures = fixtures, rooms = rooms, spawn = { 0, 2 },
-    seat = { 0, seat_z }, length = seat_z + front - z }
+    seat = { 0, seat_z }, length = seat_z + front - z, solid = {} }
+  for _, r in ipairs(rooms) do -- the furniture people bump into
+    local t = r.type and catalog[r.type]
+    if t then
+      local cx, cz, side = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, r.side or 1
+      for _, f in ipairs(interior.footprints(t.parts(r.x1 - r.x0, r.z1 - r.z0))) do
+        local x0, x1 = cx + side * f[1], cx + side * f[2]
+        rect(layout.solid, x0, cz + f[3], x1, cz + f[4])
+      end
+    end
+  end
   layouts[kind] = layout
   return layout
 end
 
 local function inside(r, x, z) return x >= r.x0 and x <= r.x1 and z >= r.z0 and z <= r.z1 end
 
--- Is (x, z) free in the layout, with the doors open as open(name) says?
+-- The floor footprints of furniture parts (room frame): {x0, x1, z0, z1} for each part that stands on the floor and
+-- reaches above the knees (boxes, tapers, upright lathes and struts; mirrored parts twice), grown by the body's radius.
+function interior.footprints(parts)
+  local out = {}
+  local function add(x0, x1, z0, z1, bottom, top, mirror)
+    if bottom > 0.5 or top < 0.4 then return end -- (over the head, or something to step over)
+    local R = interior.RADIUS
+    out[#out + 1] = { x0 - R, x1 + R, z0 - R, z1 + R }
+    if mirror then out[#out + 1] = { -x1 - R, -x0 + R, z0 - R, z1 + R } end
+  end
+  for _, p in ipairs(parts) do
+    local kind = p[1]
+    if (kind == "box" or kind == "taper") and p.at and p.size then
+      local a, sz = p.at, p.size
+      add(a[1] - sz[1] / 2, a[1] + sz[1] / 2, a[3] - sz[3] / 2, a[3] + sz[3] / 2, a[2] - sz[2] / 2, a[2] + sz[2] / 2, p.mirror)
+    elseif kind == "lathe" and p.axis == "y" then
+      local r, top = 0, p.at[2]
+      for _, st in ipairs(p.stations) do r, top = math.max(r, st[2]), math.max(top, p.at[2] + st[1]) end
+      add(p.at[1] - r, p.at[1] + r, p.at[3] - r, p.at[3] + r, p.at[2], top, p.mirror)
+    elseif kind == "strut" and p.from[1] == p.to[1] and p.from[3] == p.to[3] then -- (upright: posts and trunks)
+      local h = p.size[1] / 2
+      add(p.from[1] - h, p.from[1] + h, p.from[3] - h, p.from[3] + h, math.min(p.from[2], p.to[2]), math.max(p.from[2], p.to[2]), p.mirror)
+    end
+  end
+  return out
+end
+
+-- Is (x, z) free in the layout, with the doors open as open(name) says? Furniture (layout.solid) is not.
 function interior.free(layout, x, z, open)
+  for _, r in ipairs(layout.solid or {}) do
+    if inside(r, x, z) then return false end
+  end
   for _, r in ipairs(layout.free) do
     if inside(r, x, z) then return true end
   end

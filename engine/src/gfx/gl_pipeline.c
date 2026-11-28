@@ -720,6 +720,7 @@ static void render_once(double dt, int window_w, int window_h, bool to_window) {
         program = use(P_ATMOSPHERE);
         sampler(program, "u_scene", 0, GL_TEXTURE_2D, scene);
         sampler(program, "u_depth", 1, GL_TEXTURE_2D, R.g_depth);
+        sampler(program, "u_normal", 2, GL_TEXTURE_2D, R.g_normal);
         slice_uniforms(program);
         gl.UniformMatrix4fv(LOC("u_inv_view"), 1, GL_FALSE, inv_view);
         gl.Uniform3fv(LOC("u_centre"), 1, a->centre);

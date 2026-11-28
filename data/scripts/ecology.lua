@@ -186,18 +186,36 @@ function ecology.draw(state, eye, now)
     local dx, dz = h.x - eye[1], h.z - eye[3]
     if sp and dx * dx + dz * dz < 300 * 300 then
       local id = key .. h.kind
-      if not state.meshes[id] then
+      if not state.meshes[id] then -- a body that fills the creature's size: torso, neck, head, tail, markings, eyes
         local L, H, c = sp.length, sp.height, sp.color
-        local dark = { c[1] * 0.5, c[2] * 0.5, c[3] * 0.5 }
+        local hip = H * 0.6
+        local dark, light = { c[1] * 0.35, c[2] * 0.35, c[3] * 0.35 }, { math.min(1, c[1] * 1.4 + 0.15), math.min(1, c[2] * 1.4 + 0.15), math.min(1, c[3] * 1.4 + 0.15) }
+        local predator = h.kind == "predator"
+        local hx, hy = L * 0.55, H * (0.15 + sp.neck * 0.35) -- (the head, ahead and up)
+        local parts = {
+          { "taper", at = { 0, 0, 0 }, size = { L * 0.42, H * 0.5, L * 0.85 }, top = { L * 0.3, L * 0.7 }, color = c },
+          { "box", at = { 0, -H * 0.2, 0 }, size = { L * 0.32, H * 0.08, L * 0.7 }, color = light }, -- (the belly)
+          { "strut", from = { 0, H * 0.1, L * 0.35 }, to = { 0, hy, hx }, size = { L * 0.16, L * 0.16 }, color = c },
+          { "ball", at = { 0, hy, hx }, r = H * 0.2, sides = 10, color = c },
+          { "taper", at = { 0, hy - H * 0.05, hx + H * 0.2 }, size = { H * 0.22, H * 0.16, H * 0.25 }, top = { H * 0.14, H * 0.1 }, color = dark },
+          { "strut", from = { 0, H * 0.1, -L * 0.4 }, to = { 0, H * 0.05 - sp.tail * H * 0.3, -L * (0.45 + sp.tail * 0.6) }, size = { L * 0.08, L * 0.08 }, color = dark },
+        }
+        for k = 0, 2 do -- markings across the back: stripes on predators, spots on grazers
+          parts[#parts + 1] = predator and { "box", at = { 0, H * 0.24, L * (0.25 - k * 0.22) }, size = { L * 0.36, H * 0.03, L * 0.06 }, color = dark }
+            or { "ball", at = { L * 0.12 * (k % 2 == 0 and 1 or -1), H * 0.24, L * (0.25 - k * 0.22) }, r = L * 0.05, sides = 6, color = light }
+        end
+        if predator then
+          parts[#parts + 1] = { "taper", at = { 0, H * 0.26, L * 0.1 }, size = { L * 0.06, H * 0.12, L * 0.5 }, top = { L * 0.02, L * 0.4 }, color = dark } -- (a crest)
+        end
+        local eyes = { { "ball", at = { H * 0.11, hy + H * 0.06, hx + H * 0.14 }, r = H * 0.045, sides = 6, mirror = true,
+          color = predator and { 1, 0.25, 0.1 } or { 0.9, 0.95, 0.6 }, glow = true } }
         state.meshes[id] = {
-          body = fk.gfx.mesh(hull.build({
-            { "box", at = { 0, 0, 0 }, size = { L * 0.35, H * 0.35, L }, color = c },
-            { "box", at = { 0, H * (0.15 + sp.neck * 0.3), L * 0.55 }, size = { L * 0.2, H * 0.22, L * 0.3 }, color = c },
-            { "box", at = { 0.07 * L, H * (0.2 + sp.neck * 0.3), L * 0.7 }, size = { L * 0.04, L * 0.04, L * 0.02 },
-              color = h.kind == "predator" and { 1, 0.2, 0.1 } or { 0.1, 0.1, 0.1 }, mirror = true },
-            { "box", at = { 0, H * 0.05, -L * (0.5 + sp.tail * 0.4) }, size = { L * 0.08, L * 0.08, L * sp.tail }, color = dark },
-          }, 1)),
-          leg = fk.gfx.mesh(hull.build({ { "box", at = { 0, -H * 0.3, 0 }, size = { L * 0.09, H * 0.6, L * 0.09 }, color = dark } }, 1)),
+          body = fk.gfx.mesh(hull.build(parts, 1)),
+          eyes = fk.gfx.mesh(hull.build(eyes, 1, "glow")),
+          leg = fk.gfx.mesh(hull.build({ -- thigh to foot, from the hip down
+            { "strut", from = { 0, 0, 0 }, to = { 0, -hip * 0.55, L * 0.04 }, size = { L * 0.13, L * 0.13 }, color = c },
+            { "strut", from = { 0, -hip * 0.55, L * 0.04 }, to = { 0, -hip, -L * 0.02 }, size = { L * 0.08, L * 0.08 }, color = dark },
+            { "ball", at = { 0, -hip, 0 }, r = L * 0.06, sides = 6, color = dark } }, 1)),
         }
       end
       local m = state.meshes[id]
@@ -209,7 +227,8 @@ function ecology.draw(state, eye, now)
         mat4.rotation_y(yaw))
       local stunned = h.stunned and h.stunned > sim.tick
       if stunned then base = mat4.multiply(base, mat4.rotation_z(0.6)) end -- (keeled over)
-      fk.gfx.draw(m.body, base, { roughness = 0.8 })
+      fk.gfx.draw(m.body, base, { roughness = 0.7 })
+      fk.gfx.draw(m.eyes, base, { emission = { 3, 3, 3 }, emissive_colors = true }) -- (eyes that catch the eye, at night too)
       local pairs_n = sp.legs // 2
       for i = 0, sp.legs - 1 do
         local side, row = i % 2 == 0 and 1 or -1, i // 2
@@ -221,9 +240,22 @@ function ecology.draw(state, eye, now)
       n = n + 1
     end
   end
-  for _, dcy in ipairs(ecology.state().decoys) do -- the decoys: a burning flare
-    fk.gfx.light({ position = { dcy.x, chain.ground(dcy.x, dcy.z) + 1, dcy.z }, color = { 1, 0.35, 0.15 },
-      intensity = 40 * (0.8 + 0.2 * math.sin(now * 30)), radius = 40 })
+  state.flare = state.flare or { -- the decoys: a burning flare stuck in the ground, sparking, with a plume of red smoke
+    stick = fk.gfx.mesh(hull.build({ { "box", at = { 0, 0.35, 0 }, size = { 0.08, 0.7, 0.08 }, color = { 0.25, 0.25, 0.28 } } }, 1)),
+    tip = fk.gfx.mesh(hull.build({ { "ball", at = { 0, 0.8, 0 }, r = 0.22, sides = 8, color = { 1, 0.35, 0.15 }, glow = true } }, 1, "glow")),
+  }
+  for _, dcy in ipairs(ecology.state().decoys) do
+    local y, flicker = chain.ground(dcy.x, dcy.z), 0.8 + 0.2 * math.sin(now * 30)
+    local at = mat4.multiply(mat4.translation(dcy.x, y, dcy.z), mat4.rotation_z(0.3))
+    fk.gfx.draw(state.flare.stick, at, { roughness = 0.6 })
+    fk.gfx.draw(state.flare.tip, at, { emission = { 12 * flicker, 12 * flicker, 12 * flicker }, emissive_colors = true })
+    fk.gfx.emit({ count = 4, position = { dcy.x + 0.2, y + 0.8, dcy.z }, radius = 0.1, direction = { 0, 1, 0 }, spread = 0.9,
+      speed_min = 2, speed_max = 5, life_min = 0.4, life_max = 0.9, size = 0.14, size_end = 0.03, gravity = -6,
+      color = { 1, 0.45, 0.15 }, intensity = 12, alpha = 1, alpha_end = 0, glow = true })
+    fk.gfx.emit({ count = 1, position = { dcy.x + 0.2, y + 1, dcy.z }, radius = 0.1, direction = { 0, 1, 0 }, spread = 0.2,
+      speed_min = 1.5, speed_max = 2.5, life_min = 3, life_max = 5, size = 0.6, size_end = 3.5,
+      color = { 0.9, 0.25, 0.18 }, intensity = 1.5, alpha = 0.6, alpha_end = 0 }) -- (a red column, seen from afar)
+    fk.gfx.light({ position = { dcy.x, y + 1, dcy.z }, color = { 1, 0.35, 0.15 }, intensity = 40 * flicker, radius = 40 })
   end
   return n
 end

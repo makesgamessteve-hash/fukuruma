@@ -153,12 +153,10 @@ return {
     sim.send("board", { id = chain.up() })
     step()
     assert(chain.current().kind == "continental_explorer")
-    sim.send("board", { id = chain.up() })
-    step()
-    assert(chain.current().kind == "continental_explorer", "no climbing straight into orbit")
     local drop = find("drop_ship") -- (it brought the Continental Explorer down and waits beside it)
     assert(drop and drop.hold.continental_explorer == 0, "the Drop Ship that brought it waits, empty")
-    sim.send("board", { id = drop.id })
+    assert(chain.up() == drop.id, "up from the Continental Explorer: its Drop Ship, not straight into orbit")
+    sim.send("board", { id = chain.up() })
     step()
     assert(chain.current() == drop and chain.teleport_target() == nil)
     assert(chain.autopilot_target() == find("space_station").id, "low down: the Drop Ship heads for orbit")
@@ -311,10 +309,19 @@ return {
     local drop, station = find("drop_ship"), find("space_station")
     assert(require("dolls").by_id.drop_ship.size_m > require("dolls").by_id.continental_explorer.size_m * 1.5, "big enough")
     chain.state().at = station.id
-    sim.send("deploy", { kind = "continental_explorer" }) -- a second one, out of the station
+    local before = #chain.state().dolls
+    sim.send("deploy", { kind = "continental_explorer" }) -- not straight out of the station: only in a Drop Ship
+    step()
+    assert(#chain.state().dolls == before and station.hold.continental_explorer == nil)
+    sim.send("deploy", { kind = "drop_ship" }) -- the station's other Drop Ship, a Continental Explorer aboard
+    step()
+    local second = chain.state().dolls[#chain.state().dolls]
+    assert(second.kind == "drop_ship" and second.parent == station.id and second.hold.continental_explorer == 1)
+    chain.state().at = second.id
+    sim.send("deploy", { kind = "continental_explorer" })
     step()
     local fresh = chain.state().dolls[#chain.state().dolls]
-    assert(fresh.kind == "continental_explorer" and fresh.parent == station.id)
+    assert(fresh.kind == "continental_explorer" and fresh.parent == second.id)
     drop.x, drop.y, drop.z = fresh.x + 9000, fresh.y, fresh.z
     chain.state().at = drop.id
     sim.send("recall", { id = fresh.id }) -- into the Drop Ship's hold, though the station deployed it

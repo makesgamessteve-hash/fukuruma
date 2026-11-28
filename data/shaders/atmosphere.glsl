@@ -4,6 +4,7 @@
 #ifdef FRAGMENT
 uniform sampler2D u_scene;
 uniform sampler2D u_depth;
+uniform sampler2D u_normal; // a: 0 indoors (rooms and hangars inside a doll: no air or fog of the world in between)
 uniform mat4 u_inv_view;
 uniform float u_top;         // the top of its air
 uniform float u_height;      // Rayleigh scale height (Mie: a fifth of it)
@@ -38,6 +39,7 @@ vec3 extinction(vec3 d) { return u_rayleigh * d.x + vec3(u_mie * 1.1) * d.y + u_
 void main() {
     vec3 scene = texture(u_scene, v_uv).rgb;
     float depth = texture(u_depth, v_uv).r;
+    if (!is_sky(depth) && texture(u_normal, v_uv).a < 0.5) { o_color = vec4(scene, 1.0); return; } // (indoors)
     vec3 view = view_position(v_uv, is_sky(depth) ? u_slice_hi.w : depth);
     vec3 dir = normalize(mat3(u_inv_view) * view);
     vec3 cam = (u_inv_view * vec4(0.0, 0.0, 0.0, 1.0)).xyz - u_centre;

@@ -615,7 +615,7 @@ static int l_light(lua_State *L) {
     float color[3];
     field_world(L, 1, "position", light.position, ZERO, "light");
     field_vec3(L, 1, "color", color, ONE, 0, 1, "light");
-    float intensity = field_number(L, 1, "intensity", 10, 0, 1e6f, "light");
+    float intensity = field_number(L, 1, "intensity", 10, 0, 1e10f, "light"); /* (up to floodlights for hangars tens of kilometres long) */
     light.radius = field_number(L, 1, "radius", 10, 0.01f, 1e6f, "light");
     linear_times(light.color, color, intensity);
     lua_getfield(L, 1, "shadow");

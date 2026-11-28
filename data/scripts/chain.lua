@@ -126,18 +126,20 @@ function chain.install(suit, move_suit, world)
     local x, y, z = place(s[1], s[2], s[3], s[4])
     local h = holds(s[1])
     local nxt = chain.START[i + 1]
-    if nxt then h[nxt[1]] = h[nxt[1]] - 1 end -- the next one down is out
+    if nxt and h[nxt[1]] then h[nxt[1]] = h[nxt[1]] - 1 end -- the next one down is out
     list[i] = { id = i, kind = s[1], parent = parent, x = x, y = y, z = z, yaw = 0, speed = 0, stride = 0, hold = h,
       system = require("universe").state().seed }
     parent = i
   end
-  -- the Drop Ship that brought the Continental Explorer down waits beside it, its hold empty (from the station's)
+  -- the Drop Ship that brought the Continental Explorer down from the station waits beside it, its hold empty: the
+  -- Continental Explorer is its cargo, out (the station carries Drop Ships, and each Drop Ship a Continental Explorer)
   local ce, station = list[3], list[2]
   station.hold.drop_ship = (station.hold.drop_ship or 0) - 1
   local drop = holds("drop_ship")
   drop.continental_explorer = 0
   list[#list + 1] = { id = #list + 1, kind = "drop_ship", parent = station.id, x = ce.x + 16000, y = ce.y, z = ce.z, yaw = 0,
     speed = 0, stride = 0, hold = drop, system = ce.system }
+  ce.parent = list[#list].id
   sim.set(chain.id, "chain", { dolls = list, at = #list - 1, next = #list + 1 })
   chain.suit, chain.move_suit = suit, move_suit
 

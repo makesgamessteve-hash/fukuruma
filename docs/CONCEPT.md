@@ -60,7 +60,7 @@ step can therefore carry a handful of the next doll, not a hundred.
 | 4 | **Continental Explorer** | 100 × Land Explorer volume | **≈ 6.7 km** | most of Mount Everest, flying |
 | 5 | **Space Station** | 100 × Continental Explorer volume | **≈ 31 km** | larger than Mars's moon Phobos |
 | 6 | **Jump Ship** | 100 × Space Station volume | **144 km** | a small moon |
-| — | **Drop Ship** | outside the chain | ≈ 12 km | carries a Continental Explorer between a station and the sky, and the Commander between dolls |
+| — | **Drop Ship** | between the station and the Continental Explorer | ≈ 12 km | holds one Continental Explorer; carries it between a station and the sky, and the Commander between dolls |
 
 Every size is Lua data (`data/scripts/dolls/*.lua`), so retuning the chain changes content, not code.
 
@@ -72,7 +72,8 @@ Every size is Lua data (`data/scripts/dolls/*.lua`), so retuning the chain chang
   It holds a few Space Stations.
 - **Space Station (31 km).** It is deployed into orbit around one planet and becomes that planet's
   base: scanning, teleport node, trade port, workshop. From the surface it is a bright fast "star".
-  It holds a few Continental Explorers.
+  It holds Drop Ships, each carrying a Continental Explorer down to the planet (decided 2026-11-28: a
+  Continental Explorer leaves a station only inside a Drop Ship).
 - **Continental Explorer (6.7 km).** A flying mountain that cruises low through the atmosphere and
   crosses continents in hours. It cannot enter canyons, forests or caves. It deploys Land Explorers.
 - **Land Explorer (1.44 km).** A slow, armoured walking city, the base camp of an expedition. It

@@ -84,7 +84,28 @@ function settlements.faction()
 end
 
 -- Each tick: the natives walk between their buildings; hostile ones throw spears at a suit close by.
+-- The huts and towers of the world the chain is on stand in the physics world as fixed boxes, so the suit walks round
+-- them (their body ids are kept with the chain's state, saved with the physics world).
+local function solid(key)
+  local state, world = chain.state(), chain.world
+  if not world then return end
+  local have = state.buildings
+  if have and have.key == key then return end
+  for _, id in ipairs(have and have.ids or {}) do world:remove(id) end
+  state.buildings = { key = key, ids = {} }
+  if not key or not settlements.habitable() then return end
+  for _, s in ipairs(settlements.of(key)) do
+    local y = chain.ground(s.x, s.z) - 0.2
+    for _, b in ipairs(s.buildings) do
+      local w, h = b.kind == "tower" and b.size * 0.5 or b.size, b.kind == "tower" and b.size * 2.4 or b.size * 0.7
+      local ids = state.buildings.ids
+      ids[#ids + 1] = world:add({ shape = "box", size = { w, h, w }, position = { s.x + b.x, y + h / 2, s.z + b.z }, kinematic = true })
+    end
+  end
+end
+
 function settlements.tick(hurt)
+  solid(sensors.state().world)
   if sim.tick % settlements.THINK ~= 0 then return end
   local key = sensors.state().world
   if not key then return end

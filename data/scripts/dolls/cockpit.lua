@@ -15,6 +15,7 @@ function cockpit.parts(c)
   local w, h, d, y0 = c.width, c.height, c.depth, -cockpit.EYE
   local col, trim, glove = c.color or { 0.32, 0.33, 0.36 }, c.trim or { 0.18, 0.18, 0.2 }, { 0.85, 0.85, 0.82 }
   local front, sill, head = math.max(d * 0.35, 3.6), 2.2, 0.6
+  local span = math.min(w * 0.7, math.max(6, c.screens * 1.5)) -- the console: about 1.5 m for each screen
   local parts = {
     { "box", at = { 0, y0 - 0.05, front - d / 2 }, size = { w, 0.1, d }, color = trim }, -- floor
     { "box", at = { 0, y0 + h, front - d / 2 }, size = { w, 0.1, d }, color = col }, -- ceiling
@@ -25,10 +26,10 @@ function cockpit.parts(c)
     { "box", at = { 0, y0 + sill / 2, front }, size = { w, sill, 0.15 }, color = col }, -- below the windows
     { "box", at = { 0, y0 + h - head / 2, front }, size = { w, head, 0.15 }, color = col }, -- above them
     -- the console: a sloped desk with a lip, on a pedestal
-    { "taper", at = { 0, y0 + 1.6, front - 1.0 }, size = { math.min(w * 0.7, 6), 0.25, 1.2 }, top = { math.min(w * 0.7, 6) - 0.1, 0.9 },
+    { "taper", at = { 0, y0 + 1.6, front - 1.0 }, size = { span, 0.25, 1.2 }, top = { span - 0.1, 0.9 },
       shift = { 0, -0.15 }, color = trim },
-    { "box", at = { 0, y0 + 0.75, front - 0.9 }, size = { math.min(w * 0.6, 5), 1.5, 0.6 }, color = col },
-    { "box", at = { 0, y0 + 1.75, front - 1.62 }, size = { math.min(w * 0.7, 6), 0.06, 0.08 }, color = { 0.5, 0.5, 0.52 } },
+    { "box", at = { 0, y0 + 0.75, front - 0.9 }, size = { span * 0.85, 1.5, 0.6 }, color = col },
+    { "box", at = { 0, y0 + 1.75, front - 1.62 }, size = { span, 0.06, 0.08 }, color = { 0.5, 0.5, 0.52 } },
     -- the seat: a pedestal, a cushion, a back with a headrest, and armrests
     { "lathe", at = { 0, y0, -0.5 }, axis = "y", stations = { { 0, 0.45 }, { 0.15, 0.4 }, { 0.75, 0.2 } }, sides = 10, cap = true, color = trim },
     { "taper", at = { 0, y0 + 0.9, -0.5 }, size = { 1.6, 0.25, 1.5 }, top = { 1.5, 1.4 }, color = { 0.22, 0.24, 0.28 } },
@@ -67,13 +68,13 @@ function cockpit.parts(c)
     parts[#parts + 1] = { "box", at = { -w / 2 + w * i / (c.posts + 1), y0 + (sill + h - head) / 2, front },
       size = { 0.25, h - sill - head, 0.25 }, color = trim }
   end
-  local screens, spots, span = {}, {}, math.min(w * 0.7, 6)
+  local screens, spots = {}, {}
   for i = 1, c.screens do -- glowing panels standing on the console's far edge
     local x = span / 2 - span * (i - 0.5) / c.screens -- (+x is on the left, looking forward: the first screen leftmost)
     local at = { x, y0 + 2.2, front - 1.45 }
-    local half = span / c.screens * 0.85 / 2
+    local half = span / c.screens * 0.9 / 2
     screens[#screens + 1] = { "box", at = at, size = { half * 2, 0.8, 0.06 }, color = { 0.05, 0.16, 0.2 } }
-    spots[#spots + 1] = { at[1], at[2], at[3] + 0.04, half }
+    spots[#spots + 1] = { at[1], at[2], at[3] + 0.04, half, 0.4 }
   end
   return parts, screens, spots, lights
 end
@@ -111,9 +112,29 @@ function cockpit.project(p, view, projection, w, h)
   return (c[1] / c[4] * 0.5 + 0.5) * w, (0.5 - c[2] / c[4] * 0.5) * h
 end
 
+-- Text lines wrapped to width letters: by words, and a word longer than a line is split. At most rows lines.
+function cockpit.wrap(lines, width, rows)
+  local out = {}
+  for _, line in ipairs(lines) do
+    local current = ""
+    for word in line:gmatch("%S+") do
+      while #word > width do -- (too long for any line: split)
+        if #current > 0 then out[#out + 1], current = current, "" end
+        out[#out + 1], word = word:sub(1, width), word:sub(width + 1)
+      end
+      if #current == 0 then current = word
+      elseif #current + 1 + #word <= width then current = current .. " " .. word
+      else out[#out + 1], current = current, word end
+    end
+    if #current > 0 then out[#out + 1] = current end
+  end
+  while #out > rows do out[#out] = nil end
+  return out
+end
+
 -- The screens' lines: what the doll knows (lines: a list of strings per screen, as many as the cockpit has screens).
--- Drawn as text centred on each screen where it appears, cut to the screen's width there (8 pixels a letter), so far
--- or small screens show less (presentation). Returns how many screens were seen.
+-- Drawn as text centred on each screen where it appears, wrapped to the screen's width and height there (8 by 10
+-- pixels a letter), so far or small screens show less (presentation). Returns how many screens were seen.
 function cockpit.text(c, eye, lines, view, projection, w, h, color, yaw)
   local seen, cy, sy = 0, math.cos(yaw or 0), math.sin(yaw or 0)
   local function at(x, y, z) return { eye[1] + x * cy + z * sy, eye[2] + y, eye[3] - x * sy + z * cy } end
@@ -122,14 +143,15 @@ function cockpit.text(c, eye, lines, view, projection, w, h, color, yaw)
     local x, y = cockpit.project(p, view, projection, w, h)
     local left = cockpit.project(at(spot[1] - spot[4], spot[2], spot[3]), view, projection, w, h)
     local right = cockpit.project(at(spot[1] + spot[4], spot[2], spot[3]), view, projection, w, h)
+    local _, top = cockpit.project(at(spot[1], spot[2] + (spot[5] or 0.4), spot[3]), view, projection, w, h)
     local text = lines[i]
-    if x and left and right and text and x > 0 and x < w and y > 0 and y < h then
-      local fits = math.floor(math.abs(right - left) / 8)
+    if x and left and right and top and text and x > 0 and x < w and y > 0 and y < h then
+      local fits, rows = math.floor(math.abs(right - left) / 8), math.max(1, math.floor(math.abs(y - top) * 2 / 10))
       if fits >= 3 then
         seen = seen + 1
-        for k, line in ipairs(text) do
-          line = line:sub(1, fits)
-          fk.gfx.text(math.floor(x - #line * 4), math.floor(y - #text * 5 + (k - 1) * 10), line, color)
+        local wrapped = cockpit.wrap(text, fits, rows)
+        for k, line in ipairs(wrapped) do
+          fk.gfx.text(math.floor(x - #line * 4), math.floor(y - #wrapped * 5 + (k - 1) * 10), line, color)
         end
       end
     end

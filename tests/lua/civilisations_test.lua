@@ -65,6 +65,20 @@ return {
     step(settlements.THINK * 3)
     assert(survival.state().integrity < before, "a spear")
   end,
+  ["huts and towers are solid: the suit walks round them"] = function()
+    start()
+    local places = settlements.of(sensors.state().world)
+    local count = 0
+    for _, s in ipairs(places) do count = count + #s.buildings end
+    assert(#chain.state().buildings.ids == count, "a body for each building")
+    local s, b = places[1], places[1].buildings[1]
+    local hx, hz = s.x + b.x, s.z + b.z
+    chain.move_suit(hx - b.size, chain.ground(hx - b.size, hz), hz) -- in front of it, walking into it
+    sim.send("move", { x = 3, z = 0, fx = 1, fz = 0 })
+    step(120)
+    sim.send("move", { x = 0, z = 0, fx = 1, fz = 0 })
+    assert(chain.suit().x < hx - b.size * 0.4, "stopped at the wall: " .. (chain.suit().x - hx))
+  end,
   ["a talk: options by attitude, effects, the end"] = function()
     start()
     local n = natives()[1]

@@ -88,6 +88,24 @@ return {
     local m = interior.room_mesh(l, 2, function() return false end)
     assert(#m.uvs == #m.positions // 3 * 2, "every vertex says its surface")
   end,
+  ["furniture is solid, and every fixture can be reached from free floor"] = function()
+    local l = interior.layout("continental_explorer")
+    assert(#l.solid > 0)
+    local open = function() return true end
+    for _, r in ipairs(l.rooms) do
+      if r.name == "galley" then -- the table in the middle of the galley
+        assert(not interior.free(l, (r.x0 + r.x1) / 2 + r.side * 0.3, (r.z0 + r.z1) / 2, open), "the table")
+      end
+    end
+    for _, f in ipairs(l.fixtures) do
+      local reached = false
+      for a = 0, 15 do
+        local x, z = f[2] + math.cos(a * math.pi / 8) * 1.4, f[3] + math.sin(a * math.pi / 8) * 1.4
+        reached = reached or interior.free(l, x, z, open) or interior.free(l, f[2], f[3], open)
+      end
+      assert(reached, f[1] .. ": reachable")
+    end
+  end,
   ["rooms stream in near the Commander, a few a frame, and go when far"] = function()
     local l = interior.layout("jump_ship")
     local cache, made = {}, 0

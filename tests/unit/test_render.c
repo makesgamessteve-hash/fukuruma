@@ -192,10 +192,12 @@ UTEST(frame, text_rects_and_runs) {
     fk_frame *f = fk_frame_get();
     const float white[4] = {1, 1, 1, 1};
     fk_frame_text(8, 8, "Gr\xc3\xbc\xc3\x9f" "e A\nB", white); /* "Grüße A", a line break, "B" */
-    EXPECT_EQ(f->nsprites, 7);              /* G r ? ? e A B: spaces draw nothing, one '?' per character */
-    EXPECT_NEAR(f->sprites[2].u0, (float)('?' % 16) / 16.0f, 1e-6);
-    EXPECT_EQ(f->sprites[6].y, 16.0f);      /* "B" is on the next line */
-    EXPECT_EQ(f->sprites[6].x, 8.0f);
+    EXPECT_EQ(f->nsprites, 14);             /* G r ? ? e A B, each over its shadow: spaces draw nothing, one '?' per character */
+    EXPECT_NEAR(f->sprites[5].u0, (float)('?' % 16) / 16.0f, 1e-6);
+    EXPECT_EQ(f->sprites[13].y, 16.0f);     /* "B" is on the next line */
+    EXPECT_EQ(f->sprites[13].x, 8.0f);
+    EXPECT_EQ(f->sprites[12].x, 9.0f);      /* its shadow, a pixel down and right, in black */
+    EXPECT_EQ(f->sprites[12].color[0], 0.0f);
     fk_mesh mesh = {0};
     float m[16];
     fk_mat4_identity(m);
@@ -203,11 +205,11 @@ UTEST(frame, text_rects_and_runs) {
     fk_frame_rect(0, 0, 10, 5, white);
     fk_frame_rect(1, 1, 2, 2, white);
     EXPECT_EQ(f->noverlays, 3); /* text run, mesh, rectangle run */
-    EXPECT_TRUE(f->overlays[0].mesh == NULL && f->overlays[0].count == 7);
-    EXPECT_TRUE(f->overlays[2].mesh == NULL && f->overlays[2].first == 7 && f->overlays[2].count == 2);
-    EXPECT_EQ(f->sprites[7].u0, 0.0f); /* rectangles use the solid cell 0 */
+    EXPECT_TRUE(f->overlays[0].mesh == NULL && f->overlays[0].count == 14);
+    EXPECT_TRUE(f->overlays[2].mesh == NULL && f->overlays[2].first == 14 && f->overlays[2].count == 2);
+    EXPECT_EQ(f->sprites[14].u0, 0.0f); /* rectangles use the solid cell 0 */
     for (int i = 0; i < 300; i++) fk_frame_rect(0, 0, 1, 1, white); /* grows */
-    EXPECT_EQ(f->nsprites, 309);
+    EXPECT_EQ(f->nsprites, 316);
     fk_frame_reset();
 }
 
