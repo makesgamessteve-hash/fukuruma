@@ -168,6 +168,23 @@ function game.init()
   story.install()
   if story_start then story.state().sibling = story_start.sibling end -- (whom the Commander is looking for: saved)
   contracts.install()
+  dialogue.register("sites", { start = {}, nodes = { sites = { -- (landing-sites spec: where on the world to set down)
+    text = function()
+      local g = universe.view()
+      local b = g.sys.bodies[g.place]
+      return #universe.sites() > 0 and S("sites.text", b.name:upper()) or S("sites.none", b.name:upper())
+    end,
+    options = function()
+      local out = {}
+      for i, site in ipairs(universe.sites()) do
+        out[#out + 1] = { S("sites.option", i, S("sites." .. site.label), math.floor(site.height)), act = function() universe.survey(nil, i) end }
+      end
+      if #out > 3 then table.remove(out) end -- (the menu has four keys: the last is to leave)
+      out[#out + 1] = { S("sites.stay") }
+      return out
+    end } } })
+  universe.on_survey = function() if not dialogue.open() then dialogue.menu("sites", "sites") end end
+  sim.listen("survey_refused", function() game.notice(S("survey.refused")) end)
   ecology.ignite = function(x, z) if fire.dryness() > 0 then fire.ignite(x, z) end end -- (a flare in dry plants)
   sim.on("move", function(args) -- the wanted velocity and the direction the Commander looks (on foot only)
     local body = sim.get(game.suit, "suit")
@@ -425,7 +442,8 @@ function game.input()
   end
   if navmap.open then -- the maps take the controls; the suit holds still
     local target = navmap.update(game.frame_dt)
-    if target then send("jump", target) end
+    if target and target.survey then send("survey", { place = target.survey })
+    elseif target then send("jump", target) end
     if actions.pressed("map") and navmap.open then navmap.toggle() end
   elseif actions.pressed("menu") then menu.toggle()
   elseif actions.pressed("map") and not menu.open then navmap.toggle() end
@@ -508,15 +526,15 @@ function game.tick()
   local at = chain.suit_out() and suit or chain.current() -- the ground streams in where the Commander is
   terrain.follow(game.ground_tile, game.world, universe.ground(), at.x, at.z)
   local u = universe.state()
-  dig.tick(game.world, u.seed .. "/" .. u.place)
-  chain.tick(u.seed .. "/" .. u.place)
-  sensors.tick(u.seed .. "/" .. u.place)
+  dig.tick(game.world, universe.key())
+  chain.tick(universe.key())
+  sensors.tick(universe.key())
   ecology.tick(survival.hurt)
-  fire.tick(u.seed .. "/" .. u.place, survival.hurt)
+  fire.tick(universe.key(), survival.hurt)
   settlements.tick(survival.hurt)
   artifacts.tick(survival.hurt)
-  thieves.tick(u.seed .. "/" .. u.place)
-  rivals.tick(u.seed .. "/" .. u.place)
+  thieves.tick(universe.key())
+  rivals.tick(universe.key())
   if game.in_story() then contracts.tick() end
   economy.tick(survival.restore)
   research.tick()

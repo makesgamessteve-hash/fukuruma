@@ -68,7 +68,10 @@ end
 
 -- Is doll d in the star system the range is in? Only the Jump Ship leaves a system; what it deployed stays there.
 local function here(d)
-  return d ~= nil and (d.system == nil or d.system == require("universe").state().seed) -- (nil: docked away, at Harbour)
+  if d == nil then return false end -- (docked away, at Harbour)
+  local u = require("universe").state()
+  if d.world and d.world ~= u.place then return false end -- (Harbour stays at its world)
+  return d.system == nil or d.system == u.seed
 end
 chain.here = here
 
@@ -139,7 +142,7 @@ function chain.install(suit, move_suit, world, story)
     -- in its holds, the Commander on foot in the concourse
     local at = require("interior").layout("harbour").concourse
     list[1] = { id = 1, kind = "harbour", x = chain.HARBOUR[1], y = chain.HARBOUR[2], z = chain.HARBOUR[3], yaw = 0, speed = 0, stride = 0,
-      hold = holds("harbour"), system = require("universe").state().seed }
+      hold = holds("harbour"), system = require("universe").state().seed, world = require("universe").state().place }
     sim.set(chain.id, "chain", { dolls = list, at = 1, next = 2, walk = { doll = 1, x = at[1], z = at[2] } })
   else
   local ce, station = list[3], list[2]

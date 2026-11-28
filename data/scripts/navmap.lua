@@ -66,6 +66,11 @@ function navmap.update(dt)
     if p.down then navmap.speed = math.max(navmap.speed - 1, -6) end
     local rate = navmap.speed == 0 and 0 or (navmap.speed > 0 and 1 or -1) * 3600 * 4 ^ math.abs(navmap.speed) -- presentation only
     navmap.time_offset = navmap.time_offset + rate * dt
+    if p.confirm and v.sys.bodies[navmap.selected] then -- Enter: survey this world (landing-sites spec)
+      local place = navmap.selected
+      navmap.toggle() -- (which resets the selection)
+      return { survey = place }
+    end
   elseif p.confirm then
     local s = neighbourhood(v.star).stars[navmap.selected]
     if s and galaxy.distance(s.position, v.star.position) <= universe.reach() then

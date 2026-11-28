@@ -81,11 +81,36 @@ function universe.install(on_gravity)
     local p = universe.place_for(target)
     u.seed, u.sector, u.place, u.jumps = to.seed, { args.sector[1], args.sector[2], args.sector[3] }, p or 0, u.jumps + 1
     universe.on_gravity(universe.gravity(target.bodies[p]))
+    u.site = nil
     sim.emit("jump", { seed = to.seed })
+  end)
+  sim.on("survey", function(args) -- another world of this system (landing-sites spec); then its sites are offered
+    if universe.survey(tonumber(args.place), 1) and universe.on_survey then universe.on_survey() end
   end)
 end
 
 function universe.state() return sim.get(universe.id, "universe") end
+
+-- The key of the world and site the range is at: "<star>/<body>", and "/<site>" for sites after the first (so the
+-- first site of every world keeps the key, and its hazards, ruins and digs, it always had).
+function universe.key()
+  local u = universe.state()
+  return u.seed .. "/" .. u.place .. ((u.site or 1) > 1 and ("/" .. u.site) or "")
+end
+
+-- Whether the Commander may survey another world or site now (the survey command): from the controls of a doll in
+-- orbit, with nothing of the chain down on the ground or in the sky of this system (its ground is built round the site).
+function universe.can_survey()
+  local chain = require("chain")
+  if not (chain.id and sim.alive(chain.id)) then return true end
+  local dolls = require("dolls")
+  local c = chain.current()
+  if chain.walking() or dolls.by_id[c.kind].place ~= "orbit" then return false end
+  for _, d in ipairs(chain.state().dolls) do
+    if chain.here(d) and dolls.by_id[d.kind].place ~= "orbit" then return false end
+  end
+  return true
+end
 
 -- Presentation ----------------------------------------------------------------------------------------------------
 
@@ -141,7 +166,7 @@ local choose_ground -- below
 local function rebuild(u)
   local star = universe.star(u.sector, u.seed)
   local sys = systems.generate(star)
-  view = { seed = u.seed, star = star, sys = sys, place = sys.bodies[u.place] and u.place or nil }
+  view = { seed = u.seed, star = star, sys = sys, place = sys.bodies[u.place] and u.place or nil, site = u.site or 1 }
   view.map = fk.gfx.starfield(fk.seed(), star.position, 100, 256) -- baked in the background
   local b = view.place and sys.bodies[view.place]
   view.air = b and b.atmosphere and b.atmosphere.pressure > 0.005 and b.atmosphere or nil
@@ -161,6 +186,7 @@ local function rebuild(u)
 end
 
 universe.SITE = 140 -- metres: the levelled site around the range's pad
+universe.SITES = 3  -- landing sites offered on a world (landing-sites spec; the menu has four keys), the first the one there always was
 universe.WATERS_N, universe.WATERS_CELL = 256, 16 -- the square of rivers and lakes around the range (4 km)
 universe.CLOUD_STEPS = 24 -- samples through the cloud layer (graphics levels; 0: no clouds)
 
@@ -173,7 +199,8 @@ function choose_ground(v, b, to_star)
   local desc = planets.describe(b)
   if not desc.surface or desc.bands then return nil end
   local tilt = arc({ 0, 1, 0 }, v.axis)
-  local first, found
+  local first
+  local sites = {} -- (landing-sites spec: land far apart from each other, the first the one there always was)
   for p = 0, to_star and 15 or 0 do
     local start = to_star and frames.multiply(axis_angle(to_star, p * TAU / 16), v.start) or v.start
     for k = 0, 63 do
@@ -181,11 +208,20 @@ function choose_ground(v, b, to_star)
       local to_body = frames.multiply(frames.conjugate(b0), start) -- local axes into the world's
       local up = frames.rotate(to_body, { 0, 1, 0 })
       first = first or { start = start, to_body = to_body, up = up }
-      if desc.surface:height(up[1], up[2], up[3]) > 20 then found = { start = start, to_body = to_body, up = up } break end
+      local h = desc.surface:height(up[1], up[2], up[3])
+      if h > 20 then
+        local apart = true
+        for _, s in ipairs(sites) do
+          if s.up[1] * up[1] + s.up[2] * up[2] + s.up[3] * up[3] > 0.85 then apart = false end -- (within about 30 degrees)
+        end
+        if apart then sites[#sites + 1] = { start = start, to_body = to_body, up = up, height = h } end
+        break
+      end
     end
-    if found then break end
+    if #sites >= universe.SITES then break end
   end
-  local site = found or first
+  v.sites = sites
+  local site = sites[v.site or 1] or sites[1] or first
   local up, to_body = site.up, site.to_body
   v.start = site.start
   desc.surface:flatten(up[1], up[2], up[3], universe.SITE)
@@ -197,10 +233,48 @@ function choose_ground(v, b, to_star)
     centre = { 0, -(b.radius + desc.surface:height(up[1], up[2], up[3])) - 0.05, 0 } } -- drawn just under the deck
 end
 
+-- Whether body i of the system has ground to set the chain down on (not a gas or ice giant).
+function universe.landable(sys, i)
+  local b = sys.bodies[i]
+  if not b then return false end
+  local d = planets.describe(b)
+  return d.surface ~= nil and not d.bands
+end
+
+-- Takes the range to world place of this system, at site (1..SITES); false (and a refusal event) when it may not go.
+function universe.survey(place, site)
+  local u = sim.get(universe.id, "universe")
+  local sys = systems.generate(universe.star(u.sector, u.seed))
+  place, site = place or u.place, math.floor(site or 1)
+  if not universe.landable(sys, place) or site < 1 or site > universe.SITES or not universe.can_survey() then
+    sim.emit("survey_refused", {})
+    return false
+  end
+  if place == u.place and site == (u.site or 1) then return true end
+  u.place, u.site = place, site > 1 and site or nil
+  universe.on_gravity(universe.gravity(sys.bodies[place]))
+  sim.emit("survey", { place = place, site = site })
+  return true
+end
+
+-- The landing sites of the range's world (landing-sites spec): {{label, height}}, the first the one there always was.
+-- Labels say what the land is like there.
+function universe.sites()
+  local v = universe.view()
+  local out = {}
+  local desc = v.ground and v.ground.desc
+  for i, s in ipairs(v.sites or {}) do
+    local h = s.height
+    local label = h > 1500 and "highlands" or h > 500 and "uplands" or (desc and desc.ocean and h < 150) and "coast" or "lowlands"
+    out[i] = { label = label, height = h }
+  end
+  return out
+end
+
 -- The current view of the universe, rebuilt after a jump or a load.
 function universe.view()
   local u = universe.state()
-  if view.seed ~= u.seed or (view.place or 0) ~= u.place then rebuild(u) end
+  if view.seed ~= u.seed or (view.place or 0) ~= u.place or view.site ~= (u.site or 1) then rebuild(u) end
   return view
 end
 

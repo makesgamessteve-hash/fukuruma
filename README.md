@@ -88,7 +88,8 @@ vignette while turning.
 
 A game opens on the title screen and starts at Harbour, the station where the Jump Ships berth: walk the concourse,
 take the tram to your ship, go up its ramp and launch from its bridge. `fukuruma --sandbox` (or `?sandbox` on the web)
-starts on the old test range instead, with every doll already out.
+starts on the old test range instead, with every doll already out. From a bridge in orbit, with the chain up, the
+system map (M, then Tab) surveys another world (Enter) and offers its landing sites.
 
 Co-op (two players, one as the Commander and one as a co-pilot in another doll): see [docs/COOP.md](docs/COOP.md).
 
