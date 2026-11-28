@@ -16,7 +16,9 @@ or drive it.
    - desktop: `fukuruma --coop host:7777`;
    - browser: add `?coop=ws://host:7777` to the game's address (`wss://` behind a TLS proxy).
 
-   The first one in is player 1, the Commander. The game waits until both are in.
+   The first one in is player 1, the Commander. The game waits until both are in. Both games start at Harbour in the
+   universe of the seed they share (`--seed N`, the same on both sides; 1 when none is given), without the title
+   screen.
 3. Player 2 presses **B** or **N** to take the controls of the next or the last doll, then steers it with the movement
    keys or the left stick.
 

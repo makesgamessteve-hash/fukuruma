@@ -41,7 +41,8 @@ void fk_lua_assets_open(lua_State *L, bool rendering);
 const fk_texture *fk_lua_texture_arg(lua_State *L, int arg); /* NULL when arg is not a texture */
 fk_model *fk_lua_model_arg(lua_State *L, int arg);           /* NULL when arg is not a model */
 /* Records the model's primitives; node_matrices: 16 floats per node in model space, or NULL for the rest pose. */
-void fk_lua_draw_model(const fk_model *m, const float matrix[16], const float *node_matrices);
+/* tint (sRGB, or NULL) multiplies the materials' base colours; indoor: out of the starlight (rooms inside a doll). */
+void fk_lua_draw_model(const fk_model *m, const float matrix[16], const float *node_matrices, const float *tint, bool indoor);
 /* fk.anim (script/lua_anim.c): pushes the table. */
 void fk_lua_anim_open(lua_State *L);
 /* The model-space node matrices of the pose at arg (valid until the next fk.anim call); errors when the pose

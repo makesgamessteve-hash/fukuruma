@@ -109,6 +109,23 @@ return {
     assert(chain.current().kind == "space_station")
     sandbox()
   end,
+  ["a player's game opens on the title; a co-op game starts at Harbour without one"] = function()
+    local story_flag, coop_flag = fk.story, fk.coop
+    local ok, err = pcall(function()
+      fk.story, fk.coop, game.titled = 5, nil, nil
+      sim.reset() actions.reset() game.init()
+      assert(title.active and game.in_story(), "the title, over Harbour")
+      title.close()
+      fk.story, fk.coop, game.titled, game.story_start = 5, "127.0.0.1:1", nil, nil
+      sim.reset() actions.reset() game.init()
+      assert(not title.active and chain.state().dolls[1].kind == "harbour", "co-op: at Harbour, no title")
+    end)
+    fk.story, fk.coop, game.titled = story_flag, coop_flag, nil
+    require("net").stop()
+    title.close()
+    sandbox()
+    assert(ok, err)
+  end,
   ["crews walk their lanes, there and back, clear of the furniture"] = function()
     local l = interior.layout("harbour")
     local lanes = crew.lanes(l)

@@ -190,7 +190,7 @@ static const float *global_of(const fk_model *m, const float *node_matrices, int
 }
 
 /* Records a draw per primitive of the model; skinned nodes get their bone matrices from the node matrices. */
-void fk_lua_draw_model(const fk_model *m, const float matrix[16], const float *node_matrices) {
+void fk_lua_draw_model(const fk_model *m, const float matrix[16], const float *node_matrices, const float *tint, bool indoor) {
     static const fk_mesh empty = {0}; /* without rendering there are no GPU meshes */
     for (int n = 0; n < m->node_count; n++) {
         const fk_node *node = &m->nodes[n];
@@ -224,6 +224,9 @@ void fk_lua_draw_model(const fk_model *m, const float matrix[16], const float *n
                     mat.emission_tex = src->emission_tex >= 0 ? &m->textures[src->emission_tex] : NULL;
                 }
             }
+            if (tint)
+                for (int k = 0; k < 3; k++) mat.base[k] *= fk_srgb_to_linear(tint[k]);
+            mat.indoor = indoor;
             fk_frame_draw_skinned(m->meshes ? &m->meshes[i] : &empty, world, &mat, bones);
         }
     }

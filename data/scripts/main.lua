@@ -81,6 +81,9 @@ function game.init()
   -- with Harbour behind it; scenarios, tests and --sandbox start on the range (story-start spec).
   local first = fk.story and not fk.coop and not game.titled
   if first then game.story_start = game.story_start or { sibling = "mira" } end
+  if fk.story and fk.coop and not game.titled then -- co-op: both games start at Harbour on the seed they share, no title
+    game.titled, game.story_start = true, game.story_start or { sibling = "mira" }
+  end
   game.graphics = graphics.load(fk.gfx.device())
   graphics.apply(game.graphics)
   comfort.load()
@@ -907,6 +910,7 @@ function game.draw(alpha, dt)
     music.play("surface", 6)
   end
   feel.draw()
+  if title.active then return title.draw(w, h) end -- (the title alone over the world: no visor, no ship AI)
   ship_ai.draw(game.ai, feel.time, w, h)
   if game.view == "drone" then hud.drone(feel.time)
   elseif game.cockpit_now and not dialogue.open() then -- inside a doll: its screens instead of the visor (a menu covers them)

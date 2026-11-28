@@ -376,13 +376,21 @@ static int l_draw(lua_State *L) {
     if (mdl) {
         model_arg(L, 2, model, "draw");
         const float *globals = NULL;
+        float tint[3];
+        bool tinted = false, indoor = false;
         if (!lua_isnoneornil(L, 3)) {
             luaL_checktype(L, 3, LUA_TTABLE);
             if (lua_getfield(L, 3, "pose") != LUA_TNIL) globals = fk_lua_pose_globals(L, lua_gettop(L), mdl);
             lua_pop(L, 1);
+            tinted = lua_getfield(L, 3, "color") != LUA_TNIL; /* (a model: its materials' colours times this) */
+            lua_pop(L, 1);
+            if (tinted) field_vec3(L, 3, "color", tint, ONE, 0, 1, "draw");
+            lua_getfield(L, 3, "indoor");
+            indoor = lua_toboolean(L, -1);
+            lua_pop(L, 1);
         }
         keep_alive(L, 1);
-        fk_lua_draw_model(mdl, model, globals);
+        fk_lua_draw_model(mdl, model, globals, tinted ? tint : NULL, indoor);
         fk_frame_get()->slice = FK_SLICE_LOCAL;
         return 0;
     }
