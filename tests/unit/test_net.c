@@ -46,10 +46,24 @@ static int accepted(int s, fk_net *n) {
     for (int i = 0; i < 5000; i++) {
         fk_net_status(n); /* (moves on to the host's next address when one refuses) */
         int c = accept(s, NULL, NULL);
-        if (c >= 0) return c;
+        if (c >= 0) {
+            fcntl(c, F_SETFL, fcntl(c, F_GETFL, 0) | O_NONBLOCK); /* (macOS: inherited from the listener; here the same) */
+            return c;
+        }
         nap();
     }
     return -1;
+}
+
+/* Reads want bytes from the link's other end (within five seconds); returns how many came. */
+static int received(int c, char *to, int want) {
+    int got = 0;
+    for (int i = 0; i < 5000 && got < want; i++) {
+        long k = (long)recv(c, to + got, (size_t)(want - got), 0);
+        if (k > 0) got += (int)k;
+        else nap();
+    }
+    return got;
 }
 
 static int wait_open(fk_net *n) {
@@ -88,7 +102,7 @@ UTEST(net, lines_both_ways_and_closing) {
     ASSERT_EQ(wait_open(n), FK_NET_OPEN);
     EXPECT_TRUE(fk_net_send(n, "hello"));
     char got[16] = {0};
-    EXPECT_EQ(recv(c, got, sizeof got - 1, 0), 6);
+    EXPECT_EQ(received(c, got, 6), 6);
     EXPECT_STREQ(got, "hello\n");
     send(c, "a\nb\nc", 5, 0); /* two lines and the start of a third */
     char *lines[4];
@@ -117,7 +131,6 @@ UTEST(net, a_line_too_long_closes_the_link) {
     int c = accepted(s, n);
     ASSERT_TRUE(c >= 0);
     ASSERT_EQ(wait_open(n), FK_NET_OPEN);
-    fcntl(c, F_SETFL, fcntl(c, F_GETFL, 0) | O_NONBLOCK); /* (whatever the socket buffers hold: never blocked) */
     char junk[4096];
     memset(junk, 'x', sizeof junk);
     char *lines[1];
