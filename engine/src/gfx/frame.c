@@ -7,7 +7,7 @@
 #include "core/mat4.h"
 
 static fk_frame frame;
-static fk_gfx_settings settings = {480, 270, 1, 2, 1024, 8, 8, 4096, true, true, true, false, true, true};
+static fk_gfx_settings settings = {480, 270, 1, 2, 1024, 8, 8, 4096, true, true, true, false, true, true, 1, 512};
 static int window[2] = {1, 1}, image[4] = {0, 0, 1, 1}, image_size[2] = {480, 270};
 
 const float FK_SLICE_DEPTH[FK_SLICE_COUNT + 1] = {0.0f, 0.03f, 0.75f, 0.9f, 0.9999f}; /* 1: the sky */
@@ -38,6 +38,7 @@ void fk_frame_reset(void) {
     }
     frame.sky[0] = 0.25f, frame.sky[1] = 0.3f, frame.sky[2] = 0.4f;
     frame.ground[0] = 0.08f, frame.ground[1] = 0.07f, frame.ground[2] = 0.06f;
+    frame.indoor[0] = 0.03f, frame.indoor[1] = 0.025f, frame.indoor[2] = 0.02f;
     frame.exposure = 0, frame.contrast = 1, frame.saturation = 1;
     frame.palette_size = 0;
     const float identity[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};
@@ -153,7 +154,7 @@ void fk_frame_light(const fk_point_light *light) {
 }
 
 void fk_gfx_settings_default(fk_gfx_settings *s) {
-    *s = (fk_gfx_settings){480, 270, 1, 2, 1024, 8, 8, 4096, true, true, true, false, true, true};
+    *s = (fk_gfx_settings){480, 270, 1, 2, 1024, 8, 8, 4096, true, true, true, false, true, true, 1, 512};
     fk_gfx_set_image_size(s->width, s->height);
 }
 
@@ -179,6 +180,8 @@ const char *fk_gfx_settings_check(const fk_gfx_settings *s) {
     if (s->ao_samples < 0 || s->ao_samples > 16) return "ao_samples";
     if (s->max_lights < 0 || s->max_lights > FK_MAX_LIGHTS) return "max_lights";
     if (s->max_particles < 0 || s->max_particles > 65536) return "max_particles";
+    if (s->point_shadows < 0 || s->point_shadows > FK_MAX_POINT_SHADOWS) return "point_shadows";
+    if (s->point_shadow_size < 64 || s->point_shadow_size > 2048) return "point_shadow_size";
     return NULL;
 }
 

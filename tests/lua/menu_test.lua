@@ -39,6 +39,7 @@ return {
       tap(state, "Down"); tap(state, "Right"); assert(state.shadow_size == 2048)
       tap(state, "Down"); tap(state, "Right"); assert(state.ao == 6)
       tap(state, "Down"); tap(state, "Right"); assert(state.lights == 8)
+      tap(state, "Down"); tap(state, "Right"); assert(state.lamp_shadows == 1, "lamp shadows")
       tap(state, "Down"); tap(state, "Right"); assert(state.terrain == 6, "terrain detail")
       tap(state, "Down"); tap(state, "Right"); assert(state.plants == 0.6, "plants")
       tap(state, "Down"); tap(state, "Right"); assert(state.material == 2, "ground detail")

@@ -17,6 +17,7 @@ return scenario {
     local chain = require("chain")
     local interior = require("interior")
     local living = require("living")
+    fk.gfx.configure({ max_lights = 16, point_shadows = 2, shadow_cascades = 2 }) -- (the High level's lamps and shadows)
     t.frames(5)
     press(t, "F", 2) -- into the Walker
     local w = chain.walking()

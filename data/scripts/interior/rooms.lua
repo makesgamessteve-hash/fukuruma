@@ -2,7 +2,8 @@
 -- furniture is a list of hull parts (dolls/hull.lua) in metres, in the room's own frame: x across the room (0 at its
 -- centre, +x away from the corridor; the door is at x = -w/2, z = 0), y up from the floor, z along the corridor.
 -- Furniture keeps the doorway and a walkway along the room's middle clear. fixture: what the Commander's hand does
--- there ({kind, x, z} in the same frame). Mods add room types with rooms.register.
+-- there ({kind, x, z} in the same frame). lights(w, d): the room's lamps {x, y, z, color, intensity, radius, shadow}
+-- in the same frame, the first the key light (shadow: it may cast shadows). Mods add room types with rooms.register.
 local rooms = { types = {} }
 
 local STEEL, DARK, WHITE, WOOD = { 0.55, 0.57, 0.6 }, { 0.22, 0.23, 0.26 }, { 0.86, 0.87, 0.88 }, { 0.48, 0.34, 0.22 }
@@ -22,7 +23,9 @@ local function add(list, ...)
   return list
 end
 
-rooms.register("galley", { fixture = "eat", parts = function(w, d)
+rooms.register("galley", { lights = function(w, d) return { -- warm over the table, the counter's strip, the hob's glow
+  { 0.3, 2.9, 0, { 1, 0.78, 0.5 }, 7, 9, true }, { w / 2 - 0.6, 2.4, 0, { 1, 0.9, 0.75 }, 2.5, 5 },
+  { w / 2 - 0.45, 1.2, -d / 4, { 1, 0.45, 0.12 }, 0.6, 2 } } end, fixture = "eat", parts = function(w, d)
   local p = {
     { "box", at = { w / 2 - 0.45, 0.45, 0 }, size = { 0.9, 0.9, d - 1.2 }, color = STEEL }, -- counters along the far wall
     { "box", at = { w / 2 - 0.45, 0.92, 0 }, size = { 0.94, 0.05, d - 1.1 }, color = WHITE },
@@ -37,7 +40,9 @@ rooms.register("galley", { fixture = "eat", parts = function(w, d)
   return p
 end })
 
-rooms.register("quarters", { fixture = "sleep", parts = function(w, d)
+rooms.register("quarters", { lights = function(w, d) return { -- a dim ceiling lamp, reading lights at the bunks and the desk's screen
+  { 0, 3.0, 0, { 1, 0.8, 0.6 }, 3, 8, true }, { w / 2 - 0.3, 1.6, -d / 4 + 0.3, { 1, 0.75, 0.45 }, 1.2, 3 },
+  { w / 2 - 0.3, 1.6, d / 4 + 0.3, { 1, 0.75, 0.45 }, 1.2, 3 }, { 0.2, 1.3, -d / 2 + 0.4, { 0.4, 0.7, 1 }, 0.8, 3 } } end, fixture = "sleep", parts = function(w, d)
   local p = {}
   for _, z in ipairs({ -d / 4, d / 4 }) do
     add(p, { "box", at = { w / 2 - 1.1, 0.25, z }, size = { 2.1, 0.5, 1.0 }, color = DARK }, -- a bunk
@@ -54,7 +59,8 @@ rooms.register("quarters", { fixture = "sleep", parts = function(w, d)
   return p
 end })
 
-rooms.register("bath", { fixture = "wash", parts = function(w, d)
+rooms.register("bath", { lights = function(w, d) return { -- bright and cool, the mirror's strip
+  { 0, 3.0, 0, { 0.9, 0.95, 1 }, 6, 9, true }, { 0.4, 2.0, d / 2 - 0.4, { 1, 0.95, 0.85 }, 2.5, 4 } } end, fixture = "wash", parts = function(w, d)
   local p = {}
   for i = 0, 2 do -- shower stalls along the far wall, glass fronts
     local z = -d / 2 + 1.2 + i * 1.4
@@ -71,7 +77,9 @@ rooms.register("bath", { fixture = "wash", parts = function(w, d)
   return p
 end })
 
-rooms.register("med bay", { fixture = "heal", parts = function(w, d)
+rooms.register("med bay", { lights = function(w, d) return { -- clinical over the beds, the monitors' glow
+  { w / 2 - 1.3, 2.9, -d / 4, { 0.85, 1, 0.95 }, 5, 7, true }, { w / 2 - 1.3, 2.9, d / 4, { 0.85, 1, 0.95 }, 5, 7, true },
+  { w / 2 - 0.4, 1.5, 0, { 0.3, 0.75, 1 }, 1.2, 4 } } end, fixture = "heal", parts = function(w, d)
   local p = {}
   for _, z in ipairs({ -d / 4, d / 4 }) do
     add(p, { "box", at = { w / 2 - 1.3, 0.45, z }, size = { 2.0, 0.12, 0.85 }, color = WHITE }, -- a med bed under its scanner arch
@@ -84,7 +92,9 @@ rooms.register("med bay", { fixture = "heal", parts = function(w, d)
   return p
 end })
 
-rooms.register("engine room", { fixture = "maintain", parts = function(w, d)
+rooms.register("engine room", { lights = function(w, d) return { -- the reactor's rings, a work lamp, the console's amber
+  { -w / 2 + 1.4, 2.8, 0, { 1, 0.72, 0.42 }, 5, 9, true }, { w / 4, 1.9, 0, { 0.35, 0.8, 1 }, 4, 7, true },
+  { -w / 2 + 1.4, 1.3, -d / 2 + 0.7, { 1, 0.5, 0.15 }, 0.8, 3 } } end, fixture = "maintain", parts = function(w, d)
   return {
     { "lathe", axis = "y", at = { w / 4, 0, 0 }, stations = { { 0, 1.4 }, { 0.4, 1.5 }, { 2.6, 1.5 }, { 3.0, 1.2 } }, sides = 16, color = STEEL },
     { "torus", at = { w / 4, 1.5, 0 }, axis = "y", r = 1.52, tube = 0.08, sides = 6, segments = 24, color = SCREEN, glow = true },
@@ -98,7 +108,8 @@ rooms.register("engine room", { fixture = "maintain", parts = function(w, d)
   }
 end })
 
-rooms.register("life support", { fixture = "maintain", parts = function(w, d)
+rooms.register("life support", { lights = function(w, d) return {
+  { 0, 3.0, 0, { 0.8, 1, 0.9 }, 5, 9, true }, { w / 2 - 1.2, 1.3, 0, { 0.3, 0.75, 1 }, 1, 4 } } end, fixture = "maintain", parts = function(w, d)
   local p = {}
   for i = -1, 1 do
     add(p, { "lathe", axis = "y", at = { w / 2 - 1.0, 0, i * 2.4 }, stations = { { 0, 0.8 }, { 2.4, 0.8 }, { 2.8, 0.4 } }, sides = 12, color = WHITE },
@@ -109,7 +120,8 @@ rooms.register("life support", { fixture = "maintain", parts = function(w, d)
   return p
 end })
 
-rooms.register("workshop", { fixture = "workbench", parts = function(w, d)
+rooms.register("workshop", { lights = function(w, d) return { -- a hard lamp over the bench
+  { w / 2 - 0.8, 2.8, 0, { 1, 0.9, 0.75 }, 7, 8, true }, { -w / 2 + 1, 2.9, 0, { 1, 0.85, 0.65 }, 2.5, 6 } } end, fixture = "workbench", parts = function(w, d)
   local p = {
     { "box", at = { w / 2 - 0.5, 0.45, 0 }, size = { 1.0, 0.9, d - 2 }, color = STEEL }, -- the workbench
     { "box", at = { w / 2 - 0.5, 0.93, 0 }, size = { 1.05, 0.06, d - 1.9 }, color = WOOD },
@@ -122,7 +134,8 @@ rooms.register("workshop", { fixture = "workbench", parts = function(w, d)
   return p
 end })
 
-rooms.register("lab", { fixture = "lab", parts = function(w, d)
+rooms.register("lab", { lights = function(w, d) return {
+  { 0, 3.0, 0, { 0.92, 0.97, 1 }, 6, 9, true }, { w / 2 - 0.5, 1.3, 0, { 0.3, 0.75, 1 }, 1.5, 4 } } end, fixture = "lab", parts = function(w, d)
   local p = {
     { "box", at = { w / 2 - 0.5, 0.45, 0 }, size = { 1.0, 0.9, d - 2 }, color = WHITE },
     { "box", at = { w / 2 - 0.05, 1.5, 0 }, size = { 0.06, 0.8, 2.0 }, color = SCREEN, glow = true },
@@ -135,7 +148,8 @@ rooms.register("lab", { fixture = "lab", parts = function(w, d)
   return p
 end })
 
-rooms.register("suit bay", { fixture = "suit", parts = function(w, d)
+rooms.register("suit bay", { lights = function(w, d) return {
+  { 0, 3.0, 0, { 1, 0.9, 0.75 }, 5, 9, true }, { w / 2 - 0.5, 2.4, 0, { 1, 0.5, 0.15 }, 1.5, 4 } } end, fixture = "suit", parts = function(w, d)
   return {
     { "box", at = { w / 2 - 0.4, 0.1, 0 }, size = { 0.8, 0.2, 2.4 }, color = DARK }, -- the suit's cradle and frame
     { "strut", from = { w / 2 - 0.2, 0.2, -1.1 }, to = { w / 2 - 0.2, 4.0, -1.1 }, size = { 0.2, 0.2 }, color = STEEL },
@@ -145,7 +159,8 @@ rooms.register("suit bay", { fixture = "suit", parts = function(w, d)
   }
 end })
 
-rooms.register("clone bay", { fixture = "clone", parts = function(w, d)
+rooms.register("clone bay", { lights = function(w, d) return {
+  { w / 2 - 1, 1.4, 0, { 0.3, 0.9, 0.7 }, 6, 8, true }, { -w / 2 + 1, 3.0, 0, { 0.8, 0.9, 1 }, 2, 7 } } end, fixture = "clone", parts = function(w, d)
   local p = {}
   for i = -1, 1 do
     add(p, { "lathe", axis = "y", at = { w / 2 - 1.0, 0, i * 2.4 }, stations = { { 0, 0.7 }, { 0.3, 0.7 }, { 0.3, 0.55 }, { 2.5, 0.55 }, { 2.5, 0.7 }, { 2.8, 0.7 } }, sides = 14, color = STEEL },
@@ -154,14 +169,15 @@ rooms.register("clone bay", { fixture = "clone", parts = function(w, d)
   return p
 end })
 
-rooms.register("drone bay", { parts = function(w, d)
+rooms.register("drone bay", { lights = function(w, d) return { { 0, 3.0, 0, { 0.85, 0.9, 1 }, 5, 9, true } } end, parts = function(w, d)
   local p = {}
   for i = -1, 1 do add(p, { "box", at = { w / 2 - 0.4, 1.4, i * 2.2 }, size = { 0.8, 2.8, 1.6 }, color = DARK },
     { "box", at = { w / 2 - 0.82, 1.4 + (i % 2) * 0.4, i * 2.2 }, size = { 0.04, 0.1, 1.2 }, color = SCREEN, glow = true }) end
   return p
 end })
 
-rooms.register("cargo deck", { parts = function(w, d)
+rooms.register("cargo deck", { lights = function(w, d) return { -- an amber work light
+  { 0, 3.0, 0, { 1, 0.78, 0.45 }, 5, 9, true } } end, parts = function(w, d)
   local p = {}
   for i = 0, 5 do
     local x, z, h = w / 2 - 0.8 - (i % 2) * 1.6, -d / 2 + 1.2 + (i // 2) * 2.2, 0.8 + (i % 3) * 0.4
@@ -171,7 +187,9 @@ rooms.register("cargo deck", { parts = function(w, d)
 end })
 
 -- The biotope: a hall of growing beds, fruit trees and a water channel under grow lights, where food is harvested.
-rooms.register("biotope", { fixture = "harvest", height = 9, parts = function(w, d)
+rooms.register("biotope", { lights = function(w, d) return { -- grow lights high over the beds, the sun-warm hall light, the channel's shimmer
+  { w / 4, 8.2, 0, { 1, 0.8, 0.9 }, 30, 18, true }, { -w / 4, 8.2, -d / 4, { 1, 0.92, 0.7 }, 20, 16 },
+  { -w / 4, 8.2, d / 4, { 1, 0.92, 0.7 }, 20, 16 }, { -w / 4, 0.6, 0, { 0.3, 0.7, 1 }, 1.5, 6 } } end, fixture = "harvest", height = 9, parts = function(w, d)
   local p = {
     { "box", at = { 0, 0.04, 0 }, size = { 1.2, 0.08, d - 2 }, color = { 0.55, 0.5, 0.42 } }, -- the path
     { "box", at = { -w / 4, 0.12, 0 }, size = { 0.8, 0.2, d - 6 }, color = { 0.2, 0.45, 0.6 }, glow = true }, -- the channel

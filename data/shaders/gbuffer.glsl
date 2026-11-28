@@ -127,6 +127,72 @@ float terrain_material(inout vec3 base, inout vec3 n, float roughness) {
 }
 layout(location = 1) out vec4 o_normal;
 layout(location = 2) out vec4 o_emission;
+
+// Interiors (indoor materials): surface patterns made here instead of texture images, in the mesh's own metres. The
+// kind comes in the u coordinate: 0 plain (docked hulls: a light mottling), 1 floor plates, 2 wall panels, 3 ceiling
+// panels with vents, 4 furniture (brushed and worn). Seams and rivets bump the normal (screen-space derivatives); grime
+// gathers low on the walls and in the floor's corners; each plate varies a little in tint and roughness.
+float seam(vec2 q, vec2 size, float width) { // 1 on a panel's edge, 0 inside, filtered against aliasing
+    vec2 f = abs(fract(q / size + 0.5) - 0.5) * size; // distance to the nearest edge, in metres
+    vec2 w = max(fwidth(q), vec2(1e-4));
+    vec2 e = 1.0 - smoothstep(vec2(width) - w, vec2(width) + w, f);
+    return max(e.x, e.y) * (1.0 - smoothstep(0.1, 0.3, max(w.x, w.y) / min(size.x, size.y))); // (fades where panels shrink)
+}
+vec3 bumped(vec3 n, float h) { // the normal tilted by the height h (metres) across the screen
+    vec3 dpdx = dFdx(v_world), dpdy = dFdy(v_world);
+    float dhdx = dFdx(h), dhdy = dFdy(h);
+    vec3 r1 = cross(dpdy, n), r2 = cross(n, dpdx);
+    float det = dot(dpdx, r1);
+    vec3 g = sign(det) * (dhdx * r1 + dhdy * r2);
+    vec3 b = abs(det) * n - g;
+    return dot(b, b) > 1e-12 ? normalize(b) : n;
+}
+float interior_surface(inout vec3 base, inout vec3 n, float rough) {
+    float kind = floor(v_uv.x + 0.5);
+    vec3 on = normalize(transpose(mat3(u_model)) * n); // the normal in the mesh's axes
+    vec3 p = v_object;
+    vec2 q = abs(on.y) > 0.7 ? p.xz : abs(on.x) > abs(on.z) ? vec2(p.z, p.y) : vec2(p.x, p.y); // the surface's plane
+    float h = 0.0, tint = 1.0;
+    float mottle = value_noise(p * 2.3, 64.0) * 0.6 + value_noise(p * 9.0, 64.0) * 0.4; // 0..1
+    if (kind == 1.0) { // floor plates of 1.2 m, every third a diamond tread
+        vec2 tile = floor(q / 1.2 + 0.5);
+        float s = seam(q, vec2(1.2), 0.025);
+        float tread = mod(tile.x + tile.y * 2.0, 3.0) == 0.0 ? 1.0 : 0.0;
+        float d = abs(fract((q.x + q.y) * 6.0) - 0.5) + abs(fract((q.x - q.y) * 6.0) - 0.5); // diamonds
+        tread *= 1.0 - smoothstep(0.03, 0.08, max(fwidth(q.x), fwidth(q.y))); // (gone where they would alias)
+        h = -s * 0.01 + tread * smoothstep(0.55, 0.75, d) * 0.003;
+        tint = (0.9 + 0.2 * lattice(vec3(tile, 1.0), 4096.0)) * (1.0 - 0.45 * s) * (0.82 + 0.18 * mottle);
+        rough = clamp(rough * (0.8 + 0.4 * mottle) - tread * 0.15, 0.2, 1.0);
+    } else if (kind == 2.0) { // wall panels 1.5 m wide in bands of 1.05 m, rivets at their corners, a skirting
+        vec2 panel = vec2(1.5, 1.05);
+        float s = seam(q, panel, 0.02);
+        vec2 corner = abs(fract(q / panel + 0.5) - 0.5) * panel;
+        float rivet = 1.0 - smoothstep(0.012, 0.025, length(corner - vec2(0.07)));
+        float skirting = 1.0 - step(0.14, p.y);
+        float grime = (1.0 - smoothstep(0.0, 1.2, p.y)) * (0.4 + 0.6 * value_noise(vec3(q.x * 3.0, q.y * 0.6, 0.0), 64.0));
+        h = -s * 0.008 + rivet * 0.004 + skirting * 0.01;
+        tint = (0.93 + 0.12 * lattice(vec3(floor(q / panel + 0.5), 2.0), 4096.0)) * (1.0 - 0.4 * s) * (1.0 - 0.35 * grime)
+               * mix(1.0, 0.55, skirting) * (0.9 + 0.1 * mottle);
+        rough = clamp(rough + 0.2 * grime - 0.1 * rivet, 0.2, 1.0);
+    } else if (kind == 3.0) { // ceiling panels with vent slots in every other one
+        vec2 cell = floor(q / 1.0 + 0.5), f = fract(q / 1.0 + 0.5);
+        float s = seam(q, vec2(1.0), 0.02);
+        float vent = mod(cell.x + cell.y, 2.0) == 0.0 && all(lessThan(abs(f - 0.5), vec2(0.3))) ? step(0.5, fract(f.y * 7.0)) : 0.0;
+        h = -s * 0.008 - vent * 0.01;
+        tint = (1.0 - 0.45 * s) * (1.0 - 0.6 * vent) * (0.9 + 0.1 * mottle);
+    } else if (kind == 4.0) { // furniture: brushed along the surface, worn lighter on raised spots
+        float brushed = value_noise(vec3(q.x * 40.0, q.y * 2.0, 0.0), 64.0);
+        h = (brushed - 0.5) * 0.0006;
+        tint = 0.88 + 0.12 * brushed + 0.08 * smoothstep(0.65, 0.9, mottle);
+        rough = clamp(rough * (0.75 + 0.5 * brushed), 0.15, 1.0);
+    } else {
+        tint = 0.92 + 0.08 * mottle;
+    }
+    base *= tint;
+    if (h != 0.0) n = bumped(n, h);
+    return rough;
+}
+
 void main() {
     if (u_ndigs > 0 && dug(v_world)) discard;
     vec3 n = normalize(gl_FrontFacing || u_one_sided > 0.5 ? v_normal : -v_normal);
@@ -149,6 +215,7 @@ void main() {
         if (!(dot(n, n) > 0.5)) n = smooth_n; // never a NaN into the G-buffer (false for NaN as well)
         if (!(base.r + base.g + base.b >= 0.0)) base = srgb_to_linear(v_color);
     }
+    if (u_indoor > 0.5 && u_emissive_colors < 0.5 && u_terrain < 0.5) roughness = interior_surface(base, n, roughness);
     o_base = vec4(linear_to_srgb(base), u_metalness * mr.b); // sRGB colour: better precision in 8 bits than linear
     o_normal = vec4(encode_normal(n), roughness, 1.0 - u_indoor);
     vec3 e = u_emission * texture(u_emission_tex, v_uv).rgb;

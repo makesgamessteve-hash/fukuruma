@@ -11,7 +11,8 @@ typedef struct {
 
 typedef struct {
     uint32_t vao, vbo, ibo;
-    int count; /* number of indices */
+    int count;         /* number of indices */
+    float centre[3], radius; /* a sphere around the vertices (mesh space): lamps' shadows draw only what they reach */
 } fk_mesh;
 
 typedef struct {

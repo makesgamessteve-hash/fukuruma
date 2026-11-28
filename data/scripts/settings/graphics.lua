@@ -8,10 +8,10 @@ graphics.ORDER = { "low", "medium", "high", "ultra" }
 
 -- The rows a level controls. Changing one of them by hand makes the level "custom".
 local PRESETS = {
-  low = { shadows = 1, shadow_size = 1024, ao = 0, lights = 4, aa = "none", particles = 1000, terrain = 24, plants = 0.3, material = 1, reach = 2e4, clouds = 0 },
-  medium = { shadows = 2, shadow_size = 1024, ao = 6, lights = 8, aa = "taa", particles = 3000, terrain = 6, plants = 0.6, material = 2, reach = 2e5, clouds = 16 },
-  high = { shadows = 3, shadow_size = 2048, ao = 10, lights = 16, aa = "taa", particles = 6000, terrain = 4, plants = 1, material = 3, reach = false, clouds = 32 },
-  ultra = { shadows = 4, shadow_size = 2048, ao = 16, lights = 32, aa = "ssaa", particles = 12000, terrain = 3, plants = 1.5, material = 3, reach = false, clouds = 48 },
+  low = { shadows = 1, shadow_size = 1024, ao = 0, lights = 4, aa = "none", particles = 1000, terrain = 24, plants = 0.3, material = 1, reach = 2e4, clouds = 0, lamp_shadows = 0 },
+  medium = { shadows = 2, shadow_size = 1024, ao = 6, lights = 8, aa = "taa", particles = 3000, terrain = 6, plants = 0.6, material = 2, reach = 2e5, clouds = 16, lamp_shadows = 1 },
+  high = { shadows = 3, shadow_size = 2048, ao = 10, lights = 16, aa = "taa", particles = 6000, terrain = 4, plants = 1, material = 3, reach = false, clouds = 32, lamp_shadows = 2 },
+  ultra = { shadows = 4, shadow_size = 2048, ao = 16, lights = 32, aa = "ssaa", particles = 12000, terrain = 3, plants = 1.5, material = 3, reach = false, clouds = 48, lamp_shadows = 4 },
 }
 
 -- Allowed values of every stored setting.
@@ -29,6 +29,7 @@ graphics.CHOICES = {
   material = { 1, 2, 3 }, -- the terrain material: layers only, with detail, with bumps
   reach = { 2e4, 2e5, false }, -- how far the ground is drawn (metres; false: to the horizon)
   clouds = { 0, 16, 32, 48 }, -- samples through the cloud layer (0: no clouds)
+  lamp_shadows = { 0, 1, 2, 4 }, -- the nearest lamps inside the dolls that cast shadows
   fill = { true, false },
   dither = { true, false },
   palette = { false, true },
@@ -91,7 +92,8 @@ function graphics.apply(state)
     width = resolution.width, height = resolution.height, fill = state.fill,
     supersample = state.aa == "ssaa" and 2 or 1, taa = state.aa == "taa",
     shadow_cascades = state.shadows, shadow_size = state.shadow_size, ao_samples = state.ao,
-    max_lights = state.lights, max_particles = state.particles, dither = state.dither, clouds = (state.clouds or 24) > 0,
+    max_lights = state.lights, max_particles = state.particles,
+    point_shadows = state.lamp_shadows or 1, point_shadow_size = (state.lamp_shadows or 1) >= 4 and 1024 or 512, dither = state.dither, clouds = (state.clouds or 24) > 0,
   })
   fk.gfx.palette(state.palette and graphics.PALETTE or nil)
   require("planet_view").PIXELS = state.terrain or 4

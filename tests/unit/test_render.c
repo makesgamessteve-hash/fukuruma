@@ -100,7 +100,7 @@ UTEST(frame, recording) {
     EXPECT_EQ(f->ndraws, 200);
     EXPECT_EQ(f->draws[199].material.emission[2], 3.0f);
     EXPECT_EQ(f->noverlays, 1);
-    fk_point_light light = {{0, 0, 0}, {1, 1, 1}, 5};
+    fk_point_light light = {{0, 0, 0}, {1, 1, 1}, 5, false};
     for (int i = 0; i < FK_MAX_LIGHTS + 5; i++) fk_frame_light(&light);
     EXPECT_EQ(f->nlights, FK_MAX_LIGHTS);
     fk_frame_begin();
@@ -123,7 +123,9 @@ UTEST(settings, validation) {
                  {&s.shadow_cascades, 5, "shadow_cascades"},
                  {&s.shadow_size, 100, "shadow_size"},
                  {&s.ao_samples, 17, "ao_samples"},
-                 {&s.max_lights, -1, "max_lights"}};
+                 {&s.max_lights, -1, "max_lights"},
+                 {&s.point_shadows, 5, "point_shadows"},
+                 {&s.point_shadow_size, 32, "point_shadow_size"}};
     for (size_t i = 0; i < sizeof cases / sizeof *cases; i++) {
         fk_gfx_settings_default(&s);
         *cases[i].field = cases[i].bad;

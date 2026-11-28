@@ -74,6 +74,20 @@ return {
       if l.rooms[i].type == "biotope" or l.rooms[i].type == "engine room" then assert(#g.indices > 0, "lights") end
     end
   end,
+  ["every room is lit by its own lamps, inside it; the first may cast shadows"] = function()
+    local l = interior.layout("jump_ship")
+    for i, r in ipairs(l.rooms) do
+      local lamps = interior.lights(l, i)
+      assert(interior.lights(l, i) == lamps, "made once")
+      if r.type or r.name == "corridor" then assert(#lamps > 0 and lamps[1][7], r.name .. " has a key light") end
+      for _, lamp in ipairs(lamps) do
+        assert(lamp[1] >= r.x0 and lamp[1] <= r.x1 and lamp[3] >= r.z0 and lamp[3] <= r.z1, r.name .. ": a lamp inside")
+        assert(lamp[2] > 0 and lamp[2] <= (r.height or interior.HEIGHT) - 0.5 and lamp[5] > 0 and lamp[6] > 0, r.name)
+      end
+    end
+    local m = interior.room_mesh(l, 2, function() return false end)
+    assert(#m.uvs == #m.positions // 3 * 2, "every vertex says its surface")
+  end,
   ["rooms stream in near the Commander, a few a frame, and go when far"] = function()
     local l = interior.layout("jump_ship")
     local cache, made = {}, 0

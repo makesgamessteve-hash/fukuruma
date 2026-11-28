@@ -60,6 +60,7 @@ static struct {
     int w, h; /* internal image size */
     GLuint g_base, g_normal, g_emission, g_depth, fb_gbuffer;
     GLuint shadow, fb_shadow;
+    GLuint point_shadow, fb_point; /* the lamps' shadows: six faces (layers) per light */
     GLuint ao[2], fb_ao[2];
     GLuint light, fb_light, air, fb_air; /* air: the lit image seen through the atmosphere */
     GLuint water, fb_water;              /* the lit image with the sea over it */
@@ -108,11 +109,11 @@ static void release(void) {
         if (R.programs[i]) gl.DeleteProgram(R.programs[i]);
     GLuint textures[] = {R.g_base,      R.g_normal, R.g_emission,  R.g_depth,     R.shadow,   R.ao[0],    R.ao[1],
                          R.light,       R.bloom[0], R.bloom[1],    R.bloom[2],    R.bloom[3], R.lum,      R.exposure[0],
-                         R.exposure[1], R.final_ss, R.final, R.history[0], R.history[1], R.air, R.water, R.stereo};
+                         R.exposure[1], R.final_ss, R.final, R.history[0], R.history[1], R.air, R.water, R.stereo, R.point_shadow};
     GLuint fbs[] = {R.fb_gbuffer, R.fb_shadow,   R.fb_ao[0],       R.fb_ao[1],       R.fb_light,    R.fb_bloom[0],
                     R.fb_bloom[1], R.fb_bloom[2], R.fb_bloom[3],    R.fb_lum,         R.fb_exposure[0],
                     R.fb_exposure[1], R.fb_final_ss, R.fb_final, R.fb_history[0], R.fb_history[1], R.fb_air, R.fb_water,
-                    R.fb_stereo};
+                    R.fb_stereo, R.fb_point};
     gl.DeleteTextures((GLsizei)(sizeof textures / sizeof *textures), textures);
     gl.DeleteFramebuffers((GLsizei)(sizeof fbs / sizeof *fbs), fbs);
     bool hdr_supported = R.hdr_supported;
@@ -127,6 +128,27 @@ static void release(void) {
     memcpy(R.renderer, renderer, sizeof renderer);
 }
 
+/* A depth texture array (size x size, layers) for shadow maps, compared in the lookup (hardware 2x2 PCF), and a
+   framebuffer to render its layers. */
+static void depth_array(GLuint *tex, GLuint *fb, int size, int layers) {
+    gl.GenTextures(1, tex);
+    gl.BindTexture(GL_TEXTURE_2D_ARRAY, *tex);
+    gl.TexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_DEPTH_COMPONENT24, size, size, layers, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, NULL);
+    gl.TexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    gl.TexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    gl.TexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    gl.TexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    gl.TexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
+    gl.TexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
+    gl.GenFramebuffers(1, fb);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, *fb);
+    gl.FramebufferTextureLayer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, *tex, 0, 0);
+    GLenum none = GL_NONE;
+    gl.DrawBuffers(1, &none);
+    gl.ReadBuffer(GL_NONE);
+    if (gl.CheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) complete = false;
+}
+
 bool fk_gfx_configure(void) {
     fk_gfx_settings *current = fk_gfx_settings_current();
     if (!R.hdr_supported) current->hdr = false; /* no float render targets: the LDR fallback */
@@ -137,9 +159,10 @@ bool fk_gfx_configure(void) {
     R.w = w, R.h = h;
     R.sw = w * R.s.supersample, R.sh = h * R.s.supersample;
 
-    char defines[256], all[512];
-    snprintf(defines, sizeof defines, "#define SHADOW_CASCADES %d\n#define SHADOW_SIZE %d\n#define AO_SAMPLES %d\n#define MAX_LIGHTS %d\n%s%s%s%s%s",
-             R.s.shadow_cascades, R.s.shadow_size, R.s.ao_samples, R.s.max_lights, R.s.hdr ? "#define HDR\n" : "",
+    char defines[384], all[640];
+    snprintf(defines, sizeof defines, "#define SHADOW_CASCADES %d\n#define SHADOW_SIZE %d\n#define AO_SAMPLES %d\n#define MAX_LIGHTS %d\n"
+             "#define POINT_SHADOWS %d\n#define POINT_SHADOW_SIZE %d\n%s%s%s%s%s",
+             R.s.shadow_cascades, R.s.shadow_size, R.s.ao_samples, R.s.max_lights, R.s.point_shadows, R.s.point_shadow_size, R.s.hdr ? "#define HDR\n" : "",
              R.s.hdr && R.s.bloom ? "#define BLOOM\n" : "", R.s.dither ? "#define DITHER\n" : "", R.s.taa ? "#define TAA\n" : "", R.s.clouds ? "#define CLOUDS\n" : "");
     bool ok = true;
     for (int i = 0; i < P_COUNT; i++) {
@@ -155,25 +178,8 @@ bool fk_gfx_configure(void) {
     R.g_emission = texture(GL_RGBA8, GL_RGBA, GL_UNSIGNED_BYTE, R.sw, R.sh, GL_NEAREST);
     R.g_depth = texture(GL_DEPTH_COMPONENT24, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, R.sw, R.sh, GL_NEAREST);
     R.fb_gbuffer = framebuffer(3, (GLuint[]){R.g_base, R.g_normal, R.g_emission}, R.g_depth);
-    if (R.s.shadow_cascades) {
-        gl.GenTextures(1, &R.shadow);
-        gl.BindTexture(GL_TEXTURE_2D_ARRAY, R.shadow);
-        gl.TexImage3D(GL_TEXTURE_2D_ARRAY, 0, GL_DEPTH_COMPONENT24, R.s.shadow_size, R.s.shadow_size, R.s.shadow_cascades, 0,
-                      GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, NULL);
-        gl.TexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR); /* hardware 2x2 PCF */
-        gl.TexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        gl.TexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        gl.TexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        gl.TexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
-        gl.TexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
-        gl.GenFramebuffers(1, &R.fb_shadow);
-        gl.BindFramebuffer(GL_FRAMEBUFFER, R.fb_shadow);
-        gl.FramebufferTextureLayer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, R.shadow, 0, 0);
-        GLenum none = GL_NONE;
-        gl.DrawBuffers(1, &none);
-        gl.ReadBuffer(GL_NONE);
-        if (gl.CheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) complete = false;
-    }
+    if (R.s.shadow_cascades) depth_array(&R.shadow, &R.fb_shadow, R.s.shadow_size, R.s.shadow_cascades);
+    if (R.s.point_shadows) depth_array(&R.point_shadow, &R.fb_point, R.s.point_shadow_size, R.s.point_shadows * 6);
     if (R.s.ao_samples)
         for (int i = 0; i < 2; i++) {
             R.ao[i] = texture(GL_R8, GL_RED, GL_UNSIGNED_BYTE, R.sw, R.sh, GL_NEAREST);
@@ -329,12 +335,26 @@ static void target(GLuint fb, int w, int h) {
 static void fullscreen(void) { gl.DrawArrays(GL_TRIANGLES, 0, 3); }
 
 /* Draws the meshes of the slices in the mask (bit i: slice i). */
+static float cull[4]; /* x, y, z, radius: draw only meshes whose bounds reach this sphere (radius 0: all) */
+
+static bool culled(const fk_draw *d) {
+    if (cull[3] <= 0) return false;
+    if (d->material.instances) return true; /* shortcut: instanced flora casts no lamp shadows; add when lamps light plants */
+    const float *m = d->model, *c = d->mesh->centre;
+    float scale = sqrtf(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]), r = d->mesh->radius * scale + cull[3], d2 = 0;
+    for (int k = 0; k < 3; k++) {
+        float w = m[k] * c[0] + m[4 + k] * c[1] + m[8 + k] * c[2] + m[12 + k] - cull[k];
+        d2 += w * w;
+    }
+    return d2 > r * r;
+}
+
 static void draw_meshes(GLuint program, bool materials, unsigned slices) {
     fk_frame *f = fk_frame_get();
     sampler(program, "u_bones", materials ? 4 : 0, GL_TEXTURE_2D, R.bones);
     for (int i = 0; i < f->ndraws; i++) {
         const fk_draw *d = &f->draws[i];
-        if (!(slices & 1u << d->slice)) continue;
+        if (!(slices & 1u << d->slice) || culled(d)) continue;
         gl.UniformMatrix4fv(LOC("u_model"), 1, GL_FALSE, d->model);
         gl.Uniform1i(LOC("u_bone_offset"), d->bone_offset);
         gl.Uniform1i(LOC("u_ndigs"), d->material.terrain ? d->material.ndigs : 0); /* in the shadows as well */
@@ -560,6 +580,39 @@ static void render_once(double dt, int window_w, int window_h, bool to_window) {
         gl.Disable(GL_POLYGON_OFFSET_FILL);
     }
 
+    /* 1b. Lamp shadows: the first lights asking for one, each a cube of six 90-degree views to its radius. */
+    int nlights = f->nlights < R.s.max_lights ? f->nlights : R.s.max_lights, slot_of[FK_MAX_LIGHTS], np = 0;
+    float point_vp[FK_MAX_POINT_SHADOWS * 6 * 16];
+    if (R.s.point_shadows) {
+        static const float dirs[6][3] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        static const float ups[6][3] = {{0, 1, 0}, {0, 1, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, 1, 0}};
+        target(R.fb_point, R.s.point_shadow_size, R.s.point_shadow_size);
+        gl.Enable(GL_POLYGON_OFFSET_FILL);
+        gl.PolygonOffset(2.0f, 4.0f);
+        program = use(P_SHADOW);
+        for (int i = 0; i < nlights; i++) {
+            slot_of[i] = -1;
+            const fk_point_light *l = &f->lights[i];
+            if (!l->shadow || np >= R.s.point_shadows) continue;
+            float n = 0.05f, fa = l->radius, proj90[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -(fa + n) / (fa - n), -1, 0, 0, -2 * fa * n / (fa - n), 0};
+            memcpy(cull, l->position, sizeof l->position);
+            cull[3] = l->radius;
+            for (int face = 0; face < 6; face++) {
+                float view[16], *vp = &point_vp[(np * 6 + face) * 16];
+                fk_mat4_look(view, l->position, dirs[face], ups[face]);
+                fk_mat4_mul(vp, proj90, view);
+                gl.FramebufferTextureLayer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, R.point_shadow, 0, np * 6 + face);
+                gl.Clear(GL_DEPTH_BUFFER_BIT);
+                gl.UniformMatrix4fv(LOC("u_view_proj"), 1, GL_FALSE, vp);
+                draw_meshes(program, false, 1u << FK_SLICE_NEAR | 1u << FK_SLICE_LOCAL);
+            }
+            slot_of[i] = np++;
+        }
+        cull[3] = 0;
+        gl.Disable(GL_POLYGON_OFFSET_FILL);
+    } else
+        for (int i = 0; i < nlights; i++) slot_of[i] = -1;
+
     /* 2. G-buffer. */
     target(R.fb_gbuffer, R.sw, R.sh);
     gl.ClearColor(0, 0, 0, 0);
@@ -621,15 +674,17 @@ static void render_once(double dt, int window_w, int window_h, bool to_window) {
     gl.Uniform3fv(LOC("u_sun2_color"), 1, f->sun2_color);
     gl.Uniform3fv(LOC("u_sky"), 1, f->sky);
     gl.Uniform3fv(LOC("u_ground"), 1, f->ground);
+    gl.Uniform3fv(LOC("u_indoor_ambient"), 1, f->indoor);
     gl.Uniform3fv(LOC("u_background"), 1, f->background);
     gl.Uniform1f(LOC("u_exposure_bias"), exp2f(f->exposure));
-    int nlights = f->nlights < R.s.max_lights ? f->nlights : R.s.max_lights;
+    sampler(program, "u_point_shadow", 7, GL_TEXTURE_2D_ARRAY, R.point_shadow);
+    if (np) gl.UniformMatrix4fv(LOC("u_point_vp"), np * 6, GL_FALSE, point_vp);
     float positions[FK_MAX_LIGHTS * 4], colors[FK_MAX_LIGHTS * 4];
     for (int i = 0; i < nlights; i++) {
         memcpy(&positions[i * 4], f->lights[i].position, 3 * sizeof(float));
         positions[i * 4 + 3] = f->lights[i].radius;
         memcpy(&colors[i * 4], f->lights[i].color, 3 * sizeof(float));
-        colors[i * 4 + 3] = 0;
+        colors[i * 4 + 3] = (float)(slot_of[i] + 1); /* its shadow's slot + 1, 0: none */
     }
     gl.Uniform1i(LOC("u_nlights"), nlights);
     cloud_uniforms(program, &f->atmosphere); /* the clouds' shadows on the ground */

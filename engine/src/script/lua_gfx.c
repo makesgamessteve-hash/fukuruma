@@ -602,6 +602,10 @@ static int l_ambient(lua_State *L) {
     float intensity = field_number(L, 1, "intensity", 1, 0, 1000, "ambient");
     linear_times(f->sky, sky, intensity);
     linear_times(f->ground, ground, intensity);
+    const float indoor_default[3] = {0.6f, 0.55f, 0.5f};
+    float indoor[3];
+    field_vec3(L, 1, "indoor", indoor, indoor_default, 0, 1, "ambient"); /* inside dolls, instead of the sky */
+    linear_times(f->indoor, indoor, field_number(L, 1, "indoor_intensity", 0.06f, 0, 1000, "ambient"));
     return 0;
 }
 
@@ -614,6 +618,9 @@ static int l_light(lua_State *L) {
     float intensity = field_number(L, 1, "intensity", 10, 0, 1e6f, "light");
     light.radius = field_number(L, 1, "radius", 10, 0.01f, 1e6f, "light");
     linear_times(light.color, color, intensity);
+    lua_getfield(L, 1, "shadow");
+    light.shadow = lua_toboolean(L, -1);
+    lua_pop(L, 1);
     fk_frame_light(&light);
     return 0;
 }
@@ -733,6 +740,8 @@ static int l_configure(lua_State *L) {
     s.shadow_size = int_field(L, "shadow_size", s.shadow_size);
     s.ao_samples = int_field(L, "ao_samples", s.ao_samples);
     s.max_lights = int_field(L, "max_lights", s.max_lights);
+    s.point_shadows = int_field(L, "point_shadows", s.point_shadows);
+    s.point_shadow_size = int_field(L, "point_shadow_size", s.point_shadow_size);
     s.max_particles = int_field(L, "max_particles", s.max_particles);
     s.bloom = bool_field(L, "bloom", s.bloom);
     s.hdr = bool_field(L, "hdr", s.hdr);
@@ -757,7 +766,8 @@ static int l_settings(lua_State *L) {
         int value;
     } ints[] = {{"width", s->width},           {"height", s->height},           {"supersample", s->supersample},
                 {"shadow_cascades", s->shadow_cascades}, {"shadow_size", s->shadow_size}, {"ao_samples", s->ao_samples},
-                {"max_lights", s->max_lights}, {"max_particles", s->max_particles}};
+                {"max_lights", s->max_lights}, {"max_particles", s->max_particles},
+                {"point_shadows", s->point_shadows}, {"point_shadow_size", s->point_shadow_size}};
     for (size_t i = 0; i < sizeof ints / sizeof *ints; i++) {
         lua_pushinteger(L, ints[i].value);
         lua_setfield(L, -2, ints[i].name);

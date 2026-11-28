@@ -502,6 +502,12 @@ separately.
   far cascade for doll-sized shadows (a 6.7 km Continental Explorer darkens the landscape it flies
   over), shadows from local lights, contact shadows and ambient occlusion. Eclipses, ring shadows
   and cloud shadows on the ground.
+- **Interiors (decided 2026-11-28):** lit by their own lamps, not by the sky.
+  - Every room type has lamps in its own colours, and the nearest lamps cast shadows: none on Low, 1 on Medium, 2 on
+    High, 4 on Ultra.
+  - A dim warm ambient fills the rest.
+  - Surfaces get procedural patterns made in the shader: deck plates with treads, wall panels with rivets and grime,
+    ceiling vents, worn furniture. At the retro resolution they read as textures without texture images.
 - **Atmosphere and sky:** physically based scattering for every atmosphere composition, aerial
   perspective, sunrises and sunsets, starry night skies, aurorae.
 - **Clouds:** ray-marched volumetric clouds from the planet's weather, with storms, anvils and

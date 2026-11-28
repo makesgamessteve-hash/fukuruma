@@ -694,6 +694,11 @@ and the showcase scenes are reviewed on desktop, phone and VR.
   - per-room streaming (built within 40 m, two a frame, let go beyond 70 m);
   - `living.lua`: needs, fixtures, engine wear, life support and crops;
   - detailed cockpits.
+- **Delivered (2026-11-28):** `add-interior-lighting`. It adds:
+  - lamp shadows: six-face depth arrays, culled by the new mesh bounds, with the count set per level;
+  - lamps per room type;
+  - an indoor ambient;
+  - procedural interior surface patterns in the G-buffer shader.
 
 - **OpenSpec:** `add-human-on-foot`, `add-vessel-interiors`, `add-hangar-boarding`, `add-interior-transit`,
   `add-drones`.

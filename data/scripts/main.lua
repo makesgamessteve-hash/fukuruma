@@ -52,9 +52,6 @@ local dialogue = require("dialogue")
 local economy = require("economy")
 local research = require("research")
 local living = require("living")
--- The light over each kind of room (presentation): warm where people live, clinical where they are treated, green over crops.
-local ROOM_LIGHT = { galley = { 1, 0.85, 0.65 }, quarters = { 1, 0.8, 0.6 }, bath = { 0.95, 0.95, 1 }, ["med bay"] = { 0.85, 1, 0.95 },
-  ["engine room"] = { 1, 0.75, 0.5 }, biotope = { 1, 0.95, 0.75 }, workshop = { 1, 0.9, 0.75 }, ["cargo deck"] = { 1, 0.9, 0.7 } }
 local story = require("story")
 mods.run() -- the mods register their content with the modules above
 local hull = require("dolls.hull")
@@ -645,13 +642,21 @@ function game.draw(alpha, dt)
     game.cockpit_eye = chain.frame_point(frame, layout.seat[1], cockpit.EYE, layout.seat[2])
     game.cockpit_yaw = frame.yaw
     game.cockpit_now = cockpit.draw(game.cockpits, dolls.by_id[kind], game.cockpit_eye, frame.yaw, walk ~= nil)
-    if walk then -- the bridge's light over the seat, the four nearest rooms' lights, and the dolls docked in hangars
-      local lights = { { chain.frame_point(frame, 0, interior.HEIGHT - 0.3, layout.seat[2] - 1), 0, { 1, 0.9, 0.75 } } }
-      for _, r in ipairs(layout.rooms) do
+    if walk then -- the bridge's light over the seat, the lamps of the rooms near the Commander, the hangars' floodlights
+      local lights = { { chain.frame_point(frame, 0, interior.HEIGHT - 0.3, layout.seat[2] - 1), 0, { 1, 0.9, 0.75 }, 6, 12, true } }
+      for i, r in ipairs(layout.rooms) do
         local cx, cz = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2
-        local p = chain.frame_point(frame, cx, (r.docked and (r.x1 - r.x0) * 0.6 or r.height or interior.HEIGHT) - 1, cz) -- (low enough to light the ceiling)
-        local dx, dz = p[1] - game.eye[1], p[3] - game.eye[3]
-        lights[#lights + 1] = { p, dx * dx + dz * dz, ROOM_LIGHT[r.type] or { 0.9, 0.95, 1 }, r.docked and r.x1 - r.x0 }
+        if r.docked then -- (high enough to light the hall, at most the engine's limit)
+          local p, span = chain.frame_point(frame, cx, (r.x1 - r.x0) * 0.6 - 1, cz), r.x1 - r.x0
+          local dx, dz = p[1] - game.eye[1], p[3] - game.eye[3]
+          lights[#lights + 1] = { p, dx * dx + dz * dz, { 0.9, 0.95, 1 }, math.min(1e6, span * span * 0.15), span * 1.5 }
+        elseif interior.distance(r, walk.x, walk.z) <= interior.LOAD then
+          for _, l in ipairs(interior.lights(layout, i)) do
+            local p = chain.frame_point(frame, l[1], l[2], l[3])
+            local dx, dy, dz = p[1] - game.eye[1], p[2] - game.eye[2], p[3] - game.eye[3]
+            lights[#lights + 1] = { p, dx * dx + dy * dy + dz * dz, l[4], l[5], l[6], l[7] }
+          end
+        end
         if r.docked and not walk.docked and (inside.hold[r.docked] or 0) > 0 then
           local def = dolls.by_id[r.docked]
           game.docked_meshes = game.docked_meshes or {}
@@ -689,11 +694,10 @@ function game.draw(alpha, dt)
           end
         end
       end
-      table.sort(lights, function(a, b) return a[2] < b[2] end)
-      for i = 1, math.min(5, #lights) do
+      table.sort(lights, function(a, b) return a[2] < b[2] end) -- the nearest first: the settings keep as many as they allow
+      for i = 1, math.min(16, #lights) do -- (the nearest lamps that may cast shadows get them, as many as the settings allow)
         local l = lights[i]
-        fk.gfx.light({ position = l[1], color = l[3], intensity = l[4] and math.min(1e6, l[4] * l[4] * 0.15) or 6, -- (at most the engine's limit)
-          radius = l[4] and l[4] * 1.5 or 12 })
+        fk.gfx.light({ position = l[1], color = l[3], intensity = l[4], radius = l[5], shadow = l[6] })
       end
     end
   end

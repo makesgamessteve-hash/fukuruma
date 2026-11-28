@@ -6,6 +6,7 @@
 #include "gfx/gfx.h"
 
 #define FK_MAX_LIGHTS 32
+#define FK_MAX_POINT_SHADOWS 4 /* point lights that cast shadows (each a cube of six shadow maps) */
 
 typedef struct {
     int width, height;   /* internal resolution */
@@ -19,6 +20,8 @@ typedef struct {
     bool taa;  /* temporal anti-aliasing */
     bool fill; /* the internal image takes the window's shape; height is the target */
     bool clouds; /* the cloud layer's code is compiled into the shaders (software renderers run it even when unused) */
+    int point_shadows;     /* 0 to FK_MAX_POINT_SHADOWS: the first lights asking for a shadow get one */
+    int point_shadow_size; /* 64 to 2048: each cube face */
 } fk_gfx_settings;
 
 typedef struct {
@@ -75,6 +78,7 @@ typedef struct {
 
 typedef struct {
     float position[3], color[3], radius; /* color: linear, times intensity */
+    bool shadow; /* casts shadows (when the settings allow another) */
 } fk_point_light;
 
 /* The sea of the world the camera is at (water spec): a sphere about centre at radius (sea level). */
@@ -106,6 +110,7 @@ typedef struct {
     float sun2_dir[3], sun2_color[3]; /* a second star (binaries): no shadows; colour 0 when there is none */
     float wind[4];                    /* wind for instanced meshes: x, z (draw axes, strength in the length) and time */
     float sky[3], ground[3];        /* ambient, linear colour times intensity */
+    float indoor[3];                /* the ambient inside dolls (indoor materials) instead of the sky's */
     float exposure, contrast, saturation, tint[3];
     fk_point_light lights[FK_MAX_LIGHTS];
     int nlights;

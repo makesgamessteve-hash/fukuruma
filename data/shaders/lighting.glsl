@@ -1,4 +1,5 @@
-// Deferred lighting: star (with cascaded shadows), point lights, sky/ground ambient, emission.
+// Deferred lighting: star (with cascaded shadows), point lights (lamps with cube shadows), sky/ground ambient (indoors
+// a dim ambient of its own), emission.
 #ifdef FRAGMENT
 uniform sampler2D u_base;
 uniform sampler2D u_normal;
@@ -20,6 +21,11 @@ uniform vec3 u_sun2_dir;   // a second star (binaries), unshadowed
 uniform vec3 u_sun2_color;
 uniform vec3 u_sky;
 uniform vec3 u_ground;
+uniform vec3 u_indoor_ambient; // inside dolls: the ambient instead of the sky's
+#if POINT_SHADOWS > 0
+uniform sampler2DArrayShadow u_point_shadow;
+uniform mat4 u_point_vp[POINT_SHADOWS * 6]; // six 90-degree faces per shadowed light: +x, -x, +y, -y, +z, -z
+#endif
 uniform vec3 u_background;
 uniform samplerCube u_sky_map; // the stars and the galactic band (black without a sky)
 uniform float u_sky_strength;
@@ -45,6 +51,24 @@ float shadow(vec3 world, vec3 n, float view_depth) {
                    texture(u_shadow, vec4(sc.xy + vec2(o, -o), layer, sc.z)) +
                    texture(u_shadow, vec4(sc.xy + vec2(-o, o), layer, sc.z)) +
                    texture(u_shadow, vec4(sc.xy + vec2(o, o), layer, sc.z)));
+#else
+    return 1.0;
+#endif
+}
+
+// How lit world is by the shadowed light in slot (0-based) at light_pos: the cube face its direction falls in.
+float point_shadow(int slot, vec3 world, vec3 n, vec3 light_pos) {
+#if POINT_SHADOWS > 0
+    vec3 d = world - light_pos, a = abs(d);
+    int face = a.x >= a.y && a.x >= a.z ? (d.x > 0.0 ? 0 : 1) : a.y >= a.z ? (d.y > 0.0 ? 2 : 3) : (d.z > 0.0 ? 4 : 5);
+    float texel = 2.0 * max(a.x, max(a.y, a.z)) / float(POINT_SHADOW_SIZE); // one texel's size there
+    vec4 lp = u_point_vp[slot * 6 + face] * vec4(world + n * texel * 1.5, 1.0);
+    vec3 sc = lp.xyz / lp.w * 0.5 + 0.5;
+    float o = 0.75 / float(POINT_SHADOW_SIZE), layer = float(slot * 6 + face);
+    return 0.25 * (texture(u_point_shadow, vec4(sc.xy + vec2(-o, -o), layer, sc.z)) +
+                   texture(u_point_shadow, vec4(sc.xy + vec2(o, -o), layer, sc.z)) +
+                   texture(u_point_shadow, vec4(sc.xy + vec2(-o, o), layer, sc.z)) +
+                   texture(u_point_shadow, vec4(sc.xy + vec2(o, o), layer, sc.z)));
 #else
     return 1.0;
 #endif
@@ -95,9 +119,10 @@ void main() {
         for (int i = 0; i < MAX_LIGHTS; i++) {
             if (i >= u_nlights) break;
             vec3 d = u_light_pos[i].xyz - world;
-            float dist2 = max(dot(d, d), 1e-4), r = u_light_pos[i].w;
+            float dist2 = max(dot(d, d), 0.09), r = u_light_pos[i].w; // (lamps are about 0.3 m across: no singular spot)
             float window = clamp(1.0 - pow(dist2 / (r * r), 2.0), 0.0, 1.0);
-            color += brdf(n, v, d * inversesqrt(dist2), albedo, rough, metal) * u_light_color[i].rgb * window * window / dist2;
+            float lit = u_light_color[i].a > 0.5 ? point_shadow(int(u_light_color[i].a) - 1, world, n, u_light_pos[i].xyz) : 1.0;
+            color += brdf(n, v, d * inversesqrt(dist2), albedo, rough, metal) * u_light_color[i].rgb * window * window / dist2 * lit;
         }
 #endif
         float ao = texture(u_ao, v_uv).r;
@@ -105,6 +130,7 @@ void main() {
         vec3 fresnel = f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 5.0);
         vec3 hemisphere = mix(u_ground, u_sky, n.y * 0.5 + 0.5);
         vec3 environment = mix(u_ground, u_sky, reflect(-v, n).y * 0.5 + 0.5);
+        if (nr.a < 0.5) hemisphere = environment = u_indoor_ambient * (0.75 + 0.25 * n.y); // indoors: no sky, a dim fill
         color += (hemisphere * albedo * (1.0 - metal) * (1.0 - fresnel) + environment * fresnel * (1.0 - 0.7 * rough)) * ao;
         color += em.rgb * em.a * 16.0;
     }

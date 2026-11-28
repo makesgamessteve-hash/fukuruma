@@ -8,6 +8,7 @@
 #include "assets/vfs.h"
 #include "gfx/gfx.h"
 #include "gfx/gl.h"
+#include <math.h>
 #include "platform/platform.h"
 
 #ifdef __EMSCRIPTEN__
@@ -109,6 +110,20 @@ void fk_gfx_mesh_create(fk_mesh *m, const fk_vertex *vertices, int vertex_count,
     }
     gl.BindVertexArray(0);
     m->count = index_count;
+    float lo[3] = {0, 0, 0}, hi[3] = {0, 0, 0}, r2 = 0;
+    for (int i = 0; i < vertex_count; i++)
+        for (int k = 0; k < 3; k++) {
+            float v = vertices[i].position[k];
+            if (i == 0 || v < lo[k]) lo[k] = v;
+            if (i == 0 || v > hi[k]) hi[k] = v;
+        }
+    for (int k = 0; k < 3; k++) m->centre[k] = (lo[k] + hi[k]) * 0.5f;
+    for (int i = 0; i < vertex_count; i++) {
+        float d2 = 0;
+        for (int k = 0; k < 3; k++) d2 += (vertices[i].position[k] - m->centre[k]) * (vertices[i].position[k] - m->centre[k]);
+        if (d2 > r2) r2 = d2;
+    }
+    m->radius = sqrtf(r2);
 }
 
 void fk_gfx_instances_create(fk_instances *in, const float *data, int count) {

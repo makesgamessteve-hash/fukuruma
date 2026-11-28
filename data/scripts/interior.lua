@@ -174,11 +174,13 @@ end
 
 -- The walls, floor and ceiling of room r into mesh (presentation): each wall with its openings (doorways with a lintel;
 -- joins between rooms as tall as the smaller room), and a door panel in each shut doorway (closed(name)).
+-- Each vertex's u tells the shader the surface (gbuffer.glsl: 1 floor, 2 wall, 3 ceiling, 4 furniture).
 local function walls(mesh, r, closed)
-  local function quad(a, b, c, d, color)
+  local function quad(a, b, c, d, color, kind)
     local base = #mesh.positions // 3
     for _, p in ipairs({ a, b, c, d }) do
       for k = 1, 3 do mesh.positions[#mesh.positions + 1], mesh.colors[#mesh.colors + 1] = p[k], color[k] end
+      mesh.uvs[#mesh.uvs + 1], mesh.uvs[#mesh.uvs + 2] = kind or 2, 0
     end
     for _, i in ipairs({ 1, 2, 3, 1, 3, 4 }) do mesh.indices[#mesh.indices + 1] = base + i end
   end
@@ -187,22 +189,22 @@ local function walls(mesh, r, closed)
   if r.type == "biotope" then floor, wall, ceiling = { 0.36, 0.3, 0.22 }, { 0.55, 0.62, 0.58 }, { 0.8, 0.85, 0.9 } end
   if r.type == "bath" then floor, wall = { 0.75, 0.78, 0.8 }, { 0.82, 0.86, 0.88 } end
   -- one wall: along u from a to b at fixed v; facing tells which way it faces (into the room)
-  local function panel(axis, v, u0, u1, y0, y1, facing, color)
+  local function panel(axis, v, u0, u1, y0, y1, facing, color, kind)
     if u1 - u0 < 1e-6 then return end
     if axis == "x" then -- a wall at x = v, spanning z
-      if facing > 0 then quad({ v, y0, u1 }, { v, y0, u0 }, { v, y1, u0 }, { v, y1, u1 }, color)
-      else quad({ v, y0, u0 }, { v, y0, u1 }, { v, y1, u1 }, { v, y1, u0 }, color) end
+      if facing > 0 then quad({ v, y0, u1 }, { v, y0, u0 }, { v, y1, u0 }, { v, y1, u1 }, color, kind)
+      else quad({ v, y0, u0 }, { v, y0, u1 }, { v, y1, u1 }, { v, y1, u0 }, color, kind) end
     else -- a wall at z = v, spanning x
-      if facing > 0 then quad({ u0, y0, v }, { u1, y0, v }, { u1, y1, v }, { u0, y1, v }, color)
-      else quad({ u1, y0, v }, { u0, y0, v }, { u0, y1, v }, { u1, y1, v }, color) end
+      if facing > 0 then quad({ u0, y0, v }, { u1, y0, v }, { u1, y1, v }, { u0, y1, v }, color, kind)
+      else quad({ u1, y0, v }, { u0, y0, v }, { u0, y1, v }, { u1, y1, v }, color, kind) end
     end
   end
   local h = r.docked and math.max(H, (r.x1 - r.x0) * 0.6) or H -- hangars are as tall as what they hold
   if r.low then h = LINTEL end
   if r.height then h = r.height end
   if not r.wall_only then
-    quad({ r.x0, 0, r.z0 }, { r.x1, 0, r.z0 }, { r.x1, 0, r.z1 }, { r.x0, 0, r.z1 }, floor)
-    quad({ r.x0, h, r.z1 }, { r.x1, h, r.z1 }, { r.x1, h, r.z0 }, { r.x0, h, r.z0 }, ceiling)
+    quad({ r.x0, 0, r.z0 }, { r.x1, 0, r.z0 }, { r.x1, 0, r.z1 }, { r.x0, 0, r.z1 }, floor, 1)
+    quad({ r.x0, h, r.z1 }, { r.x1, h, r.z1 }, { r.x1, h, r.z0 }, { r.x0, h, r.z0 }, ceiling, 3)
   end
   for _, name in ipairs({ "x0", "x1", "z0", "z1" }) do -- (in a fixed order: the same mesh every time)
     local w = ({ x0 = { "x", r.x0, r.z0, r.z1 }, x1 = { "x", r.x1, r.z0, r.z1 }, z0 = { "z", r.z0, r.x0, r.x1, 1 },
@@ -216,7 +218,7 @@ local function walls(mesh, r, closed)
       for _, g in ipairs(gaps) do
         panel(axis, v, at, g[1], 0, h, facing, wall)
         panel(axis, v, g[1], g[2], math.min(LINTEL, h), h, facing, wall) -- above the opening
-        if g.door and closed(g.door) then panel(axis, v, g[1], g[2], 0, LINTEL, facing, door) end
+        if g.door and closed(g.door) then panel(axis, v, g[1], g[2], 0, LINTEL, facing, door, 4) end
         at = g[2]
       end
       panel(axis, v, at, u1, 0, h, facing, wall)
@@ -226,7 +228,7 @@ end
 
 -- The whole layout as one mesh table (walls, floors, ceilings and doors, no furniture).
 function interior.mesh(layout, closed)
-  local mesh = { positions = {}, colors = {}, indices = {} }
+  local mesh = { positions = {}, colors = {}, indices = {}, uvs = {} }
   for _, r in ipairs(layout.rooms) do walls(mesh, r, closed) end
   return mesh
 end
@@ -236,7 +238,7 @@ end
 -- corridor (mirrored for rooms on the left), z along it.
 function interior.room_mesh(layout, i, closed)
   local r = layout.rooms[i]
-  local mesh, glow = { positions = {}, colors = {}, indices = {} }, { positions = {}, colors = {}, indices = {} }
+  local mesh, glow = { positions = {}, colors = {}, indices = {}, uvs = {} }, { positions = {}, colors = {}, indices = {} }
   walls(mesh, r, closed)
   local t = r.type and require("interior.rooms").types[r.type]
   if not t then return mesh, glow end
@@ -252,6 +254,7 @@ function interior.room_mesh(layout, i, closed)
       out.positions[n + 1], out.positions[n + 2], out.positions[n + 3] = cx + side * m.positions[v * 3 + 1], m.positions[v * 3 + 2],
         cz + m.positions[v * 3 + 3]
       out.colors[n + 1], out.colors[n + 2], out.colors[n + 3] = m.colors[v * 3 + 1], m.colors[v * 3 + 2], m.colors[v * 3 + 3]
+      if out.uvs then out.uvs[#out.uvs + 1], out.uvs[#out.uvs + 2] = 4, 0 end -- (furniture)
     end
     for t3 = 0, #m.indices // 3 - 1 do -- (mirrored rooms turn their triangles round)
       local a, b, c = m.indices[t3 * 3 + 1], m.indices[t3 * 3 + 2], m.indices[t3 * 3 + 3]
@@ -260,6 +263,29 @@ function interior.room_mesh(layout, i, closed)
     end
   end
   return mesh, glow
+end
+
+-- Room i's lamps in the doll's frame (presentation): {{x, y, z, color, intensity, radius, shadow}, ...}. Typed rooms
+-- use their catalog's lamps (mirrored like the furniture); the corridor has a lamp every 8 m; doorways and hangars none
+-- (main.lua lights the hangars by their size).
+function interior.lights(layout, i)
+  layout.lamps = layout.lamps or {}
+  if layout.lamps[i] then return layout.lamps[i] end
+  local r, out = layout.rooms[i], {}
+  local t = r.type and require("interior.rooms").types[r.type]
+  if t and t.lights then
+    local cx, cz, side = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, r.side or 1
+    for _, l in ipairs(t.lights(r.x1 - r.x0, r.z1 - r.z0)) do
+      local y = math.min(l[2], (r.height or interior.HEIGHT) - 0.5) -- (hung below the ceiling: no blown-out spot over it)
+      out[#out + 1] = { cx + side * l[1], y, cz + l[3], l[4], l[5], l[6], l[7] }
+    end
+  elseif r.name == "corridor" then
+    for z = r.z0 + 4, r.z1 - 2, 8 do out[#out + 1] = { 0, interior.HEIGHT - 0.5, z, { 0.95, 0.9, 0.8 }, 3, 7, true } end
+  elseif r.name == "passage" then
+    out[1] = { 0, interior.HEIGHT - 0.5, (r.z0 + r.z1) / 2, { 1, 0.7, 0.4 }, 2, 5 }
+  end
+  layout.lamps[i] = out
+  return out
 end
 
 -- How far (x, z) is from room r (0 inside it).
