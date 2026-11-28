@@ -5,4 +5,4 @@
 - [x] 3 Screen text wrapping, text shadows, hangar air and floodlights
 - [x] 4 The Drop Ship in the chain; the Continental Explorer's seat
 - [x] 5 Tests, goldens and hashes
-- [ ] 6 CI green on every target; archive
+- [x] 6 CI green on every target; archive

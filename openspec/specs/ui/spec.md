@@ -32,3 +32,10 @@ wrap to the first. Left and right (or tapping the value's halves) SHALL change a
 #### Scenario: Tapping an option
 - **WHEN** the player taps the right half of an option's value
 - **THEN** the option moves to its next value
+
+### Requirement: Text reads on any background
+Overlay text SHALL have a dark drop shadow.
+
+#### Scenario: White room
+- **WHEN** the hint is drawn over a bright white bath
+- **THEN** it is still readable

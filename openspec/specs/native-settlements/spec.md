@@ -13,3 +13,10 @@ among them. Natives SHALL be sensor signatures. Hostile natives SHALL attack a s
 #### Scenario: A hostile settlement
 - **WHEN** the suit stands among natives whose faction is hostile
 - **THEN** spears hurt the suit
+
+### Requirement: Buildings are solid
+The huts and towers of settlements SHALL block the suit.
+
+#### Scenario: Walking into a hut
+- **WHEN** the suit walks into a hut
+- **THEN** it stops at the hut's wall
