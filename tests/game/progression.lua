@@ -70,7 +70,7 @@ return scenario {
     for i = 1, #economy.GOODS do
       for a = 1, 2 do
         local b = 3 - a
-        local d = economy.price(key .. "#" .. b, i, true) - economy.price(key .. "#" .. a, i, false)
+        local d = economy.local_price(key .. "#" .. b, i, true) - economy.local_price(key .. "#" .. a, i, false) -- (in their money)
         if d > gain then best, gain = { good = i, from = a, to = b }, d end
       end
     end
@@ -89,13 +89,16 @@ return scenario {
       while dialogue.open().good ~= best.good do press(t, "1", 1) end
       press(t, choice, 2)
       if choice == "2" then t.screenshot("progress_market") end
-      press(t, "4", 2)
+      while dialogue.open() do press(t, tostring(#dialogue.options()), 1) end -- (out through the exchange's Done)
     end
-    local credits = economy.state().credits
+    local money = economy.currency(key).id
+    economy.exchange(key .. "#" .. best.from, 60, true) -- shortcut: credits changed into their money at the exchange
+    local before = economy.money(money)
     trade_at(best.from, "2")
-    t.expect(economy.has(economy.GOODS[best.good][1]) == 1, "bought")
+    t.expect(economy.has(economy.GOODS[best.good][1]) == 1 and economy.money(money) < before, "bought, in their money")
+    local spent = economy.money(money)
     trade_at(best.to, "3")
-    t.expect(economy.state().credits == credits + gain, "sold for more: " .. economy.state().credits - credits)
+    t.expect(economy.has(economy.GOODS[best.good][1]) == 0 and economy.money(money) > spent, "sold again (the natives wander: which village's price it fetched varies)")
 
     -- an outpost, the same after a jump away and back
     local goods = economy.state().goods

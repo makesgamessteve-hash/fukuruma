@@ -166,7 +166,8 @@ function survival.tick()
           local dx, dz = d.x - h.x, d.z - h.z
           if chain.here(d) and require("dolls").by_id[d.kind].place == "ground" and dx * dx + dz * dz < h.size * h.size * 0.25 then
             h.collapsed = true
-            if d.kind == "exosuit" then hurt(s, 0.6) else d.damage = math.min(1, (d.damage or 0) + 0.4) end
+            if d.kind == "exosuit" then hurt(s, 0.6)
+            else d.damage = math.min(1, (d.damage or 0) + 0.4 * (d.modules and d.modules.plating and 0.5 or 1)) end -- (armour plating)
             sim.emit("collapse", { position = { d.x, d.y, d.z }, kind = d.kind, strength = 1 })
           end
         end

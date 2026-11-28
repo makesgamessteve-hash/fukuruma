@@ -26,6 +26,18 @@ economy.RECIPES = { -- {id, name, needs = {goods and samples}, makes}
   { "outpost", "OUTPOST KIT", needs = { ore = 3, tools = 1 } },
 }
 economy.MODULES = { { "power", { ore = 1 } }, { "storage", { tools = 1 } }, { "pad", { ore = 2 } }, { "scanner", { crystal = 1 } } }
+-- Doll modules, fitted in the workshop to the doll the Commander is in (beyond the sensor suites, research.lua): their
+-- effects are read where they matter (living.lua: speed and air; survival.lua: damage). {id, name, needs}.
+economy.DOLL_MODULES = {
+  { "booster", "BOOSTER ENGINES", needs = { ore = 2, crystal = 1 } },   -- a quarter more top speed
+  { "plating", "ARMOUR PLATING", needs = { ore = 3 } },                 -- half the damage from below
+  { "pantry", "PANTRY", needs = { tools = 1, spice = 1 } },             -- a second galley's worth of meals
+  { "scrubbers", "AIR SCRUBBERS", needs = { tools = 1, crystal = 1 } }, -- life support wears half as fast
+}
+
+-- Whether doll d has module id fitted.
+function economy.fitted(d, id) return d.modules ~= nil and d.modules[id] == true end
+
 
 function economy.state() return sim.get(economy.id, "economy") end
 
@@ -44,6 +56,15 @@ local function take(needs)
     if s.goods[name] then s.goods[name] = s.goods[name] - n else s.samples[name] = s.samples[name] - n end
   end
   return true
+end
+
+local function fit(m) -- to the doll the Commander is in
+  local d = chain.walking() and chain.find(chain.walking().doll) or chain.current()
+  if d.kind == "exosuit" or economy.fitted(d, m[1]) or not take(m.needs) then return end
+  d.modules = d.modules or {}
+  d.modules[m[1]] = true
+  if m[1] == "pantry" then d.stores = (d.stores or 0) + require("living").STORES end
+  sim.emit("crafted", { position = { d.x, d.y, d.z }, strength = 0.4 })
 end
 
 local function cost_text(needs)
@@ -68,35 +89,101 @@ function economy.price(market, g, selling)
   return math.max(1, math.floor(p + 0.5))
 end
 
+-- Currencies: credits are the spacefarers' money; each native people has its own, with a name and a value in credits
+-- from its seed. Their markets price in it; an exchange at the market turns credits into it and back, for a fee.
+economy.FEE = 0.1 -- the exchange's share
+local MONEY = { "shells", "beads", "scales", "rings", "tallies", "seeds" }
+
+-- The currency of world key's natives: {id, name, rate (credits for one)}.
+function economy.currency(key)
+  local f = factions.of(key).natives
+  local rng = fk.rng("currency", f.id)
+  local name = f.name:sub(1, 1) .. f.name:sub(2):lower() .. " " .. MONEY[rng:range(1, #MONEY)]
+  return { id = f.id, name = name, rate = 0.5 + math.floor(rng:float() * 25) / 10 }
+end
+
+-- How much of a currency the Commander holds (credits when id is nil).
+function economy.money(id)
+  local s = economy.state()
+  if not id then return s.credits end
+  s.wallet = s.wallet or {} -- (saves from before the currencies have none)
+  return s.wallet[id] or 0
+end
+
+local function pay(id, amount) -- adds (or, negative, takes) money
+  local s = economy.state()
+  if not id then s.credits = s.credits + amount return end
+  s.wallet = s.wallet or {}
+  s.wallet[id] = (s.wallet[id] or 0) + amount
+end
+
+-- A market's price in its people's currency.
+function economy.local_price(market, g, selling)
+  local key = market:match("^(.*)#%d+$")
+  return math.max(1, math.floor(economy.price(market, g, selling) / economy.currency(key).rate + 0.5))
+end
+
+-- Exchanges at a market: credits into its currency (to = true) or back, amount in what is given.
+function economy.exchange(market, amount, to)
+  local c = economy.currency(market:match("^(.*)#%d+$"))
+  if to then
+    if economy.money() < amount then return false end
+    pay(nil, -amount)
+    pay(c.id, math.floor(amount / c.rate * (1 - economy.FEE)))
+  else
+    if economy.money(c.id) < amount then return false end
+    pay(c.id, -amount)
+    pay(nil, math.floor(amount * c.rate * (1 - economy.FEE)))
+  end
+  sim.emit("trade", { position = { chain.suit().x, chain.suit().y + 1, chain.suit().z }, strength = 0.2 })
+  return true
+end
+
 local function trade(o, buying)
   local s, g = economy.state(), o.good
   local name = economy.GOODS[g][1]
+  local c = economy.currency(o.market:match("^(.*)#%d+$"))
   s.deltas[o.market] = s.deltas[o.market] or {}
   local d = s.deltas[o.market]
   if buying then
-    local p = economy.price(o.market, g, false)
-    if s.credits < p then return end
-    s.credits, s.goods[name], d[g] = s.credits - p, s.goods[name] + 1, (d[g] or 0) + 1
+    local p = economy.local_price(o.market, g, false)
+    if economy.money(c.id) < p then return end
+    pay(c.id, -p)
+    s.goods[name], d[g] = s.goods[name] + 1, (d[g] or 0) + 1
   else
     if s.goods[name] < 1 then return end
-    s.credits, s.goods[name], d[g] = s.credits + economy.price(o.market, g, true), s.goods[name] - 1, (d[g] or 0) - 1
+    pay(c.id, economy.local_price(o.market, g, true))
+    s.goods[name], d[g] = s.goods[name] - 1, (d[g] or 0) - 1
   end
   sim.emit("trade", { position = { chain.suit().x, chain.suit().y + 1, chain.suit().z }, strength = 0.2 })
 end
 
-dialogue.register("market", { start = {}, nodes = { market = {
-  text = function(o)
-    local g = economy.GOODS[o.good]
-    return string.format("MARKET. CREDITS %d. %s: BUY %d, SELL %d, YOU HAVE %d.", economy.state().credits, g[1]:upper(),
-      economy.price(o.market, o.good, false), economy.price(o.market, o.good, true), economy.has(g[1]))
-  end,
-  options = function(o)
-    local nxt = economy.GOODS[o.good % #economy.GOODS + 1][1]
-    return { { "Next: " .. nxt, go = "market", act = function(open) open.good = open.good % #economy.GOODS + 1 end },
-      { "Buy one", go = "market", act = function(open) trade(open, true) end },
-      { "Sell one", go = "market", act = function(open) trade(open, false) end },
-      { "Done" } }
-  end } } })
+dialogue.register("market", { start = {}, nodes = {
+  market = {
+    text = function(o)
+      local g, c = economy.GOODS[o.good], economy.currency(o.market:match("^(.*)#%d+$"))
+      return string.format("MARKET. %d %s. %s: BUY %d, SELL %d, YOU HAVE %d.", economy.money(c.id), c.name:upper(), g[1]:upper(),
+        economy.local_price(o.market, o.good, false), economy.local_price(o.market, o.good, true), economy.has(g[1]))
+    end,
+    options = function(o)
+      local nxt = economy.GOODS[o.good % #economy.GOODS + 1][1]
+      return { { "Next: " .. nxt, go = "market", act = function(open) open.good = open.good % #economy.GOODS + 1 end },
+        { "Buy one", go = "market", act = function(open) trade(open, true) end },
+        { "Sell one", go = "market", act = function(open) trade(open, false) end },
+        { "Exchange", go = "exchange" } }
+    end },
+  exchange = {
+    text = function(o)
+      local c = economy.currency(o.market:match("^(.*)#%d+$"))
+      return string.format("EXCHANGE. ONE OF THE %s IS WORTH %.1f CREDITS; THE EXCHANGE KEEPS %d%%. CREDITS %d, %s %d.",
+        c.name:upper(), c.rate, math.floor(economy.FEE * 100 + 0.5), economy.money(), c.name:upper(), economy.money(c.id))
+    end,
+    options = function()
+      return { { "10 credits into theirs", go = "exchange", act = function(open) economy.exchange(open.market, 10, true) end },
+        { "10 of theirs into credits", go = "exchange", act = function(open) economy.exchange(open.market, 10, false) end },
+        { "Back to the market", go = "market" }, { "Done" } }
+    end },
+} })
 
 dialogue.EFFECTS.market = function() -- (the natives' tree: "Trade.")
   local p = chain.suit()
@@ -141,7 +228,8 @@ dialogue.register("workshop", { start = {}, nodes = {
     end,
     options = function()
       local out = { { "Craft", go = "craft" }, { "Research", go = "lab" } }
-      if economy.outpost_near() then out[#out + 1] = { "Outpost modules", go = "modules" } end
+      if economy.outpost_near() then out[#out + 1] = { "Outpost modules", go = "modules" }
+      elseif not chain.on_foot() then out[#out + 1] = { "Doll modules", go = "dollmods" } end
       out[#out + 1] = { "Done" }
       return out
     end },
@@ -169,6 +257,24 @@ dialogue.register("workshop", { start = {}, nodes = {
       local out, o = {}, economy.outpost_near()
       for _, m in ipairs(economy.MODULES) do
         if #out < 3 and o and not o.modules[m[1]] then out[#out + 1] = { "Build the " .. m[1], go = "modules", act = function() add_module(m) end } end
+      end
+      out[#out + 1] = { "Back", go = "workshop" }
+      return out
+    end },
+  dollmods = {
+    text = function()
+      local d = chain.walking() and chain.find(chain.walking().doll) or chain.current()
+      local lines = {}
+      for _, m in ipairs(economy.DOLL_MODULES) do
+        lines[#lines + 1] = m[2] .. (economy.fitted(d, m[1]) and " (FITTED)" or ": " .. cost_text(m.needs)) .. "."
+      end
+      return "MODULES FOR THIS DOLL. " .. table.concat(lines, " ")
+    end,
+    options = function()
+      local d = chain.walking() and chain.find(chain.walking().doll) or chain.current()
+      local out = {}
+      for _, m in ipairs(economy.DOLL_MODULES) do
+        if #out < 3 and not economy.fitted(d, m[1]) then out[#out + 1] = { "Fit " .. m[2]:lower(), go = "dollmods", act = function() fit(m) end } end
       end
       out[#out + 1] = { "Back", go = "workshop" }
       return out

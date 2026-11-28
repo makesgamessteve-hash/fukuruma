@@ -55,7 +55,8 @@ end
 -- How fast doll d may go of its best: worn engines above half lose up to half their speed.
 function living.speed_factor(d)
   local w = d.wear or 0
-  return w > 0.5 and 1 - (w - 0.5) or 1
+  local boost = d.modules and d.modules.booster and 1.25 or 1 -- (economy.lua: booster engines)
+  return (w > 0.5 and 1 - (w - 0.5) or 1) * boost
 end
 
 local function pct(v) return string.format("%d%%", math.floor(v * 100 + 0.5)) end
@@ -150,7 +151,9 @@ function living.tick()
     if d.kind ~= "exosuit" then
       upkeep(d)
       if math.abs(d.speed or 0) > 0.01 then d.wear = math.min(1, d.wear + dt / living.WEAR) end
-      if d == aboard and has(d.kind, "life support") then d.air = math.min(1, d.air + dt / living.AIR) end
+      if d == aboard and has(d.kind, "life support") then -- (air scrubbers: half the wear)
+        d.air = math.min(1, d.air + dt / living.AIR * (d.modules and d.modules.scrubbers and 0.5 or 1))
+      end
       if has(d.kind, "biotope") then d.crop = math.min(1, d.crop + dt / living.CROP) end
     end
   end

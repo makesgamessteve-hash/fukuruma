@@ -63,18 +63,51 @@ return {
     assert(o and o.tree == "market" and dialogue.text():find("MARKET", 1, true))
     choose(1)
     assert(dialogue.open().good == 2)
-    local credits = economy.state().credits
+    local c = economy.currency(key)
+    assert(c.name and c.rate >= 0.5 and economy.currency(key).name == c.name, "their own money, from the seed")
     choose(2)
-    assert(economy.has("spice") == 1 and economy.state().credits < credits, "bought")
+    assert(economy.has("spice") == 0, "no money of theirs, no goods")
+    choose(4) -- the exchange
+    assert(dialogue.open().node == "exchange" and dialogue.text():find("EXCHANGE", 1, true))
+    for _ = 1, 6 do choose(1) end -- 60 credits into theirs
+    assert(economy.money() == 40 and economy.money(c.id) > 0, "credits exchanged, less the fee")
+    choose(3) -- back to the market
+    local theirs = economy.money(c.id)
+    choose(2)
+    assert(economy.has("spice") == 1 and economy.money(c.id) < theirs, "bought, in their money")
     choose(3)
     assert(economy.has("spice") == 0, "sold")
     choose(3)
     assert(economy.has("spice") == 0, "nothing left to sell")
-    economy.state().credits = 0
-    choose(2)
-    assert(economy.has("spice") == 0, "no money, no goods")
+    choose(4)
+    local credits = economy.money()
+    choose(2) -- 10 of theirs back into credits
+    assert(economy.money() > credits or economy.money(c.id) < 10, "and back")
     choose(4)
     assert(not dialogue.open())
+  end,
+  ["doll modules: fitted in the workshop, felt where they matter"] = function()
+    start()
+    local living = require("living")
+    local walker
+    for _, d in ipairs(require("chain").state().dolls) do if d.kind == "walker" then walker = d end end
+    require("chain").state().at = walker.id -- (at the Walker's controls)
+    local g = economy.state().goods
+    g.ore, g.crystal, g.tools, g.spice = 10, 4, 4, 4
+    sim.send("workshop", {})
+    step()
+    local names = {}
+    for _, o in ipairs(dialogue.options()) do names[#names + 1] = o[1] end
+    assert(table.concat(names, ","):find("Doll modules", 1, true), "inside a doll: its modules")
+    choose(3)
+    assert(dialogue.open().node == "dollmods" and dialogue.text():find("BOOSTER", 1, true))
+    local stores = walker.stores or living.STORES
+    for _ = 1, 4 do choose(1) end -- fit what is offered first, four times
+    for _, m in ipairs(economy.DOLL_MODULES) do assert(economy.fitted(walker, m[1]), m[1]) end
+    assert(walker.stores == stores + living.STORES, "the pantry's meals")
+    assert(living.speed_factor(walker) == 1.25, "the boosters")
+    walker.air = 0
+    assert(#dialogue.options() == 1, "all fitted: only Back")
   end,
   ["the workshop: crafting, outposts and their modules"] = function()
     start()

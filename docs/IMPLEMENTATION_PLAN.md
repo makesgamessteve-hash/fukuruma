@@ -785,7 +785,11 @@ and the showcase scenes are reviewed on desktop, phone and VR.
 ### M12 — Progression and economy (L)
 
 - **Delivered (2026-11-28):** `add-progression` (samples, research, markets, crafting, outposts, the codex with
-  naming). Still open: currencies per faction, doll modules beyond the sensor suites.
+  naming). `finish-progression` (2026-11-28) added:
+  - currencies per native people, with an exchange;
+  - four doll modules.
+
+  Nothing of M12 is open.
 
 - **OpenSpec:** `add-research`, `add-trading`, `add-crafting`, `add-outposts`, `add-codex`.
 - **Work:** samples and the research tree, upgrades and doll modules, markets with supply, demand and
