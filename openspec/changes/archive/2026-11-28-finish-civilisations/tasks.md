@@ -4,4 +4,4 @@
 - [x] 2 Rival spacefarers as actors
 - [x] 3 Boarders through every room
 - [x] 4 Tests, goldens and hashes
-- [ ] 5 CI green on every target; archive
+- [x] 5 CI green on every target; archive

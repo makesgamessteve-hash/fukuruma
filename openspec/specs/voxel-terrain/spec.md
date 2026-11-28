@@ -40,3 +40,11 @@ Below the ground, the sky's ambient light SHALL fade with the eye's depth, and a
 #### Scenario: Looking back up a tunnel
 - **WHEN** the suit stands deep in a tunnel and looks back towards its opening
 - **THEN** the walls are lit warmly by the lamp and the opening is bright, matching the reference image
+
+### Requirement: Debris and textured walls
+A dig SHALL throw rock debris that settles on the ground and crumbles away; it SHALL NOT change the simulation. Dug
+walls SHALL show the terrain's detail material.
+
+#### Scenario: A blast
+- **WHEN** the suit digs
+- **THEN** chunks of rock fly out of the hole and come to rest around it

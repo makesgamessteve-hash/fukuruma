@@ -8,4 +8,4 @@
 - [x] 6 No test pad in a story game
 - [x] 7 Crews walking the concourse and corridor
 - [x] 8 Tests: Lua, the story-start scenario (title to launch, jump, back and dock)
-- [ ] 9 CI green on every target; archive
+- [x] 9 CI green on every target; archive

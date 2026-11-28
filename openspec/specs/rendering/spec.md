@@ -231,3 +231,18 @@ hold, kilometres away.
 #### Scenario: Looking down a hangar
 - **WHEN** the Commander looks down the Jump Ship's station hangar
 - **THEN** the docked station is seen, lit, and not hidden by the planet's haze
+
+### Requirement: Local fog volumes
+The renderer SHALL draw a few local fog volumes a frame: soft, coloured spheres that may glow. Toxic zones SHALL show as
+low gas, and vents as glowing haze.
+
+#### Scenario: In a toxic zone
+- **WHEN** the suit stands in a toxic zone
+- **THEN** the land around is seen through yellow-green gas
+
+### Requirement: A mood per world class
+Each world class SHALL have its own colour grade and motes in the air around the Commander on foot.
+
+#### Scenario: On a lava world
+- **WHEN** the Commander walks on a lava world
+- **THEN** glowing embers drift up around the suit, under a warm grade
