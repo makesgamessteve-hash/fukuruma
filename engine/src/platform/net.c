@@ -108,6 +108,7 @@ typedef int socket_t;
 struct fk_net {
     socket_t s;
     int status;
+    struct addrinfo *info, *next; /* the host's addresses, and the one to try next (localhost: ::1, then 127.0.0.1) */
     char buffer[FK_NET_BUFFER];
     int used;
 };
@@ -116,6 +117,32 @@ static void fail(fk_net *n) {
     if (n->s != INVALID_SOCKET) CLOSE_SOCKET(n->s);
     n->s = INVALID_SOCKET;
     n->status = FK_NET_CLOSED;
+}
+
+/* Starts connecting to the next address that takes a connection attempt; closed when none is left. */
+static void try_next(fk_net *n) {
+    fail(n);
+    while (n->next) {
+        struct addrinfo *a = n->next;
+        n->next = a->ai_next;
+        n->s = socket(a->ai_family, a->ai_socktype, a->ai_protocol);
+        if (n->s == INVALID_SOCKET) continue;
+#ifdef _WIN32
+        u_long on = 1;
+        ioctlsocket(n->s, FIONBIO, &on);
+#else
+        fcntl(n->s, F_SETFL, fcntl(n->s, F_GETFL, 0) | O_NONBLOCK);
+#ifdef SO_NOSIGPIPE
+        int one = 1;
+        setsockopt(n->s, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one); /* (macOS: a closed peer is an error, not a signal) */
+#endif
+#endif
+        if (connect(n->s, a->ai_addr, (int)a->ai_addrlen) == 0 || WOULD_BLOCK()) {
+            n->status = FK_NET_CONNECTING;
+            return;
+        }
+        fail(n);
+    }
 }
 
 fk_net *fk_net_connect(const char *address) {
@@ -138,24 +165,9 @@ fk_net *fk_net_connect(const char *address) {
         freeaddrinfo(info);
         return NULL;
     }
-    n->s = socket(info->ai_family, info->ai_socktype, info->ai_protocol);
-    if (n->s == INVALID_SOCKET) {
-        freeaddrinfo(info);
-        free(n);
-        return NULL;
-    }
-#ifdef _WIN32
-    u_long on = 1;
-    ioctlsocket(n->s, FIONBIO, &on);
-#else
-    fcntl(n->s, F_SETFL, fcntl(n->s, F_GETFL, 0) | O_NONBLOCK);
-#ifdef SO_NOSIGPIPE
-    int one = 1;
-    setsockopt(n->s, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one); /* (macOS: a closed peer is an error, not a signal) */
-#endif
-#endif
-    if (connect(n->s, info->ai_addr, (int)info->ai_addrlen) != 0 && !WOULD_BLOCK()) fail(n);
-    freeaddrinfo(info);
+    n->s = INVALID_SOCKET;
+    n->info = n->next = info;
+    try_next(n);
     return n;
 }
 
@@ -171,7 +183,7 @@ int fk_net_status(fk_net *n) {
     int err = 0;
     socklen_t len = sizeof err;
     getsockopt(n->s, SOL_SOCKET, SO_ERROR, (char *)&err, &len);
-    if (err || FD_ISSET(n->s, &e)) fail(n);
+    if (err || FD_ISSET(n->s, &e)) try_next(n); /* refused there: the host's next address, if it has one */
     else n->status = FK_NET_OPEN;
     return n->status;
 }
@@ -226,6 +238,7 @@ int fk_net_poll(fk_net *n, char **lines, int max) {
 void fk_net_close(fk_net *n) {
     if (!n) return;
     if (n->s != INVALID_SOCKET) CLOSE_SOCKET(n->s);
+    freeaddrinfo(n->info);
     free(n);
 }
 #endif

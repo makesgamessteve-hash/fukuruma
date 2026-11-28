@@ -16,7 +16,18 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <fcntl.h>
+#include <signal.h>
+#include <time.h>
+
+static void nap(void) {
+    struct timespec ms = {0, 1000000};
+    nanosleep(&ms, NULL);
+}
+
+/* A listener on 127.0.0.1 (IPv4 only, like the relay), non-blocking so that no test can hang on it. */
 static int listener(int *port) {
+    signal(SIGPIPE, SIG_IGN);
     int s = socket(AF_INET, SOCK_STREAM, 0);
     struct sockaddr_in a = {0};
     a.sin_family = AF_INET;
@@ -26,18 +37,43 @@ static int listener(int *port) {
     socklen_t len = sizeof a;
     getsockname(s, (struct sockaddr *)&a, &len);
     *port = ntohs(a.sin_port);
+    fcntl(s, F_SETFL, fcntl(s, F_GETFL, 0) | O_NONBLOCK);
     return s;
 }
 
+/* The link's other end once it has connected (within five seconds), or -1. */
+static int accepted(int s, fk_net *n) {
+    for (int i = 0; i < 5000; i++) {
+        fk_net_status(n); /* (moves on to the host's next address when one refuses) */
+        int c = accept(s, NULL, NULL);
+        if (c >= 0) return c;
+        nap();
+    }
+    return -1;
+}
+
 static int wait_open(fk_net *n) {
-    for (int i = 0; i < 100000 && fk_net_status(n) == FK_NET_CONNECTING; i++) {}
+    for (int i = 0; i < 5000 && fk_net_status(n) == FK_NET_CONNECTING; i++) nap();
     return fk_net_status(n);
 }
 
 static int poll_until(fk_net *n, char **lines, int max, int want) {
     int got = 0;
-    for (int i = 0; i < 100000 && got < want; i++) got += fk_net_poll(n, lines + got, max - got);
+    for (int i = 0; i < 5000 && got < want; i++) {
+        got += fk_net_poll(n, lines + got, max - got);
+        if (got < want) nap();
+    }
     return got;
+}
+
+static int wait_closed(fk_net *n) {
+    char *lines[4];
+    for (int i = 0; i < 5000 && fk_net_status(n) == FK_NET_OPEN; i++) {
+        int k = fk_net_poll(n, lines, 4);
+        while (k > 0) free(lines[--k]);
+        nap();
+    }
+    return fk_net_status(n);
 }
 
 UTEST(net, lines_both_ways_and_closing) {
@@ -47,7 +83,8 @@ UTEST(net, lines_both_ways_and_closing) {
     snprintf(address, sizeof address, "127.0.0.1:%d", port);
     fk_net *n = fk_net_connect(address);
     ASSERT_TRUE(n != NULL);
-    int c = accept(s, NULL, NULL);
+    int c = accepted(s, n);
+    ASSERT_TRUE(c >= 0);
     ASSERT_EQ(wait_open(n), FK_NET_OPEN);
     EXPECT_TRUE(fk_net_send(n, "hello"));
     char got[16] = {0};
@@ -64,8 +101,7 @@ UTEST(net, lines_both_ways_and_closing) {
     EXPECT_STREQ(lines[0], "cd");
     free(lines[0]);
     close(c); /* the relay goes away */
-    for (int i = 0; i < 100000 && fk_net_status(n) == FK_NET_OPEN; i++) fk_net_poll(n, lines, 4);
-    EXPECT_EQ(fk_net_status(n), FK_NET_CLOSED);
+    EXPECT_EQ(wait_closed(n), FK_NET_CLOSED);
     EXPECT_FALSE(fk_net_send(n, "late"));
     fk_net_close(n);
     close(s);
@@ -75,20 +111,38 @@ UTEST(net, a_line_too_long_closes_the_link) {
     int port;
     int s = listener(&port);
     char address[64];
-    snprintf(address, sizeof address, "localhost:%d", port);
+    snprintf(address, sizeof address, "localhost:%d", port); /* (where localhost is ::1 first: on to 127.0.0.1) */
     fk_net *n = fk_net_connect(address);
-    int c = accept(s, NULL, NULL);
+    ASSERT_TRUE(n != NULL);
+    int c = accepted(s, n);
+    ASSERT_TRUE(c >= 0);
     ASSERT_EQ(wait_open(n), FK_NET_OPEN);
-    char *junk = malloc(70000);
-    memset(junk, 'x', 70000);
-    send(c, junk, 70000, 0);
-    free(junk);
+    fcntl(c, F_SETFL, fcntl(c, F_GETFL, 0) | O_NONBLOCK); /* (whatever the socket buffers hold: never blocked) */
+    char junk[4096];
+    memset(junk, 'x', sizeof junk);
     char *lines[1];
-    for (int i = 0; i < 100000 && fk_net_status(n) == FK_NET_OPEN; i++) fk_net_poll(n, lines, 1);
+    for (int i = 0; i < 5000 && fk_net_status(n) == FK_NET_OPEN; i++) {
+        if (send(c, junk, sizeof junk, 0) < 0) nap();
+        fk_net_poll(n, lines, 1);
+    }
     EXPECT_EQ(fk_net_status(n), FK_NET_CLOSED);
     fk_net_close(n);
     close(c);
     close(s);
+}
+
+UTEST(net, nobody_listening) {
+    int port;
+    int s = listener(&port);
+    close(s); /* (the port is free again: refused) */
+    char address[64];
+    snprintf(address, sizeof address, "127.0.0.1:%d", port);
+    fk_net *n = fk_net_connect(address);
+    ASSERT_TRUE(n != NULL);
+    EXPECT_EQ(wait_open(n), FK_NET_CLOSED);
+    char *lines[1];
+    EXPECT_EQ(fk_net_poll(n, lines, 1), 0);
+    fk_net_close(n);
 }
 #endif
 
@@ -96,6 +150,6 @@ UTEST(net, bad_addresses) {
     EXPECT_TRUE(fk_net_connect("no-port") == NULL);
     EXPECT_TRUE(fk_net_connect(":7777") == NULL);
     EXPECT_TRUE(fk_net_connect("host:") == NULL);
-    EXPECT_TRUE(fk_net_connect("no.such.host.invalid:7777") == NULL);
+    EXPECT_TRUE(fk_net_connect("127.0.0.1:no-such-service") == NULL); /* (no name lookup over the network) */
     fk_net_close(NULL);
 }
