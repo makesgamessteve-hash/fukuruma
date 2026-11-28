@@ -153,7 +153,7 @@ function interior.deck(kind, n)
   local free, doors, fixtures, rooms, spine, corridor = corridor_rooms(plan, catalog)
   corridor.open.z1 = nil -- (a dead end: no bridge down here)
   local layout = furnish({ free = free, doors = doors, fixtures = fixtures, rooms = rooms, spawn = { 0, 2 }, length = spine,
-    theme = theme, deck = n }, catalog)
+    theme = theme, deck = n, kind = kind }, catalog)
   layouts[key] = layout
   return layout
 end
@@ -197,7 +197,7 @@ function interior.layout(kind)
   if #kinds > 0 then table.insert(fixtures, #fixtures - #kinds * 2 + 1, { "tram", 0, 0.4, stop = "corridor" }) end
   fixtures[#fixtures + 1] = { "exit", 0, 1 } -- (only in a docked doll: down its ramp into the parent's hangar)
   local layout = furnish({ free = free, doors = doors, fixtures = fixtures, rooms = rooms, spawn = { 0, 2 },
-    seat = { 0, seat_z }, length = seat_z + front - z, deck = 1 }, catalog)
+    seat = { 0, seat_z }, length = seat_z + front - z, deck = 1, kind = kind }, catalog)
   layouts[kind] = layout
   return layout
 end
@@ -281,15 +281,28 @@ function interior.near(layout, x, z, docked)
   return found
 end
 
+-- How high room r is: hangars as tall as what they hold, doorways to their lintel, a styled room as its type says.
+function interior.room_height(r, st)
+  if r.low then return 2.4 end
+  local h = r.docked and math.max(interior.HEIGHT, (r.x1 - r.x0) * 0.6) or interior.HEIGHT
+  return st and require("interior.style").height(r) or r.height or h
+end
+
+-- What the Commander has found, for the rooms that show it (interior/style.lua): {rev (changes when the rest does),
+-- worlds = {{seed 0..1, hue 0..1}, ...}, artifacts}. Presentation sets it (main.lua).
+function interior.context() return { rev = 0, worlds = {}, artifacts = 0 } end
+
 -- The walls, floor and ceiling of room r into mesh (presentation): each wall with its openings (doorways with a lintel;
 -- joins between rooms as tall as the smaller room), and a door panel in each shut doorway (closed(name)).
 -- Each vertex's u tells the shader the surface (gbuffer.glsl: 1 floor, 2 wall, 3 ceiling, 4 furniture).
-local function walls(mesh, r, closed)
+local function walls(mesh, r, closed, st)
+  local style = require("interior.style")
+  local hue = st and st.livery or 0
   local function quad(a, b, c, d, color, kind)
     local base = #mesh.positions // 3
     for _, p in ipairs({ a, b, c, d }) do
       for k = 1, 3 do mesh.positions[#mesh.positions + 1], mesh.colors[#mesh.colors + 1] = p[k], color[k] end
-      mesh.uvs[#mesh.uvs + 1], mesh.uvs[#mesh.uvs + 2] = kind or 2, 0
+      mesh.uvs[#mesh.uvs + 1], mesh.uvs[#mesh.uvs + 2] = kind or 2, hue
     end
     for _, i in ipairs({ 1, 2, 3, 1, 3, 4 }) do mesh.indices[#mesh.indices + 1] = base + i end
   end
@@ -308,29 +321,39 @@ local function walls(mesh, r, closed)
       else quad({ u1, y0, v }, { u0, y0, v }, { u0, y1, v }, { u1, y1, v }, color, kind) end
     end
   end
-  local h = r.docked and math.max(H, (r.x1 - r.x0) * 0.6) or H -- hangars are as tall as what they hold
-  if r.low then h = LINTEL end
-  if r.height then h = r.height end
+  local h = interior.room_height(r, st)
+  local fl, clad, ce, shell = { 1, floor }, nil, { 3, ceiling }, { 2, wall }
+  if st then fl, clad, ce, shell = style.surfaces(r) end -- (interior/style.lua: a Maker shell, people's cladding on it)
   if not r.wall_only then
-    quad({ r.x0, 0, r.z0 }, { r.x1, 0, r.z0 }, { r.x1, 0, r.z1 }, { r.x0, 0, r.z1 }, floor, 1)
-    quad({ r.x0, h, r.z1 }, { r.x1, h, r.z1 }, { r.x1, h, r.z0 }, { r.x0, h, r.z0 }, ceiling, 3)
+    quad({ r.x0, 0, r.z0 }, { r.x1, 0, r.z0 }, { r.x1, 0, r.z1 }, { r.x0, 0, r.z1 }, fl[2], fl[1])
+    quad({ r.x0, h, r.z1 }, { r.x1, h, r.z1 }, { r.x1, h, r.z0 }, { r.x0, h, r.z0 }, ce[2], ce[1])
   end
+  -- a stretch of wall from y0 to y1: the shell, with the cladding on its lower part where the room has one
+  local function stretch(axis, v, u0, u1, y0, y1, facing)
+    local split = clad and math.min(style.CLAD, h) or y0
+    if clad and y0 < split then panel(axis, v, u0, u1, y0, math.min(y1, split), facing, clad[2], clad[1]) end
+    if y1 > split then panel(axis, v, u0, u1, math.max(y0, split), y1, facing, shell[2], shell[1]) end
+  end
+  local window = st and style.window(r)
   for _, name in ipairs({ "x0", "x1", "z0", "z1" }) do -- (in a fixed order: the same mesh every time)
     local w = ({ x0 = { "x", r.x0, r.z0, r.z1 }, x1 = { "x", r.x1, r.z0, r.z1 }, z0 = { "z", r.z0, r.x0, r.x1, 1 },
       z1 = { "z", r.z1, r.x0, r.x1, -1 } })[name]
     if not (r.wall_only and r.wall_only ~= name) then
       local axis, v, u0, u1 = w[1], w[2], w[3], w[4]
       local facing = axis == "x" and (name == "x0" and 1 or -1) or w[5]
-      local gaps = r.open and r.open[name] or {}
+      local gaps = {}
+      for _, g in ipairs(r.open and r.open[name] or {}) do gaps[#gaps + 1] = g end
+      if window and window[1] == name then gaps[#gaps + 1] = { window[2], window[3], sill = window[4], top = window[5] } end
       table.sort(gaps, function(p, q) return p[1] < q[1] end)
       local at = u0
       for _, g in ipairs(gaps) do
-        panel(axis, v, at, g[1], 0, h, facing, wall)
-        panel(axis, v, g[1], g[2], math.min(LINTEL, h), h, facing, wall) -- above the opening
+        stretch(axis, v, at, g[1], 0, h, facing)
+        if g.sill then stretch(axis, v, g[1], g[2], 0, g.sill, facing) end -- (a window: the wall below its sill)
+        stretch(axis, v, g[1], g[2], math.min(g.top or LINTEL, h), h, facing) -- above the opening
         if g.door and closed(g.door) then panel(axis, v, g[1], g[2], 0, LINTEL, facing, door, 4) end
         at = g[2]
       end
-      panel(axis, v, at, u1, 0, h, facing, wall)
+      stretch(axis, v, at, u1, 0, h, facing)
     end
   end
 end
@@ -338,7 +361,7 @@ end
 -- The whole layout as one mesh table (walls, floors, ceilings and doors, no furniture).
 function interior.mesh(layout, closed)
   local mesh = { positions = {}, colors = {}, indices = {}, uvs = {} }
-  for _, r in ipairs(layout.rooms) do walls(mesh, r, closed) end
+  for _, r in ipairs(layout.rooms) do walls(mesh, r, closed, require("interior.style").of(layout.kind)) end
   return mesh
 end
 
@@ -347,31 +370,67 @@ end
 -- corridor (mirrored for rooms on the left), z along it.
 function interior.room_mesh(layout, i, closed)
   local r = layout.rooms[i]
+  local style = require("interior.style")
+  local st = style.of(layout.kind)
   local mesh, glow = { positions = {}, colors = {}, indices = {}, uvs = {} }, { positions = {}, colors = {}, indices = {} }
-  walls(mesh, r, closed)
-  local t = r.type and require("interior.rooms").types[r.type]
-  if not t then return mesh, glow end
+  local blink = { { positions = {}, colors = {}, indices = {} }, { positions = {}, colors = {}, indices = {} } }
+  walls(mesh, r, closed, st)
   local hull = require("dolls.hull")
-  local w, d = r.x1 - r.x0, r.z1 - r.z0
   local cx, cz, side = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, r.side or 1
-  local parts = t.parts(w, d)
-  for _, pair in ipairs({ { mesh, nil }, { glow, "glow" } }) do
-    local out, m = pair[1], hull.build(parts, 1, pair[2])
-    local base = #out.positions // 3
-    for v = 0, #m.positions // 3 - 1 do
-      local n = #out.positions
-      out.positions[n + 1], out.positions[n + 2], out.positions[n + 3] = cx + side * m.positions[v * 3 + 1], m.positions[v * 3 + 2],
-        cz + m.positions[v * 3 + 3]
-      out.colors[n + 1], out.colors[n + 2], out.colors[n + 3] = m.colors[v * 3 + 1], m.colors[v * 3 + 2], m.colors[v * 3 + 3]
-      if out.uvs then out.uvs[#out.uvs + 1], out.uvs[#out.uvs + 2] = 4, 0 end -- (furniture)
+  -- parts (in a frame at ox, oz, mirrored for rooms on the left) into the room's meshes: solid, lit, and the two
+  -- groups of lights that blink (main.lua pulses them)
+  local function put(parts, ox, oz, sd)
+    local groups = { {}, {}, {}, {} }
+    for _, p in ipairs(parts) do
+      local g = not p.glow and 1 or p.blink and p.blink + 2 or 2
+      groups[g][#groups[g] + 1] = p
     end
-    for t3 = 0, #m.indices // 3 - 1 do -- (mirrored rooms turn their triangles round)
-      local a, b, c = m.indices[t3 * 3 + 1], m.indices[t3 * 3 + 2], m.indices[t3 * 3 + 3]
-      if side < 0 then b, c = c, b end
-      out.indices[#out.indices + 1], out.indices[#out.indices + 2], out.indices[#out.indices + 3] = base + a, base + b, base + c
+    for g, out in ipairs({ mesh, glow, blink[1], blink[2] }) do
+      local m = hull.build(groups[g], 1, g > 1 and "glow" or nil)
+      local base = #out.positions // 3
+      for v = 0, #m.positions // 3 - 1 do
+        local n = #out.positions
+        out.positions[n + 1], out.positions[n + 2], out.positions[n + 3] = ox + sd * m.positions[v * 3 + 1], m.positions[v * 3 + 2],
+          oz + m.positions[v * 3 + 3]
+        out.colors[n + 1], out.colors[n + 2], out.colors[n + 3] = m.colors[v * 3 + 1], m.colors[v * 3 + 2], m.colors[v * 3 + 3]
+        if out.uvs then out.uvs[#out.uvs + 1], out.uvs[#out.uvs + 2] = 4, 0 end -- (furniture)
+      end
+      for t3 = 0, #m.indices // 3 - 1 do -- (mirrored rooms turn their triangles round)
+        local a, b, c = m.indices[t3 * 3 + 1], m.indices[t3 * 3 + 2], m.indices[t3 * 3 + 3]
+        if sd < 0 then b, c = c, b end
+        out.indices[#out.indices + 1], out.indices[#out.indices + 2], out.indices[#out.indices + 3] = base + a, base + b, base + c
+      end
     end
   end
-  return mesh, glow
+  local t = r.type and require("interior.rooms").types[r.type]
+  local w, d = r.x1 - r.x0, r.z1 - r.z0
+  if t then
+    local parts = t.parts(w, d)
+    if st then -- (what a window would be hidden behind goes)
+      local kept = {}
+      for _, p in ipairs(parts) do if style.keep(r, p) then kept[#kept + 1] = p end end
+      parts = kept
+    end
+    put(parts, cx, cz, side)
+  end
+  if st then
+    local ctx = interior.context()
+    if r.name == "corridor" then put(style.corridor(r, interior.room_height(r, st)), 0, 0, 1) end
+    if t then
+      put(style.parts(r, r.door and closed(r.name), ctx), cx, cz, side)
+      for _, pic in ipairs(style.pictures(r, ctx, st.livery)) do -- pictures: quads the shader paints
+        local x, y, z, hw, hh = pic[2], pic[3], pic[4], pic[5] / 2, pic[6] / 2
+        local function at(px, py, pz) return { cx + side * px, py, cz + pz } end
+        local a, b, c, e
+        if pic[7] == "side" then a, b, c, e = at(x - hw, y - hh, z), at(x + hw, y - hh, z), at(x + hw, y + hh, z), at(x - hw, y + hh, z)
+        elseif pic[7] == "door" then a, b, c, e = at(x, y - hh, z - hw), at(x, y - hh, z + hw), at(x, y + hh, z + hw), at(x, y + hh, z - hw)
+        else a, b, c, e = at(x, y - hh, z + hw), at(x, y - hh, z - hw), at(x, y + hh, z - hw), at(x, y + hh, z + hw) end
+        if side < 0 then a, b, c, e = b, a, e, c end -- (mirrored: still facing out)
+        style.picture(mesh, a, b, c, e, pic[1], pic[8], pic[9])
+      end
+    end
+  end
+  return mesh, glow, blink
 end
 
 -- Room i's lamps in the doll's frame (presentation): {{x, y, z, color, intensity, radius, shadow}, ...}. Typed rooms
@@ -385,7 +444,7 @@ function interior.lights(layout, i)
   if t and t.lights then
     local cx, cz, side = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, r.side or 1
     for _, l in ipairs(t.lights(r.x1 - r.x0, r.z1 - r.z0)) do
-      local y = math.min(l[2], (r.height or interior.HEIGHT) - 0.5) -- (hung below the ceiling: no blown-out spot over it)
+      local y = math.min(l[2], interior.room_height(r, require("interior.style").of(layout.kind)) - 0.5) -- (hung below the ceiling: no blown-out spot over it)
       out[#out + 1] = { cx + side * l[1], y, cz + l[3], l[4], l[5], l[6], l[7] }
     end
   elseif r.name == "corridor" then
@@ -414,16 +473,19 @@ interior.PER_FRAME = 2  -- rooms built at most each frame, so walking never stut
 -- rooms to draw now {entry, ...}. Hangars are always kept: they are big and plain, and seen from afar.
 function interior.stream(cache, layout, x, z, closed, make)
   local built, out = 0, {}
+  local styled = require("interior.style").of(layout.kind) ~= nil
+  local rev = styled and interior.context().rev or 0 -- (a new find: the rooms that show it are built again)
   for i, r in ipairs(layout.rooms) do
     local dist = interior.distance(r, x, z)
-    local key = r.name .. (r.door and closed(r.name) and "|shut" or "")
+    local key = r.name .. (r.door and closed(r.name) and "|shut" or "") .. (styled and ("|" .. rev) or "")
     for _, g in ipairs(r.open and r.open.x0 or {}) do if g.door and closed(g.door) then key = key .. "|" .. g.door end end
     for _, g in ipairs(r.open and r.open.x1 or {}) do if g.door and closed(g.door) then key = key .. "|" .. g.door end end
     local e = cache[i]
     if dist <= interior.LOAD or r.docked or r.name == "corridor" then
       if (not e or e.key ~= key) and built < interior.PER_FRAME then
-        local m, g = interior.room_mesh(layout, i, closed)
-        e = { mesh = make(m), glow = #g.indices > 0 and make(g) or nil, key = key }
+        local m, g, bl = interior.room_mesh(layout, i, closed)
+        e = { mesh = make(m), glow = #g.indices > 0 and make(g) or nil, key = key,
+          blink = { #bl[1].indices > 0 and make(bl[1]) or false, #bl[2].indices > 0 and make(bl[2]) or false } }
         cache[i] = e
         built = built + 1
       end

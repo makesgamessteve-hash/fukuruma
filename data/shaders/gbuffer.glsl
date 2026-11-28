@@ -147,6 +147,45 @@ vec3 bumped(vec3 n, float h) { // the normal tilted by the height h (metres) acr
     vec3 b = abs(det) * n - g;
     return dot(b, b) > 1e-12 ? normalize(b) : n;
 }
+// Interior style (interior/style.lua): the Makers' shell and what people put on it. Kinds 5 to 11 are surfaces; 12 to
+// 14 are pictures, whose corners carry where in the picture they are (the vertex colour's red and green) and a number
+// (blue); v carries a hue (the doll's livery, or a world's colour).
+vec3 hue_rgb(float h) { return clamp(abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0); }
+float box2(vec2 p, vec2 b) { vec2 d = abs(p) - b; return max(d.x, d.y); }
+vec3 painting(vec2 uv, float seed, float hue) { // a landscape of a world: its sky, its sun, three ridges in its colour
+    float s1 = fract(seed * 7.13), s2 = fract(seed * 13.7), s3 = fract(seed * 29.3);
+    vec3 ground = hue_rgb(hue) * 0.5 + 0.12;
+    vec3 high = hue_rgb(fract(hue + 0.4 + 0.25 * s1)) * 0.45 + 0.2;
+    vec3 c = mix(mix(high, vec3(1.0, 0.82, 0.6), 0.65), high, smoothstep(0.3, 1.0, uv.y));
+    vec2 sun = vec2(0.2 + 0.6 * s2, 0.58 + 0.25 * s3);
+    float d = length((uv - sun) * vec2(1.5, 1.0));
+    c += vec3(1.0, 0.8, 0.5) * 0.3 * (1.0 - smoothstep(0.0, 0.4, d));
+    c = mix(c, vec3(1.0, 0.96, 0.85), 1.0 - smoothstep(0.05, 0.07, d));
+    for (int i = 0; i < 3; i++) {
+        float fi = float(i);
+        float ridge = 0.5 - 0.15 * fi + 0.2 * (value_noise(vec3(uv.x * (2.5 + 2.0 * fi) + seed * 31.0, fi * 3.0, seed * 9.0), 64.0) - 0.5);
+        c = mix(c, mix(ground, c, 0.55 - 0.25 * fi), step(uv.y, ridge));
+    }
+    return c;
+}
+vec3 mural(vec2 uv, float hue) { // the crew's painting of the chain: seven arches, one inside the other, over a sun
+    vec2 p = vec2((uv.x - 0.5) * 2.1, uv.y);
+    float r = length(p);
+    float ring = floor(r * 7.0 / 0.96);
+    vec3 c = mix(vec3(0.93, 0.88, 0.76), vec3(0.85, 0.78, 0.62), uv.y);
+    if (ring < 7.0) c = mix(hue_rgb(fract(hue + ring * 0.13)) * 0.62 + 0.14, c, step(0.86, fract(r * 7.0 / 0.96)));
+    if (r < 0.06) c = vec3(1.0, 0.85, 0.4);
+    return c;
+}
+float pictogram(vec2 p, float id) { // below 0 inside the sign's picture (p: -0.5..0.5)
+    if (id < 0.5) return min(box2(p - vec2(-0.05, -0.02), vec2(0.15, 0.18)), abs(length(p - vec2(0.16, 0.0)) - 0.09) - 0.03); // galley: a mug
+    if (id < 1.5) return min(box2(p - vec2(0.0, -0.1), vec2(0.32, 0.06)), min(box2(p - vec2(-0.28, 0.0), vec2(0.04, 0.18)), length(p - vec2(-0.13, 0.04)) - 0.075)); // quarters: a bed
+    if (id < 2.5) return min(length(p - vec2(0.0, -0.08)) - 0.17, max(abs(p.x) * 2.0 + p.y - 0.3, -p.y - 0.05)); // bath: a drop
+    if (id < 3.5) return min(box2(p, vec2(0.08, 0.26)), box2(p, vec2(0.26, 0.08))); // med bay: a cross
+    if (id < 4.5) return min(abs(length(p) - 0.17) - 0.06, min(box2(p, vec2(0.045, 0.3)), box2(p, vec2(0.3, 0.045)))); // engine room: a gear
+    if (id < 5.5) return min(abs(box2(p, vec2(0.23))) - 0.03, box2(p, vec2(0.23, 0.025))); // cargo deck: a crate
+    return min(abs(length(p - vec2(0.0, 0.03)) - 0.2) - 0.035, box2(p - vec2(0.0, 0.05), vec2(0.13, 0.05))); // suit bay: a helmet
+}
 float interior_surface(inout vec3 base, inout vec3 n, float rough) {
     float kind = floor(v_uv.x + 0.5);
     vec3 on = normalize(transpose(mat3(u_model)) * n); // the normal in the mesh's axes
@@ -185,6 +224,76 @@ float interior_surface(inout vec3 base, inout vec3 n, float rough) {
         h = (brushed - 0.5) * 0.0006;
         tint = 0.88 + 0.12 * brushed + 0.08 * smoothstep(0.65, 0.9, mottle);
         rough = clamp(rough * (0.75 + 0.5 * brushed), 0.15, 1.0);
+    } else if (kind == 5.0) { // the Makers' shell: dark ribs 0.6 m apart, each a soft ridge with a bronze edge, grooves between
+        float f = fract((abs(on.y) > 0.7 ? q.y : q.x) / 0.6);
+        float rib = smoothstep(0.0, 0.12, f) * (1.0 - smoothstep(0.24, 0.36, f));
+        float groove = step(0.36, f) * (0.5 + 0.5 * cos((f - 0.36) / 0.64 * 18.85));
+        float sheen = value_noise(vec3(q * 0.7, 3.0), 64.0);
+        h = rib * 0.03 - groove * 0.004;
+        base = mix(base, base * vec3(1.5, 1.2, 0.85), rib * 0.7);
+        tint = (0.8 + 0.5 * rib) * (0.85 + 0.3 * sheen);
+        rough = clamp(0.38 + 0.3 * sheen - 0.15 * rib, 0.15, 1.0);
+    } else if (kind == 6.0) { // the Makers' floor: dark planks across the way, a fine pale inlay down each, worn in the middle
+        float f = fract(q.y / 0.8);
+        float s = 1.0 - smoothstep(0.0, 0.025, min(f, 1.0 - f));
+        float inlay = 1.0 - smoothstep(0.0, 0.02, abs(f - 0.5));
+        h = -s * 0.012;
+        tint = (0.85 + 0.15 * mottle) * (1.0 - 0.5 * s) * (1.0 + 0.9 * inlay);
+        rough = clamp(0.32 + 0.3 * mottle, 0.15, 1.0);
+    } else if (kind == 7.0) { // people's cladding: painted panels bolted on, the doll's livery in a band at hand height, scuffed low down
+        vec2 panel = vec2(1.2, 2.2);
+        float s = seam(q, panel, 0.015);
+        float band = step(0.95, p.y) * (1.0 - step(1.13, p.y));
+        float scuff = (1.0 - smoothstep(0.0, 0.6, p.y)) * value_noise(vec3(q.x * 5.0, p.y * 2.0, 1.0), 64.0);
+        float bolt = 1.0 - smoothstep(0.012, 0.024, length(abs(fract(q / panel + 0.5) - 0.5) * panel - vec2(0.06)));
+        h = -s * 0.006 + bolt * 0.004;
+        base = mix(base, srgb_to_linear(hue_rgb(v_uv.y) * 0.75 + 0.05), band);
+        tint = (1.0 - 0.35 * s) * (1.0 - 0.35 * scuff) * (0.92 + 0.08 * mottle);
+        rough = clamp(rough + 0.2 * scuff - 0.15 * band, 0.2, 1.0);
+    } else if (kind == 8.0) { // carpet: a soft weave with a border every three metres
+        float weave = value_noise(vec3(q * 60.0, 0.0), 64.0);
+        vec2 g = abs(fract(q / 3.0) - 0.5);
+        float border = step(0.42, max(g.x, g.y)) * (1.0 - step(0.455, max(g.x, g.y)));
+        tint = (0.8 + 0.3 * weave) * (1.0 + 0.7 * border);
+        rough = 0.95;
+    } else if (kind == 9.0) { // small glazed tiles, a few a shade off
+        float s = seam(q, vec2(0.3), 0.008);
+        tint = (0.88 + 0.16 * lattice(vec3(floor(q / 0.3), 9.0), 4096.0)) * (1.0 - 0.5 * s);
+        h = -s * 0.004;
+        rough = clamp(0.16 + 0.5 * s, 0.1, 1.0);
+    } else if (kind == 10.0) { // wood: boards 0.2 m wide, the grain along them
+        float board = floor(q.x / 0.2);
+        float s = 1.0 - smoothstep(0.004, 0.009, abs(fract(q.x / 0.2 + 0.5) - 0.5) * 0.2);
+        float grain = value_noise(vec3(q.x * 34.0, q.y * 1.6, board), 64.0);
+        h = -s * 0.004;
+        tint = (0.78 + 0.28 * grain) * (0.88 + 0.22 * lattice(vec3(board, 1.0, 10.0), 4096.0)) * (1.0 - 0.4 * s);
+        rough = clamp(0.5 + 0.25 * grain, 0.2, 1.0);
+    } else if (kind == 11.0) { // a grating: bars both ways, dark between (a plain plate where the bars would alias)
+        vec2 g = abs(fract(q / 0.12) - 0.5);
+        float far = smoothstep(0.02, 0.06, max(fwidth(q.x), fwidth(q.y)));
+        float bar = mix(step(0.33, max(g.x, g.y)), 0.55, far);
+        h = bar * 0.012 * (1.0 - far);
+        tint = mix(0.22, 1.0, bar) * (0.9 + 0.1 * mottle);
+        rough = 0.45;
+    } else if (kind >= 12.0) { // a picture: a painting in its frame, the crew's mural, or a sign with a pictogram
+        vec2 uv = v_color.rg;
+        vec3 c;
+        if (kind == 12.0) {
+            float edge = min(min(uv.x, 1.0 - uv.x) * 1.5, min(uv.y, 1.0 - uv.y));
+            c = edge < 0.06 ? vec3(0.3, 0.2, 0.12) : painting(uv, v_color.b, v_uv.y);
+            h = edge < 0.06 ? 0.02 : 0.0;
+            rough = edge < 0.06 ? 0.5 : 0.8;
+        } else if (kind == 13.0) {
+            c = mural(uv, v_uv.y) * (0.9 + 0.1 * mottle); // (painted onto the wall: its texture shows through)
+            rough = 0.75;
+        } else {
+            float d = pictogram(uv - 0.5, floor(v_color.b * 16.0 + 0.5));
+            float plate = box2(uv - 0.5, vec2(0.44));
+            c = mix(hue_rgb(v_uv.y) * 0.7 + 0.08, vec3(0.95, 0.94, 0.9), 1.0 - smoothstep(-0.01, 0.01, d));
+            c = mix(c, vec3(0.1), smoothstep(0.0, 0.02, plate));
+            rough = 0.4;
+        }
+        base = srgb_to_linear(c);
     } else {
         tint = 0.92 + 0.08 * mottle;
     }

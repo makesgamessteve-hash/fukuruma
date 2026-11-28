@@ -253,6 +253,33 @@ function game.init()
   game.control = { x = 0, z = 0, fx = 0, fz = 1 }
 end
 
+-- What the rooms show of the Commander's finds (interior/style.lua): a painting for each world landed on, in that
+-- world's own colour where it has been seen this session (else a colour from its name), and the artifacts.
+local function hue_of(r, g, b)
+  local hi, lo = math.max(r, g, b), math.min(r, g, b)
+  if hi - lo < 1e-4 then return 0 end
+  local h = hi == r and (g - b) / (hi - lo) % 6 or hi == g and (b - r) / (hi - lo) + 2 or (r - g) / (hi - lo) + 4
+  return h / 6
+end
+game.hue_of = hue_of
+game.world_hues = {}
+interior.context = function()
+  local found = survival.id and sim.alive(survival.id) and survival.state().found or { worlds = {}, artifacts = {} }
+  local g, key = universe.ground(), sensors.id and sim.alive(sensors.id) and sensors.state().world
+  if g and key and not game.world_hues[key] then game.world_hues[key] = hue_of(g.surface:color(g.up[1], g.up[2], g.up[3])) end
+  local keys, artifacts = {}, 0
+  for k in pairs(found.worlds) do keys[#keys + 1] = k end
+  for _ in pairs(found.artifacts) do artifacts = artifacts + 1 end
+  table.sort(keys)
+  local worlds = {}
+  for i = #keys, 1, -1 do
+    local k = keys[i]
+    local h = fk.hash("painting", k)
+    worlds[#worlds + 1] = { (h % 1000) / 1000, game.world_hues[k] or (h // 1000 % 1000) / 1000 }
+  end
+  return { rev = #keys * 16 + artifacts, worlds = worlds, artifacts = artifacts }
+end
+
 function game.listener() return { position = game.suit_position(), mass = 1 } end
 
 function game.suit_position()
@@ -675,6 +702,10 @@ function game.draw(alpha, dt)
         for _, e in ipairs(near) do
           fk.gfx.draw(e.mesh, m, { roughness = 0.7, metalness = 0.2, indoor = true, slice = slice })
           if e.glow then fk.gfx.draw(e.glow, m, { emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, indoor = true, slice = slice }) end
+          for k, mesh in ipairs(e.blink or {}) do -- status lights and screens: two groups, each at its own pace
+            local on = math.floor(feel.time * (k == 1 and 1.7 or 0.9) + k * 0.4) % 2 == 0 and 2.8 or 0.25
+            if mesh then fk.gfx.draw(mesh, m, { emission = { on, on, on }, emissive_colors = true, indoor = true, slice = slice }) end
+          end
         end
       end
     end
@@ -685,6 +716,8 @@ function game.draw(alpha, dt)
     end
     if walk then -- the bridge's light over the seat, the lamps of the rooms near the Commander, the hangars' floodlights
       local lights = {}
+      local styled, alarm = require("interior.style").of(kind) ~= nil, false
+      for _, party in ipairs(thieves.state().parties or {}) do alarm = alarm or party.doll == inside.id end
       if layout.seat then -- the seat's lamp, and one over the middle of a bridge big enough to hold more
         lights[1] = { chain.frame_point(frame, 0, interior.HEIGHT - 0.3, layout.seat[2] - 1), 0, { 1, 0.9, 0.75 }, 6, 12, true }
         local c = dolls.by_id[kind].cockpit
@@ -702,7 +735,12 @@ function game.draw(alpha, dt)
           for _, l in ipairs(interior.lights(layout, i)) do
             local p = chain.frame_point(frame, l[1], l[2], l[3])
             local dx, dy, dz = p[1] - game.eye[1], p[2] - game.eye[2], p[3] - game.eye[3]
-            lights[#lights + 1] = { p, dx * dx + dy * dy + dz * dz, l[4], l[5], l[6], l[7] }
+            local d2, color, power = dx * dx + dy * dy + dz * dz, l[4], l[5]
+            if styled then -- the lamps come up where the Commander is and rest elsewhere; boarders aboard: red, pulsing
+              power = power * math.max(0.3, math.min(1, 1.6 - math.sqrt(d2) / 9))
+              if alarm then color, power = { 1, 0.16, 0.1 }, power * (0.55 + 0.45 * math.sin(feel.time * 5)) end
+            end
+            lights[#lights + 1] = { p, d2, color, power, l[6], l[7] }
           end
         end
         if r.docked and not walk.docked and (inside.hold[r.docked] or 0) > 0 then
@@ -739,6 +777,21 @@ function game.draw(alpha, dt)
             local blink = math.floor(feel.time * 2 + k) % 2 == 0 and 2 or 0
             fk.gfx.draw(game.drone_mesh, mat4.translation(p[1], p[2], p[3]),
               { roughness = 0.4, metalness = 0.6, indoor = true, emission = { blink, blink * 0.2, blink * 0.1 } })
+          end
+        end
+      end
+      if styled then -- life aboard: a service drone going up and down the corridor, steam off the engine room's pipes
+        local z = 2 + (layout.length - 14) * (0.5 + 0.5 * math.sin(feel.time * 0.25))
+        local p = chain.frame_point(frame, 0.75, 2.45 + math.sin(feel.time * 2.1) * 0.05, z)
+        local blink = math.floor(feel.time * 2) % 2 == 0 and 2 or 0
+        fk.gfx.draw(game.drone_mesh, mat4.translation(p[1], p[2], p[3]),
+          { roughness = 0.4, metalness = 0.6, indoor = true, emission = { blink * 0.1, blink, blink * 0.3 } })
+        for _, r in ipairs(layout.rooms) do
+          if r.type == "engine room" and interior.distance(r, walk.x, walk.z) < 12 then
+            local at = chain.frame_point(frame, r.door.x + r.side * 0.5, 4.0, r.z0 + 0.6)
+            fk.gfx.emit({ count = 1, position = at, radius = 0.15, direction = { 0, -0.5, 0.3 }, spread = 0.5, speed_min = 0.2,
+              speed_max = 0.6, life_min = 1.5, life_max = 3, size = 0.25, size_end = 0.9, color = { 0.85, 0.9, 1 }, alpha = 0.35,
+              alpha_end = 0 })
           end
         end
       end

@@ -7,6 +7,7 @@ return {
   sensors = { range = 2000, resolution = 0.5, kinds = { "thermal", "bio", "seismic", "EM" } }, -- (sensor-system spec: how far, how small, which signatures)
   cockpit = { width = 8, height = 5, depth = 7, posts = 2, screens = 3, color = { 0.55, 0.42, 0.24 } },
   controller = { kind = "legged", speed = 9, accel = 2.5, turn = 0.35, stride = 22 },
+  style = { livery = 0.08 }, -- (interior/style.lua: the Makers' shell with people's fittings; its livery is orange)
   hull = {
     { "legs", count = 4, at = { 0, 0.64, 0 }, spread = { 0.34, 0.22 }, length = 0.64, thick = 0.055, color = PANEL, joint = DARK },
     { "box", at = { 0.2, 0.655, 0 }, size = { 0.1, 0.09, 0.56 }, color = DARK, mirror = true }, -- the hip rails
