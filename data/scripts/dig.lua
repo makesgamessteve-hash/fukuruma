@@ -17,6 +17,9 @@ dig.CELL = 0.5       -- metres between the mesh's samples
 dig.SHOWN = 16       -- the nearest digs the ground's drawing leaves out
 dig.DECK = 81        -- no digging into the deck (half its size, metres)
 dig.AIM = 2.2        -- metres above the feet: from inside a hole, the next one goes forward and down, with headroom
+dig.DEBRIS = 10      -- rock chunks each blast throws out (presentation)
+dig.DEBRIS_MAX = 60  -- chunks kept at most (the oldest go first)
+dig.DEBRIS_LIFE = 30 -- seconds a chunk lies before it crumbles away
 
 -- Sets up the component and the dig command. suit(): the suit's state {x, y (its feet), z, fx, fz}; world: the
 -- physics world; allowed() (optional): whether the suit may dig now (the Commander is in it).
@@ -37,6 +40,7 @@ function dig.install(world, suit, allowed)
     local y = math.min(h - dig.RADIUS * dig.DEPTH, s.y + dig.AIM)
     list[#list + 1], list[#list + 2], list[#list + 3], list[#list + 4] = x, y, z, dig.RADIUS
     world:digs(list, true) -- what rested on the ground may fall now
+    if dig.burst then dig.burst({ x, h, z }) end -- (presentation: the debris; the burst keeps its own generator)
     dig.applied, dig.count = list, #list
     sim.emit("dig", { position = { x, h, z } })
   end)
@@ -96,7 +100,49 @@ function dig.daylight(world, eye)
 end
 
 -- The dug walls: meshes per region, rebuilt when the digs change (presentation). g: the range's ground.
-function dig.draw(state, g)
+-- Debris (presentation): chunks thrown out by a blast at p, tumbling, bouncing and settling on the ground, then
+-- crumbling away. Its own little generator: nothing here touches the simulation.
+dig.debris = {}
+local seed = 12345
+local function rand() seed = (seed * 1103515245 + 12345) % 2147483648 return seed / 2147483648 end
+function dig.burst(p)
+  for _ = 1, dig.DEBRIS do
+    local a, up = rand() * 2 * math.pi, 4 + rand() * 6
+    local speed = 2 + rand() * 5
+    if #dig.debris >= dig.DEBRIS_MAX then table.remove(dig.debris, 1) end
+    dig.debris[#dig.debris + 1] = { x = p[1], y = p[2] + 0.5, z = p[3], vx = math.cos(a) * speed, vy = up, vz = math.sin(a) * speed,
+      spin = { rand() * 6, rand() * 6 }, size = 0.15 + rand() * 0.35, age = 0 }
+  end
+end
+
+local function move_debris(dt, height)
+  local keep = {}
+  for _, c in ipairs(dig.debris) do
+    c.age = c.age + dt
+    if not c.rest then
+      c.vy = c.vy - 9.81 * dt
+      c.x, c.y, c.z = c.x + c.vx * dt, c.y + c.vy * dt, c.z + c.vz * dt
+      local floor = (height and height(c.x, c.z) or c.y - 1) + c.size * 0.5
+      if c.y < floor then -- a bounce, losing most of its speed; it rests when it has little left
+        c.y, c.vy, c.vx, c.vz = floor, -c.vy * 0.3, c.vx * 0.5, c.vz * 0.5
+        if math.abs(c.vy) < 0.8 then c.rest = true end
+      end
+    end
+    if c.age < dig.DEBRIS_LIFE then keep[#keep + 1] = c end
+  end
+  dig.debris = keep
+end
+
+function dig.draw(state, g, dt, height)
+  if dt and dt > 0 then move_debris(dt, height) end
+  state.rock = state.rock or fk.gfx.mesh(require("dolls.hull").build({ { "ball", at = { 0, 0, 0 }, r = 0.5, sides = 5, color = { 0.36, 0.33, 0.3 } } }, 1))
+  local mat4 = require("mat4")
+  for _, c in ipairs(dig.debris) do -- (crumbling: smaller over its last seconds)
+    local k = c.size * math.min(1, (dig.DEBRIS_LIFE - c.age) / 3)
+    local spin = c.rest and 1 or c.age
+    local m = mat4.multiply(mat4.translation(c.x, c.y, c.z), mat4.multiply(mat4.rotation_x(c.spin[1] * spin), mat4.rotation_y(c.spin[2] * spin)))
+    fk.gfx.draw(state.rock, mat4.multiply(m, { k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1 }), { roughness = 0.95 })
+  end
   if not g then return 0 end
   local list = dig.list()
   if state.list ~= list or state.count ~= #list or state.g ~= g then
@@ -123,7 +169,8 @@ function dig.draw(state, g)
     end
   end
   for _, m in ipairs(state.meshes) do
-    fk.gfx.draw(m, { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -0.05, 0, 1 }, { roughness = 0.95, one_sided = true }) -- with the ground, under the deck; the normals face the open side
+    fk.gfx.draw(m, { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -0.05, 0, 1 }, { roughness = 0.95, one_sided = true, -- with the ground, under the deck; the normals face the open side
+      terrain = { quality = require("planet_view").MATERIAL or 3, origin = { 0, 0, 0 }, up = { 0, 1, 0 } } }) -- (the ground's own detail on the walls)
   end
   return #state.meshes
 end

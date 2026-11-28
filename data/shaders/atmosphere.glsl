@@ -14,8 +14,15 @@ uniform vec3 u_absorb;
 uniform vec3 u_sun_dir;
 uniform vec3 u_sun_color;
 uniform vec3 u_ground;       // the lit colour of the world's surface where nothing is drawn (beyond the scene)
-uniform vec2 u_fog;          // ground fog: extinction per metre at the surface, scale height (metres)
+uniform vec3 u_fog;          // ground fog: extinction per metre at the ground, scale height, the ground's height (metres)
+#if SHADOW_CASCADES > 0
+uniform sampler2DArrayShadow u_shadow; // the star's cascades: light shafts where geometry blocks it near the eye
+uniform mat4 u_cascade[SHADOW_CASCADES];
+uniform vec4 u_splits;
+#endif
 out vec4 o_color;
+
+const int SHAFT_STEPS = 12;
 
 const int STEPS = 16;
 const int LIGHT_STEPS = 4;
@@ -30,7 +37,7 @@ vec2 sphere(vec3 o, vec3 d, float r) { // the ray's distances into and out of a 
 vec3 density(vec3 p) { // Rayleigh, Mie and absorbing densities at a point (relative to the centre)
     float h = max(length(p) - u_radius, 0.0);
     float r = exp(-h / u_height), m = exp(-h / (u_height * 0.2));
-    if (u_fog.x > 0.0) m += u_fog.x / max(u_mie, 1e-12) * exp(-h / u_fog.y); // fog: more of the same haze, low down
+    if (u_fog.x > 0.0) m += u_fog.x / max(u_mie, 1e-12) * exp(-max(h - u_fog.z, 0.0) / u_fog.y); // fog: more haze, low on the ground
     return vec3(r, m, r * max(0.0, 1.0 - abs(h - 25000.0) / 15000.0)); // absorption in a layer, like ozone
 }
 
@@ -59,9 +66,41 @@ void main() {
     const float g = 0.76;
     float phase_m = 3.0 / (8.0 * PI) * ((1.0 - g * g) * (1.0 + mu * mu)) / ((2.0 + g * g) * pow(1.0 + g * g - 2.0 * g * mu, 1.5));
     vec3 depth_view = vec3(0.0), light_r = vec3(0.0), light_m = vec3(0.0);
+    float tm = t0; // where the main march starts
+#if SHADOW_CASCADES > 0
+    // Light shafts: the stretch near the eye that the star's shadow maps cover is marched on its own, finely (at
+    // fixed midpoints: a per-pixel jitter left a hatch TAA could not smooth), and only where the star is not
+    // shadowed does its light scatter.
+    float tn = min(t1, u_splits[SHADOW_CASCADES - 1]);
+    if (tn > t0) {
+        float ds = (tn - t0) / float(SHAFT_STEPS);
+        float jitter = 0.5;
+        vec3 eye_world = (u_inv_view * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+        // the star's light through the air above: the whole column of air, and the fog's own shallow layer
+        vec3 sun_tau = (u_rayleigh * u_height + vec3(u_mie * 1.1) * u_height * 0.2 + vec3(u_fog.x * u_fog.y) * 1.1)
+                       / max(u_sun_dir.y, 0.05) * 0.5;
+        bool day = sphere(cam, u_sun_dir, u_radius).x <= 0.0;
+        for (int i = 0; i < SHAFT_STEPS; i++) {
+            float t = t0 + (float(i) + jitter) * ds;
+            vec3 d = density(cam + dir * t) * ds;
+            int c = 0;
+            for (int k = 0; k < SHADOW_CASCADES - 1; k++)
+                if (t > u_splits[k]) c = k + 1;
+            vec4 lp = u_cascade[c] * vec4(eye_world + dir * t, 1.0);
+            vec3 sc = lp.xyz / lp.w * 0.5 + 0.5;
+            bool mapped = all(greaterThan(sc, vec3(0.0))) && all(lessThan(sc, vec3(1.0))); // (outside the maps: lit)
+            float lit = !day ? 0.0 : mapped ? texture(u_shadow, vec4(sc.xy, float(c), sc.z)) : 1.0;
+            vec3 att = lit * exp(-extinction(depth_view) - sun_tau);
+            light_r += att * d.x;
+            light_m += att * d.y;
+            depth_view += d;
+        }
+        tm = tn;
+    }
+#endif
     for (int i = 0; i < STEPS; i++) { // denser near the eye, where most of the light reaching it is scattered
         float a = float(i) / float(STEPS), b = float(i + 1) / float(STEPS);
-        float ta = t0 + (t1 - t0) * a * a, tb = t0 + (t1 - t0) * b * b, ds = tb - ta;
+        float ta = tm + (t1 - tm) * a * a, tb = tm + (t1 - tm) * b * b, ds = tb - ta;
         vec3 p = cam + dir * (0.5 * (ta + tb));
         vec3 d = density(p) * ds;
         depth_view += d;
@@ -96,8 +135,13 @@ void main() {
         b = min(min(b, scene_dist), a + 30000.0);
         if (b > a && a < 1e29) {
             float ds = (b - a) / float(u_cloud_steps), t = 1.0;
-            // a different start in each pixel (interleaved gradient noise): banding becomes fine grain
+            // with TAA a different start in each pixel (interleaved gradient noise): banding becomes fine grain that TAA
+            // smooths; without it, fixed midpoints (soft bands instead of grain)
+#ifdef TAA
             float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+#else
+            float jitter = 0.5;
+#endif
             float forward = (1.0 - 0.36) / (4.0 * PI * pow(1.36 - 1.2 * mu, 1.5));
             vec3 lit = vec3(0.0);
             for (int i = 0; i < 64; i++) {

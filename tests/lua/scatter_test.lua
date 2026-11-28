@@ -35,6 +35,17 @@ return {
         assert(math.abs(deck[kind][i]) > scatter.DECK - 2 or math.abs(deck[kind][i + 2]) > scatter.DECK - 2, "not on the deck")
       end
     end
+    local meadow = { surface = { grid = function(_, o) -- (flat, green ground everywhere)
+      local h, c = {}, {}
+      for i = 1, (o.n + 1) * (o.n + 1) do h[i], c[3 * i - 2], c[3 * i - 1], c[3 * i] = 0, 0.2, 0.45, 0.15 end
+      return h, c
+    end } }
+    local w = scatter.build(meadow, 0, 3000, 1)
+    assert(#w.wood > 0 and #w.far_tree > 0, "green ground far out: distant woods")
+    for i = 1, #w.wood, 8 do -- distant woods stand only beyond the far grid
+      local far = scatter.FAR_N * scatter.FAR_CELL / 2
+      assert(math.abs(w.wood[i]) > far - scatter.WOOD_CELL or math.abs(w.wood[i + 2] - 3000) > far - scatter.WOOD_CELL, "woods only far out")
+    end
     scatter.density = 0.3
     local sparse = scatter.build(g, 0, 300, 1)
     assert(#sparse.rock <= #a.rock, "a lower level draws fewer")
@@ -49,7 +60,10 @@ return {
     scatter.draw(state, g, { 5, 2, 290 })
     assert(state.instances == first, "the same grid within a step")
     scatter.draw(state, g, { 40, 2, 300 })
-    assert(state.instances ~= first, "a new grid further on")
+    assert(state.instances == first and state.job, "further on, the new grid is built over frames; the old one is drawn")
+    local frames = 1
+    while state.instances == first do scatter.draw(state, g, { 40, 2, 300 }) frames = frames + 1 end
+    assert(frames > 2 and not state.job, "a new grid further on, a few frames later: " .. frames)
     assert(scatter.draw(state, nil, { 0, 0, 0 }) == 0)
     scatter.density = 0
     assert(scatter.draw({}, g, { 0, 0, 0 }) == 0)

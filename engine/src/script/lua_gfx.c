@@ -477,11 +477,12 @@ static int l_atmosphere(lua_State *L) {
         a->cloud_steps = (int)field_number(L, t, "steps", 24, 0, 64, "atmosphere clouds");
     }
     lua_pop(L, 1);
-    a->fog_density = a->fog_height = 0;
+    a->fog_density = a->fog_height = a->fog_base = 0;
     if (lua_getfield(L, 1, "fog") == LUA_TTABLE) { /* {density, height} */
         int t = lua_gettop(L);
         a->fog_density = field_number(L, t, "density", 0.0005f, 0, 1, "atmosphere fog");
         a->fog_height = field_number(L, t, "height", 150, 1, 1e5f, "atmosphere fog");
+        a->fog_base = field_number(L, t, "base", 0, -1e5f, 1e5f, "atmosphere fog"); /* (the ground's height: fog lies on it) */
     }
     lua_pop(L, 1);
     a->on = true;

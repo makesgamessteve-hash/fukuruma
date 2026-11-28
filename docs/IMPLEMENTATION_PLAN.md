@@ -630,9 +630,15 @@ and the showcase scenes are reviewed on desktop, phone and VR.
   and caustics), `add-weather` (done).
 - **Rivers and lakes:** `add-rivers-and-lakes` (water courses worked out in a 4 km square around the range; not seen
   from orbit).
-- **Still open in M5:** impostors for distant flora, debris from digging, time-sliced generation on the web, and the showcase scene for
-  light shafts. Known rough edges: the dug walls are smooth and untextured, and cloud edges are grainy
-  without TAA.
+- **Delivered (2026-11-28):** `finish-surfaces`. It adds:
+  - distant woods (patch impostors out to 2 km);
+  - flora rebuilds spread over frames (no stall on the web);
+  - dig debris and textured dug walls;
+  - light shafts from the star's shadow maps, with a showcase;
+  - fog lying on the ground rather than at sea level;
+  - clouds without grain when TAA is off.
+
+  Nothing of M5 is open.
 - **Work:** quadtree chunk streaming from orbit to the ground without cracks, regional detail,
   triplanar terrain materials with wetness, snow and dust layers; biome scatter (instanced detailed
   flora and rocks with wind animation and impostors); voxel near field (smooth meshing),

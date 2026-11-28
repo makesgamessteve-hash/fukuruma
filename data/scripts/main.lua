@@ -490,7 +490,9 @@ local function draw_sky()
   if w and light.atmosphere then
     local a = light.atmosphere
     if a.clouds then a.clouds.cover = math.min(0.85, a.clouds.cover + w.look.cover) end
-    a.fog = w.look.fog
+    local g = universe.ground()
+    a.fog = w.look.fog and { density = w.look.fog.density, height = w.look.fog.height, -- (lying on the range's ground)
+      base = g and -g.centre[2] - g.radius or 0 }
   end
   local b = light.background
   fk.gfx.clear(b[1], b[2], b[3])
@@ -604,7 +606,7 @@ function game.draw(alpha, dt)
     math.atan(math.tan(half_fov) * math.sqrt(1 + (w / h) * (w / h))), h / (2 * math.tan(half_fov)), false,
     { digs = dig.nearest({ inv_x, inv_y, inv_z }), wet = game.now and game.now.look.wet, snow = game.now and game.now.look.snow,
       dust = game.now and game.now.look.dust })
-  dig.draw(game.dug, universe.ground())
+  dig.draw(game.dug, universe.ground(), pdt, function(x, z) return game.world:height(x, z) end)
   dig.lamp(game.world, { inv_x, inv_y, inv_z })
   game.chain_view = game.chain_view or {}
   chain.draw(game.chain_view, { inv_x, inv_y, inv_z }, feel.time)

@@ -721,6 +721,9 @@ static void render_once(double dt, int window_w, int window_h, bool to_window) {
         sampler(program, "u_scene", 0, GL_TEXTURE_2D, scene);
         sampler(program, "u_depth", 1, GL_TEXTURE_2D, R.g_depth);
         sampler(program, "u_normal", 2, GL_TEXTURE_2D, R.g_normal);
+        sampler(program, "u_shadow", 3, GL_TEXTURE_2D_ARRAY, R.shadow); /* light shafts near the eye */
+        if (nc) gl.UniformMatrix4fv(LOC("u_cascade"), nc, GL_FALSE, cascade_vp);
+        gl.Uniform4fv(LOC("u_splits"), 1, splits);
         slice_uniforms(program);
         gl.UniformMatrix4fv(LOC("u_inv_view"), 1, GL_FALSE, inv_view);
         gl.Uniform3fv(LOC("u_centre"), 1, a->centre);
@@ -736,7 +739,7 @@ static void render_once(double dt, int window_w, int window_h, bool to_window) {
         for (int k = 0; k < 3; k++) ground[k] = a->ground[k] * f->sun_color[k] * 0.3183099f; /* albedo / pi */
         gl.Uniform3fv(LOC("u_ground"), 1, ground);
         cloud_uniforms(program, a);
-        gl.Uniform2f(LOC("u_fog"), a->fog_density, a->fog_height);
+        gl.Uniform3fv(LOC("u_fog"), 1, (float[]){a->fog_density, a->fog_height, a->fog_base});
         fullscreen();
         scene = R.air;
     }

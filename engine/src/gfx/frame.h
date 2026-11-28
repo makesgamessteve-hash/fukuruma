@@ -101,6 +101,7 @@ typedef struct {
     float cloud_bottom, cloud_top, cloud_cover, cloud_density, cloud_offset[3];
     int cloud_steps;
     float fog_density, fog_height; /* ground fog: extinction per metre at the surface, scale height (metres) */
+    float fog_base;                /* metres above the radius where the ground (and the fog's thickest) is */
 } fk_atmosphere;
 
 typedef struct {

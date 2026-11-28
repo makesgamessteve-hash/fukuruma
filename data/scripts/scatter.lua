@@ -133,16 +133,34 @@ local function far_tree_mesh()
   return m
 end
 
+-- Distant woods: one instance stands in for a whole patch of trees (impostor), a few four-sided cones in a 24 m clump.
+local function wood_mesh()
+  local m = new_mesh()
+  local spots = { { 0, 0, 1 }, { 8, 5, 0.8 }, { -7, 6, 0.9 }, { 4, -8, 0.75 }, { -6, -6, 0.85 } }
+  for _, sp in ipairs(spots) do
+    local x, z, k = sp[1], sp[2], sp[3]
+    local tip = add(m, x, 7 * k, z, 0.12, 0.3, 0.13, 0, 1, 0)
+    for s = 0, 4 do
+      local th = s / 4 * 2 * fk.math.pi
+      add(m, x + fk.math.cos(th) * 2.4 * k, 0.4, z + fk.math.sin(th) * 2.4 * k, 0.07, 0.2, 0.09, fk.math.cos(th), 0.5, fk.math.sin(th))
+    end
+    for s = 0, 3 do tri(m, tip + 1 + s, tip, tip + 2 + s) end
+  end
+  return m
+end
+
 scatter.FAR_CELL = 16 -- metres per cell of the far grid (trees only)
 scatter.FAR_N = 32    -- its cells along the edge (512 m)
+scatter.WOOD_CELL = 64 -- metres per cell of the distant grid (patches of woods)
+scatter.WOOD_N = 32    -- its cells along the edge (about 2 km)
 
-local KINDS = { "grass", "shrub", "rock", "tree", "far_tree" }
+local KINDS = { "grass", "shrub", "rock", "tree", "far_tree", "wood" }
 local IDENTITY = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 }
-local SWAY = { grass = 1.6, shrub = 0.08, rock = 0, tree = 0.004, far_tree = 0 }
+local SWAY = { grass = 1.6, shrub = 0.08, rock = 0, tree = 0.004, far_tree = 0, wood = 0 }
 
 function scatter.meshes()
   return { grass = fk.gfx.mesh(grass_mesh()), shrub = fk.gfx.mesh(shrub_mesh()), rock = fk.gfx.mesh(rock_mesh()),
-    tree = fk.gfx.mesh(tree_mesh()), far_tree = fk.gfx.mesh(far_tree_mesh()) }
+    tree = fk.gfx.mesh(tree_mesh()), far_tree = fk.gfx.mesh(far_tree_mesh()), wood = fk.gfx.mesh(wood_mesh()) }
 end
 
 -- The ground's kind from its colour (sRGB) and slope: what grows there, as chances per cell.
@@ -156,13 +174,17 @@ function scatter.chances(r, g, b, slope)
   return { rock = 0.02 }
 end
 
--- Builds the instances of the 128 m grid centred near (cx, cz) (local axes) on ground g.
-function scatter.build(g, cx, cz, salt)
+scatter.ROWS = 16 -- grid rows built a frame when the eye moves on (the web has no threads: rebuilds spread over frames)
+
+-- Builds the instances of the 128 m grid centred near (cx, cz) (local axes) on ground g. pause (optional): called
+-- after every row (a coroutine yields there, to spread the work over frames).
+function scatter.build(g, cx, cz, salt, pause)
+  pause = pause or function() end
   local N, CELL = scatter.N, scatter.CELL
   local x0, z0 = cx - N * CELL / 2, cz - N * CELL / 2
   local heights, colors = g.surface:grid({ up = g.up, east = g.east, north = g.north, origin = { x0, z0 }, cell = CELL,
     n = N, colors = true })
-  local out = { grass = {}, shrub = {}, rock = {}, tree = {}, far_tree = {} }
+  local out = { grass = {}, shrub = {}, rock = {}, tree = {}, far_tree = {}, wood = {} }
   local row = N + 1
   local function put(kind, x, y, z, scale, h)
     local list = out[kind]
@@ -197,6 +219,7 @@ function scatter.build(g, cx, cz, salt)
         end
       end
     end
+    pause()
   end
   -- the far grid: trees where the near grid ends, as many per cell as the near grid would have
   local FN, FC = scatter.FAR_N, scatter.FAR_CELL
@@ -227,6 +250,30 @@ function scatter.build(g, cx, cz, salt)
         end
       end
     end
+    pause()
+  end
+  -- the distant grid: patches of woods beyond the far grid, where the ground would hold enough trees
+  local WN, WC = scatter.WOOD_N, scatter.WOOD_CELL
+  local wx0, wz0 = cx - WN * WC / 2, cz - WN * WC / 2
+  local wh, wc = g.surface:grid({ up = g.up, east = g.east, north = g.north, origin = { wx0, wz0 }, cell = WC, n = WN,
+    colors = true })
+  local far_half = FN * FC / 2
+  for j = 0, WN - 1 do
+    for i = 0, WN - 1 do
+      local x, z = wx0 + i * WC, wz0 + j * WC
+      if math.abs(x + WC / 2 - cx) > far_half or math.abs(z + WC / 2 - cz) > far_half then
+        local k = j * (WN + 1) + i + 1
+        local c = 3 * (k - 1)
+        local tree = scatter.chances(wc[c + 1], wc[c + 2], wc[c + 3], math.abs(wh[k + 1] - wh[k]) / WC).tree
+        local hm = hash(math.floor(x / WC + 0.5), math.floor(z / WC + 0.5), salt * 16 + 11)
+        if tree and unit(hm, 0) < tree * 40 * scatter.density then -- (a patch where the trees would stand thick)
+          local ux, uz = 0.25 + 0.5 * unit(hm, 1), 0.25 + 0.5 * unit(hm, 2)
+          put("wood", x + ux * WC, wh[k] + (wh[k + 1] - wh[k]) * ux + (wh[k + WN + 1] - wh[k]) * uz - 0.5, z + uz * WC,
+            0.8 + 0.5 * unit(hm, 6), hm)
+        end
+      end
+    end
+    pause()
   end
   return out
 end
@@ -236,14 +283,34 @@ function scatter.draw(state, g, eye)
   if not g or scatter.density <= 0 then return 0 end
   state.meshes = state.meshes or scatter.meshes()
   local cx, cz = math.floor(eye[1] / scatter.SNAP + 0.5) * scatter.SNAP, math.floor(eye[3] / scatter.SNAP + 0.5) * scatter.SNAP
-  if state.g ~= g or state.cx ~= cx or state.cz ~= cz or state.density ~= scatter.density then
-    state.g, state.cx, state.cz, state.density = g, cx, cz, scatter.density
-    local lists = scatter.build(g, cx, cz, 1)
+  local function use(lists)
     state.instances, state.count = {}, 0
     for _, kind in ipairs(KINDS) do
       state.instances[kind] = fk.gfx.instances(lists[kind])
       state.count = state.count + #lists[kind] // 8
     end
+  end
+  if state.g ~= g or state.cx ~= cx or state.cz ~= cz or state.density ~= scatter.density then
+    local jumped = state.cx and (math.abs(cx - state.cx) > scatter.SNAP or math.abs(cz - state.cz) > scatter.SNAP) -- (not a step)
+    local first = state.g ~= g or not state.instances or jumped
+    state.g, state.cx, state.cz, state.density = g, cx, cz, scatter.density
+    if first then -- a new ground, or a jump: everything at once (the old grid would show nothing near the eye)
+      state.job = nil
+      use(scatter.build(g, cx, cz, 1))
+    else -- the eye moved on: the new grid is built a few rows a frame while the old one is still drawn
+      local rows = 0
+      state.job = coroutine.create(function()
+        return scatter.build(g, cx, cz, 1, function()
+          rows = rows + 1
+          if rows % scatter.ROWS == 0 then coroutine.yield() end
+        end)
+      end)
+    end
+  end
+  if state.job then
+    local ok, lists = coroutine.resume(state.job)
+    if not ok then error(lists) end
+    if coroutine.status(state.job) == "dead" then state.job = nil use(lists) end
   end
   for _, kind in ipairs(KINDS) do
     fk.gfx.draw(state.meshes[kind], IDENTITY, { instances = state.instances[kind], roughness = kind == "rock" and 0.85 or 0.7 })
