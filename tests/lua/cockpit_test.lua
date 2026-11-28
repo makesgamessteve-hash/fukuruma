@@ -13,6 +13,12 @@ return {
       if d.id == "exosuit" then assert(cockpit.build({}, d) == nil, "steered on foot")
       else
         local parts, screens, spots = cockpit.parts(d.cockpit)
+        local bridge = require("dolls.bridges")[d.id]
+        if bridge then -- the big dolls' bridges, made by hand, add their own stations and lights
+          local more, _, _, lights = cockpit.parts(d.cockpit, d.id)
+          local _, _, _, base_lights = cockpit.parts(d.cockpit)
+          assert(#more > #parts and #lights > #base_lights, d.id .. ": its bridge")
+        end
         assert(#parts > 10 and #screens == d.cockpit.screens and #spots == #screens, d.id)
         local built = cockpit.build({}, d)
         assert(built.shell and built.screens and #built.spots == d.cockpit.screens, d.id)

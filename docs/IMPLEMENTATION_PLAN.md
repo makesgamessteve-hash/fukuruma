@@ -700,7 +700,9 @@ and the showcase scenes are reviewed on desktop, phone and VR.
   - only the current deck streamed;
   - door state kept per deck, for changed doors only.
 
-  Decks stand in for the sector grammar. Hand-authored bridges remain open.
+  Decks stand in for the sector grammar.
+- **Delivered (2026-11-28):** `add-bridges`. The big dolls' bridges are made by hand (`dolls/bridges.lua`). Nothing of M8
+  is open.
 - **Delivered (2026-11-28):** `add-living-interiors`. It adds:
   - a room plan per doll (galley, quarters, bath, med bay, engine room, cargo deck; from 1 km also a workshop, lab,
     life support and drone bay; from 6 km a biotope) with furnished, lit rooms from `interior/rooms.lua`;

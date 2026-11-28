@@ -650,7 +650,13 @@ function game.draw(alpha, dt)
     end
     if walk then -- the bridge's light over the seat, the lamps of the rooms near the Commander, the hangars' floodlights
       local lights = {}
-      if layout.seat then lights[1] = { chain.frame_point(frame, 0, interior.HEIGHT - 0.3, layout.seat[2] - 1), 0, { 1, 0.9, 0.75 }, 6, 12, true } end
+      if layout.seat then -- the seat's lamp, and one over the middle of a bridge big enough to hold more
+        lights[1] = { chain.frame_point(frame, 0, interior.HEIGHT - 0.3, layout.seat[2] - 1), 0, { 1, 0.9, 0.75 }, 6, 12, true }
+        local c = dolls.by_id[kind].cockpit
+        if c and c.depth > 8 then
+          lights[2] = { chain.frame_point(frame, 0, c.height - 1.5, layout.seat[2] - c.depth * 0.45), 1, { 0.9, 0.92, 1 }, c.depth * 1.2, c.depth * 1.5 }
+        end
+      end
       for i, r in ipairs(layout.rooms) do
         local cx, cz = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2
         if r.docked then -- a floodlight high in the hall, strong enough to light a doll kilometres away

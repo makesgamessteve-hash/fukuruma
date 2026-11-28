@@ -11,7 +11,7 @@ cockpit.EYE = 2.7 -- metres above the floor: the seated Exosuit's eye
 cockpit.LOOK = math.rad(110) -- how far the head turns left or right of the doll's front in the seat
 
 -- The cabin's parts (metres, eye at the origin), its screens, where they are, and its lights (buttons, strips).
-function cockpit.parts(c)
+function cockpit.parts(c, id)
   local w, h, d, y0 = c.width, c.height, c.depth, -cockpit.EYE
   local col, trim, glove = c.color or { 0.32, 0.33, 0.36 }, c.trim or { 0.18, 0.18, 0.2 }, { 0.85, 0.85, 0.82 }
   local front, sill, head = math.max(d * 0.35, 3.6), 2.2, 0.6
@@ -76,6 +76,12 @@ function cockpit.parts(c)
     screens[#screens + 1] = { "box", at = at, size = { half * 2, 0.8, 0.06 }, color = { 0.05, 0.16, 0.2 } }
     spots[#spots + 1] = { at[1], at[2], at[3] + 0.04, half, 0.4 }
   end
+  local bridge = id and require("dolls.bridges")[id] -- (the big dolls' bridges, made by hand, behind the seat)
+  if bridge then
+    local more, glow = bridge(w, y0, front - d)
+    for _, p in ipairs(more) do parts[#parts + 1] = p end
+    for _, p in ipairs(glow) do lights[#lights + 1] = p end
+  end
   return parts, screens, spots, lights
 end
 
@@ -83,7 +89,7 @@ end
 function cockpit.build(state, def)
   if not def.cockpit then return nil end
   if not state[def.id] then
-    local parts, screens, spots, lights = cockpit.parts(def.cockpit)
+    local parts, screens, spots, lights = cockpit.parts(def.cockpit, def.id)
     for _, l in ipairs(lights) do screens[#screens + 1] = l end -- (the buttons glow with the screens)
     state[def.id] = { shell = fk.gfx.mesh(hull.build(parts, 1)), screens = fk.gfx.mesh(hull.build(screens, 1)), spots = spots }
   end

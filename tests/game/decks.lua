@@ -60,6 +60,16 @@ return scenario {
     t.expect(chain.use_hint() == "LIFT UP TO THE MAIN DECK", "the way up: " .. tostring(chain.use_hint()))
     press(t, "F", 2)
     t.expect(chain.walking().deck == nil, "back on the main deck")
+    -- the bridges, made by hand: seen from the seat, looking back across them
+    for _, kind in ipairs({ "continental_explorer", "jump_ship" }) do
+      local d
+      for _, o in ipairs(chain.state().dolls) do if o.kind == kind then d = o end end
+      local seat = interior.layout(kind).seat
+      chain.state().at, chain.state().walk = d.id, { doll = d.id, x = seat[1], z = seat[2] - 1.5 }
+      game.helmet.yaw, game.helmet.pitch = math.pi, -0.12
+      t.frames(12)
+      t.screenshot("decks_bridge_" .. kind)
+    end
     print("decks state hash " .. sim.hash())
   end,
 }
