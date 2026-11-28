@@ -1,6 +1,7 @@
 /* platform/net.c: the co-op link against a listener on this machine (POSIX; Windows builds skip it). */
 #if !defined(_WIN32)
 #define _POSIX_C_SOURCE 200112L
+#define _DARWIN_C_SOURCE /* (macOS: INADDR_LOOPBACK) */
 #endif
 #include <stdlib.h>
 #include <string.h>
