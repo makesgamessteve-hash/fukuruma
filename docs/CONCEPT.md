@@ -174,6 +174,9 @@ live. The bigger the doll, the more it holds:
   back to a doll, and a doll far from home needs its galley stocked and its biotope tended.
 - **Upkeep.** The cockpit screens show each doll's engine and air state. A worn doll is slow, and a doll with spent
   life support is no refuge. Walking down to the engine room is part of travelling.
+- **Decks and lifts.** Dolls from about 1.4 km have decks below the main deck, 16 in the Jump Ship. Each deck is
+  themed: habitation, engineering, cargo, research or agriculture. Lift lobbies join them, and only the deck the
+  Commander is on is built.
 - **Rooms are detailed and streamed.** Each room type has its own furniture and lights: tables and a serving counter,
   bunks and lockers, showers, med beds under scanners, a reactor in glowing rings, crop beds under grow lights. A
   Continental Explorer, a station or the Jump Ship has more rooms than are kept in memory. Only the rooms within

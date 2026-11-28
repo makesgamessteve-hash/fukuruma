@@ -186,6 +186,28 @@ rooms.register("cargo deck", { lights = function(w, d) return { -- an amber work
   return p
 end })
 
+-- The lift lobby: two lift cars in the far wall, up and down to the doll's other decks (interior.lua places their
+-- fixtures), with their doors framed in light and arrows over them.
+rooms.register("lift", { lights = function(w, d) return {
+  { 0, 3.0, 0, { 0.95, 0.9, 0.8 }, 4, 8, true }, { w / 2 - 0.6, 2.6, -2, { 0.4, 0.8, 1 }, 1.2, 4 }, { w / 2 - 0.6, 2.6, 2, { 1, 0.7, 0.35 }, 1.2, 4 } } end,
+  parts = function(w, d)
+  local p = {}
+  for _, at in ipairs({ { -2, SCREEN }, { 2, WARN } }) do -- (up: cyan, down: amber)
+    local z, light = at[1], at[2]
+    add(p, { "box", at = { w / 2 - 0.15, 1.3, z }, size = { 0.3, 2.6, 2.0 }, color = DARK }, -- the car's doors in a frame
+      { "box", at = { w / 2 - 0.32, 1.2, z }, size = { 0.04, 2.4, 0.04 }, color = STEEL }, -- (the doors' seam)
+      { "box", at = { w / 2 - 0.32, 2.55, z }, size = { 0.05, 0.06, 1.9 }, color = light, glow = true },
+      { "box", at = { w / 2 - 0.32, 1.3, z - 0.97 }, size = { 0.05, 2.5, 0.06 }, color = light, glow = true },
+      { "box", at = { w / 2 - 0.32, 1.3, z + 0.97 }, size = { 0.05, 2.5, 0.06 }, color = light, glow = true },
+      { "taper", at = { w / 2 - 0.33, 2.85, z }, size = { 0.04, 0.3, 0.4 }, top = { 0.04, 0.02 }, color = light, glow = true }) -- an arrow
+  end
+  add(p, { "box", at = { w / 2 - 0.3, 1.2, 0 }, size = { 0.1, 0.4, 0.25 }, color = STEEL }, -- the call panel
+    { "box", at = { w / 2 - 0.36, 1.25, 0 }, size = { 0.02, 0.08, 0.08 }, color = SCREEN, glow = true },
+    { "box", at = { w / 2 - 0.36, 1.12, 0 }, size = { 0.02, 0.08, 0.08 }, color = WARN, glow = true },
+    { "box", at = { -w / 2 + 0.6, 0.45, 0 }, size = { 0.5, 0.45, 3.0 }, color = FABRIC }) -- a bench by the door's wall
+  return p
+end })
+
 -- The biotope: a hall of growing beds, fruit trees and a water channel under grow lights, where food is harvested.
 rooms.register("biotope", { lights = function(w, d) return { -- grow lights high over the beds, the sun-warm hall light, the channel's shimmer
   { w / 4, 8.2, 0, { 1, 0.8, 0.9 }, 30, 18, true }, { -w / 4, 8.2, -d / 4, { 1, 0.92, 0.7 }, 20, 16 },

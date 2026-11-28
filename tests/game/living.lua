@@ -82,7 +82,7 @@ return scenario {
     t.expect(r and r.height > interior.HEIGHT, "the biotope is tall")
     t.expect(use("harvest") == "HARVEST" and require("economy").state().items.food == living.HARVEST, "the harvest")
     local loaded = 0
-    for _ in pairs(game.room_cache.continental_explorer) do loaded = loaded + 1 end
+    for _ in pairs(game.room_cache["continental_explorer#1"]) do loaded = loaded + 1 end -- (the main deck's rooms)
     t.expect(loaded > 0 and loaded < #interior.layout("continental_explorer").rooms, "only the near rooms are built: " .. loaded)
     print("living state hash " .. sim.hash())
   end,

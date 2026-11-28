@@ -575,7 +575,7 @@ function game.draw(alpha, dt)
     if seated and not game.xr then eye[2] = eye[2] + chain.bob(seated) * comfort.current.head_bob end
     local turn = seated and seated.yaw or 0
     if walk then -- on foot inside a doll: a human's eyes in its rooms
-      local frame = chain.interior_frame(chain.find(walk.doll), walk.docked)
+      local frame = chain.interior_frame(chain.find(walk.doll), walk.docked, walk.deck)
       eye, turn = chain.frame_point(frame, walk.x, interior.EYE, walk.z), frame.yaw
     end
     game.eye = eye
@@ -623,13 +623,15 @@ function game.draw(alpha, dt)
   local inside = walk and chain.find(walk.doll) or (not chain.on_foot() and chain.current())
   if inside and game.view == "helmet" then -- the doll's cockpit at the seat and, on foot, its rooms (vessel-interiors spec)
     local kind = walk and chain.walk_kind(walk) or inside.kind
-    local frame = chain.interior_frame(inside, walk and walk.docked)
-    local layout, open = interior.layout(kind), chain.door_open(kind)
+    local frame = chain.interior_frame(inside, walk and walk.docked, walk and walk.deck)
+    local layout = walk and chain.walk_layout(walk) or interior.layout(kind) -- (the deck the Commander walks)
+    local open = chain.door_open(kind, walk and not walk.docked and walk.deck)
     if walk then -- the rooms near the Commander, streamed in and out (kilometre-long hangars reach into the planetary slice)
       game.room_cache = game.room_cache or {}
-      game.room_cache[kind] = game.room_cache[kind] or {}
-      for other in pairs(game.room_cache) do if other ~= kind then game.room_cache[other] = nil end end -- (another doll's rooms go)
-      local near = interior.stream(game.room_cache[kind], layout, walk.x, walk.z, function(name) return not open(name) end, fk.gfx.mesh)
+      local here = kind .. "#" .. (layout.deck or 1)
+      game.room_cache[here] = game.room_cache[here] or {}
+      for other in pairs(game.room_cache) do if other ~= here then game.room_cache[other] = nil end end -- (another deck's rooms go)
+      local near = interior.stream(game.room_cache[here], layout, walk.x, walk.z, function(name) return not open(name) end, fk.gfx.mesh)
       if layout.length > 400 then fk.gfx.slices({ planetary = { frames.LOCAL_FAR, frames.PLANETARY[2] } }) end -- (no gap from orbit)
       local m = chain.frame_matrix(frame)
       for _, slice in ipairs(layout.length > 400 and { "local", "planetary" } or { "local" }) do
@@ -639,11 +641,14 @@ function game.draw(alpha, dt)
         end
       end
     end
-    game.cockpit_eye = chain.frame_point(frame, layout.seat[1], cockpit.EYE, layout.seat[2])
-    game.cockpit_yaw = frame.yaw
-    game.cockpit_now = cockpit.draw(game.cockpits, dolls.by_id[kind], game.cockpit_eye, frame.yaw, walk ~= nil)
+    if layout.seat then -- (the bridge is on the main deck)
+      game.cockpit_eye = chain.frame_point(frame, layout.seat[1], cockpit.EYE, layout.seat[2])
+      game.cockpit_yaw = frame.yaw
+      game.cockpit_now = cockpit.draw(game.cockpits, dolls.by_id[kind], game.cockpit_eye, frame.yaw, walk ~= nil)
+    end
     if walk then -- the bridge's light over the seat, the lamps of the rooms near the Commander, the hangars' floodlights
-      local lights = { { chain.frame_point(frame, 0, interior.HEIGHT - 0.3, layout.seat[2] - 1), 0, { 1, 0.9, 0.75 }, 6, 12, true } }
+      local lights = {}
+      if layout.seat then lights[1] = { chain.frame_point(frame, 0, interior.HEIGHT - 0.3, layout.seat[2] - 1), 0, { 1, 0.9, 0.75 }, 6, 12, true } end
       for i, r in ipairs(layout.rooms) do
         local cx, cz = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2
         if r.docked then -- a floodlight high in the hall, strong enough to light a doll kilometres away

@@ -150,6 +150,9 @@ return {
     light = { color = { 0.6, 0.5, 1 }, intensity = 25, radius = 20, duration = 1.5 } },
   -- The tram pulls away: a push and a hum.
   tram = { trauma = 0.1, rumble = { 0.3, 0.2, 0.4 }, sound = "tram" },
+  -- A lift ride to another deck: a soft lurch, the doors and the chime.
+  lift = { trauma = 0.06, rumble = { 0.3, 0.3, 0.6 }, sound = "lift",
+    light = { color = { 0.5, 0.85, 1 }, intensity = 6, radius = 5, duration = 0.6, offset = { 0, 2, 0 } } },
   -- The Jump Ship's drive: a long, deep shake and rumble with the jump's roar.
   jump = { trauma = 0.6, rumble = { 0.8, 0.6, 0.9 }, sound = "jump" },
   -- The suit's sensor pulse: a ring of light racing over the ground, a cyan flash, a ping.

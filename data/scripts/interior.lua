@@ -43,22 +43,55 @@ function interior.plan(kind)
   end
   room("cargo deck") -- (what boarding parties are after: thieves.lua)
   if def.size_m >= 6000 then room("biotope", nil, 3, 30) end
+  if interior.decks(kind) > 1 then room("lift") end -- (by the bridge: up and down to the other decks)
   return out
 end
 
--- The layout of a doll kind: {free = {rects}, doors = {rects}, fixtures = {{kind, x, z, ...}}, rooms = {{name, x0,
--- z0, x1, z1, type}}, spawn = {x, z}}. Fixtures: seat (the controls), ramp (into a docked doll of kind), exit (out of a
--- docked doll), tram (a stop of the tram along the hangars: from the corridor to each hangar's ramp in turn and back),
--- and each room's own (interior/rooms.lua: suit, clone, eat, sleep, wash, heal, maintain, workbench, lab, harvest).
-function interior.layout(kind)
-  if layouts[kind] then return layouts[kind] end
-  local def = dolls.by_id[kind]
+interior.DECK = 5 -- metres from one deck's floor to the next one's (decks below the main deck)
+
+-- How many decks a doll kind has: the main deck (the bridge, the hangars, a crew's rooms) and, in dolls from about
+-- 1.4 km up, decks below it, more the bigger the doll (the Jump Ship has 16). Lifts join them.
+function interior.decks(kind)
+  local size = dolls.by_id[kind].size_m
+  if size < 1400 then return 1 end
+  return math.floor(1 + math.log(size / 1000, 10) * 7)
+end
+
+-- The themes of the decks below the main deck: what their rooms are ({type, count, slots, width}).
+interior.THEMES = {
+  { "habitation", { { "quarters", 6 }, { "galley", 1 }, { "bath", 2 }, { "med bay", 1 } } },
+  { "engineering", { { "engine room", 2 }, { "life support", 2 }, { "workshop", 2 }, { "drone bay", 1 } } },
+  { "cargo", { { "cargo deck", 6 }, { "drone bay", 1 } } },
+  { "research", { { "lab", 4 }, { "workshop", 1 }, { "med bay", 1 } } },
+  { "agriculture", { { "biotope", 2, 3, 30 }, { "galley", 1 }, { "cargo deck", 1 } } },
+}
+
+-- Deck n's rooms (n >= 2) in a doll kind, the same in every game (a class of doll is built the same: a hash of the
+-- kind and deck, not the world's seed): a lift, then the rooms of a theme (agriculture only in dolls big enough for
+-- biotopes). Returns the plan and the theme's name.
+function interior.deck_plan(kind, n)
+  local themes = {}
+  for _, t in ipairs(interior.THEMES) do
+    if t[1] ~= "agriculture" or dolls.by_id[kind].size_m >= 6000 then themes[#themes + 1] = t end
+  end
+  local theme = themes[fk.hash("decks", kind, n) % #themes + 1]
+  local out = { { name = "lift", type = "lift", slots = 1, width = ROOM.w } }
+  for _, entry in ipairs(theme[2]) do
+    for i = 1, entry[2] do
+      out[#out + 1] = { name = entry[2] > 1 and (entry[1] .. " " .. i) or entry[1], type = entry[1], slots = entry[3] or 1,
+        width = entry[4] or ROOM.w }
+    end
+  end
+  return out, theme[1]
+end
+
+-- The corridor and its side rooms for a plan: each room on the side filled less far, right first, through its door.
+-- Returns free, doors, fixtures, rooms (the corridor first) and the corridor's length.
+local function corridor_rooms(plan, catalog)
   local free, doors, fixtures, rooms = {}, {}, {}, {}
-  local catalog = require("interior.rooms").types
-  local plan = interior.plan(kind)
   local cursor = { [1] = 0, [-1] = 0 } -- how far along the corridor each side is filled
   local placed = {}
-  for _, r in ipairs(plan) do -- each room on the side filled less far, right first
+  for _, r in ipairs(plan) do
     local side = cursor[1] <= cursor[-1] and 1 or -1
     local depth = r.slots * 12 - 3
     placed[#placed + 1] = { r = r, side = side, zc = cursor[side] + 1.5 + depth / 2, depth = depth }
@@ -84,10 +117,56 @@ function interior.layout(kind)
     rooms[#rooms + 1] = { name = "doorway", x0 = math.min(side * 1.5, side * 1.9), z0 = zc - 0.6, x1 = math.max(side * 1.5, side * 1.9),
       z1 = zc + 0.6, open = { x0 = { { zc - 0.6, zc + 0.6 } }, x1 = { { zc - 0.6, zc + 0.6 } } }, low = true }
     local t = catalog[r.type]
-    if t and t.fixture then -- where the room's use is: by its far wall, across from the door
+    if r.type == "lift" then -- two lift cars against the far wall: up (nearer the corridor's start) and down
+      fixtures[#fixtures + 1] = { "lift", side * (1.9 + r.width - 1.6), zc - 2, dir = -1, room = name }
+      fixtures[#fixtures + 1] = { "lift", side * (1.9 + r.width - 1.6), zc + 2, dir = 1, room = name }
+    elseif t and t.fixture then -- where the room's use is: by its far wall, across from the door
       fixtures[#fixtures + 1] = { t.fixture, side * (1.9 + r.width / 2), zc, room = name }
     end
   end
+  return free, doors, fixtures, rooms, spine, corridor
+end
+
+-- The furniture people bump into (layout.solid), from the rooms' catalog parts.
+local function furnish(layout, catalog)
+  layout.solid = {}
+  for _, r in ipairs(layout.rooms) do
+    local t = r.type and catalog[r.type]
+    if t then
+      local cx, cz, side = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, r.side or 1
+      for _, f in ipairs(interior.footprints(t.parts(r.x1 - r.x0, r.z1 - r.z0))) do
+        rect(layout.solid, cx + side * f[1], cz + f[3], cx + side * f[2], cz + f[4])
+      end
+    end
+  end
+  return layout
+end
+
+-- Deck n of a doll kind (1: the main deck, interior.layout). Lower decks are a corridor of rooms from their plan with
+-- the lift at its start, closed at both ends: {free, doors, fixtures, rooms, spawn (by the lift), length, theme}.
+function interior.deck(kind, n)
+  if not n or n <= 1 then return interior.layout(kind) end
+  local key = kind .. "#" .. n
+  if layouts[key] then return layouts[key] end
+  local catalog = require("interior.rooms").types
+  local plan, theme = interior.deck_plan(kind, n)
+  local free, doors, fixtures, rooms, spine, corridor = corridor_rooms(plan, catalog)
+  corridor.open.z1 = nil -- (a dead end: no bridge down here)
+  local layout = furnish({ free = free, doors = doors, fixtures = fixtures, rooms = rooms, spawn = { 0, 2 }, length = spine,
+    theme = theme, deck = n }, catalog)
+  layouts[key] = layout
+  return layout
+end
+
+-- The layout of a doll kind: {free = {rects}, doors = {rects}, fixtures = {{kind, x, z, ...}}, rooms = {{name, x0,
+-- z0, x1, z1, type}}, spawn = {x, z}}. Fixtures: seat (the controls), ramp (into a docked doll of kind), exit (out of a
+-- docked doll), tram (a stop of the tram along the hangars: from the corridor to each hangar's ramp in turn and back),
+-- and each room's own (interior/rooms.lua: suit, clone, eat, sleep, wash, heal, maintain, workbench, lab, harvest).
+function interior.layout(kind)
+  if layouts[kind] then return layouts[kind] end
+  local def = dolls.by_id[kind]
+  local catalog = require("interior.rooms").types
+  local free, doors, fixtures, rooms, spine, corridor = corridor_rooms(interior.plan(kind), catalog)
   -- the bridge at the front: the doll's cockpit (dolls/cockpit.lua draws it), its back open to the corridor; the seat
   -- where cockpit.EYE sits over the floor, so the cabin seen from the seat and walked into are the same place
   local c = def.cockpit or { width = 6, depth = 6 }
@@ -117,18 +196,8 @@ function interior.layout(kind)
   end
   if #kinds > 0 then table.insert(fixtures, #fixtures - #kinds * 2 + 1, { "tram", 0, 0.4, stop = "corridor" }) end
   fixtures[#fixtures + 1] = { "exit", 0, 1 } -- (only in a docked doll: down its ramp into the parent's hangar)
-  local layout = { free = free, doors = doors, fixtures = fixtures, rooms = rooms, spawn = { 0, 2 },
-    seat = { 0, seat_z }, length = seat_z + front - z, solid = {} }
-  for _, r in ipairs(rooms) do -- the furniture people bump into
-    local t = r.type and catalog[r.type]
-    if t then
-      local cx, cz, side = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, r.side or 1
-      for _, f in ipairs(interior.footprints(t.parts(r.x1 - r.x0, r.z1 - r.z0))) do
-        local x0, x1 = cx + side * f[1], cx + side * f[2]
-        rect(layout.solid, x0, cz + f[3], x1, cz + f[4])
-      end
-    end
-  end
+  local layout = furnish({ free = free, doors = doors, fixtures = fixtures, rooms = rooms, spawn = { 0, 2 },
+    seat = { 0, seat_z }, length = seat_z + front - z, deck = 1 }, catalog)
   layouts[kind] = layout
   return layout
 end

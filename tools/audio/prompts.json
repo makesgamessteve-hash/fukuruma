@@ -261,5 +261,12 @@
     "seconds": 2.0,
     "path": "sounds/sleep.ogg",
     "prompt": "Bunk in a quiet spaceship: a soft lights-down tone, a fabric rustle and a calm low ventilation hum"
+  },
+  {
+    "id": "lift",
+    "kind": "sfx",
+    "seconds": 2.5,
+    "path": "sounds/lift.ogg",
+    "prompt": "Spaceship lift ride: doors slide shut with a soft thud, a short smooth electric hum rising, a gentle chime and doors sliding open"
   }
 ]

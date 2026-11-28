@@ -462,9 +462,12 @@ chain.WALK = 0.55 -- the human's speed against the suit's move command (a 1.4 m/
 
 function chain.walking() return chain.state().walk end
 
-local function door_open(kind)
+-- Whether a door of doll kind (on deck, 1 by default) is open: only the shut ones are kept, so a doll with hundreds of
+-- rooms on many decks stores just what was changed.
+local function door_key(kind, deck, name) return (deck and deck > 1) and (kind .. "#" .. deck .. "/" .. name) or (kind .. "/" .. name) end
+local function door_open(kind, deck)
   local doors = chain.state().doors or {}
-  return function(name) return not doors[kind .. "/" .. name] end
+  return function(name) return not doors[door_key(kind, deck, name)] end
 end
 chain.door_open = door_open
 
@@ -472,6 +475,12 @@ chain.door_open = door_open
 function chain.walk_kind(w)
   w = w or chain.state().walk
   return w and (w.docked or chain.find(w.doll).kind)
+end
+
+-- The layout the walk is on: a docked doll's main deck, else the doll's deck the Commander is on.
+function chain.walk_layout(w)
+  w = w or chain.state().walk
+  return w and (w.docked and interior.layout(w.docked) or interior.deck(chain.find(w.doll).kind, w.deck))
 end
 
 -- The move command while walking: the wanted velocity in the doll's frame (main.lua's helmet turns from its front).
@@ -493,8 +502,7 @@ local function walk_tick(dt)
     return
   end
   if not w or not w.wx then return end
-  local kind = chain.walk_kind(w)
-  interior.move(interior.layout(kind), w, w.wx * dt, w.wz * dt, door_open(kind))
+  interior.move(chain.walk_layout(w), w, w.wx * dt, w.wz * dt, door_open(chain.walk_kind(w), w.deck))
 end
 
 local function fixture(layout, name, kind)
@@ -506,12 +514,13 @@ end
 -- Where a doll's interior stands: {x, y, z (its floor's origin in the range's frame), yaw}. Its bridge seat is where
 -- the doll's seat is (cockpit.EYE above the floor), so the cabin seen from the seat and walked into are the same
 -- place. A docked doll's interior stands at its ramp in its parent's hangar.
-function chain.interior_frame(d, docked)
+function chain.interior_frame(d, docked, deck)
   local cockpit = require("dolls.cockpit")
   local seat, layout = chain.seat(d), interior.layout(d.kind)
   local c, s = fk.math.cos(d.yaw or 0), fk.math.sin(d.yaw or 0)
   local sz = layout.seat[2]
-  local frame = { x = seat[1] - sz * s, y = seat[2] - cockpit.EYE, z = seat[3] - sz * c, yaw = d.yaw or 0 }
+  local frame = { x = seat[1] - sz * s, y = seat[2] - cockpit.EYE - ((deck or 1) - 1) * interior.DECK, z = seat[3] - sz * c,
+    yaw = d.yaw or 0 } -- (lower decks below the main one)
   if docked then
     local ramp, spawn = fixture(layout, "ramp", docked), interior.layout(docked).spawn
     local x, z = ramp[2] - spawn[1], ramp[3] + 2 - spawn[2]
@@ -558,16 +567,20 @@ function chain.use_hint()
     end
     return "STAND UP"
   end
-  local kind = chain.walk_kind(w)
-  local f = interior.near(interior.layout(kind), w.x, w.z, w.docked ~= nil)
+  local kind, layout = chain.walk_kind(w), chain.walk_layout(w)
+  local f = interior.near(layout, w.x, w.z, w.docked ~= nil)
   if not f then return nil end
   local d = chain.find(w.doll)
-  if f[1] == "door" then return (door_open(kind)(f.name) and "CLOSE" or "OPEN") .. " THE " .. f.name:upper() .. " DOOR"
+  if f[1] == "door" then return (door_open(kind, w.deck)(f.name) and "CLOSE" or "OPEN") .. " THE " .. f.name:upper() .. " DOOR"
+  elseif f[1] == "lift" then
+    local to = (w.deck or 1) + f.dir
+    if to < 1 or to > interior.decks(kind) then return nil end
+    return (f.dir < 0 and "LIFT UP TO " or "LIFT DOWN TO ") .. (to == 1 and "THE MAIN DECK" or ("DECK " .. to .. ": " .. interior.deck(kind, to).theme:upper()))
   elseif f[1] == "seat" then return w.docked and ("LAUNCH THE " .. label(w.docked)) or "TAKE THE CONTROLS"
   elseif f[1] == "ramp" then return (d.hold[f.kind] or 0) > 0 and ("BOARD THE " .. label(f.kind)) or nil
   elseif f[1] == "exit" then return "DOWN THE RAMP"
   elseif f[1] == "suit" then return (d.hold.exosuit or 0) > 0 and "SUIT UP AND GO OUT" or nil
-  elseif f[1] == "tram" then return w.ride and "ON THE TRAM" or ("TRAM TO THE " .. interior.next_stop(interior.layout(kind), f).stop:upper())
+  elseif f[1] == "tram" then return w.ride and "ON THE TRAM" or ("TRAM TO THE " .. interior.next_stop(layout, f).stop:upper())
   elseif chain.fixtures[f[1]] and not w.docked then return chain.fixtures[f[1]].hint(d, f) -- (living.lua: the rooms' fixtures)
   end
 end
@@ -596,13 +609,20 @@ function chain.use()
     return
   end
   local kind = chain.walk_kind(w)
-  local layout = interior.layout(kind)
+  local layout = chain.walk_layout(w)
   local f = interior.near(layout, w.x, w.z, w.docked ~= nil)
   if not f then return end
   local d = chain.find(w.doll)
-  if f[1] == "door" then
+  if f[1] == "lift" and not w.docked then -- up or down a deck, out beside the same lift car there
+    local to = (w.deck or 1) + f.dir
+    if to < 1 or to > interior.decks(kind) then return end
+    for _, g in ipairs(interior.deck(kind, to).fixtures) do
+      if g[1] == "lift" and g.dir == f.dir then w.deck, w.x, w.z = to > 1 and to or nil, g[2] - (g[2] > 0 and 1 or -1), g[3] end
+    end
+    sim.emit("lift", { position = { d.x, d.y, d.z }, deck = to, strength = 0.4 })
+  elseif f[1] == "door" then
     s.doors = s.doors or {}
-    local key = kind .. "/" .. f.name
+    local key = door_key(kind, w.deck, f.name)
     for _, r in ipairs(layout.doors) do -- a door does not shut on the Commander standing in it
       if r.name == f.name and not s.doors[key] and w.x >= r.x0 and w.x <= r.x1 and w.z >= r.z0 and w.z <= r.z1 then return end
     end

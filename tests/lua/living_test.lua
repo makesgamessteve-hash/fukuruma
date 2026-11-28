@@ -106,6 +106,51 @@ return {
       assert(reached, f[1] .. ": reachable")
     end
   end,
+  ["big dolls have decks, joined by lifts; doors are kept per deck"] = function()
+    assert(interior.decks("walker") == 1 and interior.decks("land_explorer") == 2 and interior.decks("jump_ship") == 16)
+    local rooms = 0
+    for n = 1, interior.decks("jump_ship") do
+      local l = interior.deck("jump_ship", n)
+      assert(interior.deck("jump_ship", n) == l and l.deck == n, "built once")
+      rooms = rooms + #l.rooms
+      local up, down, names = nil, nil, {}
+      for _, f in ipairs(l.fixtures) do
+        if f[1] == "lift" then if f.dir < 0 then up = f else down = f end end
+      end
+      assert(up and down, "deck " .. n .. ": a lift up and down")
+      assert(interior.free(l, l.spawn[1], l.spawn[2], function() return true end))
+      for _, r in ipairs(l.rooms) do
+        if r.type then assert(not names[r.name], "unique names on a deck: " .. r.name) names[r.name] = true end
+      end
+      if n > 1 then assert(l.theme and not l.seat, "deck " .. n .. " has a theme and no bridge") end
+    end
+    assert(rooms > 150, "more rooms than are kept in memory at once: " .. rooms)
+    local d = aboard("jump_ship")
+    local w = chain.state().walk
+    local function ride(dir)
+      for _, f in ipairs(chain.walk_layout(w).fixtures) do
+        if f[1] == "lift" and f.dir == dir then w.x, w.z = f[2], f[3] end
+      end
+      local hint = chain.use_hint()
+      sim.send("use", {})
+      step()
+      return hint
+    end
+    assert(ride(-1) == nil and (w.deck or 1) == 1, "nothing above the main deck")
+    assert(ride(1):find("LIFT DOWN TO DECK 2", 1, true) and w.deck == 2, "down a deck")
+    assert(interior.free(chain.walk_layout(w), w.x, w.z, function() return true end), "out beside the lift")
+    local room
+    for _, r in ipairs(chain.walk_layout(w).rooms) do if r.door and not room then room = r end end
+    w.x, w.z = room.door.x, room.door.z + 1.2
+    sim.send("use", {})
+    step()
+    assert(not chain.door_open("jump_ship", 2)(room.name) and chain.door_open("jump_ship")(room.name), "shut on deck 2 only")
+    assert(chain.state().doors["jump_ship#2/" .. room.name])
+    assert(ride(-1) == "LIFT UP TO THE MAIN DECK" and w.deck == nil, "back up")
+    for _ = 2, interior.decks("jump_ship") do ride(1) end
+    assert(w.deck == 16 and ride(1) == nil, "the bottom deck")
+    assert(d and chain.interior_frame(d, nil, 16).y < chain.interior_frame(d).y, "lower decks are lower")
+  end,
   ["rooms stream in near the Commander, a few a frame, and go when far"] = function()
     local l = interior.layout("jump_ship")
     local cache, made = {}, 0

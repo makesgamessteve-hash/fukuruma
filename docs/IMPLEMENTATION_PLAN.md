@@ -688,6 +688,13 @@ and the showcase scenes are reviewed on desktop, phone and VR.
   boarding, launching from a docked doll's bridge) and `add-interior-transit` (trams, ambient drones). Layouts are fixed
   per doll kind (a corridor grammar, not streamed sectors), so the plan's "50 sectors" check does not apply; lifts,
   the sector grammar and hand-authored bridges remain open.
+- **Delivered (2026-11-28):** `add-decks-and-lifts`. It adds:
+  - decks below the main deck in dolls from 1.4 km (16 in the Jump Ship, over 150 rooms), each on a theme;
+  - lift lobbies;
+  - only the current deck streamed;
+  - door state kept per deck, for changed doors only.
+
+  Decks stand in for the sector grammar. Hand-authored bridges remain open.
 - **Delivered (2026-11-28):** `add-living-interiors`. It adds:
   - a room plan per doll (galley, quarters, bath, med bay, engine room, cargo deck; from 1 km also a workshop, lab,
     life support and drone bay; from 6 km a biotope) with furnished, lit rooms from `interior/rooms.lua`;

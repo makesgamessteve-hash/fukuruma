@@ -39,3 +39,4 @@ Generated for this project with the ElevenLabs API by `tools/audio/generate.py` 
 - `harvest.ogg` (eleven_text_to_sound_v2, 2026-11-28): Picking ripe crops in a greenhouse: leaves rustling, stems snapping, produce dropped into a basket
 - `heal.ogg` (eleven_text_to_sound_v2, 2026-11-28): Sci-fi medical bay scanner: a soft rising hum with a gentle confirmation tone
 - `sleep.ogg` (eleven_text_to_sound_v2, 2026-11-28): Bunk in a quiet spaceship: a soft lights-down tone, a fabric rustle and a calm low ventilation hum
+- `lift.ogg` (eleven_text_to_sound_v2, 2026-11-28): Spaceship lift ride: doors slide shut with a soft thud, a short smooth electric hum rising, a gentle chime and doors sliding open
