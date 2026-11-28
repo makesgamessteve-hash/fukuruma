@@ -4,4 +4,4 @@
 - [x] 2 The waiting Drop Ship at the start; taking a Continental Explorer aboard
 - [x] 3 The hangar light limit
 - [x] 4 Tests, goldens and hashes
-- [ ] 5 CI green on every target; archive
+- [x] 5 CI green on every target; archive

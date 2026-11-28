@@ -57,3 +57,11 @@ The detail levels SHALL set the most particles alive at once: Low 1000, Medium 3
 #### Scenario: Low budget
 - **WHEN** the level is Low and an effect emits more than 1000 particles
 - **THEN** at most 1000 are alive
+
+### Requirement: Lamp shadows per level
+The levels SHALL set how many lamps cast shadows: Low none, Medium 1, High 2, Ultra 4. The settings menu SHALL offer
+this as its own row.
+
+#### Scenario: Changing the row
+- **WHEN** the player changes "Lamp shadows" in the menu
+- **THEN** the setting is saved, applied, and the level becomes Custom

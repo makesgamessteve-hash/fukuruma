@@ -66,3 +66,29 @@ hold.
 #### Scenario: The Fukuruma test
 - **WHEN** the Fukuruma test runs from a new game
 - **THEN** every step succeeds, and the views on foot and back on the Jump Ship match the reference images
+
+### Requirement: Detailed, closed hulls
+Every doll's hull SHALL be built from closed parts, with no open edges, and its joints SHALL overlap so that no gaps
+show. Hulls MAY have glowing parts (windows, engines, beacons) drawn with emission. Nothing SHALL stand in front of a
+doll's seat at eye height.
+
+#### Scenario: Closed parts
+- **WHEN** every part kind and every doll's hull is built
+- **THEN** every edge is shared by two triangles
+
+#### Scenario: A station in orbit
+- **WHEN** the drone looks at the Space Station from 56 km away in orbit
+- **THEN** the station is drawn with its rings, spokes and solar arrays, not clipped away
+
+### Requirement: The Drop Ship carries a Continental Explorer
+The Drop Ship SHALL be big enough to hold a Continental Explorer, and SHALL carry one in its hold. From its seat, the
+Commander SHALL be able to set it down and to take aboard a Continental Explorer near it that has nothing out.
+
+#### Scenario: Taking one aboard and setting it down
+- **WHEN** a Continental Explorer stands near a Drop Ship and the Commander, at the Drop Ship's controls, recalls it
+  and then deploys it
+- **THEN** it goes into the Drop Ship's hold, and comes out again with the Drop Ship as its parent
+
+#### Scenario: The way up
+- **WHEN** a new game starts
+- **THEN** the Drop Ship that brought the Continental Explorer down waits beside it, its hold empty

@@ -5,4 +5,4 @@
 - [x] 3 Interior surface patterns
 - [x] 4 Lamps per room type; the nearest drawn and shadowed
 - [x] 5 Tests and goldens
-- [ ] 6 CI green on every target; archive
+- [x] 6 CI green on every target; archive

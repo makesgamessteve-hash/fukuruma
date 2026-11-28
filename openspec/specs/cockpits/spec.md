@@ -29,3 +29,15 @@ In a seat, the Commander's head SHALL turn at most 110° to either side of the d
 #### Scenario: Looking back
 - **WHEN** the Commander tries to look straight back from a seat
 - **THEN** the view stops at the limit
+
+### Requirement: Detailed cabins
+Each cockpit SHALL have the following, with the lights drawn glowing:
+- a seat with a pedestal, headrest and armrests;
+- a sloped console;
+- side consoles with lit button rows;
+- an overhead panel;
+- wall ribs, floor grating and strip lights.
+
+#### Scenario: At the Walker's controls
+- **WHEN** the Commander sits at the Walker's controls
+- **THEN** the cabin shows its seat, consoles, buttons and screens
