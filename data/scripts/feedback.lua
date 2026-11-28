@@ -103,6 +103,11 @@ return {
     particles = { { count = 40, ring = true, direction = { 0, 1, 0 }, speed_min = 3, speed_max = 4, life_min = 0.2, life_max = 0.3,
       size = 0.15, size_end = 0.05, color = { 0.4, 0.7, 1 }, intensity = 12, alpha = 1, alpha_end = 0, glow = true } },
     light = { color = { 0.4, 0.7, 1 }, intensity = 25, radius = 6, duration = 0.25 } },
+  -- Rival spacefarers: their ship comes in (a low alert), hails (a chime), shares a site.
+  ransacked = { trauma = 0.05, rumble = { 0.2, 0.15, 0.2 }, sound = "impact" },
+  rival = { trauma = 0.05, rumble = { 0.2, 0.2, 0.3 }, sound = "alarm" },
+  hail = { trauma = 0, rumble = { 0.1, 0.1, 0.1 }, sound = "chime" },
+  rival_gift = { trauma = 0, rumble = { 0.1, 0.1, 0.1 }, sound = "chime" },
   -- The stun pulse: a blue ring and a crackle.
   stun = { trauma = 0.12, rumble = { 0.3, 0.5, 0.2 }, sound = "stun",
     particles = { { count = 60, ring = true, direction = { 0, 1, 0 }, speed_min = 12, speed_max = 14, life_min = 0.3,

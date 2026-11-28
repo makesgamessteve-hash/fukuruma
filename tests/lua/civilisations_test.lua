@@ -127,6 +127,85 @@ return {
     assert(survival.state().found.artifacts[key], "into the codex's finds")
     assert(artifacts.draw({}, { site.x, 0, site.z }, 0) == 1 and artifacts.draw({}, { 1e6, 0, 1e6 }, 0) == 0)
   end,
+  ["boarders search every open room on the way; shut rooms are passed by"] = function()
+    start()
+    local ship = find("jump_ship")
+    local path = thieves.path("jump_ship")
+    local rooms, cargo = 0, false
+    for _, wp in ipairs(path) do
+      if wp.ransack then rooms = rooms + 1 end
+      if wp.wait then cargo = wp.door == "cargo deck" end
+    end
+    assert(rooms >= 10 and cargo, "the rooms before the cargo deck, then the cargo deck: " .. rooms)
+    chain.state().at = ship.id
+    ship.stores = 12
+    local s = chain.state()
+    s.doors = s.doors or {}
+    s.doors["jump_ship/quarters 1"] = true -- (one room shut)
+    local p = thieves.board(ship)
+    local searched = {}
+    sim.listen("ransacked", function(e) searched[e.room] = true end)
+    step(math.floor(900 / sim.dt))
+    assert(searched.galley and ship.stores <= 8, "the galley searched, its stores taken")
+    assert(not searched["quarters 1"] and searched["quarters 2"], "the shut room passed by")
+    assert((ship.looted or 0) >= 1 and p.step > #p.path, "and the cargo deck looted (a raid of its own may have come too)")
+  end,
+  ["rival spacefarers fly in, hail and act on their attitude"] = function()
+    start()
+    local rivals = require("rivals")
+    local key = sensors.state().world
+    local heard = {}
+    for _, e in ipairs({ "rival", "hail", "rival_gift" }) do sim.listen(e, function(d) heard[e] = d end) end
+    local f = factions.of(key).spacefarers
+    factions.change(f, 200) -- (friendly)
+    rivals.state().at = sim.tick
+    step(2)
+    local ship = rivals.ship()
+    assert(ship and heard.rival and ship.mode == "approach", "a ship comes in")
+    step(math.floor((rivals.FROM / rivals.SPEED + 5) / sim.dt))
+    assert(heard.hail and heard.rival_gift and sensors.state().contacts["told-ruin"], "it hailed and shared the ruin")
+    step(math.floor((rivals.STAY + 70) / sim.dt))
+    assert(not rivals.ship() and rivals.state().at > sim.tick, "it left; the next visit later")
+    factions.change(f, -400) -- (hostile)
+    rivals.state().at = sim.tick
+    step(math.floor((rivals.FROM / rivals.SPEED + 5) / sim.dt))
+    local taken = false
+    for _, d in ipairs(chain.state().dolls) do taken = taken or d.stolen ~= nil end
+    assert(heard.hail.attitude == "hostile" and taken, "a hostile crew takes a doll left alone")
+    assert(rivals.draw({}, { 0, 0, 0 }) == 1)
+  end,
+  ["the tyrant: rumours, the stronghold, and a talk that decides it"] = function()
+    start()
+    local story = require("story")
+    local key = sensors.state().world
+    local places = settlements.of(key)
+    chain.move_suit(places[1].x + 10, chain.ground(places[1].x + 10, places[1].z), places[1].z)
+    step(story.CHECK + 1)
+    local pr = story.progress("the_tyrant")
+    assert(pr.step == 2 and sensors.state().contacts["told-stronghold"], "the rumour, the stronghold on the sensors")
+    local tyrant
+    for _, h in ipairs(sensors.hazards()) do if h.kind == "tyrant" then tyrant = h end end
+    chain.move_suit(tyrant.x + 2, chain.ground(tyrant.x + 2, tyrant.z), tyrant.z)
+    step()
+    assert(chain.use_hint() == "TALK TO THE TYRANT")
+    sim.send("use", {})
+    step()
+    assert(dialogue.open() and dialogue.open().tree == "tyrant")
+    local options = dialogue.options()
+    sim.send("choose", { option = #options - 1 }) -- stand against the tyrant, without the shield: the spears
+    local before = survival.state().integrity
+    step()
+    assert(survival.state().integrity < before and not pr.outcome and not dialogue.open(), "the guards' spears")
+    sim.send("shield", {})
+    step()
+    sim.send("use", {})
+    step()
+    options = dialogue.options()
+    sim.send("choose", { option = #options - 1 })
+    step(story.CHECK + 1)
+    assert(pr.outcome == "challenged" and tyrant.deposed and pr.step == 3, "behind the shield, the tyrant backs down")
+    assert(settlements.draw({}, { tyrant.x, 0, tyrant.z }) >= 1)
+  end,
   ["thefts, recovery, boarding, sealing"] = function()
     start()
     local le = find("land_explorer")

@@ -175,11 +175,19 @@ function settlements.draw(state, eye)
   state.leg = state.leg or fk.gfx.mesh(hull.build({ { "box", at = { 0, -0.45, 0 }, size = { 0.16, 0.9, 0.16 }, color = { 0.3, 0.25, 0.2 } } }, 1))
   for _, h in ipairs(sensors.hazards()) do
     local dx, dz = h.x - eye[1], h.z - eye[3]
-    if h.kind == "native" and dx * dx + dz * dz < 300 * 300 then
+    local tyrant = h.kind == "tyrant" and not h.deposed -- (story/tyrant.lua: half again as big, crowned)
+    if (h.kind == "native" or tyrant) and dx * dx + dz * dz < 300 * 300 then
       local yaw = h.hx_dir and math.atan(h.hx_dir, h.hz_dir) or 0
       local base = mat4.multiply(mat4.translation(h.x, chain.ground(h.x, h.z), h.z), mat4.rotation_y(yaw))
+      if tyrant then
+        base = mat4.multiply(base, { 1.5, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 1.5, 0, 0, 0, 0, 1 })
+        state.crown = state.crown or fk.gfx.mesh(hull.build({
+          { "torus", at = { 0, 2.0, 0.02 }, axis = "y", r = 0.17, tube = 0.04, sides = 4, segments = 8, color = { 0.95, 0.9, 0.75 } },
+          { "taper", at = { 0, 2.12, 0.18 }, size = { 0.08, 0.2, 0.06 }, top = { 0.01, 0.01 }, color = { 1, 0.8, 0.3 }, glow = true, array = { 3, { 0.12, 0, -0.06 } } } }, 1))
+        fk.gfx.draw(state.crown, base, { roughness = 0.4, emission = { 0.6, 0.4, 0.1 } })
+      end
       fk.gfx.draw(state.body, base, { roughness = 0.8 })
-      local swing = math.sin(h.stride / 1.4 * 2 * math.pi) * 0.4
+      local swing = math.sin((h.stride or 0) / 1.4 * 2 * math.pi) * 0.4 -- (the tyrant stands still)
       for side = -1, 1, 2 do
         fk.gfx.draw(state.leg, mat4.multiply(base, mat4.multiply(mat4.translation(side * 0.13, 0.9, 0), mat4.rotation_x(swing * side))),
           { roughness = 0.8 })

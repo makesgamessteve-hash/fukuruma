@@ -46,20 +46,42 @@ function thieves.steal(d)
   return true
 end
 
+-- A boarding party's way through doll kind's main deck: up the corridor room by room, through each door into the
+-- middle of the room and back (a shut door: on to the next room), and last into the cargo deck (a shut door there:
+-- they wait). Waypoints {x, z, door = the room whose door it passes, wait = they wait at it, skip = the waypoint after
+-- the room, ransack = the room they search there}.
+function thieves.path(kind)
+  local layout, rooms, cargo = interior.layout(kind), {}, nil
+  for _, r in ipairs(layout.rooms) do
+    if r.name == "cargo deck" then cargo = r
+    elseif r.door and r.type and r.type ~= "lift" then rooms[#rooms + 1] = r end
+  end
+  table.sort(rooms, function(a, b) return a.door.z < b.door.z or (a.door.z == b.door.z and a.door.x < b.door.x) end)
+  local path = {}
+  for _, r in ipairs(rooms) do
+    if r.door.z < cargo.door.z then
+      local first = #path + 1
+      path[first] = { 0, r.door.z }
+      path[first + 1] = { r.door.x, r.door.z, door = r.name, skip = first + 4 }
+      path[first + 2] = { (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, ransack = r.name }
+      path[first + 3] = { r.door.x, r.door.z }
+    end
+  end
+  local door = cargo.door
+  path[#path + 1] = { 0, door.z }
+  path[#path + 1] = { door.x, door.z, door = cargo.name, wait = true }
+  path[#path + 1] = { (cargo.x0 + cargo.x1) / 2, door.z }
+  return path
+end
+
 -- A boarding party comes aboard doll d; returns it.
 function thieves.board(d)
   local layout = interior.layout(d.kind)
-  local cargo, door
-  for _, r in ipairs(layout.rooms) do
-    if r.name == "cargo deck" then cargo = r end
-  end
-  door = cargo.door
   local start = { 0, 0.5 } -- in through the hangar's passage, or the door at the corridor's end
   for _, f in ipairs(layout.fixtures) do
     if f[1] == "tram" and f.stop == "corridor" then start = { 0, -1 } end
   end
-  local party = { doll = d.id, members = 3, x = start[1], z = start[2], waited = 0,
-    path = { { 0, door.z }, { door.x, door.z }, { (cargo.x0 + cargo.x1) / 2, door.z } }, step = 1 }
+  local party = { doll = d.id, members = 3, x = start[1], z = start[2], waited = 0, path = thieves.path(d.kind), step = 1 }
   thieves.state().parties[#thieves.state().parties + 1] = party
   sim.emit("boarders", { position = { d.x, d.y, d.z }, kind = d.kind, id = d.id, strength = 0.9 })
   return party
@@ -142,9 +164,13 @@ function thieves.tick(world_key)
     local d = chain.find(party.doll)
     local open = chain.door_open(d.kind)
     local target = party.path[party.step]
+    while target.door and not target.wait and not open(target.door) do -- (a shut room: on to the next)
+      party.step = target.skip
+      target = party.path[party.step]
+    end
     local dx, dz = target[1] - party.x, target[2] - party.z
     local left = math.sqrt(dx * dx + dz * dz)
-    local blocked = party.step == 2 and not open("cargo deck") -- (the leg through the cargo deck's door)
+    local blocked = target.wait and not open(target.door) -- (the cargo deck's door)
     if blocked then
       party.waited = party.waited + dt
       if party.waited >= thieves.PATIENCE then
@@ -153,6 +179,11 @@ function thieves.tick(world_key)
       end
     elseif left <= thieves.WALK * dt then
       party.x, party.z = target[1], target[2]
+      if target.ransack then -- a room searched: a galley's stores go
+        d.ransacked = (d.ransacked or 0) + 1
+        if target.ransack == "galley" and d.stores then d.stores = math.max(0, d.stores - 4) end
+        sim.emit("ransacked", { position = { d.x, d.y, d.z }, room = target.ransack, strength = 0.4 })
+      end
       party.step = party.step + 1
       if party.step > #party.path then
         d.looted = (d.looted or 0) + 1

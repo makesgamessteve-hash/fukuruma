@@ -767,8 +767,12 @@ and the showcase scenes are reviewed on desktop, phone and VR.
 ### M11 — Civilisations and villains (XL)
 
 - **Delivered (2026-11-28):** `add-native-cultures` (factions, settlements, dialogue), `add-artifact-sites`,
-  `add-thieves-and-boarding`. Still open: tyrant story arcs, rival spacefarers as actors (they are a faction only),
-  boarding parties that path through every room.
+  `add-thieves-and-boarding`. `finish-civilisations` (2026-11-28) added:
+  - the Tyrant thread;
+  - rival spacefarers' ships as actors;
+  - boarders searching every open room.
+
+  Nothing of M11 is open.
 
 - **OpenSpec:** `add-factions`, `add-native-settlements`, `add-artifact-sites`,
   `add-thieves-and-boarding`, `add-dialogue`.

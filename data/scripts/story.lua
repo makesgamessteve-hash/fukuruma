@@ -11,6 +11,7 @@ story.CHECK = 30
 
 function story.register(thread) story.threads[#story.threads + 1] = thread end
 story.register(require("story.signal"))
+story.register(require("story.tyrant"))
 
 function story.state() return sim.get(story.id, "story") end
 
@@ -24,6 +25,9 @@ end
 function story.install()
   story.id = sim.create()
   sim.set(story.id, "story", { threads = {} })
+  for _, thread in ipairs(story.threads) do -- (a thread's own hand: what F does where it happens)
+    if thread.hand then chain.hands[#chain.hands + 1] = thread.hand end
+  end
 end
 
 -- A star for a thread to point at: another star within the drive's reach, the same for the same world.
@@ -58,8 +62,9 @@ function story.tick()
         if step.on then step.on(ctx) end
         pr.step = pr.step + 1
         local star = pr.star and string.format("%X", pr.star.seed % 0x10000) or "?"
+        local text = type(step.text) == "function" and step.text(ctx) or string.format(step.text, star) -- (a line may depend on the thread)
         sim.emit("story", { position = { chain.suit().x, chain.suit().y, chain.suit().z }, thread = thread.id,
-          text = string.format(step.text, star), strength = 0.7 })
+          text = text, strength = 0.7 })
         if not thread.steps[pr.step] then require("survival").state().found.threads[thread.id] = true end
       end
     end

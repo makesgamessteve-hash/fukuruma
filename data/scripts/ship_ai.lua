@@ -19,6 +19,8 @@ local ARGS = {
   collapse = function(d) return name(d.kind) end, theft = function(d) return name(d.kind) end,
   recovered = function(d) return name(d.kind) end, boarders = function(d) return name(d.kind) end,
   researched = function(d) return d.name or S("ship.project") end,
+  hail = function(d) return (d.attitude or "neutral"):upper() end,
+  ransacked = function(d) return (d.room or S("ship.unknown")):upper() end,
 }
 
 -- The line for an event, or nil. target(id): the kind of the doll with that ID (or nil).
@@ -35,7 +37,7 @@ end
 function ship_ai.listen(sim, state, now, target)
   for _, event in ipairs({ "deploy", "recall", "board", "teleport", "autopilot", "arrived", "hazard_stop", "alerted", "breach", "clone", "collapse", "noticed", "theft",
     "recovered", "boarders", "sealed", "repelled", "looted", "artifact", "guardian", "researched", "outpost",
-    "repaired", "story" }) do
+    "repaired", "story", "rival", "hail", "rival_gift", "ransacked" }) do
     sim.listen(event, function(data)
       state.text, state["until"] = ship_ai.line(event, data or {}, target), now() + ship_ai.SHOW
     end)

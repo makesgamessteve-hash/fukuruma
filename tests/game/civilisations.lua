@@ -54,8 +54,8 @@ return scenario {
     chain.state().at, chain.state().walk = ship.id, nil
     t.frames(2)
     thieves.board(ship)
-    steps(game, 60 * 90)
-    t.expect(ship.looted == 1 and #thieves.state().parties == 0, "unopposed, the boarders looted the cargo deck")
+    steps(game, 60 * 360) -- (room by room, every one searched, then the cargo deck)
+    t.expect(ship.looted == 1 and #thieves.state().parties == 0 and (ship.ransacked or 0) >= 10, "unopposed, the boarders searched the rooms and looted the cargo deck")
     local party = thieves.board(ship)
     press(t, "L", 2)
     t.expect(not chain.door_open("jump_ship")("cargo deck"), "the sectors are sealed")
@@ -106,6 +106,31 @@ return scenario {
     game.helmet.pitch = 0.1
     t.frames(4)
     t.screenshot("civ_ruin")
+
+    -- the tyrant at the stronghold (story/tyrant.lua)
+    local story, settlements = require("story"), require("settlements")
+    local places = settlements.of(key)
+    chain.move_suit(places[1].x + 10, chain.ground(places[1].x + 10, places[1].z), places[1].z)
+    for _ = 1, story.CHECK + 1 do sim.step(game) end
+    local tyrant
+    for _, h in ipairs(sensors.hazards()) do if h.kind == "tyrant" then tyrant = h end end
+    t.expect(tyrant ~= nil, "rumours of a tyrant")
+    chain.move_suit(tyrant.x - 5, chain.ground(tyrant.x - 5, tyrant.z), tyrant.z)
+    game.helmet.yaw, game.helmet.pitch = math.pi / 2, 0.1 -- (facing +x, the tyrant)
+    t.frames(4)
+    t.screenshot("civ_tyrant")
+
+    -- a rival ship comes in (rivals.lua)
+    local rivals = require("rivals")
+    rivals.state().at = sim.tick
+    for _ = 1, 60 * 40 do sim.step(game) end -- (on its way, without drawing it, until it hovers near)
+    local ship = rivals.ship()
+    t.expect(ship ~= nil, "a rival ship")
+    local me = sim.get(game.suit, "suit")
+    game.helmet.yaw = math.atan(ship.x - me.x, ship.z - me.z)
+    game.helmet.pitch = math.atan(ship.y - me.y, math.sqrt((ship.x - me.x) ^ 2 + (ship.z - me.z) ^ 2))
+    t.frames(4)
+    t.screenshot("civ_rival")
     print("civilisations state hash " .. sim.hash())
   end,
 }
