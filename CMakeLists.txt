@@ -60,6 +60,9 @@ list(REMOVE_ITEM FK_ENGINE_SRC ${CMAKE_SOURCE_DIR}/engine/src/platform/main.c)
 add_library(fk_engine STATIC ${FK_ENGINE_SRC})
 target_include_directories(fk_engine PUBLIC engine/src)
 target_link_libraries(fk_engine PUBLIC fk_third_party SDL3::SDL3-static)
+if(WIN32)
+  target_link_libraries(fk_engine PUBLIC ws2_32) # the co-op link (platform/net.c)
+endif()
 fk_settings(fk_engine)
 if(NOT MSVC AND CMAKE_BUILD_TYPE STREQUAL "Debug")
   # The generators' hot loops (noise, planet chunks, galaxy) stay quick in debug and coverage builds (still
@@ -78,7 +81,7 @@ if(EMSCRIPTEN)
   set_target_properties(fukuruma PROPERTIES SUFFIX ".html")
   target_link_options(fukuruma PRIVATE
     -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sGL_ENABLE_GET_PROC_ADDRESS=1
-    -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=0 -lidbfs.js
+    -sALLOW_MEMORY_GROWTH=1 -sEXIT_RUNTIME=0 -lidbfs.js -lwebsocket.js
     "SHELL:--pre-js ${CMAKE_SOURCE_DIR}/web/storage.js" "SHELL:--pre-js ${CMAKE_SOURCE_DIR}/web/xr.js" # (SHELL: keeps CMake from merging the repeated flag)
     --shell-file ${CMAKE_SOURCE_DIR}/web/shell.html
     "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/data@/data"
@@ -174,6 +177,7 @@ add_test(NAME game_travel COMMAND fukuruma --headless --scenario ${FK_SRC}/tests
 add_test(NAME game_interiors COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/interiors.lua)
 add_test(NAME game_living COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/living.lua)
 add_test(NAME game_decks COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/decks.lua)
+add_test(NAME game_coop COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/coop.lua)
 add_test(NAME game_budgets COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/budgets.lua)
 add_test(NAME game_hangars COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/hangars.lua)
 add_test(NAME game_sensors COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/sensors.lua)
@@ -199,10 +203,15 @@ set_tests_properties(unit_c unit_lua game_boot_norender data_missing data_other_
   game_systems_norender game_navigation_norender PROPERTIES LABELS unit)
 set_tests_properties(game_tick_error_headless game_bad_shader game_boot game_boot_reproducible game_input
   game_showcase_lighting game_showcase_materials game_showcase_skinning game_showcase_shafts game_feel game_graphics_menu game_first_person
-  game_scale_ladder game_physics game_navigation game_planets game_stars game_descent game_terrain_materials game_dig game_clouds game_water game_weather game_rivers game_chain game_drive game_travel game_fukuruma game_chain_views game_touch_layout game_stereo game_interiors game_hangars game_sensors game_survival game_civilisations game_progression game_living game_decks game_budgets PROPERTIES LABELS game)
+  game_scale_ladder game_physics game_navigation game_planets game_stars game_descent game_terrain_materials game_dig game_clouds game_water game_weather game_rivers game_chain game_drive game_travel game_fukuruma game_chain_views game_touch_layout game_stereo game_interiors game_hangars game_sensors game_survival game_civilisations game_progression game_living game_decks game_budgets game_coop PROPERTIES LABELS game)
+find_package(Python3 COMPONENTS Interpreter) # the co-op relay's self-test (docs/COOP.md)
+if(Python3_FOUND)
+  add_test(NAME relay_selftest COMMAND ${Python3_EXECUTABLE} ${FK_SRC}/tools/relay.py --selftest)
+  set_tests_properties(relay_selftest PROPERTIES LABELS unit)
+endif()
 get_property(FK_ALL_TESTS DIRECTORY PROPERTY TESTS)
 set_tests_properties(${FK_ALL_TESTS} PROPERTIES TIMEOUT 60) # a hanging test fails fast instead of blocking CI
-set_tests_properties(unit_c unit_lua game_planets game_descent game_navigation game_terrain_materials game_dig game_clouds game_water game_weather game_rivers game_chain game_drive game_travel game_fukuruma game_chain_views game_touch_layout game_stereo game_interiors game_hangars game_sensors game_survival game_civilisations game_progression game_living game_decks game_budgets PROPERTIES TIMEOUT 300)
+set_tests_properties(unit_c unit_lua game_planets game_descent game_navigation game_terrain_materials game_dig game_clouds game_water game_weather game_rivers game_chain game_drive game_travel game_fukuruma game_chain_views game_touch_layout game_stereo game_interiors game_hangars game_sensors game_survival game_civilisations game_progression game_living game_decks game_budgets game_coop PROPERTIES TIMEOUT 300)
 # The sandbox scenes draw the world's ground (software rendering, instrumented builds): slower than the rest.
 set_tests_properties(game_boot game_boot_reproducible game_input game_feel game_first_person game_showcase_lighting
   game_physics game_graphics_menu PROPERTIES TIMEOUT 300) # planet chunks are slow in unoptimised coverage builds

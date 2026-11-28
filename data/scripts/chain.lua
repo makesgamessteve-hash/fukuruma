@@ -307,10 +307,37 @@ end
 --   legged {speed, accel, turn, stride}: walks on the ground; a stomp event every stride (metres)
 --   flight {speed, accel, turn, climb, min_altitude}: flies, no lower than min_altitude above the ground
 --   orbit: goes round the world at its height (stations, the Jump Ship); fixed: holds its place
+-- Co-op (net.lua): the doll player p (2 and up) is at the controls of, or nil. Co-pilots fly or walk other dolls of the
+-- chain than the Commander's, here and not stolen.
+function chain.pilot(p)
+  local id = chain.state().pilots and chain.state().pilots[p]
+  return id and chain.find(id) or nil
+end
+
 function chain.install_drive()
+  sim.on("pilot", function(args) -- a co-pilot takes the controls of the next doll (dir: 1 or -1)
+    local p = tonumber(args.player) or 1
+    if p < 2 then return end
+    local s, c = chain.state(), chain.current()
+    local list = {}
+    for _, d in ipairs(s.dolls) do
+      local ctl = dolls.by_id[d.kind].controller
+      if d ~= c and d.kind ~= "exosuit" and here(d) and not d.stolen and ctl and ctl.kind ~= "fixed"
+        and dolls.by_id[d.kind].place ~= "orbit" then -- (on or over the ground: the camera follows the Commander's floating origin)
+        list[#list + 1] = d
+      end
+    end
+    if #list == 0 then return end
+    local at = 0
+    for i, d in ipairs(list) do if s.pilots and s.pilots[p] == d.id then at = i end end
+    local d = list[(at - 1 + (args.dir == -1 and -1 or 1)) % #list + 1]
+    s.pilots = s.pilots or {}
+    s.pilots[p] = d.id
+    sim.emit("board", { position = { d.x, d.y, d.z }, kind = d.kind, id = d.id, strength = 0.4, player = p })
+  end)
   sim.on("drive", function(args)
-    local c = chain.current()
-    if c.kind == "exosuit" then return end
+    local c = (tonumber(args.player) or 1) > 1 and chain.pilot(tonumber(args.player)) or chain.current() -- (a co-pilot's doll)
+    if not c or c.kind == "exosuit" then return end
     local function clamp(v) return math.max(-1, math.min(1, tonumber(v) or 0)) end
     c.drive = { throttle = clamp(args.throttle), turn = clamp(args.turn), lift = clamp(args.lift) }
     if c.drive.throttle ~= 0 or c.drive.turn ~= 0 or c.drive.lift ~= 0 then c.auto = nil end -- the hands take over
@@ -667,7 +694,8 @@ function chain.tick(world_key)
   steer(current, sim.dt)
   for _, d in ipairs(state.dolls) do -- dolls on autopilot go on without the Commander; orbits go round anyway
     local ctl = dolls.by_id[d.kind].controller
-    if d ~= current and here(d) and (d.auto or ctl and ctl.kind == "orbit") then steer(d, sim.dt) end
+    local piloted = d.drive and state.pilots and (function() for _, id in pairs(state.pilots) do if id == d.id then return true end end end)()
+    if d ~= current and here(d) and (d.auto or piloted or ctl and ctl.kind == "orbit") then steer(d, sim.dt) end
   end
   local moved = state.world ~= world_key
   state.world = world_key

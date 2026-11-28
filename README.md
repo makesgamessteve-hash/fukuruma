@@ -86,6 +86,8 @@ device: Low on phones and software renderers, Medium in desktop browsers, High e
 light flashes, rumble and head bob can be turned down in the menu, which also sets the field of view and the
 vignette while turning.
 
+Co-op (two players, one as the Commander and one as a co-pilot in another doll): see [docs/COOP.md](docs/COOP.md).
+
 ## Technology
 
 - Core engine in **C11** with **SDL3** and **OpenGL** (3.3 core, ES 3.0, WebGL 2)

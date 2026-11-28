@@ -54,6 +54,7 @@ local research = require("research")
 local living = require("living")
 local rivals = require("rivals")
 local archetypes = require("archetypes")
+local net = require("net")
 local story = require("story")
 mods.run() -- the mods register their content with the modules above
 local hull = require("dolls.hull")
@@ -79,6 +80,10 @@ function game.init()
   comfort.load()
   audio.load()
   feel.reset()
+  if fk.coop and not net.active() then -- co-op (docs/COOP.md): the relay's address from --coop / ?coop=
+    local link = fk.net.connect(fk.coop)
+    if link then net.start(link) else game.notice(S("coop.unreachable", fk.coop)) end
+  end
   music.load({ surface = "music/surface.ogg", discovery = "music/discovery.ogg", danger = "music/danger.ogg" })
   music.play("surface", 4)
   for _, loop in ipairs({ game.wind, game.engine }) do fk.audio.stop(loop) end -- (a new run: the old loops end)
@@ -340,14 +345,25 @@ end
 
 function game.input()
   actions.update()
+  local send = net.active() and net.send or sim.send -- (co-op: commands go through the lockstep)
+  if net.active() and (net.me or 1) > 1 then -- a co-pilot: the controls of another doll (B / N: the next or the last)
+    if actions.pressed("menu") then menu.toggle() end
+    if actions.pressed("board_up") or actions.pressed("board_down") then send("pilot", { dir = actions.pressed("board_down") and -1 or 1 }) end
+    local x, y = actions.value("move_x"), actions.value("move_y")
+    local lift = math.max(-1, math.min(1, actions.value("lift") + (actions.held("lift_up") and 1 or 0) - (actions.held("lift_down") and 1 or 0)))
+    local d, last = { throttle = -y, turn = -x, lift = lift }, game.drive or {}
+    if d.throttle ~= last.throttle or d.turn ~= last.turn or d.lift ~= last.lift then game.drive = d send("drive", d) end
+    look()
+    return
+  end
   if navmap.open then -- the maps take the controls; the suit holds still
     local target = navmap.update(game.frame_dt)
-    if target then sim.send("jump", target) end
+    if target then send("jump", target) end
     if actions.pressed("map") and navmap.open then navmap.toggle() end
   elseif actions.pressed("menu") then menu.toggle()
   elseif actions.pressed("map") and not menu.open then navmap.toggle() end
-  if actions.pressed("save") then game.save() end
-  if actions.pressed("load") then game.load() end
+  if actions.pressed("save") and not net.active() then game.save() end -- (co-op: a load would part the games)
+  if actions.pressed("load") and not net.active() then game.load() end
   if actions.pressed("view") and not menu.open then
     game.view = game.view == "drone" and "helmet" or "drone"
     game.drone.yaw = game.helmet.yaw -- the drone starts behind the Commander, looking the same way
@@ -372,28 +388,28 @@ function game.input()
   local c = game.control
   if wx ~= c.x or wz ~= c.z or fx ~= c.fx or fz ~= c.fz then
     game.control = { x = wx, z = wz, fx = fx, fz = fz }
-    sim.send("move", { x = wx, z = wz, fx = fx, fz = fz })
+    send("move", { x = wx, z = wz, fx = fx, fz = fz })
   end
-  if actions.pressed("scan") and not busy and game.view == "helmet" then sim.send("scan", {}) end
-  if actions.pressed("dig") and not busy and game.view == "helmet" then sim.send("dig", {}) end
+  if actions.pressed("scan") and not busy and game.view == "helmet" then send("scan", {}) end
+  if actions.pressed("dig") and not busy and game.view == "helmet" then send("dig", {}) end
   game.touch_layout()
   if actions.pressed("use") and not busy then
     if survival.state().over then return game.new_run() end -- (Legacy mode: the run ended; a new Commander)
-    sim.send("use", {})
+    send("use", {})
   end
-  if actions.pressed("stun") and not busy then sim.send("stun", {}) end
-  if actions.pressed("seal") and not busy then sim.send("seal", {}) end
+  if actions.pressed("stun") and not busy then send("stun", {}) end
+  if actions.pressed("seal") and not busy then send("seal", {}) end
   for _, name in ipairs({ "workshop", "outpost", "codex" }) do
-    if actions.pressed(name) and not busy then sim.send(name, {}) end
+    if actions.pressed(name) and not busy then send(name, {}) end
   end
   if dialogue.open() then
     for i = 1, 4 do
-      if actions.pressed("choice" .. i) then sim.send("choose", { option = i }) end
+      if actions.pressed("choice" .. i) then send("choose", { option = i }) end
     end
   end
-  if actions.pressed("flare") and not busy then sim.send("flare", {}) end
-  if actions.pressed("fire") and not busy then sim.send("fire", {}) end
-  if actions.pressed("shield") and not busy then sim.send("shield", {}) end
+  if actions.pressed("flare") and not busy then send("flare", {}) end
+  if actions.pressed("fire") and not busy then send("fire", {}) end
+  if actions.pressed("shield") and not busy then send("shield", {}) end
   if not chain.on_foot() and not chain.walking() then -- at a doll's controls: the move keys steer it (vehicle controllers)
     local lift = (busy or game.view == "drone") and 0 or
       math.max(-1, math.min(1, actions.value("lift") + (actions.held("lift_up") and 1 or 0) - (actions.held("lift_down") and 1 or 0)))
@@ -401,18 +417,18 @@ function game.input()
     local last = game.drive or {}
     if d.throttle ~= last.throttle or d.turn ~= last.turn or d.lift ~= last.lift then
       game.drive = d
-      sim.send("drive", d)
+      send("drive", d)
     end
   end
   if not busy then -- the Fukuruma chain (doll-chain spec): the commands aim at what chain.lua picks
     local up, down, kind = chain.up(), chain.down(), chain.next_kind()
-    if actions.pressed("board_up") and up then sim.send("board", { id = up }) end
-    if actions.pressed("board_down") and down then sim.send("board", { id = down }) end
-    if actions.pressed("deploy") and kind then sim.send("deploy", { kind = kind }) end
-    if actions.pressed("recall") and down then sim.send("recall", { id = down }) end
+    if actions.pressed("board_up") and up then send("board", { id = up }) end
+    if actions.pressed("board_down") and down then send("board", { id = down }) end
+    if actions.pressed("deploy") and kind then send("deploy", { kind = kind }) end
+    if actions.pressed("recall") and down then send("recall", { id = down }) end
     local node, goal = chain.teleport_target(), chain.autopilot_target()
-    if actions.pressed("teleport") and node then sim.send("teleport", { id = node }) end
-    if actions.pressed("autopilot") and goal then sim.send("autopilot", { id = goal }) end
+    if actions.pressed("teleport") and node then send("teleport", { id = node }) end
+    if actions.pressed("autopilot") and goal then send("autopilot", { id = goal }) end
   end
 end
 
@@ -585,8 +601,9 @@ function game.draw(alpha, dt)
     view, projection = game.drone:matrices(target, w / h)
   else
     game.helmet.fov = comfort.current.fov
-    local walk = chain.walking()
-    local seated = not chain.on_foot() and not walk and chain.current()
+    local copilot = net.active() and (net.me or 1) > 1 and chain.pilot(net.me) -- (co-op: a co-pilot sits in their own doll)
+    local walk = not copilot and chain.walking()
+    local seated = copilot or (not chain.on_foot() and not walk and chain.current())
     local eye = seated and chain.seat(seated) or eye_position(model, head) -- at a doll's controls: its seat
     if seated and not game.xr then eye[2] = eye[2] + chain.bob(seated) * comfort.current.head_bob end
     local turn = seated and seated.yaw or 0
@@ -638,8 +655,9 @@ function game.draw(alpha, dt)
   economy.draw(game.outpost_view, { inv_x, inv_y, inv_z })
   game.cockpits = game.cockpits or {}
   game.cockpit_now = nil
-  local walk = chain.walking()
-  local inside = walk and chain.find(walk.doll) or (not chain.on_foot() and chain.current())
+  local copilot = net.active() and (net.me or 1) > 1 and chain.pilot(net.me)
+  local walk = not copilot and chain.walking()
+  local inside = copilot or walk and chain.find(walk.doll) or (not chain.on_foot() and chain.current())
   if inside and game.view == "helmet" then -- the doll's cockpit at the seat and, on foot, its rooms (vessel-interiors spec)
     local kind = walk and chain.walk_kind(walk) or inside.kind
     local frame = chain.interior_frame(inside, walk and walk.docked, walk and walk.deck)
@@ -834,6 +852,11 @@ function game.draw(alpha, dt)
     local flash = k < 0.5 and k / 0.5 or math.max(0, 1 - (k - 0.5) / 1.0)
     fk.gfx.rect(0, 0, w, h, { 0.9, 0.95, 1, flash })
     if k > 1.5 then game.jump_fx = nil end
+  end
+  if net.active() then -- co-op: who is in, or whom the game waits for
+    local line = net.count() < net.PLAYERS and S("coop.waiting") or S("coop.player", net.me or 0,
+      (net.me or 1) > 1 and (chain.pilot(net.me) and S("coop.copilot", chain.pilot(net.me).kind:upper():gsub("_", " ")) or S("coop.choose")) or S("coop.commander"))
+    fk.gfx.text(math.floor(w / 2 - #line * 4), 14, line, { 0.6, 0.9, 1 })
   end
   if actions.pressed("perf") then game.perf = not game.perf end
   if game.perf then -- frame time (smoothed), frames a second, and what the frame drew

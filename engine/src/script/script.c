@@ -375,6 +375,8 @@ lua_State *fk_script_open(bool render, uint64_t seed, bool coverage) {
     lua_setfield(L, -2, "gfx");
     fk_lua_storage_open(L);
     lua_setfield(L, -2, "storage");
+    fk_lua_net_open(L);
+    lua_setfield(L, -2, "net");
     fk_lua_anim_open(L);
     lua_setfield(L, -2, "anim");
     fk_lua_audio_open(L);

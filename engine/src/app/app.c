@@ -364,6 +364,13 @@ static fk_status start_game(void) {
     lua_getfield(app.L, -1, "step");
     lua_remove(app.L, -2);
     app.step_ref = luaL_ref(app.L, LUA_REGISTRYINDEX);
+    if (app.opt.coop) { /* co-op: the relay's address, for net.lua (fk.coop) */
+        fk_script_push_env(app.L);
+        lua_getfield(app.L, -1, "fk");
+        lua_pushstring(app.L, app.opt.coop);
+        lua_setfield(app.L, -2, "coop");
+        lua_pop(app.L, 2);
+    }
     app.last_ns = fk_platform_ticks_ns();
     return call_game("init", -1, -1) ? FK_RUNNING : fail();
 }

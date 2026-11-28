@@ -8,7 +8,7 @@
 
 static bool fail(const char *what, const char *arg) {
     fk_log("%s: %s\nusage: fukuruma [--headless | --no-render] [--seed N] [--scenario FILE [--update-golden]] "
-           "[--test DIR [--coverage]]",
+           "[--test DIR [--coverage]] [--coop HOST:PORT]",
            what, arg);
     return false;
 }
@@ -25,6 +25,7 @@ bool fk_cli_parse(int argc, char **argv, fk_options *o) {
         else if (strcmp(a, "--coverage") == 0) o->coverage = true;
         else if (strcmp(a, "--test") == 0 && has_value) o->test_dir = argv[++i];
         else if (strcmp(a, "--scenario") == 0 && has_value) o->scenario = argv[++i];
+        else if (strcmp(a, "--coop") == 0 && has_value) o->coop = argv[++i];
         else if (strcmp(a, "--seed") == 0 && has_value) {
             const char *v = argv[++i];
             char *end;

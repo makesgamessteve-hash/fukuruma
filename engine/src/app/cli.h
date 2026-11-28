@@ -5,7 +5,7 @@
 
 typedef struct {
     bool headless, no_render, update_golden, coverage, seed_given;
-    const char *test_dir, *scenario;
+    const char *test_dir, *scenario, *coop; /* coop: the relay's address (co-op), or NULL */
     uint64_t seed;
 } fk_options;
 

@@ -47,6 +47,9 @@ function sim.on(name, handler)
   handlers[name] = handler
 end
 
+-- Whether a command has a handler (net.lua drops what no handler takes, from whatever a peer sends).
+function sim.handled(name) return handlers[name] ~= nil end
+
 -- Queues a command for the start of the next tick. args are validated and copied.
 function sim.send(name, args)
   assert(type(name) == "string", "a command needs a name")
@@ -65,8 +68,10 @@ function sim.emit(name, data)
   events[#events + 1] = { name = name, data = data }
 end
 
--- One tick: apply the queued commands, run the game's tick, then deliver this tick's events.
+-- One tick: apply the queued commands, run the game's tick, then deliver this tick's events. sim.gate (co-op:
+-- net.lua) may hold the tick back until every player's commands for it are in; it returns false then.
 function sim.step(game)
+  if sim.gate and not sim.gate(sim.tick) then return false end
   local commands = queue
   queue = {}
   for _, command in ipairs(commands) do

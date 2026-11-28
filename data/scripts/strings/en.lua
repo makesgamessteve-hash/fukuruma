@@ -57,4 +57,7 @@ return {
   ["suit.air"] = "O2 %s  FILTER %s", ["suit.power"] = "PWR %s  HULL %s", ["suit.dose"] = "DOSE %.1f", ["suit.shield"] = "  SHIELD ON",
   ["end.dead"] = "THE COMMANDER IS DEAD. THE RUN HAS ENDED.", ["end.codex"] = "CODEX: %d ENTRIES, %d COMMANDERS",
   ["end.again"] = "F: A NEW COMMANDER", ["codex.name"] = "NAME THE %s:",
+  ["coop.waiting"] = "CO-OP: WAITING FOR THE OTHER PLAYER", ["coop.player"] = "P%d: %s",
+  ["coop.commander"] = "THE COMMANDER", ["coop.copilot"] = "CO-PILOT, %s", ["coop.choose"] = "B OR N: TAKE A DOLL",
+  ["coop.unreachable"] = "CO-OP: CANNOT REACH %s",
 }

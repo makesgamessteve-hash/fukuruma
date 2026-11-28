@@ -833,6 +833,8 @@ and the showcase scenes are reviewed on desktop, phone and VR.
 
 - **Co-op:** network transport for the command stream (WebSocket or WebRTC on the web), with each
   player in a different doll. The simulation is ready for it from M1.
+  Delivered (add-coop): lockstep over a relay (`tools/relay.py`, TCP and WebSockets), a co-pilot at the controls of
+  another doll; see `docs/COOP.md`.
 
 ---
 
