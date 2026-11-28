@@ -1,0 +1,144 @@
+-- Survey contracts (contracts spec): the Survey's work, taken from the mission board in Harbour's concourse (F at the
+-- board). Three are offered at a time, each a star within the drive's reach and a task there:
+--   chart: set foot on a world of that star (the Exosuit on the ground there);
+--   sample: take a sample there (economy.lua: F at a creature or a hazard).
+-- One is taken at a time. When its task is done the ship AI says so; back at the board it is handed in and paid in
+-- credits, and new contracts are posted. The first one is the tutorial: the nearest star, to be charted, and the
+-- journal (contracts.objective) leads the Commander through it step by step. Simulation state, kept in the story's.
+local sim = require("fk.sim")
+local chain = require("chain")
+local S = require("strings").t
+
+local contracts = { OFFERS = 3, PAY = { chart = 150, sample = 240 } }
+
+local function state()
+  local s = require("story").state()
+  s.contracts = s.contracts or { done = 0 }
+  return s.contracts
+end
+contracts.state = state
+
+local function samples()
+  local n = 0
+  for _, v in pairs(require("economy").state().samples) do n = n + v end
+  return n
+end
+
+-- The stars within the drive's reach of Harbour's star, nearest first (the same in every game of a seed).
+local function stars()
+  local universe, galaxy = require("universe"), require("fk.galaxy")
+  local u = universe.state()
+  local home = universe.star(u.sector, u.seed)
+  local out = {}
+  for _, s in ipairs(galaxy.near(home.position, universe.reach())) do
+    if s.seed ~= home.seed then out[#out + 1] = { s = s, d = galaxy.distance(home.position, s.position) } end
+  end
+  table.sort(out, function(a, b) return a.d < b.d or a.d == b.d and a.s.seed < b.s.seed end)
+  return out, home
+end
+
+-- The contracts on the board now: {{kind, seed, sector, name, pay, tutorial}}, made from the game's seed and how many
+-- were handed in, so they are the same every time until one is.
+function contracts.offers()
+  local c = state()
+  if c.offers then return c.offers end
+  local list = stars()
+  local out = {}
+  if #list == 0 then c.offers = out return out end
+  local rng = fk.rng("contracts", c.done)
+  for i = 1, math.min(contracts.OFFERS, #list) do
+    local pick = c.done == 0 and i == 1 and list[1] or list[rng:range(1, #list)]
+    local kind = (c.done == 0 and i == 1 or rng:chance(0.5)) and "chart" or "sample"
+    out[i] = { kind = kind, seed = pick.s.seed, sector = { pick.s.sector[1], pick.s.sector[2], pick.s.sector[3] },
+      name = require("gen.systems").generate(pick.s).name:upper(), pay = contracts.PAY[kind], tutorial = c.done == 0 and i == 1 or nil }
+  end
+  c.offers = out
+  return out
+end
+
+function contracts.active() return state().active end
+
+-- Takes offer i.
+function contracts.take(i)
+  local c = state()
+  local offer = not c.active and contracts.offers()[i]
+  if not offer then return false end
+  c.active, c.offers = offer, nil
+  sim.emit("story", { text = S("contract.taken", S("contract." .. offer.kind, offer.name)) })
+  return true
+end
+
+-- Hands the active contract in, if it is done: paid, and new contracts posted.
+function contracts.hand_in()
+  local c = state()
+  if not (c.active and c.active.complete) then return false end
+  local e = require("economy").state()
+  e.credits = e.credits + c.active.pay
+  sim.emit("story", { text = S("contract.paid", c.active.pay) })
+  c.active, c.done, c.offers = nil, c.done + 1, nil
+  return true
+end
+
+-- Each tick: whether the active contract's task is done.
+function contracts.tick()
+  local c = state()
+  local a = c.active
+  if not a or a.complete then return end
+  local here = require("universe").state().seed == a.seed
+  if not here then return end
+  a.arrived = true
+  if a.kind == "chart" and chain.on_foot() and chain.current().kind == "exosuit" then a.complete = true
+  elseif a.kind == "sample" then
+    a.base = a.base or samples()
+    if samples() > a.base then a.complete = true end
+  end
+  if a.complete then sim.emit("story", { text = S("contract.done") }) end
+end
+
+-- The journal's line (presentation): what to do next for the active contract, or for taking one. nil outside a story.
+function contracts.objective()
+  local c = state()
+  local a = c.active
+  local at = chain.current()
+  local walking = chain.walking()
+  if not a then return S("journal.board") end
+  if a.complete then return S("journal.hand_in") end
+  if not a.arrived then
+    if at.kind == "harbour" then return S("journal.to_ship") end
+    if at.kind ~= "jump_ship" then return S("journal.to_bridge") end
+    return walking and S("journal.to_seat") or S("journal.jump", a.name)
+  end
+  if a.kind == "chart" then return S("journal.chart") end
+  return S("journal.sample")
+end
+
+-- Sets up the board's fixture (interior: "board" in Harbour's concourse) and the menu it opens.
+function contracts.install()
+  local dialogue = require("dialogue")
+  chain.fixtures.board = {
+    hint = function() return S("hint.board_menu") end,
+    act = function() if not dialogue.open() then dialogue.menu("board", "board") end end,
+  }
+  dialogue.register("board", { start = {}, nodes = {
+    board = {
+      text = function()
+        local a = contracts.active()
+        if a then return S(a.complete and "board.done" or "board.active", S("contract." .. a.kind, a.name), a.pay) end
+        return S("board.offers")
+      end,
+      options = function()
+        local a, out = contracts.active(), {}
+        if a then
+          if a.complete then out[#out + 1] = { S("board.hand_in", a.pay), act = function() contracts.hand_in() end } end
+        else
+          for i, o in ipairs(contracts.offers()) do
+            out[#out + 1] = { S("contract." .. o.kind, o.name) .. ": " .. o.pay .. (o.tutorial and S("board.first") or ""), act = function() contracts.take(i) end }
+          end
+        end
+        out[#out + 1] = { S("board.leave") }
+        return out
+      end },
+  } })
+end
+
+return contracts

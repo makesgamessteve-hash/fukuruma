@@ -68,4 +68,16 @@ return {
   ["title.death"] = "AND IF YOUR SUIT FAILS OUT THERE?", ["title.clone"] = "A CLONE WAKES ABOARD THE JUMP SHIP",
   ["title.legacy"] = "THE RUN ENDS, AND THE NEXT COMMANDER INHERITS THE CODEX",
   ["ship.dock"] = "DOCKED AT HARBOUR. WELCOME HOME, COMMANDER.",
+  -- survey contracts and the journal
+  ["contract.chart"] = "CHART %s", ["contract.sample"] = "SAMPLE LIFE AT %s",
+  ["contract.taken"] = "CONTRACT TAKEN: %s. THE STAR IS ON THE GALAXY MAP.", ["contract.done"] = "CONTRACT COMPLETE. HAND IT IN AT HARBOUR'S BOARD.",
+  ["contract.paid"] = "CONTRACT HANDED IN. %d CREDITS PAID.",
+  ["board.offers"] = "THE SURVEY'S MISSION BOARD. THREE CONTRACTS ARE POSTED.", ["board.active"] = "YOUR CONTRACT: %s, FOR %d CREDITS.",
+  ["board.done"] = "%s: DONE. %d CREDITS ARE WAITING.", ["board.hand_in"] = "Hand it in: %d credits", ["board.leave"] = "Leave",
+  ["board.first"] = " (a first contract)", ["hint.board_menu"] = "THE MISSION BOARD",
+  ["journal.board"] = "TAKE A CONTRACT AT THE MISSION BOARD (F)", ["journal.to_ship"] = "TAKE THE TRAM TO YOUR JUMP SHIP, AND ITS RAMP UP",
+  ["journal.to_bridge"] = "BACK TO THE JUMP SHIP (B: UP THE CHAIN)", ["journal.to_seat"] = "TO THE BRIDGE: THE SEAT AT THE FRONT (F)",
+  ["journal.jump"] = "M: THE GALAXY MAP. CHOOSE %s, ENTER TO JUMP", ["journal.chart"] = "GO DOWN THE CHAIN (N) AND SET FOOT ON THE WORLD",
+  ["journal.sample"] = "GO DOWN TO THE GROUND AND TAKE A SAMPLE (F AT A CREATURE OR HAZARD)",
+  ["journal.hand_in"] = "BACK TO HARBOUR: JUMP HOME, DOCK (B), HAND IN AT THE BOARD",
 }

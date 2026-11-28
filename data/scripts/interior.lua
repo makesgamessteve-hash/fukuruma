@@ -183,6 +183,7 @@ function interior.layout(kind)
     rect(free, -hall.width / 2 + 0.3, spine - 0.5, hall.width / 2 - 0.3, spine + hall.depth - 0.3)
     rooms[#rooms + 1] = { name = "concourse", type = "concourse", x0 = -hall.width / 2, z0 = spine, x1 = hall.width / 2,
       z1 = spine + hall.depth, height = hall.height, open = { z0 = { { -1.5, 1.5 } } } }
+    fixtures[#fixtures + 1] = { "board", 0, spine + hall.depth - 3.4 } -- (the mission board, in front of its desk: contracts.lua)
   else
     rect(free, -c.width / 2 + 0.3, spine - 0.5, c.width / 2 - 0.3, seat_z + front - 1.9)
     fixtures[#fixtures + 1] = { "seat", 1.2, seat_z - 0.5 } -- beside the seat

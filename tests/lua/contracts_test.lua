@@ -1,0 +1,128 @@
+-- contracts spec: the mission board's offers, taking one, the journal's steps, the task done in its system, handing in.
+local game = require("main")
+local sim = require("fk.sim")
+local actions = require("fk.actions")
+local chain = require("chain")
+local interior = require("interior")
+local contracts = require("contracts")
+local dialogue = require("dialogue")
+local universe = require("universe")
+
+local function step(n) for _ = 1, n or 1 do sim.step(game) end end
+
+local function sandbox()
+  game.story_start = nil
+  sim.reset()
+  actions.reset()
+  game.init()
+end
+
+local steps = {}
+steps[#steps + 1] = { "the board: three offers, the first a tutorial to the nearest star; the same until one is handed in", function()
+    game.new_game({ sibling = "mira" })
+    step()
+    local offers = contracts.offers()
+    assert(#offers == 3 and offers[1].tutorial and offers[1].kind == "chart" and offers[1].pay == contracts.PAY.chart)
+    assert(contracts.offers() == offers, "the same offers until something changes")
+    local home = universe.state().seed
+    for _, o in ipairs(offers) do assert(o.seed ~= home and o.name, "another star, with a name") end
+    assert(contracts.objective():find("MISSION BOARD", 1, true), "the journal: take a contract")
+  end }
+steps[#steps + 1] = { "F at the board opens it; taking a contract; the journal leads to the ship, the seat, the jump", function()
+    local l = interior.layout("harbour")
+    local board
+    for _, f in ipairs(l.fixtures) do if f[1] == "board" then board = f end end
+    assert(board and interior.free(l, board[2], board[3], function() return true end), "the board's place is free")
+    local s = chain.state()
+    s.walk.x, s.walk.z = board[2], board[3]
+    assert(chain.use_hint():find("MISSION BOARD", 1, true), tostring(chain.use_hint()))
+    sim.send("use")
+    step()
+    assert(dialogue.open() and dialogue.open().tree == "board" and #dialogue.options() == 4, "three offers and leave")
+    local first = contracts.offers()[1]
+    sim.send("choose", { option = 1 })
+    step()
+    assert(contracts.active() == first and not dialogue.open(), "taken")
+    assert(not contracts.take(2), "one at a time")
+    assert(contracts.objective():find("TRAM", 1, true), "the journal: to the ship")
+    local seat
+    for _, f in ipairs(interior.layout("jump_ship").fixtures) do if f[1] == "seat" then seat = f end end
+    s.walk = { doll = 1, docked = "jump_ship", x = seat[2], z = seat[3] }
+    assert(contracts.objective():find("TRAM", 1, true), "still at Harbour")
+    sim.send("use")
+    step()
+    assert(chain.current().kind == "jump_ship" and contracts.objective():find("GALAXY MAP", 1, true), "at the controls: jump")
+    sim.send("use") -- (up from the seat: back to it)
+    step()
+    assert(contracts.objective():find("SEAT", 1, true))
+    sim.send("use")
+    step()
+    sim.send("jump", { sector = first.sector, seed = first.seed })
+    step(2)
+    assert(universe.state().seed == first.seed and contracts.active().arrived, "arrived in the contract's system")
+    assert(contracts.objective():find("SET FOOT", 1, true) and not contracts.active().complete, "the journal: go down")
+  end }
+steps[#steps + 1] = { "the task done there, handed in at the board, paid, new contracts posted", function()
+    local on_foot, current = chain.on_foot, chain.current
+    chain.on_foot, chain.current = function() return true end, function() return { kind = "exosuit" } end
+    contracts.tick() -- (as if the Exosuit stood on the ground here)
+    chain.on_foot, chain.current = on_foot, current
+    local a = contracts.active()
+    assert(a.complete and contracts.objective():find("HAND IN", 1, true), "charted")
+    step(3)
+    assert(a.complete, "and stays done")
+    local credits = require("economy").state().credits
+    local before = contracts.offers
+    assert(contracts.hand_in() and require("economy").state().credits == credits + a.pay, "paid")
+    assert(not contracts.active() and contracts.state().done == 1 and not contracts.hand_in(), "handed in once")
+    local offers = contracts.offers()
+    assert(#offers == 3 and not offers[1].tutorial, "new offers, no tutorial now")
+    assert(before)
+  end }
+steps[#steps + 1] = { "a sample contract: done when a sample is taken in its system", function()
+    contracts.take(1)
+    local a = contracts.active()
+    a.kind = "sample"
+    local e = require("economy").state()
+    step()
+    assert(a.complete == nil or a.kind == "sample")
+    if universe.state().seed == a.seed then
+      e.samples.grazer = (e.samples.grazer or 0) + 1
+      step()
+      assert(a.complete, "sampled")
+    else
+      a.seed = universe.state().seed
+      step()
+      e.samples.grazer = (e.samples.grazer or 0) + 1
+      step()
+      assert(a.complete, "sampled")
+    end
+    assert(contracts.objective():find("HAND IN", 1, true))
+    a.complete = false
+    assert(contracts.objective():find("SAMPLE", 1, true))
+    a.arrived = false
+    local current = chain.current
+    chain.current = function() return { kind = "walker" } end
+    assert(contracts.objective():find("BACK TO THE JUMP SHIP", 1, true))
+    chain.current = current
+    dialogue.menu("board", "board")
+    assert(#dialogue.options() == 1 and dialogue.trees.board.nodes.board.text():find("YOUR CONTRACT", 1, true))
+    a.complete = true
+    assert(#dialogue.options() == 2 and dialogue.trees.board.nodes.board.text():find("DONE", 1, true))
+  end }
+
+return {
+  ["a contract from the board to the hand-in: offers, the journal's steps, the task, the pay"] = function()
+    local on_foot, current = chain.on_foot, chain.current
+    local ok, err = pcall(function()
+      for _, st in ipairs(steps) do
+        local fine, e = pcall(st[2])
+        if not fine then error(st[1] .. ": " .. tostring(e), 0) end
+      end
+    end)
+    chain.on_foot, chain.current = on_foot, current
+    dialogue.state().open = nil
+    sandbox()
+    assert(ok, err)
+  end,
+}

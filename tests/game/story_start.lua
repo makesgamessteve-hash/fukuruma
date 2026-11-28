@@ -50,6 +50,14 @@ return scenario {
       s.walk.x, s.walk.z = f[2] + (dx or 0), f[3] + (dz or 0)
       t.frames(2)
     end
+    stand(fixture("harbour", "board")) -- the mission board: a contract
+    t.expect(chain.use_hint():find("MISSION BOARD", 1, true), "the board: " .. tostring(chain.use_hint()))
+    press(t, "F", 3)
+    t.screenshot("story_board")
+    press(t, "1", 3)
+    local contracts = require("contracts")
+    t.expect(contracts.active() and contracts.active().tutorial, "the first contract is taken")
+    t.expect(contracts.objective():find("TRAM", 1, true), "the journal points to the tram")
     stand(fixture("harbour", "tram")) -- the corridor's tram stop
     t.expect(chain.use_hint():find("TRAM", 1, true), "the tram: " .. tostring(chain.use_hint()))
     press(t, "F", 2)
@@ -71,6 +79,7 @@ return scenario {
     press(t, "F", 6)
     local ship = chain.current()
     t.expect(ship.kind == "jump_ship" and not s.walk and harbour.hold.jump_ship == 0, "launched, at its controls")
+    t.expect(require("contracts").objective():find("GALAXY MAP", 1, true), "the journal: the map and the jump")
     game.helmet.yaw, game.helmet.pitch = 0, 0
     t.frames(10)
     t.screenshot("story_launched")

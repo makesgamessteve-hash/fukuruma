@@ -57,6 +57,7 @@ local archetypes = require("archetypes")
 local net = require("net")
 local story = require("story")
 local title = require("title")
+local contracts = require("contracts")
 mods.run() -- the mods register their content with the modules above
 local hull = require("dolls.hull")
 local dolls = require("dolls")
@@ -163,6 +164,7 @@ function game.init()
   survival.install_codex()
   story.install()
   if story_start then story.state().sibling = story_start.sibling end -- (whom the Commander is looking for: saved)
+  contracts.install()
   ecology.ignite = function(x, z) if fire.dryness() > 0 then fire.ignite(x, z) end end -- (a flare in dry plants)
   sim.on("move", function(args) -- the wanted velocity and the direction the Commander looks (on foot only)
     local body = sim.get(game.suit, "suit")
@@ -512,6 +514,7 @@ function game.tick()
   artifacts.tick(survival.hurt)
   thieves.tick(u.seed .. "/" .. u.place)
   rivals.tick(u.seed .. "/" .. u.place)
+  if game.in_story() then contracts.tick() end
   economy.tick(survival.restore)
   research.tick()
   story.tick()
@@ -986,6 +989,10 @@ function game.draw(alpha, dt)
     local flash = k < 0.5 and k / 0.5 or math.max(0, 1 - (k - 0.5) / 1.0)
     fk.gfx.rect(0, 0, w, h, { 0.9, 0.95, 1, flash })
     if k > 1.5 then game.jump_fx = nil end
+  end
+  if game.in_story() and not title.active and game.view == "helmet" then -- the journal: what to do next
+    local line = contracts.objective()
+    fk.gfx.text(math.floor(w / 2 - #line * 4), 26, line, { 1, 0.85, 0.45 })
   end
   if net.active() then -- co-op: who is in, or whom the game waits for
     local line = net.count() < net.PLAYERS and S("coop.waiting") or S("coop.player", net.me or 0,
