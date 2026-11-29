@@ -7,4 +7,4 @@
 - [x] 5 T10 hyphenated breaks on screens
 - [x] 6 T11 the style guide document
 - [x] 7 T12 every golden re-recorded on purpose; hashes unchanged; QA
-- [ ] 8 T13 CI green on every target; archive
+- [x] 8 T13 CI green on every target; archive

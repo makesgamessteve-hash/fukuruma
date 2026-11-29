@@ -13,8 +13,8 @@ not a concept image. Vision review of the captures was done directly.
 | Game scenarios (native), every golden re-recorded on purpose | 52 of 52 passed; `touch` runs only in the browser suite (CI) |
 | State hashes: 9 printed hashes compared with the pre-change data (commit `3bf495c`) on the same binary | 9 of 9 identical (budgets, civilisations, decks, hangars, interiors, living, progression, sensors, survival); 5 more scenarios assert recorded hashes and passed (navigation, orbits, physics, simulation, systems) |
 | Performance budgets (deterministic counts) | Unchanged: range 52 draws / 80k tris; corridor 153 / 122k; hangar 85 / 100k; biotope 134 / 117k; controls 69 / 110k (budget 400 / 600k) |
-| `tools/qa.sh` (build, unit, Lua, quick scenarios, change scenarios) | See the commit; run before the push |
-| CI (Linux with coverage gates, Windows, macOS, Web/Playwright) | Pending the push (recorded in `tasks.md` at archive) |
+| `tools/qa.sh` (build, unit, Lua, quick scenarios, change scenarios) | Pass (before the push of `6433235`) |
+| CI (Linux with coverage gates, Windows, macOS, Web/Playwright) | Pass: run 121, https://github.com/makesgamessteve-hash/fukuruma/actions/runs/46291400084 (includes the browser-only `touch` scenario) |
 | Motion check: ink under TAA (scratch scenario, not committed) | Still camera, consecutive frames: 3,719 changed pixels with ink vs 2,057 without (of 129,600). Slow pan (≈ 0.7 px/frame): 17,076 vs 5,412. The extra change sits on strong edges (the crate's top, the Walker's legs): a minor shimmer, measured in software only |
 | Frame times, memory, loading on devices | **Blocked here** (no GPU); the owner's device pass (`add-performance-budgets`) |
 
@@ -35,7 +35,7 @@ not a concept image. Vision review of the captures was done directly.
 | Interface | 2 | `sensors_visor`, `menu_open`, `nav_galaxy`, `story_title`, `chain_seat_*`, `civ_talk` | One palette, panels, brackets; labels off the screens; hyphens. Minor: the Jump Ship's narrow screens break short words ("ALTITU-DE") (F2) |
 | Readability | 3 | `danger_snappers`, `civ_ruin`, `civ_boarders` | Red kept for danger; hostiles gunmetal with red accents; text shadow kept |
 | Pipeline | 3 | `tools/models/make_models.py` | The suit regenerated from its generator (reproducible); credits unchanged (same generator, same licence) |
-| Platforms | 2 | CI (pending) | Desktop GL and WebGL 2 share the shaders; device frame times unmeasured (blocked) |
+| Platforms | 2 | CI run 121 (Linux, Windows, macOS, Web) | Desktop GL and WebGL 2 share the shaders; device frame times unmeasured (blocked) |
 
 ## Hard rules
 
@@ -51,7 +51,7 @@ not a concept image. Vision review of the captures was done directly.
 | R13 labels off screens | Pass | `chain_seat_continental_explorer`, `chain_seat_land_explorer` |
 | R14 hyphens | Pass | `cockpit_test`; `chain_seat_*`, `travel_jump_ship_bridge` |
 | R15 colour vision, palette mode | Pass | Post-process order unchanged; `gfx_test`, palette goldens |
-| R16 platforms | Pending CI | — |
+| R16 platforms | Pass | CI run 121; device frame times are still the owner's pass (F5) |
 
 ## Findings
 
