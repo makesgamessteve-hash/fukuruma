@@ -45,8 +45,8 @@ local function grass_mesh()
     local lean, h = 0.12 + (k % 3) * 0.05, 0.35 + (k * 37 % 5) * 0.06
     local cx, cz = fk.math.cos(a), fk.math.sin(a)
     local px, pz = -cz * 0.035, cx * 0.035 -- half the blade's width, across it
-    local b1 = add(m, -px, 0, -pz, 0.18, 0.3, 0.1, cx, 0.3, cz)
-    local b2 = add(m, px, 0, pz, 0.18, 0.3, 0.1, cx, 0.3, cz)
+    local b1 = add(m, -px, 0, -pz, 0.3, 0.45, 0.18, cx, 0.3, cz) -- (visual-style: lifted, never near-black)
+    local b2 = add(m, px, 0, pz, 0.3, 0.45, 0.18, cx, 0.3, cz)
     local t = add(m, cx * lean, h, cz * lean, 0.55, 0.75, 0.3, cx, 0.6, cz)
     tri(m, b1, b2, t)
   end
@@ -64,7 +64,7 @@ local function shrub_mesh()
       local bump = 1 + 0.18 * fk.math.sin(th * 3 + r * 1.7)
       local x, y, z = fk.math.cos(phi) * fk.math.cos(th), fk.math.sin(phi), fk.math.cos(phi) * fk.math.sin(th)
       local shade = 0.6 + 0.4 * y
-      add(m, x * 0.6 * bump, y * 0.55 * bump, z * 0.6 * bump, 0.16 * shade, 0.32 * shade, 0.1 * shade, x, y, z)
+      add(m, x * 0.6 * bump, y * 0.55 * bump, z * 0.6 * bump, 0.26 * shade, 0.44 * shade, 0.18 * shade, x, y, z)
     end
   end
   for r = 0, RINGS - 1 do
@@ -114,20 +114,20 @@ local function tree_mesh()
     end
     for s = 0, SEG - 1 do tri(m, first + s, tip, first + s + 1) end
   end
-  cone(0, 2.2, 0.16, 0.3, 0.2, 0.12)      -- the trunk
-  cone(1.2, 4.2, 1.5, 0.08, 0.22, 0.1)
-  cone(2.6, 5.4, 1.15, 0.09, 0.25, 0.11)
-  cone(3.9, 6.6, 0.8, 0.1, 0.28, 0.12)
+  cone(0, 2.2, 0.16, 0.45, 0.36, 0.26)    -- the trunk
+  cone(1.2, 4.2, 1.5, 0.16, 0.36, 0.18)
+  cone(2.6, 5.4, 1.15, 0.18, 0.4, 0.2)
+  cone(3.9, 6.6, 0.8, 0.2, 0.44, 0.22)
   return m
 end
 
 -- Far trees: one cone each, standing in for the full trees beyond the near grid.
 local function far_tree_mesh()
   local m = new_mesh()
-  local tip = add(m, 0, 6.4, 0, 0.12, 0.3, 0.13, 0, 1, 0)
+  local tip = add(m, 0, 6.4, 0, 0.2, 0.44, 0.22, 0, 1, 0) -- (the trees' lifted greens: visual-style)
   for s = 0, 5 do
     local th = s / 5 * 2 * fk.math.pi
-    add(m, fk.math.cos(th) * 1.4, 0.6, fk.math.sin(th) * 1.4, 0.08, 0.22, 0.1, fk.math.cos(th), 0.5, fk.math.sin(th))
+    add(m, fk.math.cos(th) * 1.4, 0.6, fk.math.sin(th) * 1.4, 0.16, 0.36, 0.18, fk.math.cos(th), 0.5, fk.math.sin(th))
   end
   for s = 0, 4 do tri(m, tip + 1 + s, tip, tip + 2 + s) end
   return m
@@ -139,10 +139,10 @@ local function wood_mesh()
   local spots = { { 0, 0, 1 }, { 8, 5, 0.8 }, { -7, 6, 0.9 }, { 4, -8, 0.75 }, { -6, -6, 0.85 } }
   for _, sp in ipairs(spots) do
     local x, z, k = sp[1], sp[2], sp[3]
-    local tip = add(m, x, 7 * k, z, 0.12, 0.3, 0.13, 0, 1, 0)
+    local tip = add(m, x, 7 * k, z, 0.2, 0.44, 0.22, 0, 1, 0) -- (the trees' lifted greens: visual-style)
     for s = 0, 4 do
       local th = s / 4 * 2 * fk.math.pi
-      add(m, x + fk.math.cos(th) * 2.4 * k, 0.4, z + fk.math.sin(th) * 2.4 * k, 0.07, 0.2, 0.09, fk.math.cos(th), 0.5, fk.math.sin(th))
+      add(m, x + fk.math.cos(th) * 2.4 * k, 0.4, z + fk.math.sin(th) * 2.4 * k, 0.16, 0.36, 0.18, fk.math.cos(th), 0.5, fk.math.sin(th))
     end
     for s = 0, 3 do tri(m, tip + 1 + s, tip, tip + 2 + s) end
   end
@@ -313,7 +313,8 @@ function scatter.draw(state, g, eye)
     if coroutine.status(state.job) == "dead" then state.job = nil use(lists) end
   end
   for _, kind in ipairs(KINDS) do
-    fk.gfx.draw(state.meshes[kind], IDENTITY, { instances = state.instances[kind], roughness = kind == "rock" and 0.85 or 0.7 })
+    fk.gfx.draw(state.meshes[kind], IDENTITY, { instances = state.instances[kind], roughness = kind == "rock" and 0.85 or 0.7,
+      ink = kind ~= "grass" and kind ~= "shrub" }) -- (no ink lines on pixel-sized clutter: visual-style)
   end
   return state.count
 end

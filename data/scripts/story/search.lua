@@ -113,7 +113,7 @@ function search.draw(state, eye, suit_model)
     for _, p in ipairs(def.hull) do
       local q = {}
       for k, v in pairs(p) do q[k] = v end
-      if not p.glow then q.color = { p.color[1] * 0.55, p.color[2] * 0.6, p.color[3] * 0.7 } end -- (weathered, its lights out)
+      if not p.glow then q.color = { p.color[1] * 0.8, p.color[2] * 0.82, p.color[3] * 0.86 } end -- (weathered, its lights out; not dark: visual-style)
       if not p.glow then parts[#parts + 1] = q end
     end
     state.mesh = fk.gfx.mesh(hull.build(parts, def.size_m))

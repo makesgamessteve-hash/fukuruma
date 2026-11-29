@@ -151,28 +151,30 @@ function settlements.draw(state, eye)
     if dx * dx + dz * dz < 2000 * 2000 then
       local id = key .. i
       if not state.meshes[id] then
-        local parts = { { "box", at = { 0, 0.3, 0 }, size = { 3, 0.6, 3 }, color = { 0.25, 0.22, 0.2 } } } -- the fire pit
+        local lift = require("look").lift -- (the stored colours stay; the village is drawn lifted: visual-style)
+        local wall, roof = lift(s.color), lift(s.roof)
+        local parts = { { "box", at = { 0, 0.3, 0 }, size = { 3, 0.6, 3 }, color = lift({ 0.25, 0.22, 0.2 }) } } -- the fire pit
         for _, b in ipairs(s.buildings) do
           if b.kind == "tower" then
-            parts[#parts + 1] = { "box", at = { b.x, b.size * 1.2, b.z }, size = { b.size * 0.5, b.size * 2.4, b.size * 0.5 }, color = s.color }
-            parts[#parts + 1] = { "box", at = { b.x, b.size * 2.5, b.z }, size = { b.size * 0.8, b.size * 0.3, b.size * 0.8 }, color = s.roof }
+            parts[#parts + 1] = { "box", at = { b.x, b.size * 1.2, b.z }, size = { b.size * 0.5, b.size * 2.4, b.size * 0.5 }, color = wall }
+            parts[#parts + 1] = { "box", at = { b.x, b.size * 2.5, b.z }, size = { b.size * 0.8, b.size * 0.3, b.size * 0.8 }, color = roof }
           else
-            parts[#parts + 1] = { "box", at = { b.x, b.size * 0.35, b.z }, size = { b.size, b.size * 0.7, b.size }, color = s.color }
-            parts[#parts + 1] = { "box", at = { b.x, b.size * 0.8, b.z }, size = { b.size * 1.15, b.size * 0.25, b.size * 1.15 }, color = s.roof }
+            parts[#parts + 1] = { "box", at = { b.x, b.size * 0.35, b.z }, size = { b.size, b.size * 0.7, b.size }, color = wall }
+            parts[#parts + 1] = { "box", at = { b.x, b.size * 0.8, b.z }, size = { b.size * 1.15, b.size * 0.25, b.size * 1.15 }, color = roof }
           end
         end
         state.meshes[id] = fk.gfx.mesh(hull.build(parts, 1))
       end
       local y = chain.ground(s.x, s.z)
       fk.gfx.draw(state.meshes[id], mat4.translation(s.x, y - 0.2, s.z), { roughness = 0.85 })
-      fk.gfx.light({ position = { s.x, y + 1.5, s.z }, color = { 1, 0.55, 0.25 }, intensity = 25, radius = 30 })
+      fk.gfx.light({ position = { s.x, y + 1.5, s.z }, color = require("look").FIRE, intensity = 18, radius = 30 })
       n = n + 1
     end
   end
   state.body = state.body or fk.gfx.mesh(hull.build({
-    { "box", at = { 0, 1.25, 0 }, size = { 0.5, 0.7, 0.3 }, color = { 0.55, 0.4, 0.3 } },
-    { "box", at = { 0, 1.75, 0.02 }, size = { 0.3, 0.3, 0.3 }, color = { 0.6, 0.45, 0.35 } } }, 1))
-  state.leg = state.leg or fk.gfx.mesh(hull.build({ { "box", at = { 0, -0.45, 0 }, size = { 0.16, 0.9, 0.16 }, color = { 0.3, 0.25, 0.2 } } }, 1))
+    { "box", at = { 0, 1.25, 0 }, size = { 0.5, 0.7, 0.3 }, color = require("look").lift({ 0.55, 0.4, 0.3 }) },
+    { "box", at = { 0, 1.75, 0.02 }, size = { 0.3, 0.3, 0.3 }, color = require("look").lift({ 0.6, 0.45, 0.35 }) } }, 1))
+  state.leg = state.leg or fk.gfx.mesh(hull.build({ { "box", at = { 0, -0.45, 0 }, size = { 0.16, 0.9, 0.16 }, color = require("look").lift({ 0.3, 0.25, 0.2 }) } }, 1))
   for _, h in ipairs(sensors.hazards()) do
     local dx, dz = h.x - eye[1], h.z - eye[3]
     local tyrant = h.kind == "tyrant" and not h.deposed -- (story/tyrant.lua: half again as big, crowned)

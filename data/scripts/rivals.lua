@@ -114,8 +114,10 @@ function rivals.tick(key)
   end
 end
 
--- Draws the rival ship (presentation): a dark wedge with twin engines, a lit cockpit and nav lights.
-local DARK, PANEL, GLOW, RED = { 0.18, 0.16, 0.2 }, { 0.42, 0.18, 0.16 }, { 1, 0.4, 0.2 }, { 1, 0.15, 0.1 }
+-- Draws the rival ship (presentation): a gunmetal wedge with red panels, twin engines, a lit cockpit and nav lights
+-- (visual-style: hostiles are gunmetal with red accents).
+local look = require("look")
+local DARK, PANEL, GLOW, RED = look.HOSTILE, { 0.72, 0.3, 0.26 }, { 1, 0.4, 0.2 }, look.DANGER
 function rivals.draw(state, eye)
   local ship = rivals.ship()
   local hull, mat4 = require("dolls.hull"), require("mat4")
@@ -123,9 +125,9 @@ function rivals.draw(state, eye)
     local dx, dz = h.x - eye[1], h.z - eye[3]
     if h.kind == "wreck" and dx * dx + dz * dz < 3000 * 3000 then
       state.wreck = state.wreck or fk.gfx.mesh(hull.build({
-        { "taper", at = { 0, 0, 0 }, size = { 0.5, 0.12, 0.9 }, top = { 0.08, 0.6 }, shift = { 0, 0.2 }, color = { 0.14, 0.12, 0.13 } },
-        { "taper", at = { 0.3, -0.02, -0.25 }, size = { 0.3, 0.03, 0.3 }, top = { 0.1, 0.15 }, shift = { 0.12, -0.05 }, color = { 0.3, 0.15, 0.12 } },
-        { "lathe", at = { 0.16, 0, -0.42 }, stations = { { 0.2, 0.06 }, { -0.05, 0.08 } }, sides = 10, color = { 0.1, 0.1, 0.1 } } }, 60))
+        { "taper", at = { 0, 0, 0 }, size = { 0.5, 0.12, 0.9 }, top = { 0.08, 0.6 }, shift = { 0, 0.2 }, color = look.TRIM },
+        { "taper", at = { 0.3, -0.02, -0.25 }, size = { 0.3, 0.03, 0.3 }, top = { 0.1, 0.15 }, shift = { 0.12, -0.05 }, color = { 0.54, 0.24, 0.21 } },
+        { "lathe", at = { 0.16, 0, -0.42 }, stations = { { 0.2, 0.06 }, { -0.05, 0.08 } }, sides = 10, color = look.TRIM } }, 60)) -- (burnt: trim grey, not black)
       local m = mat4.multiply(mat4.translation(h.x, chain.ground(h.x, h.z) + 2, h.z), mat4.multiply(mat4.rotation_y(h.yaw or 0), mat4.rotation_z(0.5)))
       for _, slice in ipairs({ "local", "planetary" }) do fk.gfx.draw(state.wreck, m, { roughness = 0.8, slice = slice }) end
     end

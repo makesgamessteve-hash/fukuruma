@@ -126,15 +126,16 @@ function cockpit.project(p, view, projection, w, h)
   return (c[1] / c[4] * 0.5 + 0.5) * w, (0.5 - c[2] / c[4] * 0.5) * h
 end
 
--- Text lines wrapped to width letters: by words, and a word longer than a line is split. At most rows lines.
+-- Text lines wrapped to width letters: by words, and a word longer than a line breaks with a hyphen. At most rows lines.
 function cockpit.wrap(lines, width, rows)
   local out = {}
   for _, line in ipairs(lines) do
     local current = ""
     for word in line:gmatch("%S+") do
-      while #word > width do -- (too long for any line: split)
+      while #word > width do -- (too long for any line: broken with a hyphen, where there is room for one)
         if #current > 0 then out[#out + 1], current = current, "" end
-        out[#out + 1], word = word:sub(1, width), word:sub(width + 1)
+        local cut = width > 1 and width - 1 or width
+        out[#out + 1], word = word:sub(1, cut) .. (width > 1 and "-" or ""), word:sub(cut + 1)
       end
       if #current == 0 then current = word
       elseif #current + 1 + #word <= width then current = current .. " " .. word

@@ -216,8 +216,8 @@ function thieves.draw(state, frame_of)
   if not walk then return 0 end
   local hull, mat4 = require("dolls.hull"), require("mat4")
   state.mesh = state.mesh or fk.gfx.mesh(hull.build({
-    { "box", at = { 0, 0.9, 0 }, size = { 0.5, 1.8, 0.35 }, color = { 0.25, 0.08, 0.08 } },
-    { "box", at = { 0, 1.55, 0.18 }, size = { 0.35, 0.12, 0.05 }, color = { 1, 0.2, 0.1 } } }, 1))
+    { "box", at = { 0, 0.9, 0 }, size = { 0.5, 1.8, 0.35 }, color = require("look").HOSTILE }, -- (gunmetal, a red visor: visual-style)
+    { "box", at = { 0, 1.55, 0.18 }, size = { 0.35, 0.12, 0.05 }, color = require("look").DANGER } }, 1))
   local n = 0
   for _, party in ipairs(thieves.state().parties) do
     if party.doll == walk.doll and not walk.docked then

@@ -270,7 +270,7 @@ function ecology.draw(state, eye, now)
     if sp and dx * dx + dz * dz < 300 * 300 then
       local id = key .. h.kind
       if not state.meshes[id] then -- a body that fills the creature's size: torso, neck, head, tail, markings, eyes
-        local L, H, c = sp.length, sp.height, sp.color
+        local L, H, c = sp.length, sp.height, require("look").lift(sp.color) -- (the species keeps its colour; drawn lifted)
         local hip = H * 0.6
         local dark, light = { c[1] * 0.35, c[2] * 0.35, c[3] * 0.35 }, { math.min(1, c[1] * 1.4 + 0.15), math.min(1, c[2] * 1.4 + 0.15), math.min(1, c[3] * 1.4 + 0.15) }
         local predator = h.kind == "predator"
@@ -341,7 +341,7 @@ function ecology.draw(state, eye, now)
     end
   end
   state.flare = state.flare or { -- the decoys: a burning flare stuck in the ground, sparking, with a plume of red smoke
-    stick = fk.gfx.mesh(hull.build({ { "box", at = { 0, 0.35, 0 }, size = { 0.08, 0.7, 0.08 }, color = { 0.25, 0.25, 0.28 } } }, 1)),
+    stick = fk.gfx.mesh(hull.build({ { "box", at = { 0, 0.35, 0 }, size = { 0.08, 0.7, 0.08 }, color = require("look").TRIM } }, 1)),
     tip = fk.gfx.mesh(hull.build({ { "ball", at = { 0, 0.8, 0 }, r = 0.22, sides = 8, color = { 1, 0.35, 0.15 }, glow = true } }, 1, "glow")),
   }
   for _, dcy in ipairs(ecology.state().decoys) do

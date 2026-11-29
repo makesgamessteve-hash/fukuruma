@@ -46,6 +46,7 @@ uniform float u_normal_scale; // 0: no normal map
 uniform float u_clouds;       // planet chunks: how much of the cloud cover in v_uv.x shows (fades as one comes closer)
 uniform float u_one_sided;    // 1: keep normals on back faces (closed surfaces such as planets)
 uniform float u_indoor;       // 1: rooms inside a doll, out of the starlight (the normal's alpha tells the lighting)
+uniform float u_no_ink;       // 1: no ink lines here (grass, shrubs)
 uniform sampler2D u_base_tex;        // sRGB texture: sampled as linear
 uniform sampler2D u_metal_rough_tex; // glTF layout: green roughness, blue metalness
 uniform sampler2D u_normal_tex;
@@ -348,7 +349,8 @@ void main() {
     }
     if (u_indoor > 0.5 && u_emissive_colors < 0.5 && u_terrain < 0.5) roughness = interior_surface(base, n, roughness);
     o_base = vec4(linear_to_srgb(base), u_metalness * mr.b); // sRGB colour: better precision in 8 bits than linear
-    o_normal = vec4(encode_normal(n), roughness, 1.0 - u_indoor);
+    // the normal's 2-bit alpha: 0 indoors, 1/3 indoors without ink, 2/3 outdoors without ink, 1 outdoors (lighting.glsl)
+    o_normal = vec4(encode_normal(n), roughness, u_indoor > 0.5 ? u_no_ink / 3.0 : 1.0 - u_no_ink / 3.0);
     vec3 e = u_emission * texture(u_emission_tex, v_uv).rgb;
     if (u_emissive_colors > 0.5) e *= srgb_to_linear(v_color);
     float strength = max(max(e.r, e.g), e.b);

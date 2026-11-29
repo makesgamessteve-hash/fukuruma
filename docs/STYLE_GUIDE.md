@@ -4,18 +4,27 @@ How Fukuruma looks, sounds and speaks, so that new content fits what is there.
 
 ## Look
 
-- **Modern light, retro resolution.** PBR materials, shadows, ambient occlusion, bloom and volumetrics, all rendered at
-  a low internal resolution (the "Classic" 480×270 by default). Only the resolution is retro; the light is not.
-- **Hard-surface dolls.** Hulls are built from boxes and greebles (`dolls/hull.lua`) in two or three colours per doll:
-  a hull colour, a dark trim and glass. Metalness and roughness come from the doll's definition.
-- **Living things are soft and simple.** Creatures and natives are a few boxes in earthy colours, with procedural
-  legs. Predators have red eyes.
-- **Light tells you what matters.** Room lights are white-blue, fires and flares orange-red, scan markers cyan,
-  danger red, the story's moments violet.
+The full visual contract, with rule IDs, tokens and reference scenes, is `docs/visual-style/03-style-guide.md`
+(decision 20: sleek hard sci-fi). In short:
+
+- **Modern light, retro resolution.** PBR materials, shadows, ambient occlusion, faint bloom and volumetrics, all
+  rendered at a low internal resolution (the "Classic" 480×270 by default). Only the resolution is retro.
+- **Thin ink lines and soft cel shading.** One-pixel lines at silhouettes and sharp creases close by, light in three
+  soft bands; both on by default and switchable. Grass and shrubs are drawn without lines (`ink = false`).
+- **White and grey machines, one accent each.** Hulls are built from parts (`dolls/hull.lua`) in white, light grey,
+  trim grey and glass, plus one accent colour a doll. People's interiors are pale, the Makers' shell is pale ribbed
+  titanium, lamps are soft and cool over a bright fill.
+- **Palette roles** (`data/scripts/look.lua`): no large surface darker than the trim grey. Natives and creatures keep
+  their earth tones, lifted where they are drawn (`look.lift`; the simulation's values stay). Rivals and thieves are
+  gunmetal with red accents; ruins are pale stone with cyan glyphs.
+- **Light tells you what matters.** Room lights are cool white, fires and flares orange, scans and the Makers' light
+  cyan, danger red (and red is kept for danger), the story's moments violet.
 - **Visor and screens.**
-  - Text is the 8-pixel font, centred where it belongs: markers where things are, the ship AI at the bottom, menus on
-    a dark panel.
-  - Cyan is information, amber is what you can do, red is a warning, grey is old data.
+  - Text is the 8-pixel font with a dark drop shadow, centred where it belongs: markers where things are, the ship AI
+    at the bottom, menus and dialogue on glass panels with a thin cyan rule (`fk/ui.lua`).
+  - White is the text, cyan is information and highlights, amber a warning, red danger, grey old data
+    (`ui.COLORS`). The visor shows thin corner brackets, never a dark frame.
+  - Scan labels keep off the cockpit screens and the hint lines; screens break over-long words with a hyphen.
 
 ## Sound
 

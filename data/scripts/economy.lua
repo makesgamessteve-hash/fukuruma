@@ -358,17 +358,17 @@ function economy.draw(state, eye)
   local sig = "h"
   for _, m in ipairs(economy.MODULES) do sig = sig .. (o.modules[m[1]] and m[1]:sub(1, 2) or "") end
   if state.sig ~= sig then
-    local c, d = { 0.8, 0.8, 0.78 }, { 0.3, 0.32, 0.35 }
+    local c, d = { 0.8, 0.8, 0.78 }, require("look").TRIM
     local parts = { { "box", at = { 0, 1.5, 0 }, size = { 6, 3, 6 }, color = c }, { "box", at = { 0, 3.2, 0 }, size = { 6.4, 0.4, 6.4 }, color = d } }
     if o.modules.power then parts[#parts + 1] = { "box", at = { 6, 0.3, 0 }, size = { 4, 0.2, 3 }, color = { 0.1, 0.15, 0.35 } } end
     if o.modules.storage then parts[#parts + 1] = { "box", at = { -5, 1.2, 0 }, size = { 3, 2.4, 4 }, color = d } end
-    if o.modules.pad then parts[#parts + 1] = { "box", at = { 0, 0.1, 12 }, size = { 12, 0.2, 12 }, color = { 0.4, 0.4, 0.42 } } end
+    if o.modules.pad then parts[#parts + 1] = { "box", at = { 0, 0.1, 12 }, size = { 12, 0.2, 12 }, color = { 0.58, 0.6, 0.62 } } end
     if o.modules.scanner then parts[#parts + 1] = { "box", at = { 0, 6, 0 }, size = { 0.3, 5, 0.3 }, color = d } end
     state.sig, state.mesh = sig, fk.gfx.mesh(hull.build(parts, 1))
   end
   local y = chain.ground(o.x, o.z)
   fk.gfx.draw(state.mesh, mat4.translation(o.x, y, o.z), { roughness = 0.5, metalness = 0.4 })
-  fk.gfx.light({ position = { o.x, y + 4, o.z }, color = { 1, 0.9, 0.7 }, intensity = 20, radius = 25 })
+  fk.gfx.light({ position = { o.x, y + 4, o.z }, color = { 1, 0.96, 0.9 }, intensity = 16, radius = 25 })
   return 1
 end
 

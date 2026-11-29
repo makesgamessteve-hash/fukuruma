@@ -112,13 +112,15 @@ float inverse_z(vec2 uv) { // 1 / view depth: flat surfaces change it linearly a
 }
 // Thin ink lines (visual-style spec): one pixel on the near side of a depth step, and where the surface turns sharply
 // close by. They fade out with distance, so far landscapes and planets stay clean.
+bool inked(float a) { return abs(a - 0.5) > 0.4; } // the normal's alpha: 0 or 1 (inked), 1/3 or 2/3 (not: grass, shrubs)
 float ink(vec2 uv, vec3 n, float view_depth) {
     vec2 t = 1.0 / vec2(textureSize(u_depth, 0));
     float w = 1.0 / view_depth;
     float bend = max(2.0 * w - inverse_z(uv - vec2(t.x, 0.0)) - inverse_z(uv + vec2(t.x, 0.0)),
                      2.0 * w - inverse_z(uv - vec2(0.0, t.y)) - inverse_z(uv + vec2(0.0, t.y)));
     float edge = smoothstep(0.04, 0.1, bend / w);
-    float turn = 1.0 - min(dot(n, decode_normal(texture(u_normal, uv + vec2(t.x, 0.0)).rg)), dot(n, decode_normal(texture(u_normal, uv + vec2(0.0, t.y)).rg)));
+    vec4 right = texture(u_normal, uv + vec2(t.x, 0.0)), up = texture(u_normal, uv + vec2(0.0, t.y));
+    float turn = 1.0 - min(inked(right.a) ? dot(n, decode_normal(right.rg)) : 1.0, inked(up.a) ? dot(n, decode_normal(up.rg)) : 1.0);
     edge = max(edge, smoothstep(0.35, 0.7, turn) * (1.0 - smoothstep(40.0, 150.0, view_depth)));
     return edge * (1.0 - smoothstep(800.0, 3000.0, view_depth));
 }
@@ -184,7 +186,7 @@ void main() {
         color += (hemisphere * albedo * (1.0 - metal) * (1.0 - fresnel) + environment * fresnel * (1.0 - 0.7 * rough)) * ao;
         color += em.rgb * em.a * 16.0;
 #ifdef OUTLINES
-        color = mix(color, color * 0.04, 0.92 * ink(v_uv, n, view_depth));
+        if (inked(nr.a)) color = mix(color, color * 0.04, 0.92 * ink(v_uv, n, view_depth));
 #endif
     }
     if (u_nvolumes > 0) { // the gas clouds and hot haze between the eye and what it sees

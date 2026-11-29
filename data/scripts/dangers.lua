@@ -115,9 +115,9 @@ local function snapper_parts()
   local p = {}
   for i = 0, 4 do -- leaves fanned out low, and the jaws on a stalk
     local a = i / 5 * 2 * math.pi
-    p[#p + 1] = { "taper", at = { math.cos(a) * 0.9, 0.12, math.sin(a) * 0.9 }, size = { 1.6, 0.15, 0.6 }, top = { 0.3, 0.5 }, color = { 0.25, 0.42, 0.18 } }
+    p[#p + 1] = { "taper", at = { math.cos(a) * 0.9, 0.12, math.sin(a) * 0.9 }, size = { 1.6, 0.15, 0.6 }, top = { 0.3, 0.5 }, color = require("look").lift({ 0.25, 0.42, 0.18 }) }
   end
-  p[#p + 1] = { "strut", from = { 0, 0, 0 }, to = { 0, 1.1, 0 }, size = { 0.16, 0.16 }, color = { 0.3, 0.45, 0.2 } }
+  p[#p + 1] = { "strut", from = { 0, 0, 0 }, to = { 0, 1.1, 0 }, size = { 0.16, 0.16 }, color = require("look").lift({ 0.3, 0.45, 0.2 }) }
   p[#p + 1] = { "taper", at = { 0, 1.35, 0.15 }, size = { 0.9, 0.5, 0.7 }, top = { 0.6, 0.2 }, color = { 0.62, 0.18, 0.2 } }
   p[#p + 1] = { "taper", at = { 0, 1.05, 0.15 }, size = { 0.9, 0.4, 0.7 }, top = { 1, 1 }, shift = { 0, 0 }, color = { 0.55, 0.15, 0.18 } }
   return p

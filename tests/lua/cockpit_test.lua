@@ -35,6 +35,11 @@ return {
     assert(not pcall(fk.gfx.draw, c.shell, { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0 / 0, 0, 0, 1 }), "not finite")
     fk.gfx.origin(0, 0, 0)
   end,
+  ["a word longer than a screen's line breaks with a hyphen"] = function()
+    local lines = cockpit.wrap({ "CONTINENTAL EXPLORER" }, 9, 4)
+    assert(lines[1] == "CONTINEN-" and lines[2] == "TAL" and lines[3] == "EXPLORER", table.concat(lines, "|"))
+    assert(table.concat(cockpit.wrap({ "ABC" }, 1, 5), "|") == "A|B|C", "one letter a line: no room for a hyphen")
+  end,
   ["screens show what the doll knows, where they appear and as much as fits"] = function()
     sim.reset()
     actions.reset()

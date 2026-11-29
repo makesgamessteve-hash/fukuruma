@@ -411,6 +411,9 @@ static int l_draw(lua_State *L) {
         lua_getfield(L, 3, "emissive_colors");
         mat.emissive_colors = lua_toboolean(L, -1);
         lua_pop(L, 2);
+        lua_getfield(L, 3, "ink"); /* false: no ink lines (nil: the default, inked) */
+        mat.no_ink = lua_isboolean(L, -1) && !lua_toboolean(L, -1);
+        lua_pop(L, 1);
         mat.clouds = field_number(L, 3, "clouds", 0, 0, 1, "draw");
         if (lua_getfield(L, 3, "terrain") == LUA_TTABLE) { /* {origin, up, wet, snow, dust} */
             int t = lua_gettop(L);

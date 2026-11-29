@@ -36,6 +36,8 @@ return {
     local mesh = fk.gfx.mesh(triangle)
     fk.gfx.draw(mesh, I)
     fk.gfx.draw(mesh, I, { roughness = 0.2, metalness = 1, emission = { 4, 2, 1 } })
+    fk.gfx.draw(mesh, I, { ink = false }) -- (visual-style: no ink lines on grass and shrubs)
+    fk.gfx.draw(mesh, I, { ink = true })
     fails(function() fk.gfx.draw(mesh, { 1, 2, 3 }) end, "16 numbers")
     fails(function() fk.gfx.draw(mesh, I, { roughness = 2 }) end, "'roughness' must be a number from 0.0 to 1.0")
     fails(function() fk.gfx.draw(mesh, I, { metalness = "x" }) end, "'metalness'")

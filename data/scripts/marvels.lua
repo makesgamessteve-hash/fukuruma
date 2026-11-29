@@ -159,7 +159,7 @@ end
 -- Presentation -----------------------------------------------------------------------------------------------------
 
 local CRYSTAL, CRYSTAL2, GLASS, ROCK = { 0.45, 0.85, 1 }, { 0.75, 0.5, 1 }, { 0.55, 0.75, 0.6 }, { 0.62, 0.56, 0.5 }
-local ICE, CAP, STONE, HULL = { 0.85, 0.92, 1 }, { 0.3, 0.95, 0.75 }, { 0.36, 0.34, 0.33 }, { 0.3, 0.29, 0.31 }
+local ICE, CAP, STONE, HULL = { 0.85, 0.92, 1 }, { 0.3, 0.95, 0.75 }, { 0.55, 0.54, 0.53 }, { 0.7, 0.71, 0.74 } -- (STONE lifted; HULL: the Jump Ship's white, weathered)
 
 -- The parts of a site's look, in metres round its centre, each standing on the ground there (ground(x, z): height
 -- over the centre's). Returns parts, glowing parts.
@@ -236,7 +236,7 @@ function marvels.parts(site, ground)
           if h > 25 then
             for f = 1, math.floor(h / 6) do -- its dead windows, a few still lit
               local part = { "box", at = { x - w / 2 - 0.05, y + f * 5, z }, size = { 0.1, 1.4, w * 0.7 }, color = { 0.95, 0.7, 0.35 } }
-              if rng:chance(0.15) then g[#g + 1] = part else part.color = { 0.08, 0.08, 0.1 } p[#p + 1] = part end
+              if rng:chance(0.15) then g[#g + 1] = part else part.color = require("look").GLASS p[#p + 1] = part end
             end
           end
         end
@@ -260,7 +260,7 @@ function marvels.parts(site, ground)
       local x, y, z = spot(def.radius)
       local s = 10 + rng:float() * 14
       p[#p + 1] = { "lathe", axis = "y", at = { x, y - 1, z }, stations = { { 0, s }, { s * 0.35, s * 0.85 }, { s * 0.6, s * 0.5 }, { s * 0.75, 0.5 } },
-        sides = 7, cap = true, color = { 0.42, 0.38, 0.34 } } -- (a rough mound of rock)
+        sides = 7, cap = true, color = require("look").lift({ 0.42, 0.38, 0.34 }) } -- (a rough mound of rock)
       for _, d in ipairs({ { 0, -1 }, { -1, 0 }, { 1, 0.3 } }) do -- mouths on its sides, dark
         p[#p + 1] = { "box", at = { x + d[1] * s * 0.78, y + s * 0.18, z + d[2] * s * 0.78 }, size = { d[2] ~= 0 and s * 0.45 or 0.6, s * 0.35, d[2] ~= 0 and 0.6 or s * 0.45 },
           color = { 0.02, 0.02, 0.03 } }

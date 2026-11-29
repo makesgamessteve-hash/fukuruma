@@ -104,7 +104,7 @@ end
 function secrets.draw(state, eye, now)
   local hull, mat4 = require("dolls.hull"), require("mat4")
   if not state.cache then
-    state.cache = fk.gfx.mesh(hull.build({ { "box", at = { 0, 0.25, 0 }, size = { 0.7, 0.5, 0.5 }, color = { 0.4, 0.36, 0.28 } },
+    state.cache = fk.gfx.mesh(hull.build({ { "box", at = { 0, 0.25, 0 }, size = { 0.7, 0.5, 0.5 }, color = require("look").lift({ 0.4, 0.36, 0.28 }) },
       { "box", at = { 0, 0.51, 0 }, size = { 0.74, 0.04, 0.54 }, color = { 0.6, 0.35, 0.15 } } }, 1))
     state.shard = fk.gfx.mesh(hull.build({ { "taper", at = { 0, 0.4, 0 }, size = { 0.25, 0.8, 0.25 }, top = { 0.05, 0.05 }, color = { 0.4, 0.9, 1 } } }, 1))
     state.note = fk.gfx.mesh(hull.build({ { "box", at = { 0, 0.05, 0 }, size = { 0.3, 0.1, 0.2 }, color = { 0.75, 0.7, 0.6 } } }, 1))

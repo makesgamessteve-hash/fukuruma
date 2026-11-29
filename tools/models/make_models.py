@@ -3,7 +3,7 @@
 usage: python3 tools/models/make_models.py   (from the repository root; needs numpy and Pillow)
 
 - exosuit.glb: the Exosuit (3.6 m), a rigidly skinned mech with 15 joints (the antenna sways on a spring in the game) and the clips idle, walk and run
-  (in place; the game moves the body). Painted panels, dark frame, glowing visor.
+  (in place; the game moves the body). Painted panels, a grey frame, glowing visor.
 - ../textures/test_ground.jpg: the test range deck (1 m slabs, repeats every 4 m).
 - showcase_materials.glb: five spheres for the materials showcase (plastic, gold, painted panels with a
   normal map, brushed metal with a normal map, an emissive core).
@@ -122,8 +122,8 @@ def exosuit():
                            normal_tex=normal_tex),
         "accent": g.material("accent", base=(0.9, 0.3, 0.04, 1), metal=0.1, rough=1.0, base_tex=base_tex, mr_tex=mr_tex,
                              normal_tex=normal_tex),
-        "frame": g.material("frame", base=(0.09, 0.09, 0.1, 1), metal=0.9, rough=0.8, base_tex=base_tex, mr_tex=mr_tex,
-                            normal_tex=normal_tex, normal_scale=0.6),
+        "frame": g.material("frame", base=(0.42, 0.45, 0.52, 1), metal=0.4, rough=0.8, base_tex=base_tex, mr_tex=mr_tex,
+                            normal_tex=normal_tex, normal_scale=0.6),  # (linear: the panel grey of the visual style)
         "visor": g.material("visor", base=(0.02, 0.03, 0.04, 1), metal=0.0, rough=0.08, emission=(0.4, 2.2, 3.2)),
         "lamp": g.material("lamp", base=(0.05, 0.04, 0.03, 1), rough=0.3, emission=(3.0, 1.4, 0.4)),
     }

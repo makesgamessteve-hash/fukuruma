@@ -122,7 +122,7 @@ function artifacts.draw(state, eye, now)
   local dx, dz = site.x - eye[1], site.z - eye[3]
   if dx * dx + dz * dz > 2000 * 2000 then return 0 end
   local hull, mat4 = require("dolls.hull"), require("mat4")
-  local stone, dark = { 0.42, 0.44, 0.48 }, { 0.2, 0.21, 0.24 }
+  local stone, dark = require("look").STONE, require("look").STONE_DARK -- (pale stone, cyan glyphs: visual-style)
   if state.key ~= key then
     local parts = {}
     for i = 1, 10 do
