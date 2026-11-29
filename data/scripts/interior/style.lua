@@ -35,6 +35,7 @@ style.ROOMS = {
   ["clone bay"] = { floor = { 9, { 0.5, 0.6, 0.62 } }, wall = { 7, { 0.8, 0.86, 0.86 } }, sign = 12 },
   lift = { floor = { 1, { 0.34, 0.33, 0.32 } }, sign = 13 },
   concourse = { wall = { 7, { 0.6, 0.58, 0.54 } }, height = 9 }, -- (Harbour's hall: the dolls' definitions give its size)
+  ["makers bridge"] = { height = 14 }, -- (Harbour's hidden bridge: the bare shell)
 }
 
 -- The style of a doll kind (its definition's), or nil: the plain look.
@@ -108,6 +109,7 @@ end
 -- (interior.context: {artifacts, samples}).
 function style.parts(r, shut, ctx)
   local w, d = r.x1 - r.x0, r.z1 - r.z0
+  if r.type == "makers bridge" then return {} end -- (the Makers' own hall: nothing of people's in it)
   local p = r.door and doorway(w, shut) or {} -- (a hall without a door of its own has no doorway to frame)
   local t, far = r.type, w / 2
   if t == "galley" then
@@ -374,6 +376,8 @@ function style.picture(mesh, a, b, c, d, kind, number, hue)
   for _, i in ipairs({ 1, 2, 3, 1, 3, 4 }) do mesh.indices[#mesh.indices + 1] = base + i end
 end
 
+local function interior_bridge_door() return require("interior").BRIDGE.door end
+
 -- Room r's pictures: {kind, x, y, z (the centre, room frame), width, height, wall ("door": on the corridor's side by
 -- the door, facing the corridor; "back": the wall the door is in, facing the room; "side": the wall at -z, facing
 -- +z), number, hue}. ctx.worlds: the hues of the worlds the Commander has landed on, the latest first.
@@ -387,6 +391,8 @@ function style.pictures(r, ctx, livery)
     for i = 1, math.min(3, #worlds) do
       out[#out + 1] = { 12, -w / 2 + 0.02, 1.75, d / 2 - 1.2 - (i - 1) * 1.5, 1.2, 0.8, "back", worlds[i][1], worlds[i][2] }
     end
+  elseif r.type == "concourse" then -- over the carving in its front wall: the nested arches, the Makers' own
+    out[#out + 1] = { 13, interior_bridge_door(), 6.2, d / 2 - 0.03, 7, 6, "front", 0.37, 0.1 }
   elseif r.type == "galley" then -- the crew's mural of the chain: seven arches, one inside the other
     out[#out + 1] = { 13, 0, 1.5, -d / 2 + 0.02, 4.2, 2.0, "side", 0.37, livery }
   elseif r.type == "med bay" and worlds[1] then

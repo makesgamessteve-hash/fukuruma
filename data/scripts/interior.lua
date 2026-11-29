@@ -11,6 +11,7 @@ local dolls = require("dolls")
 local interior = {}
 
 interior.HEIGHT = 3.2 -- metres from floor to ceiling
+interior.BRIDGE = { name = "the carving", door = -12, width = 26, depth = 30, height = 14 } -- Harbour's hidden bridge (M19)
 interior.EYE = 1.65   -- the Commander's eye above the floor
 interior.REACH = 1.8  -- metres: what the Commander can use
 interior.RADIUS = 0.3 -- the body's radius: walls stand this far beyond the free space
@@ -181,9 +182,18 @@ function interior.layout(kind)
   if hall then
     seat_z, front = spine + hall.depth / 2, hall.depth / 2
     rect(free, -hall.width / 2 + 0.3, spine - 0.5, hall.width / 2 - 0.3, spine + hall.depth - 0.3)
+    local z1, bridge = spine + hall.depth, interior.BRIDGE
     rooms[#rooms + 1] = { name = "concourse", type = "concourse", x0 = -hall.width / 2, z0 = spine, x1 = hall.width / 2,
-      z1 = spine + hall.depth, height = hall.height, open = { z0 = { { -1.5, 1.5 } } } }
+      z1 = z1, height = hall.height, open = { z0 = { { -1.5, 1.5 } }, z1 = { { bridge.door - 1, bridge.door + 1, door = bridge.name } } } }
     fixtures[#fixtures + 1] = { "board", 0, spine + hall.depth - 3.4 } -- (the mission board, in front of its desk: contracts.lua)
+    -- the Makers' bridge, behind the carving (story/ending.lua: sealed until the search is over)
+    local bx = bridge.door
+    rect(doors, bx - 0.9, z1 - 0.8, bx + 0.9, z1 + 0.9, bridge.name, true)
+    rect(free, bx - bridge.width / 2 + 0.3, z1 + 0.6, bx + bridge.width / 2 - 0.3, z1 + bridge.depth - 0.3, bridge.name)
+    rooms[#rooms + 1] = { name = bridge.name, type = "makers bridge", x0 = bx - bridge.width / 2, z0 = z1, x1 = bx + bridge.width / 2,
+      z1 = z1 + bridge.depth, height = bridge.height, door = { x = bx, z = z1 - 0.5, side = 1 },
+      open = { z0 = { { bx - 1, bx + 1, door = bridge.name } } } }
+    fixtures[#fixtures + 1] = { "throne", bx, z1 + bridge.depth / 2 - 6.8 } -- (at the foot of the dais, before the seat)
   else
     rect(free, -c.width / 2 + 0.3, spine - 0.5, c.width / 2 - 0.3, seat_z + front - 1.9)
     fixtures[#fixtures + 1] = { "seat", 1.2, seat_z - 0.5 } -- beside the seat
@@ -441,6 +451,7 @@ function interior.room_mesh(layout, i, closed)
         local a, b, c, e
         if pic[7] == "side" then a, b, c, e = at(x - hw, y - hh, z), at(x + hw, y - hh, z), at(x + hw, y + hh, z), at(x - hw, y + hh, z)
         elseif pic[7] == "door" then a, b, c, e = at(x, y - hh, z - hw), at(x, y - hh, z + hw), at(x, y + hh, z + hw), at(x, y + hh, z - hw)
+        elseif pic[7] == "front" then a, b, c, e = at(x + hw, y - hh, z), at(x - hw, y - hh, z), at(x - hw, y + hh, z), at(x + hw, y + hh, z)
         else a, b, c, e = at(x, y - hh, z + hw), at(x, y - hh, z - hw), at(x, y + hh, z - hw), at(x, y + hh, z + hw) end
         if side < 0 then a, b, c, e = b, a, e, c end -- (mirrored: still facing out)
         style.picture(mesh, a, b, c, e, pic[1], pic[8], pic[9])

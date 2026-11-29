@@ -201,11 +201,35 @@ end })
 
 -- The lift lobby: two lift cars in the far wall, up and down to the doll's other decks (interior.lua places their
 -- fixtures), with their doors framed in light and arrows over them.
+-- Harbour's hidden bridge (story/ending.lua): the Makers' hall behind the carving. A dais in its middle with the seat
+-- that holds its Commander; eight rings round it, one inside the other, the Makers' carving made light.
+rooms.register("makers bridge", { lights = function(w, d) return {
+  { 0, 11, 0, { 0.7, 0.85, 1 }, 120, 32, true }, { 0, 3.2, -2.5, { 1, 0.8, 0.5 }, 30, 12 },
+  { -w / 2 + 3, 9, 0, { 0.9, 0.7, 0.45 }, 60, 24 }, { w / 2 - 3, 9, 0, { 0.9, 0.7, 0.45 }, 60, 24 } } end, parts = function(w, d)
+  local BRONZE, SHELL = { 0.36, 0.27, 0.17 }, { 0.2, 0.185, 0.2 }
+  local p = {
+    { "lathe", axis = "y", at = { 0, 0, 0 }, stations = { { 0, 6 }, { 0.4, 6 }, { 0.4, 5.2 }, { 0.8, 5.2 }, { 0.8, 4 } }, sides = 24, cap = true, color = SHELL },
+    { "taper", at = { 0, 1.6, 1.2 }, size = { 1.6, 1.6, 1.4 }, top = { 1, 1 }, color = BRONZE }, -- the seat
+    { "taper", at = { 0, 3.2, 2.0 }, size = { 1.8, 3.2, 0.4 }, top = { 0.5, 1 }, color = BRONZE },
+  }
+  for i = 1, 8 do -- the eight rings, standing round the seat, the largest outermost
+    p[#p + 1] = { "torus", at = { 0, 0.8 + i * 0.55, 3.2 }, axis = "z", r = 0.6 + i * 0.6, tube = 0.03 + i * 0.004, sides = 6, segments = 40,
+      color = { 0.05 + i * 0.012, 0.16, 0.24 }, glow = true } -- (dim: eight of them bloom together)
+  end
+  for _, x in ipairs({ -w / 2 + 2, w / 2 - 2 }) do
+    for z = -d / 2 + 4, d / 2 - 4, 6 do
+      p[#p + 1] = { "lathe", axis = "y", at = { x, 0, z }, stations = { { 0, 1 }, { 0.5, 0.6 }, { 12.5, 0.6 }, { 13.2, 1.1 } }, sides = 10, color = BRONZE }
+    end
+  end
+  return p
+end })
+
 -- Harbour's concourse (story-start spec): the hall where Commanders wait between contracts. The mission board stands
 -- at its far wall behind a desk; benches, planters, stalls and the Makers' columns to the sides. The middle stays clear.
 rooms.register("concourse", { lights = function(w, d) return {
   { 0, 7.5, d / 2 - 6, { 1, 0.9, 0.75 }, 60, 34, true }, { -w / 4, 7.5, -d / 6, { 1, 0.85, 0.7 }, 50, 32 },
-  { w / 4, 7.5, -d / 6, { 1, 0.85, 0.7 }, 50, 32 }, { 0, 7.5, -d / 2 + 5, { 1, 0.9, 0.8 }, 40, 28 } } end, parts = function(w, d)
+  { w / 4, 7.5, -d / 6, { 1, 0.85, 0.7 }, 50, 32 }, { 0, 7.5, -d / 2 + 5, { 1, 0.9, 0.8 }, 40, 28 },
+  { -12, 4, d / 2 - 4, { 0.6, 0.85, 1 }, 14, 12 } } end, parts = function(w, d) -- (the last: on the carving, story/ending.lua)
   local p = {
     { "box", at = { 0, 2.7, d / 2 - 0.25 }, size = { 10, 3.4, 0.2 }, color = DARK }, -- the mission board
     { "box", at = { 0, 4.55, d / 2 - 0.3 }, size = { 10.4, 0.3, 0.3 }, color = STEEL },

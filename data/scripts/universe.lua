@@ -19,7 +19,9 @@ universe.RANGE = 20 -- light-years a jump reaches
 universe.range_factor = nil -- function() -> how far the drive's upgrades stretch the range (research.lua)
 
 -- How far a jump reaches now (light-years).
-function universe.reach() return universe.RANGE * (universe.range_factor and universe.range_factor() or 1) end
+function universe.reach()
+  return universe.RANGE * (universe.range_factor and universe.range_factor() or 1) * (universe.reach_bonus and universe.reach_bonus() or 1)
+end
 local AU = units.AU
 local TAU = 2 * fk.math.pi
 local PREFERRED = { "terran", "ocean", "desert", "super_earth", "eyeball", "glacier", "barren", "ice", "iron", "lava",

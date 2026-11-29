@@ -170,6 +170,7 @@ function game.init()
   if story_start then story.state().sibling = story_start.sibling end -- (whom the Commander is looking for: saved)
   contracts.install()
   require("story.search").install()
+  require("story.ending").install()
   dialogue.register("sites", { start = {}, nodes = { sites = { -- (landing-sites spec: where on the world to set down)
     text = function()
       local g = universe.view()
@@ -891,6 +892,8 @@ function game.draw(alpha, dt)
         game.crew = game.crew or {}
         require("crew").draw(game.crew, game.suit_model, layout, function(x, y, z) return chain.frame_point(frame, x, y, z) end,
           frame.yaw, feel.time, dt)
+        require("story.ending").draw(game.suit_model, function(x, y, z) return chain.frame_point(frame, x, y, z) end, frame.yaw,
+          feel.time, game.crew.poses and game.crew.poses[1]) -- (the sibling: in the seat, or free)
       end
       if styled then -- life aboard: a service drone going up and down the corridor, steam off the engine room's pipes
         local z = 2 + (layout.rooms[1].z1 - 6) * (0.5 + 0.5 * math.sin(feel.time * 0.25)) -- (rooms[1]: the corridor)
@@ -978,7 +981,7 @@ function game.draw(alpha, dt)
     end
   end
   dialogue.draw(w, h)
-  local hint = game.view == "helmet" and chain.use_hint() -- what F does here
+  local hint = game.view == "helmet" and not dialogue.open() and chain.use_hint() -- what F does here (not under a talk)
   if hint then
     local text = S("hint.prefix") .. hint
     fk.gfx.text(math.floor(w / 2 - #text * 4), h - 48, text, { 1, 0.85, 0.5 })

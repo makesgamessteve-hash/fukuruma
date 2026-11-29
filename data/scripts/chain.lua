@@ -143,7 +143,8 @@ function chain.install(suit, move_suit, world, story)
     local at = require("interior").layout("harbour").concourse
     list[1] = { id = 1, kind = "harbour", x = chain.HARBOUR[1], y = chain.HARBOUR[2], z = chain.HARBOUR[3], yaw = 0, speed = 0, stride = 0,
       hold = holds("harbour"), system = require("universe").state().seed, world = require("universe").state().place }
-    sim.set(chain.id, "chain", { dolls = list, at = 1, next = 2, walk = { doll = 1, x = at[1], z = at[2] } })
+    sim.set(chain.id, "chain", { dolls = list, at = 1, next = 2, walk = { doll = 1, x = at[1], z = at[2] },
+      doors = { ["harbour/" .. require("interior").BRIDGE.name] = true } }) -- (the carving: shut)
   else
   local ce, station = list[3], list[2]
   station.hold.drop_ship = (station.hold.drop_ship or 0) - 1
@@ -633,7 +634,8 @@ function chain.use_hint()
   local f = interior.near(layout, w.x, w.z, w.docked ~= nil)
   if not f then return nil end
   local d = chain.find(w.doll)
-  if f[1] == "door" then return S(door_open(kind, w.deck)(f.name) and "hint.close_door" or "hint.open_door", f.name:upper())
+  if f[1] == "door" and chain.locked and chain.locked(kind, f.name) then return S("hint.sealed", f.name:upper())
+  elseif f[1] == "door" then return S(door_open(kind, w.deck)(f.name) and "hint.close_door" or "hint.open_door", f.name:upper())
   elseif f[1] == "lift" then
     local to = (w.deck or 1) + f.dir
     if to < 1 or to > interior.decks(kind) then return nil end
@@ -683,6 +685,7 @@ function chain.use()
     end
     sim.emit("lift", { position = { d.x, d.y, d.z }, deck = to, strength = 0.4 })
   elseif f[1] == "door" then
+    if chain.locked and chain.locked(kind, f.name) then return end -- (story/ending.lua: the carving, sealed)
     s.doors = s.doors or {}
     local key = door_key(kind, w.deck, f.name)
     for _, r in ipairs(layout.doors) do -- a door does not shut on the Commander standing in it

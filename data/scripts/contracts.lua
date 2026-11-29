@@ -50,7 +50,7 @@ function contracts.offers()
     local pick = c.done == 0 and i == 1 and list[1] or list[rng:range(1, #list)]
     local kind = (c.done == 0 and i == 1 or rng:chance(0.5)) and "chart" or "sample"
     out[i] = { kind = kind, seed = pick.s.seed, sector = { pick.s.sector[1], pick.s.sector[2], pick.s.sector[3] },
-      name = require("gen.systems").generate(pick.s).name:upper(), pay = contracts.PAY[kind], tutorial = c.done == 0 and i == 1 or nil }
+      name = require("gen.systems").generate(pick.s).name:upper(), pay = math.floor(contracts.PAY[kind] * (contracts.pay_bonus and contracts.pay_bonus() or 1)), tutorial = c.done == 0 and i == 1 or nil }
   end
   c.offers = out
   return out

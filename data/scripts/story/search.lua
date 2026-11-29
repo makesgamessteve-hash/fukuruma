@@ -85,7 +85,10 @@ function search.objective()
   if step == 1 then return nil end
   local hints = { nil, "search.goal.jump_ship", "search.goal.space_station", "search.goal.continental_explorer",
     "search.goal.land_explorer", "search.goal.walker", "search.goal.exosuit" }
-  if not hints[step] then return S("search.goal.home") end
+  if not hints[step] then
+    local chosen = require("story").state().ending
+    return S(chosen and "search.goal.after" or "search.goal.home")
+  end
   return S(hints[step], name(pr.star))
 end
 
