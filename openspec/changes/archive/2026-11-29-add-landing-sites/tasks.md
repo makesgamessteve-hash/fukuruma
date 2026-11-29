@@ -5,4 +5,4 @@
 - [x] 3 The system map's Enter, the sites menu, the refusal notice
 - [x] 4 Harbour stays at its world
 - [x] 5 Tests: Lua, the sites scenario
-- [ ] 6 CI green on every target; archive
+- [x] 6 CI green on every target; archive

@@ -5,4 +5,4 @@
 - [x] 3 Rewards once, into the codex; dangers while inside; feedback
 - [x] 4 Drawing, geysers' eruptions
 - [x] 5 Tests: Lua, the marvels scenario
-- [ ] 6 CI green on every target; archive
+- [x] 6 CI green on every target; archive
