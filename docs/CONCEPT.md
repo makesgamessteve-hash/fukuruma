@@ -25,7 +25,7 @@ Commander's own eyes: from the Exosuit's helmet, or from the seat at a doll's co
    discoveries and to danger. Going *up* the chain is how you survive.
 3. **Through the Commander's eyes.** The game is always first person. You walk inside the Exosuit
    and steer every doll from its cockpit or bridge: the 72 m Walker from a cabin high above the
-   ground, the 144 km Jump Ship from its bridge. An outside view exists, but only to look around and
+   ground, the 220 km Jump Ship from its bridge. An outside view exists, but only to look around and
    get your bearings; you cannot walk or steer from it.
 4. **Real danger, read through sensors.** You never walk in blind, but every sensor has a range and
    a resolution. Big vehicles see big threats and miss small ones. The exosuit sees the things that
@@ -59,21 +59,22 @@ step can therefore carry a handful of the next doll, not a hundred.
 | 3 | **Land Explorer** | 20 × Walker | **1.44 km** | 1.7 × Burj Khalifa: a walking city |
 | 4 | **Continental Explorer** | 100 × Land Explorer volume | **≈ 6.7 km** | most of Mount Everest, flying |
 | 5 | **Space Station** | 100 × Continental Explorer volume | **≈ 31 km** | larger than Mars's moon Phobos |
-| 6 | **Jump Ship** | 100 × Space Station volume | **144 km** | a small moon |
+| 6 | **Jump Ship** | a carrier for 20 folded Space Stations | **220 km** | a small moon |
 | — | **Drop Ship** | between the station and the Continental Explorer | ≈ 12 km | holds one Continental Explorer; carries it between a station and the sky, and the Commander between dolls |
-| 7 | **Harbour** | 20 × Jump Ship | **≈ 2,880 km** | between Pluto and the Moon: the hub where the Jump Ships berth (§3.2). Nobody deploys it, and nobody has noticed that it fits the rule |
+| 7 | **Harbour** | ≈ 13 × Jump Ship | **≈ 2,880 km** | between Pluto and the Moon: the hub where the Jump Ships berth (§3.2). Nobody deploys it |
 
 Every size is Lua data (`data/scripts/dolls/*.lua`), so retuning the chain changes content, not code.
 
 ### 2.2 The dolls
 
-- **Jump Ship (144 km).** A moon-sized mothership. It jumps between stars and parks in high orbit
+- **Jump Ship (220 km).** A moon-sized carrier. It jumps between stars and parks in high orbit
   or at a Lagrange point; from the planets it looks like a new moon. Inside: station hangars, drone
   foundries, engineering, the bridge, the research decks, the clone bay and the Commander's quarters.
-  It holds a few Space Stations.
+  It carries twenty Space Stations, one for each world it may survey in a system, folded in four open
+  racks of five round its keel, and a Drop Ship in its bow hangar (decided 2026-11-29: decision 22).
 - **Space Station (31 km).** It is deployed into orbit around one planet and becomes that planet's
   base: scanning, teleport node, trade port, workshop. From the surface it is a bright fast "star".
-  It holds Drop Ships, each carrying a Continental Explorer down to the planet (decided 2026-11-28: a
+  It holds one Drop Ship in the hangar drum at its middle, carrying a Continental Explorer down to the planet (decided 2026-11-28: a
   Continental Explorer leaves a station only inside a Drop Ship).
 - **Continental Explorer (6.7 km).** A flying mountain that cruises low through the atmosphere and
   crosses continents in hours. It cannot enter canyons, forests or caves. It deploys Land Explorers.
@@ -724,7 +725,7 @@ Voice acting beyond the ship AI and the sibling's logs (§3.2) · VR on native d
 
 | # | Question | Decision |
 |---|----------|----------|
-| 1 | Scale | **Compressed ×100 steps**: ×20 steps are heights, ×100 steps are volumes. Exosuit 3.6 m, Walker 72 m, Land Explorer 1.44 km, Continental Explorer ≈ 6.7 km, Station ≈ 31 km, Jump Ship 144 km. |
+| 1 | Scale | **Compressed ×100 steps**: ×20 steps are heights, ×100 steps are volumes. Exosuit 3.6 m, Walker 72 m, Land Explorer 1.44 km, Continental Explorer ≈ 6.7 km, Station ≈ 31 km, Jump Ship 220 km (a carrier: decision 22). |
 | 2 | Planets | **Seamless** from orbit to ground. |
 | 3 | Combat | **Survival first**: scan, avoid, flee; limited defensive tools. |
 | 4 | Failure | **Selectable** at game start: Clone mode or Legacy (permadeath) mode. |
@@ -745,3 +746,4 @@ Voice acting beyond the ship AI and the sibling's logs (§3.2) · VR on native d
 | 19 | Interiors | **Human fittings in a Maker shell** (2026-11-28): the dolls' structure is the Makers' (ribbed walls, pale since #20; doorways of nested arches); people's cladding, lamps, pipes, furniture, signs and pictures are bolted on. Materials and room shells, detail and clutter, windows, big spaces, motion and reactive light, paintings of visited worlds, trophies and keepsakes, murals and signs: all in. **A sample first** (the Walker), then the rest. |
 | 20 | Look | **Sleek hard sci-fi, one look for the whole game** (2026-11-29; replaces the moody, dark interiors of #19): white and grey like real spacecraft, subtle colour, functional detail, for science fiction and anime science fiction fans. **Thin ink outlines and soft cel shading** (switchable). **Keep the pixels, drop the dark frame**: the HUD gets clean thin frames. No dark colours; lamps soft, not glaring. |
 | 21 | Terrain | **Realistic worlds with every kind of terrain** (2026-11-29): grasslands, seas, mountains, desert and ice; dramatic in places, not all the time. Local relief at walking and driving scale (hills, valleys, ridges; mountain ranges in rugged regions) on every rocky world; landing sites **a mix**: by the water, on open plains, in the highlands. Legged dolls stop at slopes too steep for them. |
+| 22 | Nesting | **Every doll physically fits where it rides** (2026-11-29): the Jump Ship is a 220 km carrier with twenty Space Stations, one per world it may survey, folded (their rings and command arm come in to 75 %) in four open racks of five; each station holds one Drop Ship (13 × 9 × 10 km) in an 18 km hangar drum; the Drop Ship holds a Continental Explorer. A deployed station unfolds once it is out. A test checks every bay against the stowed hull. |

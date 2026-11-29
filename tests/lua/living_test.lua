@@ -108,7 +108,7 @@ return {
     end
   end,
   ["big dolls have decks, joined by lifts; doors are kept per deck"] = function()
-    assert(interior.decks("walker") == 1 and interior.decks("land_explorer") == 2 and interior.decks("jump_ship") == 16)
+    assert(interior.decks("walker") == 1 and interior.decks("land_explorer") == 2 and interior.decks("jump_ship") == 17)
     local rooms = 0
     for n = 1, interior.decks("jump_ship") do
       local l = interior.deck("jump_ship", n)
@@ -149,7 +149,7 @@ return {
     assert(chain.state().doors["jump_ship#2/" .. room.name])
     assert(ride(-1) == "LIFT UP TO THE MAIN DECK" and w.deck == nil, "back up")
     for _ = 2, interior.decks("jump_ship") do ride(1) end
-    assert(w.deck == 16 and ride(1) == nil, "the bottom deck")
+    assert(w.deck == 17 and ride(1) == nil, "the bottom deck")
     assert(d and chain.interior_frame(d, nil, 16).y < chain.interior_frame(d).y, "lower decks are lower")
   end,
   ["rooms stream in near the Commander, a few a frame, and go when far"] = function()

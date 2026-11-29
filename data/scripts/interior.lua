@@ -56,7 +56,7 @@ end
 interior.DECK = 5 -- metres from one deck's floor to the next one's (decks below the main deck)
 
 -- How many decks a doll kind has: the main deck (the bridge, the hangars, a crew's rooms) and, in dolls from about
--- 1.4 km up, decks below it, more the bigger the doll (the Jump Ship has 16). Lifts join them.
+-- 1.4 km up, decks below it, more the bigger the doll (the Jump Ship has 17). Lifts join them.
 function interior.decks(kind)
   local size = dolls.by_id[kind].size_m
   if size < 1400 then return 1 end

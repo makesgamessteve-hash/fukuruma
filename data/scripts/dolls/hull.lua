@@ -238,18 +238,37 @@ local function emit(out, m, p, s)
 end
 
 -- The mesh table ({positions, colors, indices}) of a doll's hull, size metres high (or long). which = "glow": only
--- its lights (the parts marked glow), to be drawn with emission; otherwise everything else.
-function hull.build(parts, size, which)
+-- its lights (the parts marked glow), to be drawn with emission; otherwise everything else. fold (doll-nesting spec):
+-- true, only the parts marked fold (what folds in for a jump); false, only the others; nil, both.
+function hull.build(parts, size, which, fold)
   local mesh = { positions = {}, colors = {}, indices = {} }
   for i, p in ipairs(parts) do
     local build = BUILD[p[1]]
     if not build then error("hull: part " .. i .. " has an unknown kind '" .. tostring(p[1]) .. "'", 2) end
-    if (p.glow == true) == (which == "glow") then
+    if (p.glow == true) == (which == "glow") and (fold == nil or (p.fold == true) == fold) then
       local m = { positions = {}, colors = {}, indices = {} }
       p.color = p.color or { 0.6, 0.6, 0.6 }
       build(m, p, size)
       emit(mesh, m, p, size)
     end
+  end
+  return mesh
+end
+
+-- A doll's hull with its folding parts folded in (doll-nesting spec): def.folded is how far they come in (1: not at
+-- all; they fold towards the y axis). turn = "y_to_z" lays it along z, as it rides in a bay. which: as hull.build.
+function hull.stowed(def, which, turn)
+  local k = def.folded or 1
+  local mesh = hull.build(def.hull, def.size_m, which, false)
+  local fold = hull.build(def.hull, def.size_m, which, true)
+  local n = #mesh.positions
+  for i = 1, #fold.positions, 3 do
+    mesh.positions[n + i], mesh.positions[n + i + 1], mesh.positions[n + i + 2] = fold.positions[i] * k, fold.positions[i + 1], fold.positions[i + 2] * k
+    mesh.colors[n + i], mesh.colors[n + i + 1], mesh.colors[n + i + 2] = fold.colors[i], fold.colors[i + 1], fold.colors[i + 2]
+  end
+  for _, v in ipairs(fold.indices) do mesh.indices[#mesh.indices + 1] = v + n // 3 end
+  if turn == "y_to_z" then
+    for i = 1, #mesh.positions, 3 do mesh.positions[i + 1], mesh.positions[i + 2] = -mesh.positions[i + 2], mesh.positions[i + 1] end
   end
   return mesh
 end

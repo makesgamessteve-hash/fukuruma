@@ -817,30 +817,78 @@ local function shown(state, d, now)
     z = e.from[3] + (d.z - e.from[3]) * k, yaw = d.yaw }
 end
 
+chain.UNFOLD = 6 -- seconds a deployed doll with folding parts takes to unfold them, once out (presentation)
+
+-- How far doll d's folding parts are out (doll-nesting spec): folded in its parent, they open after it has eased out.
+function chain.unfolded(state, d, now)
+  local def, e = dolls.by_id[d.kind], state.emerging[d.id]
+  if not def.folded or not (e and e.from) then return 1 end
+  local k = math.max(0, math.min(1, (now - e.at - chain.EMERGE) / chain.UNFOLD))
+  return def.folded + (1 - def.folded) * k * k * (3 - 2 * k)
+end
+
+-- A kind's meshes (built once): its body and its lights, its folding parts and their lights (false: none).
+local function meshes(state, kind)
+  if state.meshes[kind] == nil then
+    local def = dolls.by_id[kind]
+    local function make(which, fold)
+      local m = hull.build(def.hull, def.size_m, which, fold)
+      return #m.indices > 0 and fk.gfx.mesh(m) or false
+    end
+    state.meshes[kind] = { body = make(nil, false), lights = make("glow", false), fold = make(nil, true), fold_lights = make("glow", true) }
+  end
+  return state.meshes[kind]
+end
+
 -- Draws every doll out in the world but the Exosuit (presentation): hulls built once per kind, in the depth slice
--- their distance from the eye needs; a newly deployed one eases out of its parent (now: presentation time).
+-- their distance from the eye needs; a newly deployed one eases out of its parent (now: presentation time) and then
+-- unfolds; dolls riding in open bays (the Jump Ship's racks) are drawn folded in them.
 function chain.draw(state, eye, now)
-  state.meshes, state.emerging, now = state.meshes or {}, state.emerging or {}, now or 0
+  state.meshes, state.emerging, state.stowed, now = state.meshes or {}, state.emerging or {}, state.stowed or {}, now or 0
   local n, walk, nearest = 0, chain.state().walk, math.huge
   for _, real in ipairs(chain.state().dolls) do
     local d = shown(state, real, now)
     if real.kind ~= "exosuit" and here(real) and not (walk and walk.doll == real.id) then -- (inside it: its rooms instead)
-      local def = dolls.by_id[real.kind]
-      state.meshes[real.kind] = state.meshes[real.kind] or fk.gfx.mesh(hull.build(def.hull, def.size_m))
-      state.lights = state.lights or {}
-      if state.lights[real.kind] == nil then -- its lights (windows, engines, beacons): a second mesh, glowing
-        local m = hull.build(def.hull, def.size_m, "glow")
-        state.lights[real.kind] = #m.indices > 0 and fk.gfx.mesh(m) or false
-      end
+      local def, ms = dolls.by_id[real.kind], meshes(state, real.kind)
       local dx, dy, dz = d.x - eye[1], d.y - eye[2], d.z - eye[3]
       local far = math.sqrt(dx * dx + dy * dy + dz * dz)
       -- the local slice reaches 400 m: a doll goes there only if all of it is nearer
       local slice = far + def.size_m * 0.75 < 400 and "local" or far < 2e7 and "planetary" or "celestial"
       if slice == "planetary" then nearest = math.min(nearest, far - def.size_m * 0.75) end
       local m = chain.matrix(d, -0.05)
-      fk.gfx.draw(state.meshes[real.kind], m, { roughness = def.roughness or 0.6, metalness = def.metalness or 0, slice = slice })
-      if state.lights[real.kind] then
-        fk.gfx.draw(state.lights[real.kind], m, { roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = slice })
+      local solid = { roughness = def.roughness or 0.6, metalness = def.metalness or 0, slice = slice }
+      local lit = { roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = slice }
+      if ms.body then fk.gfx.draw(ms.body, m, solid) end
+      if ms.lights then fk.gfx.draw(ms.lights, m, lit) end
+      if ms.fold then
+        local k = chain.unfolded(state, real, now)
+        local f = { m[1] * k, m[2] * k, m[3] * k, 0, m[5], m[6], m[7], 0, m[9] * k, m[10] * k, m[11] * k, 0, m[13], m[14], m[15], 1 }
+        fk.gfx.draw(ms.fold, f, solid)
+        if ms.fold_lights then fk.gfx.draw(ms.fold_lights, f, lit) end
+      end
+      for kind, bay in pairs(def.bays or {}) do -- what rides in open bays: one draw for all of a kind (instances)
+        local count = math.min(real.hold[kind] or 0, #bay.at)
+        if bay.shown and count > 0 then
+          local key = real.kind .. "/" .. kind
+          local st = state.stowed[key] or {}
+          state.stowed[key] = st
+          if not st.body then
+            local inner = dolls.by_id[kind]
+            st.body = fk.gfx.mesh(hull.stowed(inner, nil, bay.turn))
+            st.lights = fk.gfx.mesh(hull.stowed(inner, "glow", bay.turn))
+            st.solid = { roughness = inner.roughness or 0.6, metalness = inner.metalness or 0 }
+          end
+          if st.count ~= count then
+            local list = {}
+            for i = 1, count do
+              local at = bay.at[i]
+              for _, v in ipairs({ at[1] * def.size_m, at[2] * def.size_m, at[3] * def.size_m, 1, 0, 1, 0, 0 }) do list[#list + 1] = v end
+            end
+            st.count, st.instances = count, fk.gfx.instances(list)
+          end
+          fk.gfx.draw(st.body, m, { instances = st.instances, roughness = st.solid.roughness, metalness = st.solid.metalness, slice = slice })
+          fk.gfx.draw(st.lights, m, { instances = st.instances, roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = slice })
+        end
       end
       n = n + 1
     end

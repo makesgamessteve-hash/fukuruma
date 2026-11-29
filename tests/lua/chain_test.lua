@@ -30,7 +30,7 @@ end
 
 return {
   ["the chain is Lua data, from the Jump Ship down to the Exosuit"] = function()
-    local sizes = { jump_ship = 144000, space_station = 31000, continental_explorer = 6700, land_explorer = 1440,
+    local sizes = { jump_ship = 220000, space_station = 31000, continental_explorer = 6700, land_explorer = 1440,
       walker = 72, exosuit = 3.6, drop_ship = 12000 }
     for id, size in pairs(sizes) do assert(dolls.by_id[id].size_m == size, id) end
     assert(dolls.parent_of("walker").id == "land_explorer" and dolls.parent_of("jump_ship").id == "harbour"
@@ -316,7 +316,11 @@ return {
     sim.send("deploy", { kind = "continental_explorer" }) -- not straight out of the station: only in a Drop Ship
     step()
     assert(#chain.state().dolls == before and station.hold.continental_explorer == nil)
-    sim.send("deploy", { kind = "drop_ship" }) -- the station's other Drop Ship, a Continental Explorer aboard
+    sim.send("deploy", { kind = "drop_ship" }) -- its one Drop Ship is out already (doll-nesting spec: one per station)
+    step()
+    assert(#chain.state().dolls == before and (station.hold.drop_ship or 0) == 0, "no second Drop Ship")
+    station.hold.drop_ship = 1 -- (as if it had come home)
+    sim.send("deploy", { kind = "drop_ship" }) -- a Continental Explorer aboard
     step()
     local second = chain.state().dolls[#chain.state().dolls]
     assert(second.kind == "drop_ship" and second.parent == station.id and second.hold.continental_explorer == 1)

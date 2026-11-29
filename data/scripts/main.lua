@@ -820,7 +820,7 @@ function game.draw(alpha, dt)
           local p, span = chain.frame_point(frame, cx, (r.x1 - r.x0) * 0.6 - 1, cz), r.x1 - r.x0
           local dx, dz = p[1] - game.eye[1], p[3] - game.eye[3]
           local inside_hall = walk.x >= r.x0 and walk.x <= r.x1 and walk.z >= r.z0 and walk.z <= r.z1
-          lights[#lights + 1] = { p, inside_hall and -1 or dx * dx + dz * dz, { 0.9, 0.95, 1 }, span * span * 0.15, span * 1.5 } -- (in the hall: first)
+          lights[#lights + 1] = { p, inside_hall and -1 or dx * dx + dz * dz, { 0.9, 0.95, 1 }, math.min(span * span * 0.15, 1e10), span * 1.5 } -- (in the hall: first; the engine caps intensity)
           if styled and span > 1000 then -- a berth's own floodlight by the ramp, set to reach the hull that hangs over it
             for _, f in ipairs(layout.fixtures) do
               if f[1] == "ramp" and f.kind == r.docked then
@@ -848,11 +848,11 @@ function game.draw(alpha, dt)
         if r.docked and not walk.docked and (inside.hold[r.docked] or 0) > 0 then
           local def = dolls.by_id[r.docked]
           game.docked_meshes = game.docked_meshes or {}
-          game.docked_meshes[r.docked] = game.docked_meshes[r.docked] or fk.gfx.mesh(hull.build(def.hull, def.size_m))
+          game.docked_meshes[r.docked] = game.docked_meshes[r.docked] or fk.gfx.mesh(hull.stowed(def)) -- (folded, where it folds)
           local at = chain.frame_point(frame, 0, 0, cz)
           game.docked_lights = game.docked_lights or {}
           if game.docked_lights[r.docked] == nil then
-            local glow = hull.build(def.hull, def.size_m, "glow")
+            local glow = hull.stowed(def, "glow")
             game.docked_lights[r.docked] = #glow.indices > 0 and fk.gfx.mesh(glow) or false
           end
           local m = chain.frame_matrix({ x = at[1], y = at[2], z = at[3], yaw = frame.yaw })
