@@ -160,4 +160,36 @@ return {
     for k, v in pairs(saved) do chain[k] = v end
     assert(ok, err)
   end,
+  ["a marvel contract: its world first, then walking into the marvel"] = function()
+    local ok, err = pcall(function()
+      game.new_game({ sibling = "mira" })
+      step()
+      local u = universe.state()
+      local c = contracts.state()
+      c.done = 1
+      c.active = { kind = "marvel", seed = u.seed, sector = u.sector, name = "HERE", pay = 320,
+        marvel = { id = "crystal_forest", body = u.place + 1, world = "ANOTHER" } }
+      local can = universe.can_survey
+      universe.can_survey = function() return true end
+      contracts.tick()
+      assert(contracts.objective():find("CHOOSE ANOTHER", 1, true), "its world first: " .. contracts.objective())
+      universe.can_survey = function() return false end
+      assert(contracts.objective():find("ANOTHER", 1, true) or contracts.objective():find("WRONG WORLD", 1, true))
+      universe.can_survey = can
+      c.active.marvel.body = u.place
+      local on_foot = chain.on_foot
+      chain.on_foot = function() return true end
+      assert(contracts.objective():find("CRYSTAL FOREST", 1, true), "on foot: find it")
+      chain.on_foot = on_foot
+      require("sensors").state().marvels = { [u.seed .. "/" .. u.place .. "#crystal_forest"] = true }
+      contracts.tick()
+      assert(c.active.complete, "walked in: done")
+      local offers
+      c.offers, c.active = nil, nil
+      offers = contracts.offers()
+      assert(#offers == 3 and (offers[3].kind ~= "marvel" or offers[3].marvel.id), "a marvel offer names its marvel")
+    end)
+    sandbox()
+    assert(ok, err)
+  end,
 }

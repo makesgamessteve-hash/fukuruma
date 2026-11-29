@@ -9,7 +9,7 @@ local sim = require("fk.sim")
 local chain = require("chain")
 local S = require("strings").t
 
-local contracts = { OFFERS = 3, PAY = { chart = 150, sample = 240 } }
+local contracts = { OFFERS = 3, PAY = { chart = 150, sample = 240, marvel = 320 } }
 contracts.LOW = 9000 -- metres: a flying doll this low can send its dolls down to the ground and board them
 
 local function state()
@@ -47,11 +47,23 @@ function contracts.offers()
   local out = {}
   if #list == 0 then c.offers = out return out end
   local rng = fk.rng("contracts", c.done)
+  local marvel_stars = {} -- (stars within reach with a marvel on the ground of one of their worlds: marvels.lua)
+  for _, e in ipairs(list) do
+    local sys = require("gen.systems").generate(e.s)
+    for b, body in ipairs(sys.bodies) do
+      for _, id in ipairs(body.marvels or {}) do
+        if require("marvels").by_id[id] and require("universe").landable(sys, b) and not e.marvel then e.marvel = { id = id, body = b, world = body.name:upper() } end
+      end
+    end
+    if e.marvel then marvel_stars[#marvel_stars + 1] = e end
+  end
   for i = 1, math.min(contracts.OFFERS, #list) do
     local pick = c.done == 0 and i == 1 and list[1] or list[rng:range(1, #list)]
     local kind = (c.done == 0 and i == 1 or rng:chance(0.5)) and "chart" or "sample"
+    if i == 3 and c.done > 0 and #marvel_stars > 0 then pick, kind = marvel_stars[rng:range(1, #marvel_stars)], "marvel" end
     out[i] = { kind = kind, seed = pick.s.seed, sector = { pick.s.sector[1], pick.s.sector[2], pick.s.sector[3] },
-      name = require("gen.systems").generate(pick.s).name:upper(), pay = math.floor(contracts.PAY[kind] * (contracts.pay_bonus and contracts.pay_bonus() or 1)), tutorial = c.done == 0 and i == 1 or nil }
+      name = require("gen.systems").generate(pick.s).name:upper(), pay = math.floor(contracts.PAY[kind] * (contracts.pay_bonus and contracts.pay_bonus() or 1)),
+      marvel = kind == "marvel" and pick.marvel or nil, tutorial = c.done == 0 and i == 1 or nil }
   end
   c.offers = out
   return out
@@ -92,6 +104,10 @@ function contracts.tick()
   elseif a.kind == "sample" then
     a.base = a.base or samples()
     if samples() > a.base then a.complete = true end
+  elseif a.kind == "marvel" then -- (its reward taken: marvels.lua, on the first walk into it)
+    for k in pairs(require("sensors").state().marvels or {}) do
+      if k:find("^" .. a.seed .. "/" .. a.marvel.body .. "[/#]") and k:sub(-#a.marvel.id) == a.marvel.id then a.complete = true end
+    end
   end
   if a.complete then sim.emit("story", { text = S("contract.done") }) end
 end
@@ -110,7 +126,20 @@ function contracts.objective()
     return walking and S("journal.to_seat") or S("journal.jump", a.name)
   end
   if a.kind == "sample" and chain.on_foot() then return S("journal.sample") end
+  if a.kind == "marvel" then
+    local u = require("universe").state()
+    if u.place ~= a.marvel.body then -- (its world first: from a bridge in orbit, with the chain up)
+      return require("universe").can_survey() and S("journal.survey_world", a.marvel.world) or contracts.homeward_up(a.marvel.world)
+    end
+    if chain.on_foot() then return S("journal.marvel", require("marvels").by_id[a.marvel.id].name) end
+  end
   return contracts.descent()
+end
+
+-- On the wrong world with the chain down: back up to a bridge in orbit to survey world.
+function contracts.homeward_up(world)
+  local line = contracts.homeward()
+  return line:find("DOCK", 1, true) and S("journal.survey_world", world) or line:gsub("^DONE: ", S("journal.to_survey") .. " ")
 end
 
 -- The next step home with a done contract: up the chain, the jump home, docking, the board.

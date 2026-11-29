@@ -123,7 +123,9 @@ return {
   ["sites.uplands"] = "uplands", ["sites.coast"] = "the coast", ["sites.lowlands"] = "lowlands",
   ["survey.refused"] = "RECALL THE CHAIN FROM THE GROUND, AND SURVEY FROM A BRIDGE IN ORBIT",
   -- survey contracts and the journal
-  ["contract.chart"] = "CHART %s", ["contract.sample"] = "SAMPLE LIFE AT %s",
+  ["contract.chart"] = "CHART %s", ["contract.sample"] = "SAMPLE LIFE AT %s", ["contract.marvel"] = "VISIT THE MARVEL AT %s",
+  ["journal.survey_world"] = "M, TAB: CHOOSE %s (ENTER), THEN DOWN", ["journal.marvel"] = "FIND THE %s (SENSORS) AND WALK IN",
+  ["journal.to_survey"] = "WRONG WORLD:",
   ["contract.taken"] = "CONTRACT TAKEN: %s. THE STAR IS ON THE GALAXY MAP.", ["contract.done"] = "CONTRACT COMPLETE. HAND IT IN AT HARBOUR'S BOARD.",
   ["contract.paid"] = "CONTRACT HANDED IN. %d CREDITS PAID.",
   ["board.offers"] = "THE SURVEY'S MISSION BOARD. THREE CONTRACTS ARE POSTED.", ["board.active"] = "YOUR CONTRACT: %s, FOR %d CREDITS.",
