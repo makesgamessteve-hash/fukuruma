@@ -100,9 +100,9 @@ the same input SHALL return to the Commander's eyes.
 - **THEN** the Exosuit does not move and no scan starts
 
 ### Requirement: Visor HUD
-The helmet view SHALL show a compass with the heading in degrees, the speed, the scanner's charge, the visor's frame
-and, when the turning vignette is on and the view turns faster than 1.5 rad/s, a vignette. The outside view SHALL
-show a drone feed with scanlines and a note that it is for viewing only.
+The helmet view SHALL show a compass with the heading in degrees, the speed, the scanner's charge, the visor's thin
+corner brackets (no dark frame) and, when the turning vignette is on and the view turns faster than 1.5 rad/s, a
+vignette. The outside view SHALL show a drone feed with scanlines and a note that it is for viewing only.
 
 #### Scenario: Heading east
 - **WHEN** the Commander looks along -x
