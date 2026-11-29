@@ -190,12 +190,14 @@ function marvels.parts(site, ground)
     for _ = 1, 7 do
       local x, y, z = spot(def.radius * 0.8)
       local s, up = 12 + rng:float() * 30, 30 + rng:float() * 90
-      p[#p + 1] = { "taper", at = { x, y + up, z }, size = { s, s * 0.9, s }, top = { 0.2, 0.2 }, shift = { 0, 0 }, color = ROCK }
-      p[#p + 1] = { "box", at = { x, y + up + s * 0.45 + 0.6, z }, size = { s * 0.95, 1.2, s * 0.95 }, color = { 0.3, 0.5, 0.25 } }
-      for _ = 1, 3 do
+      -- a rock hanging point down, its flat top grassed, trees on it, a waterfall of dust off one edge
+      p[#p + 1] = { "taper", at = { x, y + up - s * 0.45, z }, size = { s * 0.3, s * 0.9, s * 0.3 }, top = { 3.4, 3.4 }, color = ROCK }
+      p[#p + 1] = { "box", at = { x, y + up + 0.4, z }, size = { s, 0.8, s }, color = { 0.32, 0.52, 0.26 } }
+      for _ = 1, 4 do
         local tx, tz = x + (rng:float() - 0.5) * s * 0.6, z + (rng:float() - 0.5) * s * 0.6
-        p[#p + 1] = { "taper", at = { tx, y + up + s * 0.45 + 4, tz }, size = { 2.5, 6, 2.5 }, top = { 0.1, 0.1 }, color = { 0.2, 0.42, 0.22 } }
+        p[#p + 1] = { "taper", at = { tx, y + up + 4, tz }, size = { 2.5, 6.5, 2.5 }, top = { 0.1, 0.1 }, color = { 0.2, 0.42, 0.22 } }
       end
+      g[#g + 1] = { "box", at = { x + s * 0.5, y + up - s * 0.6, z }, size = { 0.6, s * 1.2, 2 }, color = { 0.25, 0.22, 0.2 } } -- (sunlit dust falling)
       for _ = 1, 4 do -- the loose stone that falls under them
         local rx, ry, rz = x + (rng:float() - 0.5) * s, ground(x, z), z + (rng:float() - 0.5) * s
         p[#p + 1] = { "box", at = { rx, ry + 0.6, rz }, size = { 1.5, 1.2, 1.3 }, color = ROCK }
