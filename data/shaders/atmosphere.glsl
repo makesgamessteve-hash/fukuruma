@@ -143,14 +143,15 @@ void main() {
             float jitter = 0.5;
 #endif
             float forward = (1.0 - 0.36) / (4.0 * PI * pow(1.36 - 1.2 * mu, 1.5));
-            vec3 lit = vec3(0.0);
+            vec3 lit = vec3(0.0), sky_fill = 0.22 * dot(u_sun_color, vec3(0.3, 0.45, 0.25)) * vec3(0.84, 0.92, 1.0);
             for (int i = 0; i < 64; i++) {
                 if (i >= u_cloud_steps || t < 0.02) break;
                 float along = a + (float(i) + jitter) * ds;
                 vec3 p = cam + dir * along;
                 float d = cloud_density(p) * (1.0 - smoothstep(18000.0, 30000.0, along)); // thinning into the distance
                 if (d <= 0.0) continue;
-                vec3 light = u_sun_color * (cloud_shadow(p, u_sun_dir, u_cloud_steps >= 32 ? 4 : 2) * (forward + 0.08) + 0.05);
+                vec3 light = u_sun_color * cloud_shadow(p, u_sun_dir, u_cloud_steps >= 32 ? 4 : 2) * (forward + 0.08)
+                             + sky_fill; // (the sky's cool light under them: white clouds, not brown; visual-style)
                 lit += t * light * (1.0 - exp(-d * ds));
                 t *= exp(-d * ds);
             }

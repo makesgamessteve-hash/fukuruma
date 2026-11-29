@@ -878,6 +878,10 @@ logs in text: the voices wait for the owner to read them), `add-ending` (the car
 shards, field notes; 21 research projects; cells and canisters). A test plays the first contract through by the
 journal alone, from Harbour's board to the ground and home.
 
+**The look (2026-11-29, decision 20):** `add-visual-style`. One sleek hard sci-fi look: pale hulls, interiors and
+consoles, soft cool lamps, thin ink outlines and soft cel shading in the lighting pass (switchable), half the bloom,
+one HUD palette on glass panels, the visor's corner brackets instead of the dark frame.
+
 ---
 
 ## 7. Risks and Mitigations

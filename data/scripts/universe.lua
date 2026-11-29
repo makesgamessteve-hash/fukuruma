@@ -345,7 +345,8 @@ function universe.light(t)
         density = 0.006, offset = { t * 9, 0, t * 4 }, steps = universe.CLOUD_STEPS }
     end
   end
-  out.ambient = { sky = { 0.02 + 0.33 * k, 0.02 + 0.43 * k, 0.03 + 0.67 * k }, ground = { 0.02 + 0.26 * day, 0.02 + 0.2 * day, 0.02 + 0.14 * day } }
+  -- (visual-style: a bright, soft fill, so the side away from the star reads pale rather than navy)
+  out.ambient = { sky = { 0.03 + 0.5 * k, 0.03 + 0.56 * k, 0.04 + 0.68 * k }, ground = { 0.03 + 0.34 * day, 0.03 + 0.3 * day, 0.03 + 0.25 * day } }
   out.stars = 1 - k
   out.galaxy_rotation = q -- system axes are galaxy axes
   return out

@@ -53,7 +53,7 @@ function ship_ai.draw(state, now, w, h)
     else lines[#lines] = lines[#lines] .. " " .. word end
   end
   for i, line in ipairs(lines) do
-    fk.gfx.text(math.floor(w / 2 - #line * 4), h - 34 + (i - 1) * 10, line, { 0.6, 0.95, 1 }) -- (down: the hint is above)
+    fk.gfx.text(math.floor(w / 2 - #line * 4), h - 34 + (i - 1) * 10, line, require("fk.ui").COLORS.accent) -- (down: the hint is above)
   end
   return true
 end

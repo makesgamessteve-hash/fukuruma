@@ -118,9 +118,10 @@ function dialogue.draw(w, h)
   end
   local said = #lines
   for i, opt in ipairs(dialogue.options()) do lines[#lines + 1] = i .. ": " .. opt[1] end
-  fk.gfx.rect(math.floor(w / 2 - 27 * 8), y - 6, 54 * 8, #lines * 11 + 18, { 0.02, 0.03, 0.06, 0.8 }) -- (a dark panel)
+  local ui = require("fk.ui")
+  ui.panel(math.floor(w / 2 - 27 * 8), y - 6, 54 * 8, #lines * 11 + 18)
   for i, line in ipairs(lines) do
-    fk.gfx.text(math.floor(w / 2 - 26 * 8), y + (i - 1) * 11 + (i > said and 6 or 0), line, i > said and { 1, 0.85, 0.5 } or { 0.9, 0.95, 1 })
+    fk.gfx.text(math.floor(w / 2 - 26 * 8), y + (i - 1) * 11 + (i > said and 6 or 0), line, i > said and ui.COLORS.accent or ui.COLORS.text)
   end
   return true
 end

@@ -231,21 +231,21 @@ float interior_surface(inout vec3 base, inout vec3 n, float rough) {
         h = (brushed - 0.5) * 0.0006;
         tint = 0.88 + 0.12 * brushed + 0.08 * smoothstep(0.65, 0.9, mottle);
         rough = clamp(rough * (0.75 + 0.5 * brushed), 0.15, 1.0);
-    } else if (kind == 5.0) { // the Makers' shell: dark ribs 0.6 m apart, each a soft ridge with a bronze edge, grooves between
+    } else if (kind == 5.0) { // the Makers' shell: pale ribs 0.6 m apart, each a soft ridge with a pearly edge, grooves between
         float f = fract((abs(on.y) > 0.7 ? q.y : q.x) / 0.6);
         float rib = smoothstep(0.0, 0.12, f) * (1.0 - smoothstep(0.24, 0.36, f));
         float groove = step(0.36, f) * (0.5 + 0.5 * cos((f - 0.36) / 0.64 * 18.85));
         float sheen = value_noise(vec3(q * 0.7, 3.0), 64.0);
         h = rib * 0.03 - groove * 0.004;
-        base = mix(base, base * vec3(1.5, 1.2, 0.85), rib * 0.7);
-        tint = (0.8 + 0.5 * rib) * (0.85 + 0.3 * sheen);
+        base = mix(base, min(base * vec3(1.18, 1.2, 1.24), vec3(0.95)), rib * 0.7);
+        tint = (0.86 + 0.24 * rib) * (0.9 + 0.2 * sheen);
         rough = clamp(0.38 + 0.3 * sheen - 0.15 * rib, 0.15, 1.0);
-    } else if (kind == 6.0) { // the Makers' floor: dark planks across the way, a fine pale inlay down each, worn in the middle
+    } else if (kind == 6.0) { // the Makers' floor: planks across the way, a fine pale inlay down each, worn in the middle
         float f = fract(q.y / 0.8);
         float s = 1.0 - smoothstep(0.0, 0.025, min(f, 1.0 - f));
         float inlay = 1.0 - smoothstep(0.0, 0.02, abs(f - 0.5));
         h = -s * 0.012;
-        tint = (0.85 + 0.15 * mottle) * (1.0 - 0.5 * s) * (1.0 + 0.9 * inlay);
+        tint = (0.88 + 0.12 * mottle) * (1.0 - 0.4 * s) * (1.0 + 0.4 * inlay);
         rough = clamp(0.32 + 0.3 * mottle, 0.15, 1.0);
     } else if (kind == 7.0) { // people's cladding: painted panels bolted on, the doll's livery in a band at hand height, scuffed low down
         vec2 panel = vec2(1.2, 2.2);
@@ -254,7 +254,7 @@ float interior_surface(inout vec3 base, inout vec3 n, float rough) {
         float scuff = (1.0 - smoothstep(0.0, 0.6, p.y)) * value_noise(vec3(q.x * 5.0, p.y * 2.0, 1.0), 64.0);
         float bolt = 1.0 - smoothstep(0.012, 0.024, length(abs(fract(q / panel + 0.5) - 0.5) * panel - vec2(0.06)));
         h = -s * 0.006 + bolt * 0.004;
-        base = mix(base, srgb_to_linear(hue_rgb(v_uv.y) * 0.75 + 0.05), band);
+        base = mix(base, srgb_to_linear(hue_rgb(v_uv.y) * 0.5 + 0.3), band); // (a soft accent)
         tint = (1.0 - 0.35 * s) * (1.0 - 0.35 * scuff) * (0.92 + 0.08 * mottle);
         rough = clamp(rough + 0.2 * scuff - 0.15 * band, 0.2, 1.0);
     } else if (kind == 8.0) { // carpet: a soft weave with a border every three metres
@@ -275,14 +275,14 @@ float interior_surface(inout vec3 base, inout vec3 n, float rough) {
         h = -s * 0.004;
         tint = (0.78 + 0.28 * grain) * (0.88 + 0.22 * lattice(vec3(board, 1.0, 10.0), 4096.0)) * (1.0 - 0.4 * s);
         rough = clamp(0.5 + 0.25 * grain, 0.2, 1.0);
-    } else if (kind == 11.0) { // a grating: bars both ways, dark between (a plain plate where the bars would alias)
+    } else if (kind == 11.0) { // a grating: bars both ways, shaded between (a plain plate where the bars would alias)
         vec2 g = abs(fract(q / 0.12) - 0.5);
         float far = smoothstep(0.02, 0.06, max(fwidth(q.x), fwidth(q.y)));
         float bar = mix(step(0.33, max(g.x, g.y)), 0.55, far);
         h = bar * 0.012 * (1.0 - far);
-        tint = mix(0.22, 1.0, bar) * (0.9 + 0.1 * mottle);
+        tint = mix(0.5, 1.0, bar) * (0.9 + 0.1 * mottle);
         rough = 0.45;
-    } else if (kind == 15.0) { // a hangar's walls: steel plates, bronze ribs, a dark band at the foot; all of it grows
+    } else if (kind == 15.0) { // a hangar's walls: pale plates, grey ribs, a darker band at the foot; all of it grows
         // with the hall (v: its scale), so a kilometre-long hangar has plates the eye can still tell apart
         float k = max(v_uv.y, 1.0);
         vec2 plate_size = vec2(3.0, 2.4) * k;
@@ -294,8 +294,8 @@ float interior_surface(inout vec3 base, inout vec3 n, float rough) {
         float plate = lattice(vec3(floor(q / plate_size + 0.5), 15.0), 4096.0);
         float foot = abs(on.y) > 0.7 ? 0.0 : 1.0 - step(2.2, p.y);
         h = -s * 0.01 + rib * 0.05;
-        base = mix(base, vec3(0.3, 0.22, 0.13), rib);
-        tint = (0.85 + 0.25 * plate) * (1.0 - 0.45 * s) * (1.0 - 0.4 * foot) * (0.92 + 0.08 * mottle);
+        base = mix(base, base * vec3(0.72, 0.76, 0.82), rib);
+        tint = (0.88 + 0.18 * plate) * (1.0 - 0.35 * s) * (1.0 - 0.25 * foot) * (0.92 + 0.08 * mottle);
         rough = clamp(0.5 + 0.2 * plate - 0.2 * rib, 0.2, 1.0);
     } else if (kind >= 12.0 && kind < 15.0) { // a picture: a painting in its frame, the crew's mural, or a sign with a pictogram
         vec2 uv = v_color.rg;

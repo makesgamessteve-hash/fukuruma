@@ -77,6 +77,8 @@ function menu.draw(state, dt)
     option(state, "Clouds", "clouds", { "Off", "Some", "Full", "Finest" }, level_option("clouds")),
     option(state, "Dithering", "dither", { "On", "Off" }, plain("dither")),
     option(state, "Palette mode", "palette", { "Off", "On" }, plain("palette")),
+    option(state, "Ink outlines", "outlines", { "On", "Off" }, plain("outlines")),
+    option(state, "Cel shading", "cel", { "On", "Off" }, plain("cel")),
   }
   local function comfort_option(label, key, labels)
     rows[#rows + 1] = option(comfort.current, label, key, labels, function(value)

@@ -98,6 +98,32 @@ vec3 through_volumes(vec3 color, vec3 eye, vec3 dir, float dist, vec3 ambient) {
     return color;
 }
 
+#ifdef CEL
+// Soft cel shading (visual-style spec): the light falls in three soft bands instead of a smooth ramp.
+float cel(float x) { return 0.35 * smoothstep(0.0, 0.1, x) + 0.35 * smoothstep(0.3, 0.42, x) + 0.3 * smoothstep(0.65, 0.8, x); }
+#else
+float cel(float x) { return x; }
+#endif
+
+#ifdef OUTLINES
+float inverse_z(vec2 uv) { // 1 / view depth: flat surfaces change it linearly across the screen; the sky is 0
+    float d = texture(u_depth, uv).r;
+    return is_sky(d) ? 0.0 : -1.0 / view_position(uv, d).z;
+}
+// Thin ink lines (visual-style spec): one pixel on the near side of a depth step, and where the surface turns sharply
+// close by. They fade out with distance, so far landscapes and planets stay clean.
+float ink(vec2 uv, vec3 n, float view_depth) {
+    vec2 t = 1.0 / vec2(textureSize(u_depth, 0));
+    float w = 1.0 / view_depth;
+    float bend = max(2.0 * w - inverse_z(uv - vec2(t.x, 0.0)) - inverse_z(uv + vec2(t.x, 0.0)),
+                     2.0 * w - inverse_z(uv - vec2(0.0, t.y)) - inverse_z(uv + vec2(0.0, t.y)));
+    float edge = smoothstep(0.04, 0.1, bend / w);
+    float turn = 1.0 - min(dot(n, decode_normal(texture(u_normal, uv + vec2(t.x, 0.0)).rg)), dot(n, decode_normal(texture(u_normal, uv + vec2(0.0, t.y)).rg)));
+    edge = max(edge, smoothstep(0.35, 0.7, turn) * (1.0 - smoothstep(40.0, 150.0, view_depth)));
+    return edge * (1.0 - smoothstep(800.0, 3000.0, view_depth));
+}
+#endif
+
 vec3 brdf(vec3 n, vec3 v, vec3 l, vec3 albedo, float rough, float metal) { // GGX, Smith, Schlick; Lambert
     vec3 h = normalize(v + l);
     float nl = max(dot(n, l), 0.0), nv = max(dot(n, v), 1e-4), nh = max(dot(n, h), 0.0), vh = clamp(dot(v, h), 0.0, 1.0); // pow of 1 - vh below 0 is NaN
@@ -109,7 +135,7 @@ vec3 brdf(vec3 n, vec3 v, vec3 l, vec3 albedo, float rough, float metal) { // GG
     vec3 f = f0 + (1.0 - f0) * pow(1.0 - vh, 5.0);
     vec3 spec = d * g * f / max(4.0 * nv * nl, 1e-4);
     vec3 diffuse = (1.0 - f) * (1.0 - metal) * albedo / PI;
-    return (diffuse + spec) * nl;
+    return diffuse * cel(nl) + spec * nl;
 }
 
 void main() {
@@ -157,6 +183,9 @@ void main() {
         if (nr.a < 0.5) hemisphere = environment = u_indoor_ambient * (0.75 + 0.25 * n.y); // indoors: no sky, a dim fill
         color += (hemisphere * albedo * (1.0 - metal) * (1.0 - fresnel) + environment * fresnel * (1.0 - 0.7 * rough)) * ao;
         color += em.rgb * em.a * 16.0;
+#ifdef OUTLINES
+        color = mix(color, color * 0.04, 0.92 * ink(v_uv, n, view_depth));
+#endif
     }
     if (u_nvolumes > 0) { // the gas clouds and hot haze between the eye and what it sees
         vec3 to;

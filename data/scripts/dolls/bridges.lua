@@ -1,7 +1,7 @@
 -- The bridges of the big dolls, made by hand (cockpits spec): what stands behind the seat in each doll's cabin, in
 -- metres around the eye (x across, y up, z forward; floor at y0, the back wall at back). Each returns {parts, lights};
 -- lights glow with the screens. The Walker's cab and the Drop Ship's flight deck have no room for more.
-local STEEL, DARK, RAIL = { 0.5, 0.52, 0.56 }, { 0.16, 0.17, 0.2 }, { 0.62, 0.64, 0.68 }
+local STEEL, DARK, RAIL = { 0.74, 0.76, 0.8 }, { 0.42, 0.44, 0.48 }, { 0.84, 0.86, 0.89 }
 local CYAN, AMBER, GREEN, RED = { 0.3, 0.8, 1 }, { 1, 0.65, 0.2 }, { 0.3, 1, 0.5 }, { 1, 0.3, 0.2 }
 
 -- A crew station: a desk with a sloped top, a chair and a lit screen, facing +x (side 1) or -x (side -1).

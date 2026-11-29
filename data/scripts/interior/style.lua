@@ -1,5 +1,5 @@
 -- The look of the dolls' insides (interior-style spec): human fittings in a Maker shell. Nobody built the dolls; people
--- found them and moved in. So the structure is the Makers': dark ribbed walls, and every doorway a set of nested
+-- found them and moved in. So the structure is the Makers': pale ribbed walls, and every doorway a set of nested
 -- arches (the carving of CONCEPT 3.2). On top of it, bolted on, is what people brought: painted panels with the doll's
 -- livery, tiles, wood and carpet, lamps, pipes and cables, shelves with their things, pictures.
 -- A doll takes part when its definition has style = {livery = hue 0..1}. Presentation only: nothing here changes where
@@ -11,30 +11,30 @@ local dolls = require("dolls")
 local style = {}
 
 style.CLAD = 1.35 -- metres: how high people's cladding reaches up the Makers' walls (a wainscot: the shell shows above)
-style.LAMPS = { power = 0.55, tint = { 1, 0.84, 0.66 }, rest = 0.18, ambient = { 0.5, 0.38, 0.28 }, ambient_power = 0.03 } -- moody: dim and warm
-local SHELL, SHELL_FLOOR = { 0.2, 0.185, 0.2 }, { 0.17, 0.16, 0.18 }
-local BRONZE, COPPER, CABLE = { 0.36, 0.27, 0.17 }, { 0.62, 0.38, 0.22 }, { 0.12, 0.12, 0.13 }
-local STEEL, DARK, WHITE, WOOD = { 0.55, 0.57, 0.6 }, { 0.22, 0.23, 0.26 }, { 0.86, 0.87, 0.88 }, { 0.48, 0.34, 0.22 }
+style.LAMPS = { power = 0.32, tint = { 1, 0.97, 0.93 }, rest = 0.3, ambient = { 0.86, 0.9, 1 }, ambient_power = 0.16 } -- (visual-style: soft lamps, a bright cool fill)
+local SHELL, SHELL_FLOOR = { 0.64, 0.66, 0.69 }, { 0.5, 0.52, 0.55 }
+local BRONZE, COPPER, CABLE = { 0.78, 0.8, 0.83 }, { 0.72, 0.56, 0.42 }, { 0.32, 0.34, 0.38 } -- (BRONZE: the arches, now pale titanium)
+local STEEL, DARK, WHITE, WOOD = { 0.68, 0.7, 0.73 }, { 0.42, 0.44, 0.48 }, { 0.9, 0.91, 0.92 }, { 0.74, 0.72, 0.68 } -- (WOOD: a pale composite)
 local LEAF, POT, STRIP = { 0.26, 0.5, 0.24 }, { 0.6, 0.36, 0.26 }, { 1, 0.8, 0.5 }
 
 -- Each room type's surfaces {kind, colour}, its height, its window {width, sill, top} in the hull-side wall, and the
 -- sign by its door (the pictogram's number). A room without a wall entry shows the bare shell.
 style.ROOMS = {
-  galley = { floor = { 9, { 0.7, 0.66, 0.58 } }, wall = { 9, { 0.86, 0.85, 0.8 } }, window = { 3.2, 1.05, 2.1 }, sign = 0 },
-  quarters = { floor = { 8, { 0.42, 0.22, 0.2 } }, wall = { 10, { 0.6, 0.44, 0.3 } }, height = 2.9, window = { 2.4, 0.9, 2.0 }, sign = 1 },
-  bath = { floor = { 9, { 0.55, 0.68, 0.72 } }, wall = { 9, { 0.84, 0.9, 0.92 } }, height = 2.9, window = { 1.4, 1.7, 2.2 }, sign = 2 },
+  galley = { floor = { 9, { 0.66, 0.68, 0.7 } }, wall = { 9, { 0.9, 0.91, 0.92 } }, window = { 3.2, 1.05, 2.1 }, sign = 0 },
+  quarters = { floor = { 8, { 0.46, 0.52, 0.6 } }, wall = { 7, { 0.86, 0.87, 0.89 } }, height = 2.9, window = { 2.4, 0.9, 2.0 }, sign = 1 },
+  bath = { floor = { 9, { 0.62, 0.72, 0.76 } }, wall = { 9, { 0.84, 0.9, 0.92 } }, height = 2.9, window = { 1.4, 1.7, 2.2 }, sign = 2 },
   ["med bay"] = { floor = { 1, { 0.62, 0.66, 0.68 } }, wall = { 7, { 0.88, 0.9, 0.9 } }, window = { 2.0, 1.2, 2.1 }, sign = 3 },
-  ["engine room"] = { floor = { 11, { 0.42, 0.42, 0.45 } }, height = 4.6, sign = 4 },
-  ["cargo deck"] = { floor = { 1, { 0.3, 0.31, 0.34 } }, height = 4.2, sign = 5 },
-  ["suit bay"] = { floor = { 11, { 0.38, 0.39, 0.42 } }, wall = { 7, { 0.66, 0.67, 0.7 } }, height = 4.8, sign = 6 },
-  workshop = { floor = { 1, { 0.36, 0.34, 0.32 } }, wall = { 10, { 0.5, 0.38, 0.27 } }, height = 3.8, sign = 7 },
+  ["engine room"] = { floor = { 11, { 0.55, 0.57, 0.6 } }, height = 4.6, sign = 4 },
+  ["cargo deck"] = { floor = { 1, { 0.52, 0.54, 0.57 } }, height = 4.2, sign = 5 },
+  ["suit bay"] = { floor = { 11, { 0.55, 0.57, 0.6 } }, wall = { 7, { 0.82, 0.83, 0.86 } }, height = 4.8, sign = 6 },
+  workshop = { floor = { 1, { 0.52, 0.53, 0.55 } }, wall = { 7, { 0.78, 0.8, 0.82 } }, height = 3.8, sign = 7 },
   lab = { floor = { 9, { 0.6, 0.64, 0.66 } }, wall = { 7, { 0.82, 0.86, 0.88 } }, window = { 2.0, 1.2, 2.1 }, sign = 8 },
-  ["life support"] = { floor = { 11, { 0.4, 0.44, 0.42 } }, height = 4.0, sign = 9 },
-  ["drone bay"] = { floor = { 1, { 0.3, 0.31, 0.34 } }, height = 4.2, sign = 10 },
+  ["life support"] = { floor = { 11, { 0.55, 0.58, 0.57 } }, height = 4.0, sign = 9 },
+  ["drone bay"] = { floor = { 1, { 0.52, 0.54, 0.57 } }, height = 4.2, sign = 10 },
   biotope = { sign = 11 },
   ["clone bay"] = { floor = { 9, { 0.5, 0.6, 0.62 } }, wall = { 7, { 0.8, 0.86, 0.86 } }, sign = 12 },
-  lift = { floor = { 1, { 0.34, 0.33, 0.32 } }, sign = 13 },
-  concourse = { wall = { 7, { 0.6, 0.58, 0.54 } }, height = 9 }, -- (Harbour's hall: the dolls' definitions give its size)
+  lift = { floor = { 1, { 0.55, 0.56, 0.58 } }, sign = 13 },
+  concourse = { wall = { 7, { 0.88, 0.89, 0.9 } }, height = 9 }, -- (Harbour's hall: the dolls' definitions give its size)
   ["makers bridge"] = { height = 14 }, -- (Harbour's hidden bridge: the bare shell)
 }
 
@@ -45,9 +45,9 @@ function style.of(kind) return kind and dolls.by_id[kind] and dolls.by_id[kind].
 function style.surfaces(r)
   local t = style.ROOMS[r.type] or {}
   if r.name == "corridor" or r.name == "doorway" or r.name == "passage" then
-    return { 6, SHELL_FLOOR }, { 7, { 0.56, 0.54, 0.5 } }, { 5, SHELL }, { 5, SHELL }
+    return { 6, SHELL_FLOOR }, { 7, { 0.84, 0.85, 0.87 } }, { 5, SHELL }, { 5, SHELL }
   end
-  if r.docked then return { 1, { 0.3, 0.31, 0.33 } }, nil, { 15, { 0.12, 0.125, 0.14 } }, { 15, { 0.16, 0.165, 0.18 } } end -- (a hangar: people's steel cladding on the Makers' ribs, at the hall's scale)
+  if r.docked then return { 1, { 0.5, 0.52, 0.55 } }, nil, { 15, { 0.6, 0.62, 0.65 } }, { 15, { 0.68, 0.7, 0.73 } } end -- (a hangar: people's steel cladding on the Makers' ribs, at the hall's scale)
   if r.type == "biotope" then return { 1, { 0.36, 0.3, 0.22 } }, nil, { 5, SHELL }, { 5, SHELL } end -- (soil underfoot)
   return t.floor or { 6, SHELL_FLOOR }, t.wall, { 5, SHELL }, { 5, SHELL }
 end
@@ -159,12 +159,12 @@ function style.parts(r, shut, ctx)
       local x, z = far - 1.0 - (i % 2) * 1.3, -d / 2 + 1.2 + (i // 2) * 1.5
       local c = ({ { 0.5, 0.42, 0.28 }, { 0.3, 0.42, 0.5 }, { 0.55, 0.3, 0.22 } })[i % 3 + 1]
       add(p, { "box", at = { x, 0.5, z }, size = { 1.0, 1.0, 1.0 }, color = c }, { "box", at = { x, 0.5, z }, size = { 1.02, 0.08, 1.02 }, color = DARK })
-      if i % 3 == 0 then add(p, { "box", at = { x, 1.4, z }, size = { 0.8, 0.8, 0.8 }, color = { 0.55, 0.5, 0.42 } }) end
+      if i % 3 == 0 then add(p, { "box", at = { x, 1.4, z }, size = { 0.8, 0.8, 0.8 }, color = { 0.72, 0.72, 0.7 } }) end
     end
     add(p, { "box", at = { -0.7, 0.015, 0 }, size = { 0.1, 0.02, d - 1.5 }, color = { 0.9, 0.7, 0.1 } }, -- the lane's edges
       { "box", at = { 0.7, 0.015, 0 }, size = { 0.1, 0.02, d - 1.5 }, color = { 0.9, 0.7, 0.1 } })
   elseif t == "suit bay" then
-    add(p, { "box", at = { far - 0.12, 1.4, -d / 2 + 2.1 }, size = { 0.08, 1.4, 1.2 }, color = { 0.05, 0.12, 0.16 } }, -- the suit's diagnostics
+    add(p, { "box", at = { far - 0.12, 1.4, -d / 2 + 2.1 }, size = { 0.08, 1.4, 1.2 }, color = { 0.14, 0.2, 0.26 } }, -- the suit's diagnostics
       { "box", at = { far - 0.17, 1.6, -d / 2 + 2.1 }, size = { 0.02, 0.9, 1.0 }, color = { 0.2, 0.6, 0.8 }, glow = true },
       { "box", at = { far - 0.18, 1.1, -d / 2 + 1.75 }, size = { 0.02, 0.06, 0.06 }, color = { 0.3, 1, 0.5 }, glow = true, blink = 1 },
       { "box", at = { far - 0.18, 1.1, -d / 2 + 1.9 }, size = { 0.02, 0.06, 0.06 }, color = { 1, 0.6, 0.2 }, glow = true, blink = 2 },
@@ -175,11 +175,11 @@ function style.parts(r, shut, ctx)
           color = (row * 5 + col) % 4 == 0 and { 0.5, 0.5, 0.48 } or { 0.9, 0.75, 0.2 } })
       end
     end
-    add(p, { "box", at = { -far + 0.06, 1.5, -d / 2 + 2.6 }, size = { 0.04, 1.2, 1.8 }, color = { 0.5, 0.4, 0.3 } }) -- the tool board
+    add(p, { "box", at = { -far + 0.06, 1.5, -d / 2 + 2.6 }, size = { 0.04, 1.2, 1.8 }, color = { 0.6, 0.63, 0.67 } }) -- the tool board
     for i = 0, 5 do
       add(p, { "box", at = { -far + 0.12, 1.3 + (i % 2) * 0.45, -d / 2 + 1.9 + (i // 2) * 0.55 }, size = { 0.06, 0.35, 0.06 }, color = THINGS[i % 5 + 1] })
     end
-    add(p, { "box", at = { -far + 0.3, 1.0, d / 2 - 1.2 }, size = { 0.5, 2.0, 1.6 }, color = { 0.4, 0.42, 0.46 } }, -- lockers
+    add(p, { "box", at = { -far + 0.3, 1.0, d / 2 - 1.2 }, size = { 0.5, 2.0, 1.6 }, color = { 0.72, 0.74, 0.78 } }, -- lockers
       { "box", at = { -far + 0.56, 1.5, d / 2 - 1.6 }, size = { 0.02, 0.1, 0.3 }, color = WHITE },
       { "box", at = { -far + 0.56, 1.5, d / 2 - 0.8 }, size = { 0.02, 0.1, 0.3 }, color = WHITE },
       { "box", at = { -far + 0.4, 0.25, -d / 2 + 1.2 }, size = { 0.6, 0.5, 1.4 }, color = WOOD }) -- a bench
@@ -238,11 +238,11 @@ function style.corridor(r, H)
     local s = h % 2 == 0 and { "x0", -1 } or { "x1", 1 }
     if clear(s[1], z) then
       local x, kind = s[2] * 1.36, (h // 2) % 4
-      if kind == 0 then add(p, { "box", at = { x, 1.5, z }, size = { 0.22, 0.4, 0.3 }, color = { 0.34, 0.35, 0.38 } },
+      if kind == 0 then add(p, { "box", at = { x, 1.5, z }, size = { 0.22, 0.4, 0.3 }, color = { 0.62, 0.64, 0.68 } },
         { "box", at = { x - s[2] * 0.12, 1.6, z }, size = { 0.02, 0.05, 0.05 }, color = { 0.3, 1, 0.5 }, glow = true, blink = h % 2 + 1 },
         { "strut", from = { x, 1.7, z }, to = { x, H - 0.3, z }, size = { 0.03, 0.03 }, color = CABLE })
       elseif kind == 1 then add(p, { "lathe", axis = "y", at = { x, 0.9, z }, stations = { { 0, 0.07 }, { 0.4, 0.07 }, { 0.5, 0.03 } }, sides = 8, color = { 0.8, 0.15, 0.1 } })
-      elseif kind == 2 then add(p, { "box", at = { s[2] * 1.33, 0.18, z }, size = { 0.3, 0.36, 0.5 }, color = { 0.5, 0.42, 0.28 } })
+      elseif kind == 2 then add(p, { "box", at = { s[2] * 1.33, 0.18, z }, size = { 0.3, 0.36, 0.5 }, color = { 0.62, 0.66, 0.7 } })
       else add(p, { "torus", at = { s[2] * 1.44, 1.3, z }, axis = "x", r = 0.22, tube = 0.04, sides = 5, segments = 12, color = CABLE }) end
     end
   end
@@ -268,16 +268,16 @@ function style.clutter(r, n)
     if side_wall == 0 then x, z = -w / 2 + 0.35, (t < 0.5 and -1 or 1) * (1.5 + (t * 2 % 1) * (d / 2 - 2.2)) -- the door's wall
     else x, z = -w / 2 + 0.9 + t * 2.2, (side_wall == 1 and -1 or 1) * (d / 2 - 0.35) end -- a side wall, near the door
     local c = THINGS[h % 5 + 1]
-    if kind == 0 then add(p, { "box", at = { x, 0.22, z }, size = { 0.45, 0.44, 0.45 }, color = { 0.5, 0.42, 0.28 } },
+    if kind == 0 then add(p, { "box", at = { x, 0.22, z }, size = { 0.45, 0.44, 0.45 }, color = { 0.62, 0.66, 0.7 } },
       { "box", at = { x + 0.03, 0.56, z - 0.04 }, size = { 0.3, 0.24, 0.3 }, color = c })
-    elseif kind == 1 then add(p, { "lathe", axis = "y", at = { x, 0, z }, stations = { { 0, 0.16 }, { 0.2, 0.2 }, { 0.42, 0.1 } }, sides = 8, color = { 0.5, 0.46, 0.36 } }) -- a bag
+    elseif kind == 1 then add(p, { "lathe", axis = "y", at = { x, 0, z }, stations = { { 0, 0.16 }, { 0.2, 0.2 }, { 0.42, 0.1 } }, sides = 8, color = { 0.56, 0.6, 0.64 } }) -- a bag
     elseif kind == 2 then add(p, { "lathe", axis = "y", at = { x, 0, z }, stations = { { 0, 0.13 }, { 0.3, 0.16 } }, sides = 10, color = c }) -- a bucket
     elseif kind == 3 then add(p, { "box", at = { x, 0.14, z }, size = { 0.5, 0.28, 0.26 }, color = { 0.72, 0.2, 0.15 } },
       { "box", at = { x, 0.3, z }, size = { 0.3, 0.04, 0.04 }, color = DARK }) -- a toolbox
     elseif kind == 4 then add(p, { "torus", at = { x, 0.05, z }, axis = "y", r = 0.2, tube = 0.045, sides = 5, segments = 12, color = CABLE }) -- a coil
     elseif kind == 5 then
       for k = 0, 2 do add(p, { "lathe", axis = "y", at = { x + k * 0.1 - 0.1, 0, z + (k % 2) * 0.08 }, stations = { { 0, 0.04 }, { 0.2, 0.04 }, { 0.3, 0.015 } }, sides = 6, color = THINGS[(h + k) % 5 + 1] }) end
-    else add(p, { "box", at = { x, 1.5, z }, size = { 0.3, 0.4, 0.3 }, color = { 0.34, 0.35, 0.38 } }, -- a wall box, its lamp, its cable down
+    else add(p, { "box", at = { x, 1.5, z }, size = { 0.3, 0.4, 0.3 }, color = { 0.62, 0.64, 0.68 } }, -- a wall box, its lamp, its cable down
       { "box", at = { x, 1.62, z }, size = { 0.32, 0.05, 0.05 }, color = { 1, 0.7, 0.2 }, glow = true, blink = h % 2 + 1 },
       { "strut", from = { x, 1.3, z }, to = { x, 0, z }, size = { 0.03, 0.03 }, color = CABLE }) end
   end
@@ -296,7 +296,7 @@ function style.hangar(r)
       { "box", at = { 0, h - t / 2, z }, size = { s, t, t * 1.6 }, color = BRONZE },
       { "strut", from = { s / 2 - t, h * 0.62, z }, to = { s / 2 - s * 0.16, h - t, z }, size = { t * 0.8, t * 0.8 }, color = BRONZE, mirror = true },
       { "strut", from = { s * 0.36, 0, z + s / 16 }, to = { s * 0.36, h * 0.45, z + s / 16 }, size = { t * 0.5, t * 0.5 }, color = DARK, mirror = true },
-      { "box", at = { s * 0.36 - t * 0.5, h * 0.45, z + s / 16 }, size = { t * 1.6, t * 0.8, t * 1.2 }, color = { 1, 0.92, 0.75 }, glow = true, mirror = true })
+      { "box", at = { s * 0.36 - t * 0.5, h * 0.45, z + s / 16 }, size = { t * 1.6, t * 0.8, t * 1.2 }, color = { 0.85, 0.92, 1 }, glow = true, mirror = true })
   end
   local lane = math.min(s * 0.45, 400)
   add(p, { "box", at = { 2.2, 0.015, zn - lane / 2 }, size = { 0.15, 0.02, lane }, color = { 0.9, 0.7, 0.1 }, mirror = true })
@@ -312,7 +312,7 @@ function style.hangar(r)
   for i = 0, 7 do
     local x, z = 6.5 + (i % 3) * 1.4, zn - 2.5 - (i // 3) * 1.6
     add(p, { "box", at = { x, 0.6, z }, size = { 1.2, 1.2, 1.2 }, color = ({ { 0.5, 0.42, 0.28 }, { 0.3, 0.42, 0.5 }, { 0.55, 0.3, 0.22 } })[i % 3 + 1] })
-    if i % 2 == 0 then add(p, { "box", at = { x, 1.6, z }, size = { 0.9, 0.8, 0.9 }, color = { 0.55, 0.5, 0.42 } }) end
+    if i % 2 == 0 then add(p, { "box", at = { x, 1.6, z }, size = { 0.9, 0.8, 0.9 }, color = { 0.72, 0.72, 0.7 } }) end
   end
   for i = 0, 4 do
     add(p, { "lathe", axis = "y", at = { -7 - (i % 2) * 0.8, 0, zn - 2.5 - (i // 2) * 0.9 }, stations = { { 0, 0.3 }, { 0.9, 0.3 } }, sides = 10, cap = true,
@@ -348,17 +348,17 @@ function style.bridge(w, h, d, y0, front, hue)
           size = { a[2] * 0.7, a[2] * 0.7 }, color = c, mirror = true })
     end
   end
-  for z = back + 1.2, front - 1, 2.4 do add(p, { "box", at = { 0, y0 + 0.012, z }, size = { w - 1.2, 0.02, 0.07 }, color = { 0.44, 0.41, 0.43 } }) end
+  for z = back + 1.2, front - 1, 2.4 do add(p, { "box", at = { 0, y0 + 0.012, z }, size = { w - 1.2, 0.02, 0.07 }, color = { 0.62, 0.64, 0.67 } }) end
   add(p, { "box", at = { w / 2 - 0.07, y0 + 1.05, front - d / 2 }, size = { 0.04, 0.2, d - 0.6 }, color = style.rgb(hue), mirror = true },
-    { "box", at = { w / 2 - 0.5, y0 + 0.4, back + 1.2 }, size = { 0.8, 0.8, 0.8 }, color = { 0.5, 0.42, 0.28 }, mirror = true },
+    { "box", at = { w / 2 - 0.5, y0 + 0.4, back + 1.2 }, size = { 0.8, 0.8, 0.8 }, color = { 0.62, 0.66, 0.7 }, mirror = true },
     { "box", at = { w / 2 - 0.5, y0 + 1.1, back + 1.2 }, size = { 0.6, 0.6, 0.6 }, color = { 0.3, 0.42, 0.5 } },
     { "box", at = { w / 2 - 1.5, y0 + 0.3, back + 0.9 }, size = { 0.6, 0.6, 0.6 }, color = { 0.55, 0.3, 0.22 } })
   for _, q in ipairs(add({}, plant(2.3, back + 0.8, 1.6), plant(-2.3, back + 0.8, 1.4))) do -- (plants stand on the floor: y0)
     if q.at then q.at[2] = q.at[2] + y0 else q.from[2], q.to[2] = q.from[2] + y0, q.to[2] + y0 end
     p[#p + 1] = q
   end
-  add(lights, { "box", at = { w / 2 - 0.55, y0 + h - 0.12, front - d / 2 }, size = { 0.12, 0.06, d - 1.5 }, color = { 0.6, 0.42, 0.22 }, mirror = true },
-    { "box", at = { 1.6, y0 + 0.03, front - d / 2 - 1 }, size = { 0.05, 0.04, d - 4 }, color = { 0.5, 0.38, 0.2 }, mirror = true })
+  add(lights, { "box", at = { w / 2 - 0.55, y0 + h - 0.12, front - d / 2 }, size = { 0.12, 0.06, d - 1.5 }, color = { 0.6, 0.7, 0.8 }, mirror = true },
+    { "box", at = { 1.6, y0 + 0.03, front - d / 2 - 1 }, size = { 0.05, 0.04, d - 4 }, color = { 0.4, 0.55, 0.7 }, mirror = true })
   return p, lights
 end
 

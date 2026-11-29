@@ -8,9 +8,9 @@ archetypes.CLASSES = {
   terran = { grade = { contrast = 1.1, saturation = 1.1 }, motes = { color = { 0.9, 0.95, 0.6 }, size = 0.03, rise = 0.2, drift = 0.5, count = 2 } },
   ocean = { grade = { contrast = 1.05, saturation = 1.1, tint = { 0.95, 1, 1.05 } }, motes = { color = { 0.8, 0.9, 1 }, size = 0.03, rise = 0.3, drift = 0.8, count = 2 } },
   super_earth = { grade = { contrast = 1.15, saturation = 1.05, tint = { 1, 1.02, 0.95 } }, motes = { color = { 0.85, 0.9, 0.55 }, size = 0.03, rise = 0.1, drift = 0.4, count = 2 } },
-  eyeball = { grade = { contrast = 1.2, saturation = 0.95, tint = { 1.05, 0.97, 0.92 } }, motes = { color = { 1, 0.85, 0.6 }, size = 0.02, rise = 0.1, drift = 0.6, count = 1, glow = true } },
-  desert = { grade = { contrast = 1.15, saturation = 1.05, tint = { 1.06, 1, 0.9 } }, motes = DUST },
-  lava = { grade = { contrast = 1.25, saturation = 1.2, tint = { 1.1, 0.95, 0.85 } }, motes = { color = { 1, 0.45, 0.1 }, size = 0.05, rise = 1.5, drift = 0.6, count = 4, glow = true } },
+  eyeball = { grade = { contrast = 1.2, saturation = 0.95, tint = { 1.02, 0.99, 0.97 } }, motes = { color = { 1, 0.85, 0.6 }, size = 0.02, rise = 0.1, drift = 0.6, count = 1, glow = true } },
+  desert = { grade = { contrast = 1.1, saturation = 1.05, tint = { 1.03, 1, 0.96 } }, motes = DUST },
+  lava = { grade = { contrast = 1.2, saturation = 1.15, tint = { 1.05, 0.97, 0.92 } }, motes = { color = { 1, 0.45, 0.1 }, size = 0.05, rise = 1.5, drift = 0.6, count = 4, glow = true } },
   ice = { grade = { contrast = 1.05, saturation = 0.9, tint = { 0.94, 0.98, 1.08 } }, motes = { color = { 0.95, 0.98, 1 }, size = 0.03, rise = -0.4, drift = 0.8, count = 3, glow = true } },
   glacier = { grade = { contrast = 1.05, saturation = 0.85, tint = { 0.92, 0.98, 1.1 } }, motes = { color = { 0.95, 0.98, 1 }, size = 0.03, rise = -0.5, drift = 1, count = 3, glow = true } },
 }

@@ -33,6 +33,8 @@ graphics.CHOICES = {
   fill = { true, false },
   dither = { true, false },
   palette = { false, true },
+  outlines = { true, false }, -- (visual-style: the ink lines and the soft cel shading, on unless switched off)
+  cel = { true, false },
 }
 
 graphics.RESOLUTIONS = {
@@ -81,7 +83,7 @@ function graphics.set(state, key, value)
 end
 
 function graphics.defaults(device)
-  local state = { resolution = "classic", fill = true, dither = true, palette = false }
+  local state = { resolution = "classic", fill = true, dither = true, palette = false, outlines = true, cel = true }
   graphics.set_level(state, graphics.default_level(device))
   return state
 end
@@ -94,6 +96,7 @@ function graphics.apply(state)
     shadow_cascades = state.shadows, shadow_size = state.shadow_size, ao_samples = state.ao,
     max_lights = state.lights, max_particles = state.particles,
     point_shadows = state.lamp_shadows or 1, point_shadow_size = (state.lamp_shadows or 1) >= 4 and 1024 or 512, dither = state.dither, clouds = (state.clouds or 24) > 0,
+    outlines = state.outlines ~= false, cel = state.cel ~= false,
   })
   fk.gfx.palette(state.palette and graphics.PALETTE or nil)
   require("planet_view").PIXELS = state.terrain or 4

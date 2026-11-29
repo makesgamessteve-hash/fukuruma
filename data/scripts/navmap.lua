@@ -12,10 +12,8 @@ local wonders = require("gen.wonders")
 local navmap = { open = false, mode = "galaxy", selected = 1, time_offset = 0, speed = 0 }
 
 local VIEW = 30 -- light-years shown around the current star
-local PANEL = { 0.03, 0.05, 0.1, 0.88 }
-local TEXT = { 0.75, 0.95, 1, 1 }
-local DIM = { 0.4, 0.6, 0.7, 1 }
-local WARN = { 1, 0.6, 0.3, 1 }
+local TEXT, DIM = ui.COLORS.text, ui.COLORS.dim
+local WARN = ui.COLORS.warn
 
 local cache = {} -- the stars and systems around the current star, kept while it stays the same
 
@@ -82,7 +80,7 @@ function navmap.update(dt)
   return nil
 end
 
-local function panel(x, y, w, h) fk.gfx.rect(x, y, w, h, PANEL) end
+local function panel(x, y, w, h) ui.panel(x, y, w, h, 0.88) end
 
 local function fit(line, w) -- cut a line to the panel's width (8-pixel characters)
   local n = math.floor((w - 12) / 8)
@@ -200,7 +198,7 @@ end
 function navmap.draw(time)
   if not navmap.open then return end
   local w, h = fk.gfx.size()
-  fk.gfx.rect(0, 0, w, h, { 0, 0.02, 0.05, 0.9 })
+  fk.gfx.rect(0, 0, w, h, { 0.03, 0.06, 0.1, 0.92 })
   if navmap.mode == "galaxy" then draw_galaxy(w, h, time)
   else draw_system(w, h, time + navmap.time_offset) end
 end

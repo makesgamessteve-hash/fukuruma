@@ -50,7 +50,8 @@ return {
     local eye = { 0, 0, 0 }
     local projection = mat4.perspective(math.rad(70), 16 / 9, 0.1, 1000)
     local ahead = { -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1 } -- looking along +z
-    assert(cockpit.text(c, eye, lines, ahead, projection, 480, 270, { 1, 1, 1 }) == 3, "all three screens in view")
+    local seen, placed = cockpit.text(c, eye, lines, ahead, projection, 480, 270, { 1, 1, 1 })
+    assert(seen == 3 and #placed >= 3 and placed[1][3] > 0, "all three screens in view, their lines placed for the labels to avoid")
     assert(cockpit.text(c, eye, lines, mat4.identity(), projection, 480, 270, { 1, 1, 1 }) == 0, "behind: none")
     assert(cockpit.text(c, eye, lines, ahead, projection, 24, 14, { 1, 1, 1 }) == 0, "too small to read")
     assert(cockpit.text(nil, eye, lines, ahead, projection, 480, 270, { 1, 1, 1 }) == 0)

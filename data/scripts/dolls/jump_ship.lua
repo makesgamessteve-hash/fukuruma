@@ -1,12 +1,12 @@
 -- The Jump Ship (144 km): a moon-sized mothership parked in high orbit; it holds the Space Stations and a Drop Ship.
 -- A long armoured spine with a hammerhead bow, the jump ring, hangar bays, radiator wings and a cluster of engines.
-local HULL, PANEL, DARK = { 0.6, 0.63, 0.68 }, { 0.46, 0.49, 0.54 }, { 0.22, 0.24, 0.28 }
-local RING, ENGINE, WINDOW, BEACON = { 0.95, 0.6, 0.25 }, { 0.5, 0.75, 1 }, { 1, 0.88, 0.6 }, { 1, 0.25, 0.15 }
+local HULL, PANEL, DARK = { 0.9, 0.91, 0.93 }, { 0.7, 0.73, 0.78 }, { 0.38, 0.4, 0.45 }
+local RING, ENGINE, WINDOW, BEACON = { 0.95, 0.6, 0.25 }, { 0.5, 0.75, 1 }, { 1, 0.94, 0.82 }, { 1, 0.25, 0.15 }
 return {
   id = "jump_ship", name = "Jump Ship", size_m = 144000, place = "orbit", offset = { 0, 3.0e7, 0 },
   carries = { space_station = 2, drop_ship = 1 }, seat = { 0, 0.12, 0.42 }, roughness = 0.45, metalness = 0.55,
   sensors = { range = 1.5e13, resolution = 1e6, kinds = { "thermal", "EM", "exotic" } }, -- (sensor-system spec: how far, how small, which signatures)
-  cockpit = { width = 28, height = 8, depth = 18, posts = 6, screens = 8, color = { 0.4, 0.42, 0.46 } },
+  cockpit = { width = 28, height = 8, depth = 18, posts = 6, screens = 8, color = { 0.82, 0.84, 0.87 } },
   controller = { kind = "orbit" },
   style = { livery = 0.66 }, -- (interior/style.lua: the Makers' shell with people's fittings)
   hull = {

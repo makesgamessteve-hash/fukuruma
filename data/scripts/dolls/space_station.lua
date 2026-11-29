@@ -1,12 +1,12 @@
 -- The Space Station (31 km): deployed into orbit over one planet, its base; it holds Continental Explorers. A spindle
 -- with twin habitat rings on spokes, solar arrays, docking arms and the command arm with the bridge.
-local HULL, PANEL, DARK, SOLAR = { 0.76, 0.78, 0.82 }, { 0.58, 0.6, 0.66 }, { 0.26, 0.28, 0.32 }, { 0.12, 0.16, 0.34 }
-local GLOW, WINDOW, BEACON = { 0.4, 0.85, 1 }, { 1, 0.9, 0.65 }, { 1, 0.3, 0.15 }
+local HULL, PANEL, DARK, SOLAR = { 0.9, 0.91, 0.93 }, { 0.72, 0.75, 0.8 }, { 0.4, 0.42, 0.47 }, { 0.12, 0.16, 0.34 }
+local GLOW, WINDOW, BEACON = { 0.4, 0.85, 1 }, { 1, 0.94, 0.82 }, { 1, 0.3, 0.15 }
 return {
   id = "space_station", name = "Space Station", size_m = 31000, place = "orbit", offset = { 0, 4.0e5, 0 },
   carries = { drop_ship = 2 }, -- (each Drop Ship holds a Continental Explorer: the station sends them down in one) seat = { 0, 0.18, 0.3 }, roughness = 0.4, metalness = 0.65,
   sensors = { range = 1e7, resolution = 1e4, kinds = { "thermal", "EM", "seismic" } }, -- (sensor-system spec: how far, how small, which signatures)
-  cockpit = { width = 18, height = 6, depth = 14, posts = 4, screens = 6, color = { 0.5, 0.52, 0.56 } },
+  cockpit = { width = 18, height = 6, depth = 14, posts = 4, screens = 6, color = { 0.82, 0.84, 0.87 } },
   controller = { kind = "orbit" },
   style = { livery = 0.5 }, -- (interior/style.lua: the Makers' shell with people's fittings)
   hull = {

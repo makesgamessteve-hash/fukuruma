@@ -1,6 +1,6 @@
 -- The Exosuit (3.6 m): the Commander's armour on foot; on foot it is the suit of the range (main.lua), steered in
 -- first person. Its hull here is what other dolls see of it: an armoured humanoid with a glowing visor.
-local HULL, PLATE, DARK, VISOR = { 0.86, 0.86, 0.83 }, { 0.92, 0.55, 0.18 }, { 0.22, 0.23, 0.26 }, { 0.4, 0.9, 1 }
+local HULL, PLATE, DARK, VISOR = { 0.86, 0.86, 0.83 }, { 0.92, 0.55, 0.18 }, { 0.38, 0.4, 0.44 }, { 0.4, 0.9, 1 }
 return {
   id = "exosuit", name = "Exosuit", size_m = 3.6, place = "ground", offset = { 40, 0, 30 },
   seat = { 0, 0.92, 0.05 }, roughness = 0.45, metalness = 0.35,

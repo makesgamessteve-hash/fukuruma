@@ -13,11 +13,11 @@ cockpit.LOOK = math.rad(110) -- how far the head turns left or right of the doll
 -- The cabin's parts (metres, eye at the origin), its screens, where they are, and its lights (buttons, strips).
 function cockpit.parts(c, id)
   local w, h, d, y0 = c.width, c.height, c.depth, -cockpit.EYE
-  local col, trim, glove = c.color or { 0.32, 0.33, 0.36 }, c.trim or { 0.18, 0.18, 0.2 }, { 0.85, 0.85, 0.82 }
+  local col, trim, glove = c.color or { 0.8, 0.82, 0.85 }, c.trim or { 0.56, 0.58, 0.62 }, { 0.85, 0.85, 0.82 } -- (visual-style: pale consoles)
   local front, sill, head = math.max(d * 0.35, 3.6), 2.2, 0.6
   local def = id and require("dolls").by_id[id]
   local st = def and def.style and d > 8 and def.style -- (interior/style.lua: the big bridges in the Makers' shell)
-  if st then col = { 0.25, 0.23, 0.24 } end
+  if st then col = { 0.72, 0.74, 0.77 } end
   local span = math.min(w * 0.7, math.max(6, c.screens * 1.5)) -- the console: about 1.5 m for each screen
   local parts = {
     { "box", at = { 0, y0 - 0.05, front - d / 2 }, size = { w, 0.1, d }, color = trim }, -- floor
@@ -32,12 +32,12 @@ function cockpit.parts(c, id)
     { "taper", at = { 0, y0 + 1.6, front - 1.0 }, size = { span, 0.25, 1.2 }, top = { span - 0.1, 0.9 },
       shift = { 0, -0.15 }, color = trim },
     { "box", at = { 0, y0 + 0.75, front - 0.9 }, size = { span * 0.85, 1.5, 0.6 }, color = col },
-    { "box", at = { 0, y0 + 1.75, front - 1.62 }, size = { span, 0.06, 0.08 }, color = { 0.5, 0.5, 0.52 } },
+    { "box", at = { 0, y0 + 1.75, front - 1.62 }, size = { span, 0.06, 0.08 }, color = { 0.64, 0.66, 0.7 } },
     -- the seat: a pedestal, a cushion, a back with a headrest, and armrests
     { "lathe", at = { 0, y0, -0.5 }, axis = "y", stations = { { 0, 0.45 }, { 0.15, 0.4 }, { 0.75, 0.2 } }, sides = 10, cap = true, color = trim },
-    { "taper", at = { 0, y0 + 0.9, -0.5 }, size = { 1.6, 0.25, 1.5 }, top = { 1.5, 1.4 }, color = { 0.22, 0.24, 0.28 } },
-    { "taper", at = { 0, y0 + 2.1, -1.25 }, size = { 1.6, 2.0, 0.25 }, top = { 1.3, 0.25 }, color = { 0.22, 0.24, 0.28 } },
-    { "box", at = { 0, y0 + 3.25, -1.3 }, size = { 0.8, 0.5, 0.3 }, color = { 0.22, 0.24, 0.28 } }, -- (the headrest)
+    { "taper", at = { 0, y0 + 0.9, -0.5 }, size = { 1.6, 0.25, 1.5 }, top = { 1.5, 1.4 }, color = { 0.38, 0.42, 0.48 } },
+    { "taper", at = { 0, y0 + 2.1, -1.25 }, size = { 1.6, 2.0, 0.25 }, top = { 1.3, 0.25 }, color = { 0.38, 0.42, 0.48 } },
+    { "box", at = { 0, y0 + 3.25, -1.3 }, size = { 0.8, 0.5, 0.3 }, color = { 0.38, 0.42, 0.48 } }, -- (the headrest)
     { "box", at = { 0.9, y0 + 1.25, -0.5 }, size = { 0.2, 0.15, 1.3 }, color = trim, mirror = true },
     { "box", at = { 0.9, y0 + 1.05, -1.0 }, size = { 0.1, 0.3, 0.1 }, color = trim, mirror = true },
     { "box", at = { 0.9, y0 + 1.45, 1.1 }, size = { 0.1, 0.5, 0.1 }, color = trim, mirror = true }, -- the sticks
@@ -53,7 +53,7 @@ function cockpit.parts(c, id)
     parts[#parts + 1] = { "box", at = { 0, y0 + h - 0.08, z }, size = { w, 0.12, 0.2 }, color = trim }
   end
   for i = -2, 2 do -- floor grating
-    parts[#parts + 1] = { "box", at = { i * 0.5, y0 + 0.01, front - d / 2 }, size = { 0.05, 0.02, d - 0.4 }, color = { 0.12, 0.12, 0.14 } }
+    parts[#parts + 1] = { "box", at = { i * 0.5, y0 + 0.01, front - d / 2 }, size = { 0.05, 0.02, d - 0.4 }, color = { 0.42, 0.44, 0.48 } }
   end
   local lights = {} -- glowing buttons and small screens (drawn with the screens)
   local green, amber, red, cyan = { 0.2, 0.9, 0.4 }, { 1, 0.65, 0.2 }, { 1, 0.25, 0.2 }, { 0.3, 0.8, 1 }
@@ -65,8 +65,8 @@ function cockpit.parts(c, id)
     lights[#lights + 1] = { "box", at = { i * 0.28, y0 + h - 0.21, -0.2 }, size = { 0.12, 0.02, 0.2 }, color = i % 2 == 0 and amber or green }
     lights[#lights + 1] = { "box", at = { i * 0.5, y0 + 1.74, front - 0.45 }, size = { 0.2, 0.03, 0.12 }, color = i % 3 == 0 and red or cyan }
   end
-  lights[#lights + 1] = { "box", at = { w / 2 - 0.4, y0 + 1.6, front - d * 0.55 }, size = { 0.04, 0.5, 0.7 }, color = { 0.05, 0.25, 0.3 }, mirror = true }
-  lights[#lights + 1] = { "box", at = { w / 2 - 0.12, y0 + h - 0.3, -0.5 }, size = { 0.08, 0.08, d * 0.6 }, color = { 0.9, 0.85, 0.7 }, mirror = true } -- (strip lights)
+  lights[#lights + 1] = { "box", at = { w / 2 - 0.4, y0 + 1.6, front - d * 0.55 }, size = { 0.04, 0.5, 0.7 }, color = { 0.1, 0.3, 0.38 }, mirror = true }
+  lights[#lights + 1] = { "box", at = { w / 2 - 0.12, y0 + h - 0.3, -0.5 }, size = { 0.08, 0.08, d * 0.6 }, color = { 0.82, 0.9, 1 }, mirror = true } -- (strip lights)
   for i = 1, c.posts do -- window posts, evenly across the front
     parts[#parts + 1] = { "box", at = { -w / 2 + w * i / (c.posts + 1), y0 + (sill + h - head) / 2, front },
       size = { 0.25, h - sill - head, 0.25 }, color = trim }
@@ -76,7 +76,7 @@ function cockpit.parts(c, id)
     local x = span / 2 - span * (i - 0.5) / c.screens -- (+x is on the left, looking forward: the first screen leftmost)
     local at = { x, y0 + 2.2, front - 1.45 }
     local half = span / c.screens * 0.9 / 2
-    screens[#screens + 1] = { "box", at = at, size = { half * 2, 0.8, 0.06 }, color = { 0.05, 0.16, 0.2 } }
+    screens[#screens + 1] = { "box", at = at, size = { half * 2, 0.8, 0.06 }, color = { 0.16, 0.32, 0.46 } } -- (blue glass)
     spots[#spots + 1] = { at[1], at[2], at[3] + 0.04, half, 0.4 }
   end
   local bridge = id and require("dolls.bridges")[id] -- (the big dolls' bridges, made by hand, behind the seat)
@@ -148,9 +148,10 @@ end
 
 -- The screens' lines: what the doll knows (lines: a list of strings per screen, as many as the cockpit has screens).
 -- Drawn as text centred on each screen where it appears, wrapped to the screen's width and height there (8 by 10
--- pixels a letter), so far or small screens show less (presentation). Returns how many screens were seen.
+-- pixels a letter), so far or small screens show less (presentation). Returns how many screens were seen, and the
+-- lines drawn ({centre x, y, letters} each: labels drawn later keep off them).
 function cockpit.text(c, eye, lines, view, projection, w, h, color, yaw)
-  local seen, cy, sy = 0, math.cos(yaw or 0), math.sin(yaw or 0)
+  local seen, cy, sy, placed = 0, math.cos(yaw or 0), math.sin(yaw or 0), {}
   local function at(x, y, z) return { eye[1] + x * cy + z * sy, eye[2] + y, eye[3] - x * sy + z * cy } end
   for i, spot in ipairs(c and c.spots or {}) do
     local p = at(spot[1], spot[2], spot[3])
@@ -166,11 +167,12 @@ function cockpit.text(c, eye, lines, view, projection, w, h, color, yaw)
         local wrapped = cockpit.wrap(text, fits, rows)
         for k, line in ipairs(wrapped) do
           fk.gfx.text(math.floor(x - #line * 4), math.floor(y - #wrapped * 5 + (k - 1) * 10), line, color)
+          placed[#placed + 1] = { x, y - #wrapped * 5 + (k - 1) * 10, #line }
         end
       end
     end
   end
-  return seen
+  return seen, placed
 end
 
 return cockpit

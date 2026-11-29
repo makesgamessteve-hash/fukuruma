@@ -1,11 +1,11 @@
 -- The Land Explorer (1.44 km): a slow, armoured walking city, an expedition's base camp; it deploys Walkers.
-local HULL, DECK, DARK, GLASS = { 0.56, 0.52, 0.45 }, { 0.68, 0.64, 0.56 }, { 0.25, 0.24, 0.23 }, { 0.16, 0.22, 0.26 }
-local WINDOW, BEACON = { 1, 0.82, 0.5 }, { 1, 0.3, 0.15 }
+local HULL, DECK, DARK, GLASS = { 0.86, 0.87, 0.88 }, { 0.68, 0.76, 0.56 }, { 0.4, 0.42, 0.45 }, { 0.2, 0.3, 0.38 } -- (white, a green deck)
+local WINDOW, BEACON = { 1, 0.94, 0.82 }, { 1, 0.3, 0.15 }
 return {
   id = "land_explorer", name = "Land Explorer", size_m = 1440, place = "ground", offset = { 900, 0, 4200 },
   carries = { walker = 2 }, seat = { 0, 0.93, 0.34 }, roughness = 0.65, metalness = 0.35,
   sensors = { range = 3e4, resolution = 5, kinds = { "thermal", "bio", "seismic", "EM" } }, -- (sensor-system spec: how far, how small, which signatures)
-  cockpit = { width = 16, height = 6, depth = 12, posts = 4, screens = 5, color = { 0.42, 0.38, 0.32 } },
+  cockpit = { width = 16, height = 6, depth = 12, posts = 4, screens = 5, color = { 0.78, 0.8, 0.82 } },
   controller = { kind = "legged", speed = 5, accel = 0.6, turn = 0.06, stride = 320 },
   style = { livery = 0.3 }, -- (interior/style.lua: the Makers' shell with people's fittings)
   hull = {

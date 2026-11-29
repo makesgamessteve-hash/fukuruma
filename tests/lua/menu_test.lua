@@ -47,6 +47,8 @@ return {
       tap(state, "Down"); tap(state, "Right"); assert(state.dither == false)
       tap(state, "Down"); tap(state, "Right"); assert(state.palette == true)
       assert(graphics.decode(fk.storage.load("graphics"), {}).palette == true, "saved")
+      tap(state, "Down"); tap(state, "Right"); assert(state.outlines == false and not fk.gfx.settings().outlines, "ink outlines off")
+      tap(state, "Down"); tap(state, "Right"); assert(state.cel == false and not fk.gfx.settings().cel, "cel shading off")
       local comfort = require("settings.comfort")
       tap(state, "Down"); tap(state, "Right"); assert(comfort.current.shake == 0.5, "camera shake")
       tap(state, "Down"); tap(state, "Left"); assert(comfort.current.flashes == 0, "light flashes")

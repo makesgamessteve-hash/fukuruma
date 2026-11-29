@@ -6,9 +6,9 @@
 -- in the same frame, the first the key light (shadow: it may cast shadows). Mods add room types with rooms.register.
 local rooms = { types = {} }
 
-local STEEL, DARK, WHITE, WOOD = { 0.55, 0.57, 0.6 }, { 0.22, 0.23, 0.26 }, { 0.86, 0.87, 0.88 }, { 0.48, 0.34, 0.22 }
-local FABRIC, GREEN, LEAF, SOIL = { 0.28, 0.36, 0.5 }, { 0.25, 0.5, 0.22 }, { 0.3, 0.62, 0.26 }, { 0.3, 0.22, 0.15 }
-local LAMP, SCREEN, WARN, GROW = { 1, 0.92, 0.75 }, { 0.3, 0.75, 1 }, { 1, 0.5, 0.15 }, { 1, 0.75, 0.9 }
+local STEEL, DARK, WHITE, WOOD = { 0.7, 0.72, 0.75 }, { 0.42, 0.44, 0.48 }, { 0.9, 0.91, 0.92 }, { 0.74, 0.72, 0.68 } -- (visual-style: pale; WOOD a light composite)
+local FABRIC, GREEN, LEAF, SOIL = { 0.44, 0.54, 0.68 }, { 0.25, 0.5, 0.22 }, { 0.3, 0.62, 0.26 }, { 0.3, 0.22, 0.15 }
+local LAMP, SCREEN, WARN, GROW = { 0.95, 0.97, 1 }, { 0.3, 0.75, 1 }, { 1, 0.5, 0.15 }, { 1, 0.75, 0.9 }
 
 function rooms.register(name, def) rooms.types[name] = def end
 
@@ -155,15 +155,15 @@ rooms.register("suit bay", { lights = function(w, d) return {
   local p = {
     { "lathe", axis = "y", at = { x, 0, 0 }, stations = { { 0, 1.5 }, { 0.12, 1.5 }, { 0.12, 1.3 }, { 0.2, 1.3 } }, sides = 20, cap = true, color = DARK }, -- the turntable
     { "torus", at = { x, 0.205, 0 }, axis = "y", r = 1.36, tube = 0.03, sides = 4, segments = 32, color = WARN, glow = true },
-    { "box", at = { w / 2 - 0.15, 2.2, 0 }, size = { 0.3, 4.4, 2.8 }, color = { 0.3, 0.31, 0.34 } }, -- the back frame
+    { "box", at = { w / 2 - 0.15, 2.2, 0 }, size = { 0.3, 4.4, 2.8 }, color = { 0.62, 0.64, 0.68 } }, -- the back frame
     { "strut", from = { w / 2 - 0.3, 0.2, -1.3 }, to = { w / 2 - 0.3, 4.4, -1.3 }, size = { 0.22, 0.22 }, color = STEEL },
     { "strut", from = { w / 2 - 0.3, 0.2, 1.3 }, to = { w / 2 - 0.3, 4.4, 1.3 }, size = { 0.22, 0.22 }, color = STEEL },
     { "box", at = { w / 2 - 0.7, 2.6, -1.15 }, size = { 0.9, 0.14, 0.14 }, color = STEEL }, -- the arms that hold it at the shoulders
     { "box", at = { w / 2 - 0.7, 2.6, 1.15 }, size = { 0.9, 0.14, 0.14 }, color = STEEL },
     { "box", at = { x, 4.45, 0 }, size = { 2.2, 0.25, 3.0 }, color = STEEL }, -- the charging gantry overhead
     { "box", at = { x, 4.31, 0 }, size = { 1.2, 0.04, 2.0 }, color = { 0.3, 0.34, 0.4 }, glow = true }, -- (dim: no glare from the door)
-    { "strut", from = { x - 0.4, 4.3, -0.5 }, to = { w / 2 - 0.5, 2.3, -0.35 }, size = { 0.06, 0.06 }, color = { 0.12, 0.12, 0.13 } }, -- its cables
-    { "strut", from = { x - 0.4, 4.3, 0.5 }, to = { w / 2 - 0.5, 2.3, 0.35 }, size = { 0.06, 0.06 }, color = { 0.12, 0.12, 0.13 } },
+    { "strut", from = { x - 0.4, 4.3, -0.5 }, to = { w / 2 - 0.5, 2.3, -0.35 }, size = { 0.06, 0.06 }, color = { 0.32, 0.34, 0.38 } }, -- its cables
+    { "strut", from = { x - 0.4, 4.3, 0.5 }, to = { w / 2 - 0.5, 2.3, 0.35 }, size = { 0.06, 0.06 }, color = { 0.32, 0.34, 0.38 } },
     { "box", at = { w / 2 - 0.32, 3.2, 0 }, size = { 0.05, 0.12, 1.4 }, color = WARN, glow = true },
   }
   for i = -3, 3 do -- hazard chevrons round the turntable's front
@@ -173,7 +173,7 @@ rooms.register("suit bay", { lights = function(w, d) return {
 end })
 
 rooms.register("clone bay", { lights = function(w, d) return {
-  { w / 2 - 1, 1.4, 0, { 0.3, 0.9, 0.7 }, 6, 8, true }, { -w / 2 + 1, 3.0, 0, { 0.8, 0.9, 1 }, 2, 7 } } end, fixture = "clone", parts = function(w, d)
+  { 0, 3.0, 0, { 0.75, 0.95, 0.9 }, 5, 9, true }, { -w / 2 + 1, 3.0, 0, { 0.9, 0.95, 1 }, 4, 9 } } end, fixture = "clone", parts = function(w, d) -- (the lamp hangs over the room, not inside a tank)
   local p = {}
   for i = -1, 1 do
     add(p, { "lathe", axis = "y", at = { w / 2 - 1.0, 0, i * 2.4 }, stations = { { 0, 0.7 }, { 0.3, 0.7 }, { 0.3, 0.55 }, { 2.5, 0.55 }, { 2.5, 0.7 }, { 2.8, 0.7 } }, sides = 14, color = STEEL },
@@ -204,9 +204,9 @@ end })
 -- Harbour's hidden bridge (story/ending.lua): the Makers' hall behind the carving. A dais in its middle with the seat
 -- that holds its Commander; eight rings round it, one inside the other, the Makers' carving made light.
 rooms.register("makers bridge", { lights = function(w, d) return {
-  { 0, 11, 0, { 0.7, 0.85, 1 }, 120, 32, true }, { 0, 3.2, -2.5, { 1, 0.8, 0.5 }, 30, 12 },
-  { -w / 2 + 3, 9, 0, { 0.9, 0.7, 0.45 }, 60, 24 }, { w / 2 - 3, 9, 0, { 0.9, 0.7, 0.45 }, 60, 24 } } end, parts = function(w, d)
-  local BRONZE, SHELL = { 0.36, 0.27, 0.17 }, { 0.2, 0.185, 0.2 }
+  { 0, 11, 0, { 0.8, 0.9, 1 }, 100, 32, true }, { 0, 3.2, -2.5, { 0.95, 0.95, 1 }, 24, 12 },
+  { -w / 2 + 3, 9, 0, { 0.85, 0.92, 1 }, 45, 24 }, { w / 2 - 3, 9, 0, { 0.85, 0.92, 1 }, 45, 24 } } end, parts = function(w, d)
+  local BRONZE, SHELL = { 0.8, 0.82, 0.85 }, { 0.62, 0.64, 0.68 } -- (the Makers' pale titanium and shell: interior/style.lua)
   local p = {
     { "lathe", axis = "y", at = { 0, 0, 0 }, stations = { { 0, 6 }, { 0.4, 6 }, { 0.4, 5.2 }, { 0.8, 5.2 }, { 0.8, 4 } }, sides = 24, cap = true, color = SHELL },
     { "taper", at = { 0, 1.6, 1.2 }, size = { 1.6, 1.6, 1.4 }, top = { 1, 1 }, color = BRONZE }, -- the seat
@@ -248,7 +248,7 @@ rooms.register("concourse", { lights = function(w, d) return {
         { "box", at = { sx * 10, 0.35, z }, size = { 1.4, 0.7, 1.4 }, color = STEEL }, { "box", at = { sx * 10, 1.3, z }, size = { 1.0, 1.2, 1.0 }, color = LEAF })
     end
     for _, z in ipairs({ -d / 2 + 4, 0, d / 2 - 6 }) do -- the Makers' columns
-      add(p, { "lathe", axis = "y", at = { sx * 13, 0, z }, stations = { { 0, 1.0 }, { 0.6, 0.7 }, { 8.2, 0.7 }, { 8.9, 1.1 } }, sides = 10, color = { 0.3, 0.24, 0.17 } })
+      add(p, { "lathe", axis = "y", at = { sx * 13, 0, z }, stations = { { 0, 1.0 }, { 0.6, 0.7 }, { 8.2, 0.7 }, { 8.9, 1.1 } }, sides = 10, color = { 0.82, 0.83, 0.86 } })
     end
     -- stalls along the side walls: a counter, an awning, a lit sign
     for k, z in ipairs({ -d / 2 + 7, d / 2 - 9 }) do

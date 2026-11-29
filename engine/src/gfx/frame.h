@@ -23,6 +23,8 @@ typedef struct {
     bool clouds; /* the cloud layer's code is compiled into the shaders (software renderers run it even when unused) */
     int point_shadows;     /* 0 to FK_MAX_POINT_SHADOWS: the first lights asking for a shadow get one */
     int point_shadow_size; /* 64 to 2048: each cube face */
+    bool outlines;         /* thin ink lines where depth or the surface direction jumps */
+    bool cel;              /* soft cel shading: the sun and lamps light in a few soft bands */
 } fk_gfx_settings;
 
 typedef struct {

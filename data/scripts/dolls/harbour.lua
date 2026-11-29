@@ -2,8 +2,8 @@
 -- noticed (CONCEPT 2.1 and 3.2). It stays in orbit of the home world, holds the Commander's Jump Ship docked, and is
 -- walked like every doll. It has no cockpit: its bridge is not there to find (yet). A sphere of decks in a cage of
 -- rings, with the berths as long slots round its waist.
-local HULL, PANEL, DARK = { 0.5, 0.48, 0.46 }, { 0.38, 0.36, 0.36 }, { 0.16, 0.16, 0.18 }
-local WINDOW, BEACON = { 1, 0.86, 0.6 }, { 1, 0.3, 0.15 }
+local HULL, PANEL, DARK = { 0.88, 0.89, 0.9 }, { 0.68, 0.7, 0.74 }, { 0.36, 0.38, 0.42 }
+local WINDOW, BEACON = { 1, 0.94, 0.82 }, { 1, 0.3, 0.15 }
 return {
   id = "harbour", name = "Harbour", size_m = 2880000, place = "orbit", offset = { 0, 3.6e7, 0 },
   carries = { jump_ship = 1 }, seat = { 0, 0, 0 }, roughness = 0.55, metalness = 0.5,

@@ -19,10 +19,10 @@ local function circle(color, segments)
 end
 
 function view.init()
-  view.base = circle({ 0.18, 0.2, 0.26 }, 32)
-  view.knob = circle({ 0.55, 0.6, 0.7 }, 24)
-  view.button = circle({ 0.55, 0.32, 0.1 }, 32)
-  view.button_held = circle({ 0.95, 0.6, 0.25 }, 32)
+  view.base = circle({ 0.3, 0.36, 0.44 }, 32) -- (visual-style: glass grey and the HUD's cyan)
+  view.knob = circle({ 0.75, 0.8, 0.86 }, 24)
+  view.button = circle({ 0.16, 0.36, 0.48 }, 32)
+  view.button_held = circle({ 0.5, 0.86, 1 }, 32)
 end
 
 -- Maps image coordinates (0..1, y down) to clip space.
@@ -46,7 +46,7 @@ function view.draw(controls)
   for _, b in ipairs(controls.buttons) do
     fk.gfx.overlay(b.held and view.button_held or view.button, place(b.x, b.y, b.r / a, b.r))
     local label = view.LABELS[b.name] or b.name:upper()
-    fk.gfx.text(math.floor(b.x * w - #label * 4 + 0.5), math.floor(b.y * h - 4 + 0.5), label, { 1, 0.95, 0.85 })
+    fk.gfx.text(math.floor(b.x * w - #label * 4 + 0.5), math.floor(b.y * h - 4 + 0.5), label, require("fk.ui").COLORS.text)
   end
 end
 

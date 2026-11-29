@@ -5,6 +5,22 @@ local ui = {}
 ui.ROW = 11 -- row height in internal pixels (8x8 font plus spacing); 23 rows fit the 270-pixel image
 ui.WIDTH = 300
 
+-- One look for every screen (visual-style spec): white text, cyan accents, amber warnings, red for danger, on glass
+-- panels with a thin cyan rule along the top.
+ui.COLORS = {
+  text = { 0.94, 0.97, 1 }, dim = { 0.64, 0.72, 0.8 }, accent = { 0.5, 0.86, 1 }, warn = { 1, 0.76, 0.32 },
+  danger = { 1, 0.36, 0.3 }, good = { 0.56, 1, 0.78 }, panel = { 0.09, 0.13, 0.19, 0.72 }, rule = { 0.5, 0.86, 1, 0.85 },
+}
+
+-- A glass panel: the pane, a rule along its top and short ticks at its lower corners.
+function ui.panel(x, y, w, h, alpha)
+  local c = ui.COLORS
+  fk.gfx.rect(x, y, w, h, alpha and { c.panel[1], c.panel[2], c.panel[3], alpha } or c.panel)
+  fk.gfx.rect(x, y, w, 1, c.rule)
+  fk.gfx.rect(x, y + h - 1, 6, 1, c.rule)
+  fk.gfx.rect(x + w - 6, y + h - 1, 6, 1, c.rule)
+end
+
 -- Menus read the devices directly, so they work whatever the game's own bindings are.
 local CONTROLS = {
   up = function() return fk.input.key("Up") or fk.input.key("W") or fk.input.button("dpup") or fk.input.axis("lefty") < -0.5 end,
@@ -118,12 +134,12 @@ function ui.menu(title, rows, dy)
   end
 
   if focus ~= was then ui.sound("ui_move") end
-  fk.gfx.rect(x - 8, top - 6 + shift, width + 16, (#rows + 2) * ui.ROW + 10, { 0.02, 0.03, 0.07, 0.85 })
-  fk.gfx.text(x, top + shift, title, { 1, 0.75, 0.4 })
+  ui.panel(x - 8, top - 6 + shift, width + 16, (#rows + 2) * ui.ROW + 10, 0.85)
+  fk.gfx.text(x, top + shift, title, ui.COLORS.accent)
   for i, r in ipairs(rows) do
     local y = first_row_y + (i - 1) * ui.ROW + shift
-    local color = i == focus and { 1, 1, 1 } or { 0.7, 0.74, 0.82 }
-    if i == focus then fk.gfx.rect(x - 4, y - 2, width + 8, ui.ROW, { 1, 0.6, 0.2, 0.3 }) end
+    local color = i == focus and ui.COLORS.text or ui.COLORS.dim
+    if i == focus then fk.gfx.rect(x - 4, y - 2, width + 8, ui.ROW, { 0.5, 0.86, 1, 0.22 }) end
     fk.gfx.text(x, y, r.label, color)
     if r.values then
       local value = "< " .. r.values[r.index] .. " >"

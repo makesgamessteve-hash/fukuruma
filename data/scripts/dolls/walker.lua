@@ -1,11 +1,11 @@
 -- The Exploration Walker (72 m): the agile giant on four legs, with manipulators, a sample bay and the Exosuit dock.
-local HULL, PANEL, DARK, GLASS = { 0.84, 0.6, 0.26 }, { 0.66, 0.5, 0.28 }, { 0.22, 0.22, 0.24 }, { 0.15, 0.24, 0.3 }
+local HULL, PANEL, DARK, GLASS = { 0.9, 0.9, 0.89 }, { 0.74, 0.76, 0.8 }, { 0.38, 0.4, 0.44 }, { 0.2, 0.32, 0.4 } -- (white and light grey)
 local LAMP, BEACON = { 1, 0.92, 0.7 }, { 1, 0.3, 0.15 }
 return {
   id = "walker", name = "Exploration Walker", size_m = 72, place = "ground", offset = { -260, 0, 160 },
   carries = { exosuit = 1 }, seat = { 0, 0.88, 0.32 }, roughness = 0.5, metalness = 0.45,
   sensors = { range = 2000, resolution = 0.5, kinds = { "thermal", "bio", "seismic", "EM" } }, -- (sensor-system spec: how far, how small, which signatures)
-  cockpit = { width = 8, height = 5, depth = 7, posts = 2, screens = 3, color = { 0.55, 0.42, 0.24 } },
+  cockpit = { width = 8, height = 5, depth = 7, posts = 2, screens = 3, color = { 0.8, 0.81, 0.83 } },
   controller = { kind = "legged", speed = 9, accel = 2.5, turn = 0.35, stride = 22 },
   style = { livery = 0.08 }, -- (interior/style.lua: the Makers' shell with people's fittings; its livery is orange)
   hull = {

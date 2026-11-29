@@ -16,7 +16,7 @@ vec3 toned(vec2 uv) { // exposure, bloom and the tone curve: 0..1
 #ifdef HDR
     c *= texture(u_exposure, vec2(0.5)).r;
 #ifdef BLOOM
-    c += texture(u_bloom, uv).rgb * 0.08;
+    c += texture(u_bloom, uv).rgb * 0.04; // (visual-style: a soft glow, no haze)
 #endif
     c = aces(c);
 #endif

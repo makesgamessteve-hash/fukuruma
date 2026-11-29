@@ -795,6 +795,8 @@ static int l_configure(lua_State *L) {
     s.taa = bool_field(L, "taa", s.taa);
     s.fill = bool_field(L, "fill", s.fill);
     s.clouds = bool_field(L, "clouds", s.clouds);
+    s.outlines = bool_field(L, "outlines", s.outlines);
+    s.cel = bool_field(L, "cel", s.cel);
     const char *bad = fk_gfx_settings_check(&s);
     if (bad) return luaL_error(L, "configure: '%s' is out of range", bad);
     *current = s;
@@ -830,6 +832,10 @@ static int l_settings(lua_State *L) {
     lua_setfield(L, -2, "fill");
     lua_pushboolean(L, s->clouds);
     lua_setfield(L, -2, "clouds");
+    lua_pushboolean(L, s->outlines);
+    lua_setfield(L, -2, "outlines");
+    lua_pushboolean(L, s->cel);
+    lua_setfield(L, -2, "cel");
     return 1;
 }
 

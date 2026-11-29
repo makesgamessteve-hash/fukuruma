@@ -159,11 +159,12 @@ bool fk_gfx_configure(void) {
     R.w = w, R.h = h;
     R.sw = w * R.s.supersample, R.sh = h * R.s.supersample;
 
-    char defines[384], all[640];
+    char defines[448], all[704];
     snprintf(defines, sizeof defines, "#define SHADOW_CASCADES %d\n#define SHADOW_SIZE %d\n#define AO_SAMPLES %d\n#define MAX_LIGHTS %d\n"
-             "#define POINT_SHADOWS %d\n#define POINT_SHADOW_SIZE %d\n%s%s%s%s%s",
+             "#define POINT_SHADOWS %d\n#define POINT_SHADOW_SIZE %d\n%s%s%s%s%s%s%s",
              R.s.shadow_cascades, R.s.shadow_size, R.s.ao_samples, R.s.max_lights, R.s.point_shadows, R.s.point_shadow_size, R.s.hdr ? "#define HDR\n" : "",
-             R.s.hdr && R.s.bloom ? "#define BLOOM\n" : "", R.s.dither ? "#define DITHER\n" : "", R.s.taa ? "#define TAA\n" : "", R.s.clouds ? "#define CLOUDS\n" : "");
+             R.s.hdr && R.s.bloom ? "#define BLOOM\n" : "", R.s.dither ? "#define DITHER\n" : "", R.s.taa ? "#define TAA\n" : "", R.s.clouds ? "#define CLOUDS\n" : "",
+             R.s.outlines ? "#define OUTLINES\n" : "", R.s.cel ? "#define CEL\n" : "");
     bool ok = true;
     for (int i = 0; i < P_COUNT; i++) {
         snprintf(all, sizeof all, "%s%s", defines, program_defines[i]);

@@ -59,11 +59,14 @@ end
 
 function title.draw(w, h)
   if not title.active then return false end
-  fk.gfx.rect(0, 0, w, h, { 0.01, 0.01, 0.03, 0.55 })
+  local ui = require("fk.ui")
   local lines = title.lines()
   local y = math.floor(h / 2 - #lines * 7)
+  local wide = 0
+  for _, line in ipairs(lines) do wide = math.max(wide, #line) end
+  ui.panel(math.floor(w / 2 - (wide + 4) * 4), y - 10, (wide + 4) * 8, #lines * 14 + 14)
   for i, line in ipairs(lines) do
-    local color = i == 1 and { 1, 0.75, 0.35 } or i == 2 and { 0.6, 0.95, 1 } or { 0.95, 0.95, 0.9 }
+    local color = i == 1 and ui.COLORS.text or i == 2 and ui.COLORS.accent or ui.COLORS.dim
     fk.gfx.text(math.floor(w / 2 - #line * 4), y + (i - 1) * 14, line, color)
   end
   return true

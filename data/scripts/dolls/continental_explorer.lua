@@ -1,7 +1,7 @@
 -- The Continental Explorer (6.7 km): a flying mountain that cruises low over a continent; it deploys Land Explorers.
 -- A rock underside crowned with a city platform, citadel towers and the lift engines that hold it up.
-local ROCK, ROCK2, HULL, DARK = { 0.4, 0.37, 0.34 }, { 0.32, 0.3, 0.28 }, { 0.62, 0.63, 0.66 }, { 0.26, 0.27, 0.3 }
-local GLASS, GLOW, WINDOW = { 0.15, 0.2, 0.26 }, { 1, 0.62, 0.3 }, { 1, 0.85, 0.55 }
+local ROCK, ROCK2, HULL, DARK = { 0.4, 0.37, 0.34 }, { 0.32, 0.3, 0.28 }, { 0.86, 0.87, 0.9 }, { 0.42, 0.44, 0.48 }
+local GLASS, GLOW, WINDOW = { 0.2, 0.3, 0.38 }, { 0.45, 0.8, 1 }, { 1, 0.94, 0.82 }
 return {
   id = "continental_explorer", name = "Continental Explorer", size_m = 6700, place = "sky", offset = { 0, 3500, -14000 },
   carries = { land_explorer = 2 }, -- (the Drop Ship that brought it down carries it: it is the bigger one)

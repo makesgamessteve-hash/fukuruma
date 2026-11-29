@@ -499,6 +499,12 @@ they show is rich.
 - **Stable pixels:** detailed geometry at a low resolution flickers when the camera moves. The
   renderer prevents that with 2×2 supersampling into the internal resolution on capable hardware,
   or temporal anti-aliasing on weaker hardware, and with shadow maps snapped to their texel grid.
+- **The look** (decision 20): sleek hard sci-fi. White and light grey hulls with one accent each,
+  pale interiors and consoles, soft cool lamps over a bright fill, faint bloom, neutral grading.
+  **Thin ink outlines** (one pixel at silhouettes and sharp creases close by, fading with distance)
+  and **soft cel shading** (light in three soft bands), both on by default and switchable. The HUD
+  shares one palette (white, cyan accents, amber warnings, red danger) on glass panels with thin
+  rules; the visor shows corner brackets, not a dark frame.
 - **Optional stylisation:** subtle ordered dithering (on by default, it also hides colour banding)
   and an optional *palette mode* that quantises each world to its own colour palette, for players
   who want a stronger retro look.
@@ -736,4 +742,5 @@ Voice acting beyond the ship AI and the sibling's logs (§3.2) · VR on native d
 | 16 | Voices | **The sibling's logs and the ship AI's story lines** are spoken; everything else is text. |
 | 17 | Content after 1.0 | All four: **marvels on the ground**, **choosing the planet and the landing site**, **more danger and variety**, **secrets and deeper progression**. |
 | 18 | Order | **Story spine first** (Harbour, the board, a title and new-game screen, the first contract as the tutorial, a journal), then the rest (plan, "1.1"). |
-| 19 | Interiors | **Human fittings in a Maker shell** (2026-11-28): the dolls' structure is the Makers' (dark ribbed walls, doorways of nested arches); people's cladding, lamps, pipes, furniture, signs and pictures are bolted on. Materials and room shells, detail and clutter, windows, big spaces, motion and reactive light, paintings of visited worlds, trophies and keepsakes, murals and signs: all in. **A sample first** (the Walker), then the rest. |
+| 19 | Interiors | **Human fittings in a Maker shell** (2026-11-28): the dolls' structure is the Makers' (ribbed walls, pale since #20; doorways of nested arches); people's cladding, lamps, pipes, furniture, signs and pictures are bolted on. Materials and room shells, detail and clutter, windows, big spaces, motion and reactive light, paintings of visited worlds, trophies and keepsakes, murals and signs: all in. **A sample first** (the Walker), then the rest. |
+| 20 | Look | **Sleek hard sci-fi, one look for the whole game** (2026-11-29; replaces the moody, dark interiors of #19): white and grey like real spacecraft, subtle colour, functional detail, for science fiction and anime science fiction fans. **Thin ink outlines and soft cel shading** (switchable). **Keep the pixels, drop the dark frame**: the HUD gets clean thin frames. No dark colours; lamps soft, not glaring. |

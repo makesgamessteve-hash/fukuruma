@@ -149,8 +149,8 @@ return {
   ["configure and settings"] = function()
     local before = fk.gfx.settings()
     fk.gfx.configure({ width = 640, height = 360, supersample = 2, shadow_cascades = 3, shadow_size = 512,
-      ao_samples = 4, max_lights = 4, bloom = false, hdr = true, dither = false, taa = true, fill = false })
-    assert(fk.gfx.settings().taa and not fk.gfx.settings().fill)
+      ao_samples = 4, max_lights = 4, bloom = false, hdr = true, dither = false, taa = true, fill = false, outlines = false, cel = false })
+    assert(fk.gfx.settings().taa and not fk.gfx.settings().fill and not fk.gfx.settings().outlines and not fk.gfx.settings().cel)
     local s = fk.gfx.settings()
     assert(s.width == 640 and s.supersample == 2 and s.shadow_cascades == 3 and s.bloom == false and s.dither == false)
     local w, h = fk.gfx.size()

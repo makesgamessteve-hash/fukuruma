@@ -30,6 +30,7 @@ local feedback = require("feedback")
 local save = require("fk.save")
 local tween = require("fk.tween")
 local hud = require("hud")
+local UI = require("fk.ui").COLORS -- (one look for every screen: visual-style spec)
 local frames = require("fk.frames")
 local universe = require("universe")
 local navmap = require("navmap")
@@ -620,9 +621,12 @@ local function draw_sky()
   if light.atmosphere then fk.gfx.atmosphere(light.atmosphere) end
   local flash = w and w.flash or 0 -- lightning: the sky and the land light up
   if light.sun.intensity > 0 then fk.gfx.sun(light.sun) else fk.gfx.sun({ direction = { 0, 1, 0 }, intensity = 0 }) end
-  local moody = chain.walking() and require("interior.style").of(chain.walk_kind()) and require("interior.style").LAMPS
-  fk.gfx.ambient({ sky = light.ambient.sky, ground = light.ambient.ground, intensity = (1 + 6 * flash) * (game.daylight or 1),
-    indoor = moody and moody.ambient or nil, indoor_intensity = moody and moody.ambient_power or nil }) -- (styled dolls: dim, warm rooms)
+  local L = require("interior.style").LAMPS
+  local moody = chain.walking() and require("interior.style").of(chain.walk_kind()) and L
+  local sky = light.ambient.sky -- seated: the cabin's fill follows the daylight outside, so it reads as bright as the view
+  local cabin = not chain.walking() and game.cockpit_now and L.ambient_power + 0.6 * (0.21 * sky[1] + 0.72 * sky[2] + 0.07 * sky[3]) * (game.daylight or 1)
+  fk.gfx.ambient({ sky = sky, ground = light.ambient.ground, intensity = (1 + 6 * flash) * (game.daylight or 1),
+    indoor = (moody or cabin) and L.ambient or nil, indoor_intensity = cabin or moody and L.ambient_power or nil }) -- (styled dolls: a soft cool fill)
   fk.gfx.sky(universe.view().map, { strength = light.stars, rotation = light.galaxy_rotation })
   if light.sun2 then fk.gfx.sun2(light.sun2) end
   local _, h = fk.gfx.size()
@@ -789,23 +793,23 @@ function game.draw(alpha, dt)
     if layout.seat then -- (the bridge is on the main deck)
       game.cockpit_eye = chain.frame_point(frame, layout.seat[1], cockpit.EYE, layout.seat[2])
       game.cockpit_yaw = frame.yaw
-      game.cockpit_now = cockpit.draw(game.cockpits, dolls.by_id[kind], game.cockpit_eye, frame.yaw, walk ~= nil)
+      game.cockpit_now = cockpit.draw(game.cockpits, dolls.by_id[kind], game.cockpit_eye, frame.yaw, true) -- (lit as a room: the cabin fill)
     end
     if walk then -- the bridge's light over the seat, the lamps of the rooms near the Commander, the hangars' floodlights
       local lights = {}
       local styled, alarm = require("interior.style").of(kind) ~= nil, false
       for _, party in ipairs(thieves.state().parties or {}) do alarm = alarm or party.doll == inside.id end
       if layout.seat then -- the seat's lamp, and one over the middle of a bridge big enough to hold more
-        lights[1] = { chain.frame_point(frame, 0, interior.HEIGHT - 0.3, layout.seat[2] - 1), 0, { 1, 0.9, 0.75 }, 6, 12, true }
+        lights[1] = { chain.frame_point(frame, 0, interior.HEIGHT - 0.3, layout.seat[2] - 1), 0, { 0.95, 0.97, 1 }, 4, 12, true }
         local c = dolls.by_id[kind].cockpit
         if c and c.depth > 8 then
           lights[2] = { chain.frame_point(frame, 0, c.height - 1.5, layout.seat[2] - c.depth * 0.45), 1, { 0.9, 0.92, 1 }, c.depth * 1.2, c.depth * 1.5 }
-          if styled then -- the Makers' hall: dim and warm, a lamp at each side to show its arches
-            lights[2][3], lights[2][4] = { 1, 0.8, 0.58 }, c.depth * 0.5
+          if styled then -- the Makers' hall: soft, a lamp at each side to show its arches
+            lights[2][3], lights[2][4] = { 0.92, 0.95, 1 }, c.depth * 0.5
             for side = -1, 1, 2 do -- (at their true distance: far from the bridge they give way to the rooms' lamps)
               local p = chain.frame_point(frame, side * (c.width / 2 - 2.5), c.height * 0.55, layout.seat[2] - c.depth * 0.5)
               local dx, dz = p[1] - game.eye[1], p[3] - game.eye[3]
-              lights[#lights + 1] = { p, 2 + dx * dx + dz * dz, { 1, 0.7, 0.42 }, c.depth * 0.45, c.width * 0.7 }
+              lights[#lights + 1] = { p, 2 + dx * dx + dz * dz, { 0.8, 0.9, 1 }, c.depth * 0.35, c.width * 0.7 }
             end
           end
         end
@@ -823,7 +827,7 @@ function game.draw(alpha, dt)
                 local up = span * 0.002
                 local q = chain.frame_point(frame, f[2], up, f[3])
                 local qx, qz = q[1] - game.eye[1], q[3] - game.eye[3]
-                lights[#lights + 1] = { q, qx * qx + qz * qz, { 1, 0.9, 0.75 }, 0.7 * up * up, up * 12 }
+                lights[#lights + 1] = { q, qx * qx + qz * qz, { 0.95, 0.97, 1 }, 0.5 * up * up, up * 12 }
               end
             end
           end
@@ -949,7 +953,7 @@ function game.draw(alpha, dt)
   ship_ai.draw(game.ai, feel.time, w, h)
   if game.view == "drone" then hud.drone(feel.time)
   elseif game.cockpit_now and not dialogue.open() then -- inside a doll: its screens instead of the visor (a menu covers them)
-    cockpit.text(game.cockpit_now, game.cockpit_eye, chain.screens(), view, projection, w, h, { 1, 0.75, 0.3 }, game.cockpit_yaw)
+    game.screen_lines = select(2, cockpit.text(game.cockpit_now, game.cockpit_eye, chain.screens(), view, projection, w, h, UI.text, game.cockpit_yaw))
   else
     hud.visor({ yaw = game.helmet.yaw, speed = speed, turn_rate = game.helmet.turn_rate, vignette = comfort.current.vignette,
       scan = math.max(0, math.min(1, 1 - (body.scan_at - sim.tick) / SCAN_COOLDOWN)) })
@@ -957,16 +961,18 @@ function game.draw(alpha, dt)
   if game.view == "helmet" and not chain.walking() then -- scan data drawn where it is (augmented reality), ageing
     local at = chain.current()
     local reach, shown, listed = dolls.by_id[at.kind].sensors.range, {}, 0
+    local below = h - 60 -- labels keep above the hint and the ship AI's lines, and in a cockpit above its screens
+    if game.cockpit_now then for _, l in ipairs(game.screen_lines or {}) do below = math.min(below, l[2] - 4) end end
     for _, c in ipairs(sensors.contacts(at.x, at.z)) do -- the nearest within the doll's own range, none overlapping
       if #shown >= 8 then break end
       if c.dist > reach and c.by ~= "natives" then goto next end -- (what the natives told of shows however far)
       local x, y = cockpit.project({ c.x, chain.ground(c.x, c.z) + c.size * 0.5 + 1, c.z }, view, projection, w, h)
       local text = "[" .. sensors.label(c) .. "]"
-      local free = x and x > 0 and x < w and y > 0 and y < h
+      local free = x and x > 0 and x < w and y > 0 and y < below
       for _, r in ipairs(shown) do
         free = free and (math.abs(r[2] - y) >= 10 or math.abs(r[1] - x) >= (#text + r[3]) * 4)
       end
-      local color = c.stale and { 0.4, 0.5, 0.55 } or { 0.3, 1, 0.9 }
+      local color = c.stale and UI.dim or UI.accent
       if free then
         shown[#shown + 1] = { x, y, #text }
         fk.gfx.text(math.floor(x - #text * 4), math.floor(y), text, color)
@@ -983,7 +989,7 @@ function game.draw(alpha, dt)
       if x and x > 0 and x < w and y > 0 and y < h then
         local dist = s.dist >= 1000 and string.format("%.1f KM", s.dist / 1000) or string.format("%.0f M", s.dist)
         local text = "[STOLEN: " .. dolls.by_id[d.kind].name:upper() .. " " .. dist .. "]"
-        fk.gfx.text(math.floor(x - #text * 4), math.floor(y), text, { 1, 0.4, 0.3 })
+        fk.gfx.text(math.floor(x - #text * 4), math.floor(y), text, UI.danger)
       end
     end
   end
@@ -991,28 +997,28 @@ function game.draw(alpha, dt)
   local hint = game.view == "helmet" and not dialogue.open() and chain.use_hint() -- what F does here (not under a talk)
   if hint then
     local text = S("hint.prefix") .. hint
-    fk.gfx.text(math.floor(w / 2 - #text * 4), h - 48, text, { 1, 0.85, 0.5 })
+    fk.gfx.text(math.floor(w / 2 - #text * 4), h - 48, text, UI.text)
   end
   if game.view == "helmet" then -- the Commander's needs (living.lua), over the hint
     for i, line in ipairs(living.warnings()) do
-      fk.gfx.text(math.floor(w / 2 - #line * 4), h - 48 - i * 12, line, { 1, 0.6, 0.3 })
+      fk.gfx.text(math.floor(w / 2 - #line * 4), h - 48 - i * 12, line, UI.warn)
     end
   end
   local life = survival.state()
   if game.view == "helmet" and chain.on_foot() then -- the suit's systems on the visor, red when low
     local low = math.min(life.oxygen, life.filter, life.power, life.integrity) < 0.25
     for i, line in ipairs(survival.lines()) do
-      fk.gfx.text(8, 82 + i * 10, line, low and { 1, 0.3, 0.2 } or { 0.3, 1, 0.9 }) -- (under the contacts)
+      fk.gfx.text(8, 82 + i * 10, line, low and UI.danger or UI.accent) -- (under the contacts)
     end
     local e = environment.at(body.x, body.z)
     local warn = e.toxin > 0 and S(life.filter > 0 and "warn.filtering" or "warn.saturated")
       or not e.breathable and life.oxygen < 0.25 and S("warn.oxygen") or e.fire > 0 and S("warn.fire") or nil
-    if warn then fk.gfx.text(math.floor(w / 2 - #warn * 4), 90, warn, { 1, 0.35, 0.2 }) end
+    if warn then fk.gfx.text(math.floor(w / 2 - #warn * 4), 90, warn, UI.danger) end
   end
   if life.over then -- Legacy mode: the run has ended
     local codex = survival.codex()
     local lines = { S("end.dead"), S("end.codex", survival.codex_size(codex), codex.commanders), S("end.again") }
-    for i, line in ipairs(lines) do fk.gfx.text(math.floor(w / 2 - #line * 4), math.floor(h / 2 - 20 + i * 14), line, { 1, 0.8, 0.5 }) end
+    for i, line in ipairs(lines) do fk.gfx.text(math.floor(w / 2 - #line * 4), math.floor(h / 2 - 20 + i * 14), line, UI.text) end
   end
   if game.jump_fx then -- streaks racing out of the centre, then a flash that hides the arrival
     game.jump_fx = game.jump_fx + dt
@@ -1031,14 +1037,14 @@ function game.draw(alpha, dt)
   end
   if game.in_story() and not title.active and game.view == "helmet" then -- the journal: what to do next
     local line = contracts.objective()
-    fk.gfx.text(math.floor(w / 2 - #line * 4), 26, line, { 1, 0.85, 0.45 })
+    fk.gfx.text(math.floor(w / 2 - #line * 4), 26, line, UI.text)
     local quest = require("story.search").objective() -- the search for the sibling, under it
-    if quest then fk.gfx.text(math.floor(w / 2 - #quest * 4), 37, quest, { 0.7, 0.9, 1 }) end
+    if quest then fk.gfx.text(math.floor(w / 2 - #quest * 4), 37, quest, UI.accent) end
   end
   if net.active() then -- co-op: who is in, or whom the game waits for
     local line = net.count() < net.PLAYERS and S("coop.waiting") or S("coop.player", net.me or 0,
       (net.me or 1) > 1 and (chain.pilot(net.me) and S("coop.copilot", chain.pilot(net.me).kind:upper():gsub("_", " ")) or S("coop.choose")) or S("coop.commander"))
-    fk.gfx.text(math.floor(w / 2 - #line * 4), 14, line, { 0.6, 0.9, 1 })
+    fk.gfx.text(math.floor(w / 2 - #line * 4), 14, line, UI.accent)
   end
   if actions.pressed("perf") then game.perf = not game.perf end
   if game.perf then -- frame time (smoothed), frames a second, and what the frame drew
@@ -1046,13 +1052,13 @@ function game.draw(alpha, dt)
     local draws, triangles = fk.gfx.stats()
     local lines = { string.format("%.1f MS  %d FPS", game.frame_ms, math.floor(1000 / math.max(game.frame_ms, 0.01) + 0.5)),
       string.format("%d DRAWS  %dK TRIS", draws, triangles // 1000), string.format("%d X %d", w, h) }
-    for i, line in ipairs(lines) do fk.gfx.text(w - #line * 8 - 8, 30 + i * 10, line, { 0.6, 1, 0.6 }) end
+    for i, line in ipairs(lines) do fk.gfx.text(w - #line * 8 - 8, 30 + i * 10, line, UI.good) end
   end
   navmap.draw(feel.time)
   touch_view.draw(actions.touch_controls())
   if game.toast then
     local a = game.toast.fade:update(dt)
-    fk.gfx.text(math.floor(w / 2 - #game.toast.text * 4), 34, game.toast.text, { 1, 0.85, 0.5, a })
+    fk.gfx.text(math.floor(w / 2 - #game.toast.text * 4), 34, game.toast.text, { UI.text[1], UI.text[2], UI.text[3], a })
     if game.toast.fade:done() then game.toast = nil end
   end
   menu.draw(game.graphics, dt)
