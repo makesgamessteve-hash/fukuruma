@@ -1,6 +1,7 @@
 #include "gen/noise.h"
 
 #include <math.h>
+#include <string.h>
 
 #include "core/dmath.h"
 #include "core/rng.h"
@@ -82,7 +83,22 @@ static double fractal(const fk_noise_node *n, double x, double y, double z) {
     return total / norm;
 }
 
-static double eval(const fk_noise *g, int i, double x, double y, double z) {
+/* One evaluation's results so far, by node: a node used by several others is computed once per point. (The inputs of
+   a warp are sampled at other points, so they are evaluated without it.) */
+typedef struct {
+    double value[FK_NOISE_MAX_NODES];
+    unsigned char done[FK_NOISE_MAX_NODES];
+} memo;
+
+static double eval(const fk_noise *g, int i, double x, double y, double z, memo *m);
+
+static double input(const fk_noise *g, int i, double x, double y, double z, memo *m) {
+    if (!m) return eval(g, i, x, y, z, NULL);
+    if (!m->done[i]) m->value[i] = eval(g, i, x, y, z, m), m->done[i] = 1;
+    return m->value[i];
+}
+
+static double eval(const fk_noise *g, int i, double x, double y, double z, memo *m) {
     const fk_noise_node *n = &g->nodes[i];
     double a = 0, b = 0, f1, f2;
     uint64_t nearest;
@@ -98,15 +114,15 @@ static double eval(const fk_noise *g, int i, double x, double y, double z) {
     case FK_N_CRATERS: return craters(n->seed, n->p[1], x * n->p[0], y * n->p[0], z * n->p[0]);
     case FK_N_WARP: {
         double s = n->p[0];
-        double wx = eval(g, n->in[1], x + 5.2, y + 1.3, z + 7.7), wy = eval(g, n->in[1], x + 1.7, y + 9.2, z + 3.1),
-               wz = eval(g, n->in[1], x + 8.3, y + 2.8, z + 4.6);
-        return eval(g, n->in[0], x + wx * s, y + wy * s, z + wz * s);
+        double wx = eval(g, n->in[1], x + 5.2, y + 1.3, z + 7.7, NULL), wy = eval(g, n->in[1], x + 1.7, y + 9.2, z + 3.1, NULL),
+               wz = eval(g, n->in[1], x + 8.3, y + 2.8, z + 4.6, NULL);
+        return eval(g, n->in[0], x + wx * s, y + wy * s, z + wz * s, NULL);
     }
     case FK_N_LATITUDE: return y;
     default: break;
     }
-    a = eval(g, n->in[0], x, y, z);
-    if (n->in[1] >= 0) b = eval(g, n->in[1], x, y, z);
+    a = input(g, n->in[0], x, y, z, m);
+    if (n->in[1] >= 0) b = input(g, n->in[1], x, y, z, m);
     switch (n->op) {
     case FK_N_ADD: return a + b;
     case FK_N_SUB: return a - b;
@@ -114,7 +130,7 @@ static double eval(const fk_noise *g, int i, double x, double y, double z) {
     case FK_N_MIN: return a < b ? a : b;
     case FK_N_MAX: return a > b ? a : b;
     case FK_N_BLEND: {
-        double t = eval(g, n->in[2], x, y, z);
+        double t = input(g, n->in[2], x, y, z, m);
         t = t < 0 ? 0 : t > 1 ? 1 : t;
         return a + (b - a) * t;
     }
@@ -135,7 +151,11 @@ static double eval(const fk_noise *g, int i, double x, double y, double z) {
     }
 }
 
-double fk_noise_eval(const fk_noise *g, double x, double y, double z) { return eval(g, g->count - 1, x, y, z); }
+double fk_noise_eval(const fk_noise *g, double x, double y, double z) {
+    memo m;
+    memset(m.done, 0, (size_t)g->count);
+    return eval(g, g->count - 1, x, y, z, &m);
+}
 
 const char *fk_noise_check(const fk_noise *g) {
     if (g->count < 1 || g->count > FK_NOISE_MAX_NODES) return "a graph needs 1 to 256 nodes";

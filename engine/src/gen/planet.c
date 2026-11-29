@@ -102,7 +102,8 @@ void fk_planet_color(const fk_planet *p, const double d[3], double height, float
         else mix(green, pal[FK_PAL_GRASS], pal[FK_PAL_FOREST], (wet - 0.4) * 3);
         mix(rgb, green, rgb, up * 1.6 - 0.3); /* vegetation thins out with height */
     }
-    if (p->ocean && h < 0.015) mix(rgb, pal[FK_PAL_BEACH], rgb, h / 0.015);
+    double shore = h * p->relief; /* metres above the sea: beaches are a few metres high, not a hundred */
+    if (p->ocean && shore < 8) mix(rgb, pal[FK_PAL_BEACH], rgb, shore / 8);
     if (up > 0.8) mix(rgb, rgb, pal[FK_PAL_PEAK], (up - 0.8) * 4);
     if (temp < 255 || lat > p->ice_latitude) mix(rgb, rgb, pal[FK_PAL_ICE], temp < 255 ? (255 - temp) / 10 : (lat - p->ice_latitude) * 20);
 }
@@ -116,7 +117,7 @@ void fk_planet_layers(const fk_planet *p, const double d[3], double height, doub
     *snow = (268 - temp) / 10;
     if (lat > p->ice_latitude) *snow = 1;
     *snow = *snow < 0 ? 0 : *snow > 1 ? 1 : *snow;
-    if (p->ocean && h < 0.03) *wet = 1 - h / 0.03; /* the shore (rain adds wetness everywhere: the weather) */
+    if (p->ocean && h * p->relief < 30) *wet = 1 - h * p->relief / 30; /* the shore, 30 m up (rain adds wetness everywhere: the weather) */
 }
 
 static void surface(const fk_planet *p, int face, double u, double v, double pos[3], double d[3], double *height) {
@@ -155,6 +156,14 @@ double fk_planet_chunk(const fk_planet *p, int face, int level, int x, int y, fk
                 vx->normal[k] = (float)(nl != 0 ? n[k] / nl : d[k]);
             }
             fk_planet_color(p, d, h, vx->color);
+            /* rock on steep ground from about 15 degrees, also where the terrain material does not reach (far away) */
+            double flat = (vx->normal[0] * d[0] + vx->normal[1] * d[1] + vx->normal[2] * d[2] - 0.82) / (0.965 - 0.82);
+            double steep = flat <= 0 ? 1 : flat >= 1 ? 0 : 1 - flat * flat * (3 - 2 * flat);
+            if (steep > 0) {
+                const float *c = vx->color, grey = 0.3f * c[0] + 0.5f * c[1] + 0.2f * c[2];
+                const float rock[3] = {grey * 1.0f + 0.04f, grey * 0.93f + 0.04f, grey * 0.86f + 0.04f};
+                mix(vx->color, vx->color, rock, steep);
+            }
             double snow, wet; /* the surface layers for the terrain material, in the (otherwise unused) tangent */
             fk_planet_layers(p, d, h, &snow, &wet);
             vx->tangent[0] = (float)snow, vx->tangent[1] = (float)wet;

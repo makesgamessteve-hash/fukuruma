@@ -15,6 +15,7 @@ local ARGS = {
   autopilot = function(_, other) return other and name(other) or S("ship.target") end,
   arrived = function(_, other) return other and name(other) or S("ship.target") end,
   hazard_stop = function(d) return ((d.hazard or S("ship.hazard")):upper():gsub("_", " ")) end,
+  too_steep = function(d) return name(d.kind) end,
   breach = function(d) return math.floor((d.integrity or 0) * 100 + 0.5) end,
   collapse = function(d) return name(d.kind) end, theft = function(d) return name(d.kind) end,
   recovered = function(d) return name(d.kind) end, boarders = function(d) return name(d.kind) end,
@@ -35,7 +36,7 @@ end
 
 -- Listens to the chain's events. state: {text, until}; now(): presentation time; target(id): a doll's kind.
 function ship_ai.listen(sim, state, now, target)
-  for _, event in ipairs({ "deploy", "recall", "board", "teleport", "autopilot", "arrived", "hazard_stop", "alerted", "breach", "clone", "collapse", "noticed", "theft",
+  for _, event in ipairs({ "deploy", "recall", "board", "teleport", "autopilot", "arrived", "hazard_stop", "too_steep", "alerted", "breach", "clone", "collapse", "noticed", "theft",
     "recovered", "boarders", "sealed", "repelled", "looted", "artifact", "guardian", "researched", "outpost",
     "repaired", "story", "rival", "hail", "rival_gift", "ransacked", "dock" }) do
     sim.listen(event, function(data)

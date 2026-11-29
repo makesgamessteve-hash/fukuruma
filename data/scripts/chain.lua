@@ -495,6 +495,16 @@ local function steer(d, dt)
   d.speed = d.speed + math.max(-step, math.min(step, want - d.speed))
   d.yaw = d.yaw + drive.turn * ctl.turn * dt * math.min(1, 0.3 + math.abs(d.speed) / ctl.speed)
   local dx, dz = fk.math.sin(d.yaw) * d.speed * dt, fk.math.cos(d.yaw) * d.speed * dt
+  if ctl.kind == "legged" and d.speed ~= 0 then -- (varied-terrain spec) no climbing slopes steeper than the doll's grade
+    local reach = math.max(dolls.by_id[d.kind].size_m * 0.5, 8) * (d.speed > 0 and 1 or -1)
+    local rise = chain.ground(d.x + fk.math.sin(d.yaw) * reach, d.z + fk.math.cos(d.yaw) * reach) - chain.ground(d.x, d.z)
+    if rise / math.abs(reach) > (ctl.grade or 0.7) then
+      if not d.steep then sim.emit("too_steep", { position = { d.x, d.y, d.z }, kind = d.kind, strength = 0.5 }) end
+      d.speed, dx, dz, d.steep, d.auto = 0, 0, 0, true, nil -- (the autopilot hands back control)
+    else
+      d.steep = nil
+    end
+  end
   d.x, d.z = d.x + dx, d.z + dz
   local ground = chain.ground(d.x, d.z)
   if ctl.kind == "legged" then

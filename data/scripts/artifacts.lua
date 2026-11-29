@@ -128,9 +128,11 @@ function artifacts.draw(state, eye, now)
     for i = 1, 10 do
       local a = i / 10 * 2 * math.pi
       local h = 3 + (i * 37 % 7)
-      parts[#parts + 1] = { "box", at = { 24 * math.cos(a), h / 2, 24 * math.sin(a) }, size = { 2, h, 2 }, color = stone }
+      local x, z = 24 * math.cos(a), 24 * math.sin(a)
+      local dy = chain.ground(site.x + x, site.z + z) - chain.ground(site.x, site.z) -- (on its own ground: ruins on slopes)
+      parts[#parts + 1] = { "box", at = { x, dy + h / 2 - 1, z }, size = { 2, h + 2, 2 }, color = stone }
     end
-    parts[#parts + 1] = { "box", at = { 0, 0.25, 0 }, size = { 30, 0.5, 30 }, color = dark }
+    parts[#parts + 1] = { "box", at = { 0, -1.75, 0 }, size = { 30, 4.5, 30 }, color = dark } -- (a plinth cut into the slope)
     state.key, state.ruin = key, fk.gfx.mesh(hull.build(parts, 1))
     state.pylon = fk.gfx.mesh(hull.build({ { "box", at = { 0, 2, 0 }, size = { 1.2, 4, 1.2 }, color = dark } }, 1))
     state.glyph = fk.gfx.mesh(hull.build({ { "box", at = { 0, 0, 0 }, size = { 0.5, 0.25, 0.1 }, color = { 0.3, 0.9, 1 } } }, 1))

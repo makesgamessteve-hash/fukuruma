@@ -882,6 +882,11 @@ journal alone, from Harbour's board to the ground and home.
 consoles, soft cool lamps, thin ink outlines and soft cel shading in the lighting pass (switchable), half the bloom,
 one HUD palette on glass panels, the visor's corner brackets instead of the dark frame.
 
+**Terrain (2026-11-29, decision 21):** `add-varied-terrain`. Local relief on every rocky world (hills, valleys and
+ridges everywhere; mountain ranges in rugged regions; canyons, dunes or craters by class), shores a few metres high,
+landing sites by the water, on plains and in the highlands, grade limits for legged dolls, and noise graphs that
+evaluate shared nodes once (the descent is about 10 % faster than before with the new terrain).
+
 ---
 
 ## 7. Risks and Mitigations

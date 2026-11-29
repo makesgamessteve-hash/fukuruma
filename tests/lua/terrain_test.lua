@@ -27,7 +27,7 @@ return {
     local h0 = game.world:height(0, 0)
     assert(h0 and math.abs(h0) < 1e-3, "the site is level with the deck")
     assert(math.abs(g.up[1] * g.east[1] + g.up[2] * g.east[2] + g.up[3] * g.east[3]) < 1e-9, "a proper frame")
-    assert(g.surface:height(g.up[1], g.up[2], g.up[3]) > 20, "the site is on land")
+    assert(g.surface:height(g.up[1], g.up[2], g.up[3]) > 4, "the site is on land (by the water: a few metres up)")
   end,
   ["a loaded game stands on the same ground"] = function()
     start()

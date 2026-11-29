@@ -92,7 +92,7 @@ float terrain_material(inout vec3 base, inout vec3 n, float roughness) {
     }
     vec3 up = normalize(u_terrain_up);
     float level = dot(n, up);
-    float steep = 1.0 - smoothstep(0.76, 0.92, level + coarse * 0.2); // rock from about 25 degrees
+    float steep = 1.0 - smoothstep(0.82, 0.965, level + coarse * 0.2); // rock from about 15 degrees (varied-terrain)
     float wet = clamp(v_layers.y + u_weather.x, 0.0, 1.0);
     // bumps: the gradient of the detail's height by differences in the chunk's own space, turned into draw axes
     // (screen-space derivatives tip single pixels over at triangle edges)

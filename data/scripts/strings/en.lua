@@ -9,6 +9,7 @@ return {
   ["ship.autopilot"] = "AUTOPILOT ENGAGED: %s.",
   ["ship.arrived"] = "AUTOPILOT: ARRIVED AT THE %s.",
   ["ship.hazard_stop"] = "AUTOPILOT HALTED: %s AHEAD. YOU HAVE CONTROL.",
+  ["ship.too_steep"] = "TOO STEEP FOR THE %s. FIND A GENTLER WAY UP.",
   ["ship.alerted"] = "WARNING: THE PING WAS HEARD. SOMETHING IS COMING.",
   ["ship.breach"] = "SUIT BREACH. INTEGRITY %d PERCENT.",
   ["ship.clone"] = "CLONE REVIVED IN THE JUMP SHIP'S CLONE BAY. YOUR SUIT IS LOST.",
@@ -120,7 +121,7 @@ return {
   -- landing sites
   ["sites.text"] = "THE SURVEY OF %s: WHERE SHALL THE CHAIN SET DOWN?", ["sites.none"] = "%s HAS NO LAND TO SET DOWN ON.",
   ["sites.option"] = "Site %d: %s, %d m", ["sites.stay"] = "Stay where we are", ["sites.highlands"] = "highlands",
-  ["sites.uplands"] = "uplands", ["sites.coast"] = "the coast", ["sites.lowlands"] = "lowlands",
+  ["sites.coast"] = "by the water", ["sites.plains"] = "open plains",
   ["survey.refused"] = "RECALL THE CHAIN FROM THE GROUND, AND SURVEY FROM A BRIDGE IN ORBIT",
   -- survey contracts and the journal
   ["contract.chart"] = "CHART %s", ["contract.sample"] = "SAMPLE LIFE AT %s", ["contract.marvel"] = "VISIT THE MARVEL AT %s",

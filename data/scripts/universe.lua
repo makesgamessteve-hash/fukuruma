@@ -188,40 +188,129 @@ local function rebuild(u)
 end
 
 universe.SITE = 140 -- metres: the levelled site around the range's pad
-universe.SITES = 3  -- landing sites offered on a world (landing-sites spec; the menu has four keys), the first the one there always was
+universe.SITES = 3  -- landing sites offered on a world (landing-sites spec; the menu has four keys): by the water, plains, highlands
 universe.WATERS_N, universe.WATERS_CELL = 256, 16 -- the square of rivers and lakes around the range (4 km)
 universe.CLOUD_STEPS = 24 -- samples through the cloud layer (graphics levels; 0: no clouds)
 
 -- The ground of the range's world (terrain-streaming spec): its surface (fk.planet) with the range's site levelled,
 -- and the fixed rotation from the world's own axes into the range's local axes. The range turns with its world, so
 -- in local axes the ground never moves. Two turns are free: the world's about its own axis at the start, and the
--- range's about the direction of the star (which keeps the star where it stands on arrival). The first pair that puts
--- the site on land is taken; a world without land keeps the first.
+-- range's about the direction of the star (which keeps the star where it stands on arrival). Each pair is a candidate
+-- site; a world without land keeps the first.
+universe.PAD_GRADE = 25 -- metres the ground may rise or fall 150 m from a site before it is too steep for the pad
+
+-- What lies around a candidate site (up: the direction from the world's centre; east, north: along the ground):
+-- whether the sea is in sight (within 3 km), how much the ground rises and falls within 4 km, and whether the pad's
+-- ground is gentle enough.
+local function survey_site(surface, radius, up, east, north, h)
+  local function at(x, z)
+    local d = { up[1] * radius + east[1] * x + north[1] * z, up[2] * radius + east[2] * x + north[2] * z, up[3] * radius + east[3] * x + north[3] * z }
+    local l = math.sqrt(d[1] * d[1] + d[2] * d[2] + d[3] * d[3])
+    return surface:height(d[1] / l, d[2] / l, d[3] / l)
+  end
+  for _, o in ipairs({ { 150, 0 }, { -150, 0 }, { 0, 150 }, { 0, -150 } }) do
+    if math.abs(at(o[1], o[2]) - h) > universe.PAD_GRADE then return nil end
+  end
+  local water, lo, hi = false, h, h
+  for i = 0, 7 do
+    local a = i * TAU / 8
+    local c, s = fk.math.cos(a), fk.math.sin(a)
+    for _, r in ipairs({ 1500, 3000 }) do water = water or at(c * r, s * r) < 0 end
+    local far = at(c * 4000, s * 4000)
+    lo, hi = math.min(lo, far), math.max(hi, far)
+  end
+  return { water = water, rise = hi - lo }
+end
+
+-- Low land with the sea within 200 km (east, north: along the ground at up): a site moved a kilometre or two inland
+-- of the shore and turned so the sea lies to its north, as {to_body, up, height}, or nil. (The candidates lie hundreds of kilometres apart: few would see the sea.)
+local function to_coast(surface, radius, c, east, north)
+  local function dir(x, z)
+    local d = { c.up[1] * radius + east[1] * x + north[1] * z, c.up[2] * radius + east[2] * x + north[2] * z, c.up[3] * radius + east[3] * x + north[3] * z }
+    local l = math.sqrt(d[1] * d[1] + d[2] * d[2] + d[3] * d[3])
+    return { d[1] / l, d[2] / l, d[3] / l }
+  end
+  local function h(x, z) local d = dir(x, z) return surface:height(d[1], d[2], d[3]) end
+  for i = 0, 7 do
+    local a = i * TAU / 8
+    local cx, cz = fk.math.cos(a), fk.math.sin(a)
+    local near = 0
+    for _, r in ipairs({ 6000, 12000, 25000, 50000, 100000, 200000 }) do
+      if h(cx * r, cz * r) < 0 then -- the sea: find the shore between near and r, then step back inland
+        local lo, hi = near, r
+        for _ = 1, 16 do
+          local mid = (lo + hi) / 2
+          if h(cx * mid, cz * mid) < 0 then hi = mid else lo = mid end
+        end
+        for _, inland in ipairs({ 800, 1500, 2500 }) do -- (coastal plains rise slowly: a few metres up is enough for the pad)
+          local back = math.max(0, lo - inland)
+          local up = dir(cx * back, cz * back)
+          local height = surface:height(up[1], up[2], up[3])
+          if height > 4 then -- (turned so the sea lies north: the chain stands south of the range, inland)
+            local turn = axis_angle({ 0, 1, 0 }, TAU / 4 - a) -- (atan2(cos a, sin a), without the platform's atan)
+            return { to_body = frames.multiply(frames.multiply(arc(c.up, up), c.to_body), turn), up = up, height = height }
+          end
+        end
+        break
+      end
+      near = r
+    end
+  end
+  return nil
+end
+
 function choose_ground(v, b, to_star)
   local desc = planets.describe(b)
   if not desc.surface or desc.bands then return nil end
   local tilt = arc({ 0, 1, 0 }, v.axis)
-  local first
-  local sites = {} -- (landing-sites spec: land far apart from each other, the first the one there always was)
+  local first, land
+  local found = {} -- (landing-sites spec: candidate sites on gentle land, each with what lies around it)
   for p = 0, to_star and 15 or 0 do
     local start = to_star and frames.multiply(axis_angle(to_star, p * TAU / 16), v.start) or v.start
-    for k = 0, 63 do
+    for k = 0, 63, 2 do
       local b0 = frames.multiply(tilt, axis_angle({ 0, 1, 0 }, k * TAU / 64))
       local to_body = frames.multiply(frames.conjugate(b0), start) -- local axes into the world's
       local up = frames.rotate(to_body, { 0, 1, 0 })
       first = first or { start = start, to_body = to_body, up = up }
       local h = desc.surface:height(up[1], up[2], up[3])
       if h > 20 then
-        local apart = true
-        for _, s in ipairs(sites) do
-          if s.up[1] * up[1] + s.up[2] * up[2] + s.up[3] * up[3] > 0.85 then apart = false end -- (within about 30 degrees)
+        land = land or { start = start, to_body = to_body, up = up, height = h, label = "highlands" } -- (all too steep: still land)
+        local east, north = frames.rotate(to_body, { 1, 0, 0 }), frames.rotate(to_body, { 0, 0, 1 })
+        local around = survey_site(desc.surface, b.radius, up, east, north, h)
+        if around then found[#found + 1] = { start = start, to_body = to_body, up = up, height = h, water = around.water, rise = around.rise } end
+        local coast = desc.ocean and h < 600 and not (around and around.water) and to_coast(desc.surface, b.radius, { up = up, to_body = to_body }, east, north)
+        if coast then
+          local ce, cn = frames.rotate(coast.to_body, { 1, 0, 0 }), frames.rotate(coast.to_body, { 0, 0, 1 })
+          local near = survey_site(desc.surface, b.radius, coast.up, ce, cn, coast.height)
+          if near and near.water then
+            found[#found + 1] = { start = start, to_body = coast.to_body, up = coast.up, height = coast.height, water = true, rise = near.rise }
+          end
         end
-        if apart then sites[#sites + 1] = { start = start, to_body = to_body, up = up, height = h } end
-        break
       end
     end
-    if #sites >= universe.SITES then break end
   end
+  -- A mix (the owner's choice): by the water where the world has any, on open plains, in the highlands; far apart.
+  local sites = {}
+  local function apart(c)
+    for _, s in ipairs(sites) do
+      if s.up[1] * c.up[1] + s.up[2] * c.up[2] + s.up[3] * c.up[3] > 0.85 then return false end -- (within about 30 degrees)
+    end
+    return true
+  end
+  local kinds = { { "coast", function(c) return c.water and c.rise end }, { "plains", function(c) return not c.water and -c.rise end },
+    { "highlands", function(c) return c.rise end } }
+  for _, kind in ipairs(kinds) do
+    local best, score
+    for _, c in ipairs(found) do
+      local sc = kind[2](c)
+      if sc and apart(c) and (not score or sc > score) then best, score = c, sc end
+    end
+    if best then
+      best.label = kind[1]
+      sites[#sites + 1] = best
+    end
+  end
+  if #sites == 0 and land then sites[1] = land end
   v.sites = sites
   local site = sites[v.site or 1] or sites[1] or first
   local up, to_body = site.up, site.to_body
@@ -264,11 +353,8 @@ end
 function universe.sites()
   local v = universe.view()
   local out = {}
-  local desc = v.ground and v.ground.desc
   for i, s in ipairs(v.sites or {}) do
-    local h = s.height
-    local label = h > 1500 and "highlands" or h > 500 and "uplands" or (desc and desc.ocean and h < 150) and "coast" or "lowlands"
-    out[i] = { label = label, height = h }
+    out[i] = { label = s.label, height = s.height }
   end
   return out
 end

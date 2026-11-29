@@ -55,7 +55,7 @@ end)
 planets.recipe("desert", function(rng)
   local seed = rng:range(1, 1e6)
   return { nodes = { base = { "fbm", frequency = 1.3, octaves = 6, seed = seed },
-    mesas = { "terrace", "base", steps = 5, softness = 0.2 },
+    mesas = { "terrace", "base", steps = 5, softness = 0.5 }, -- (eased risers: no sheer walls the ground texture streaks down)
     dunes = { "scale", { "ridged", frequency = 14, octaves = 2, seed = seed + 1 }, scale = 0.06 },
     height = { "add", { "blend", "base", "mesas", 0.6 }, "dunes" } }, relief = 5000,
     palette = { low = { 0.82, 0.62, 0.38 }, mid = { 0.72, 0.5, 0.31 }, high = { 0.58, 0.4, 0.28 }, peak = { 0.76, 0.66, 0.55 },
@@ -119,15 +119,63 @@ planets.AIR = AIR
 
 local CLOUDY = { terran = 0.5, ocean = 0.6, eyeball = 0.45, super_earth = 0.35, glacier = 0.25, desert = 0.06, lava = 0.25 }
 
+-- Local relief (varied-terrain spec). The recipes shape continents hundreds of kilometres across, so on the ground
+-- every world looked flat. These layers add, in metres (the same scales on every world size): hills about 3 km across
+-- (twice as high in rugged regions), valleys and ridges about 12 km across (five times as high in rugged regions) and,
+-- only in rugged regions (about a third of the land), mountain ranges about 60 km across; per class canyons, dunes or small craters. They fade out at the shore, so coasts and seas keep their
+-- shape. A recipe sets terrain = {...} to change the amounts, or terrain = false for none.
+planets.TERRAIN = {
+  default = { hills = 70, ridges = 220, ranges = 2200 },
+  terran = { hills = 80, ridges = 250, ranges = 3000 }, ocean = { hills = 70, ridges = 220, ranges = 2600 },
+  eyeball = { hills = 80, ridges = 250, ranges = 2800 }, super_earth = { hills = 90, ridges = 280, ranges = 3400 },
+  desert = { hills = 50, ridges = 220, ranges = 2200, canyons = 260, dunes = 12 },
+  ice = { hills = 40, ridges = 180, ranges = 1800 }, glacier = { hills = 40, ridges = 180, ranges = 1800 },
+  lava = { hills = 50, ridges = 220, ranges = 2000 },
+  barren = { hills = 50, ridges = 250, ranges = 2200, craters = 140 }, iron = { hills = 50, ridges = 250, ranges = 2200, craters = 140 },
+  carbon = { hills = 50, ridges = 250, ranges = 2200, craters = 140 }, shattered = { hills = 60, ridges = 320, ranges = 3200, craters = 200 },
+}
+
+-- The recipe's nodes with the local relief added: the nodes, and how many metres the relief can add at most.
+local function with_terrain(r, body)
+  local t = r.terrain
+  if t == nil then t = planets.TERRAIN[body.class] or planets.TERRAIN.default end
+  if r.bands or not t or r.relief <= 0 or body.radius < 5e5 then return r.nodes, 0 end -- (comets and moonlets: their own shapes)
+  local function f(metres) return body.radius / metres end -- noise frequency for features this many metres across
+  local function m(metres) return metres / r.relief end -- metres in the height graph's units
+  local n = {}
+  for k, v in pairs(r.nodes) do n[k] = v end
+  n.terrain_continents, n.height = n.height, nil
+  n.terrain_rugged = { "smooth", { "fbm", frequency = f(900e3), octaves = 2, seed = 901 }, edge0 = 0.1, edge1 = 0.45 }
+  n.terrain_land = r.ocean and { "smooth", "terrain_continents", edge0 = r.sea_level or 0, edge1 = (r.sea_level or 0) + m(150) }
+    or { "const", value = 1 }
+  local layers = {
+    { "mul", { "scale", { "fbm", frequency = f(3000), octaves = 3, seed = 902 }, scale = m(t.hills or 0) }, { "scale", "terrain_rugged", bias = 1 } },
+    { "mul", { "scale", { "ridged", frequency = f(12e3), octaves = 3, seed = 903 }, scale = m(t.ridges or 0) }, { "scale", "terrain_rugged", scale = 4, bias = 1 } },
+    { "mul", { "scale", { "ridged", frequency = f(60e3), octaves = 3, seed = 904 }, scale = m(t.ranges or 0) }, "terrain_rugged" },
+  }
+  if t.canyons then
+    layers[#layers + 1] = { "mul", { "scale", { "smooth", { "abs", { "fbm", frequency = f(30e3), octaves = 2, seed = 905 } }, edge0 = 0.16, edge1 = 0 },
+      scale = -m(t.canyons) }, "terrain_rugged" }
+  end
+  if t.dunes then layers[#layers + 1] = { "scale", { "ridged", frequency = f(400), octaves = 2, seed = 906 }, scale = m(t.dunes) } end
+  if t.craters then layers[#layers + 1] = { "scale", { "craters", frequency = f(8000), density = 0.5, seed = 907 }, scale = m(t.craters) } end
+  local sum = layers[1]
+  for i = 2, #layers do sum = { "add", sum, layers[i] } end
+  n.terrain_local = sum
+  n.height = { "add", "terrain_continents", { "mul", "terrain_local", "terrain_land" } }
+  return n, (t.hills or 0) * 2 + (t.ridges or 0) * 5 + (t.ranges or 0) + (t.dunes or 0) + (t.craters or 0) * 0.3 -- (canyons only cut down)
+end
+
 -- The descriptor of a body: its surface (an fk.planet), air optics, clouds and colour grading. Same body, same result.
 function planets.describe(body)
   local rng = fk.rng("planet", body.seed)
   local build = planets.recipes[body.class] or planets.recipes.barren
   local r = build(rng, body)
   local seed = rng:range(1, 1e6)
+  local nodes, added = with_terrain(r, body)
   local def = { radius = body.radius, relief = r.relief, sea_level = r.sea_level or 0, ocean = r.ocean, life = r.life,
     bands = r.bands, temperature = body.temperature, ice_latitude = r.ice_latitude or 0.9, palette = r.palette,
-    height = fk.noise.graph({ nodes = r.nodes, output = r.bands and "turbulence" or "height" }, body.seed) }
+    height = fk.noise.graph({ nodes = nodes, output = r.bands and "turbulence" or "height" }, body.seed) }
   if r.life then
     def.moisture = fk.noise.graph({ nodes = { m = { "fbm", frequency = 1.7, octaves = 4, seed = seed } }, output = "m" }, body.seed)
   end
@@ -138,7 +186,7 @@ function planets.describe(body)
       { "fbm", frequency = 1.5, octaves = 2, seed = seed + 2 }, strength = 0.4 } }, output = "c" }, body.seed)
     def.cloud_cover = cloud
   end
-  local d = { class = body.class, radius = body.radius, relief = r.relief, surface = fk.planet.new(def), bands = r.bands,
+  local d = { class = body.class, radius = body.radius, relief = r.relief + added, surface = fk.planet.new(def), bands = r.bands, -- (relief: the highest the ground can rise)
     rings = body.rings, cloud_cover = def.cloud_cover, ocean = r.ocean }
   if air then
     local o = AIR[air.gas] or AIR.n2

@@ -63,6 +63,10 @@ return {
   alerted = { trauma = 0.15, rumble = { 0.4, 0.2, 0.3 }, sound = "alarm" },
   -- The autopilot stops for a hazard: a hard brake.
   hazard_stop = { trauma = 0.3, rumble = { 0.6, 0.4, 0.5 }, sound = "ui_open" },
+  -- A legged doll at the foot of a slope too steep for it: its feet slip, the cabin lurches (varied-terrain spec).
+  too_steep = { trauma = 0.25, rumble = { 0.5, 0.3, 0.3 }, sound = "impact",
+    particles = { count = 20, radius = 4, direction = { 0, 1, 0 }, spread = 1.2, speed_min = 1, speed_max = 4, life_min = 0.8,
+      life_max = 1.6, size = 1.5, size_end = 4, gravity = 0.6, drag = 1.2, color = { 0.62, 0.58, 0.5 }, alpha = 0.5, alpha_end = 0 } },
   -- The suit is breached (a quarter of its integrity gone): a hard jolt, a red flash, a warning.
   breach = { trauma = 0.35, rumble = { 0.7, 0.5, 0.4 }, sound = "breach",
     light = { color = { 1, 0.15, 0.1 }, intensity = 20, radius = 8, duration = 0.4, offset = { 0, 2, 0 } } },

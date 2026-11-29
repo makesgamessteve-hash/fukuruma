@@ -154,13 +154,15 @@ function settlements.draw(state, eye)
         local lift = require("look").lift -- (the stored colours stay; the village is drawn lifted: visual-style)
         local wall, roof = lift(s.color), lift(s.roof)
         local parts = { { "box", at = { 0, 0.3, 0 }, size = { 3, 0.6, 3 }, color = lift({ 0.25, 0.22, 0.2 }) } } -- the fire pit
+        local y0 = chain.ground(s.x, s.z)
         for _, b in ipairs(s.buildings) do
+          local dy = chain.ground(s.x + b.x, s.z + b.z) - y0 -- (each house on its own ground: villages on hillsides)
           if b.kind == "tower" then
-            parts[#parts + 1] = { "box", at = { b.x, b.size * 1.2, b.z }, size = { b.size * 0.5, b.size * 2.4, b.size * 0.5 }, color = wall }
-            parts[#parts + 1] = { "box", at = { b.x, b.size * 2.5, b.z }, size = { b.size * 0.8, b.size * 0.3, b.size * 0.8 }, color = roof }
+            parts[#parts + 1] = { "box", at = { b.x, dy + b.size * 1.2, b.z }, size = { b.size * 0.5, b.size * 2.4, b.size * 0.5 }, color = wall }
+            parts[#parts + 1] = { "box", at = { b.x, dy + b.size * 2.5, b.z }, size = { b.size * 0.8, b.size * 0.3, b.size * 0.8 }, color = roof }
           else
-            parts[#parts + 1] = { "box", at = { b.x, b.size * 0.35, b.z }, size = { b.size, b.size * 0.7, b.size }, color = wall }
-            parts[#parts + 1] = { "box", at = { b.x, b.size * 0.8, b.z }, size = { b.size * 1.15, b.size * 0.25, b.size * 1.15 }, color = roof }
+            parts[#parts + 1] = { "box", at = { b.x, dy + b.size * 0.35 - 1, b.z }, size = { b.size, b.size * 0.7 + 2, b.size }, color = wall } -- (footings below the ground)
+            parts[#parts + 1] = { "box", at = { b.x, dy + b.size * 0.8, b.z }, size = { b.size * 1.15, b.size * 0.25, b.size * 1.15 }, color = roof }
           end
         end
         state.meshes[id] = fk.gfx.mesh(hull.build(parts, 1))

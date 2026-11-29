@@ -226,7 +226,9 @@ return {
     assert(c.y > y0 + 50 and c.speed > 0, "it climbs and flies")
     sim.send("drive", { lift = -1 })
     step(3000)
-    assert(c.y >= chain.ground(c.x, c.z) + 1500 - 1e-6, "no lower than its floor")
+    -- (the floor is over the ground straight below the doll; chain.ground samples below (x, 0, z): on hills they differ
+    -- by up to a metre at this height and distance)
+    assert(c.y >= chain.ground(c.x, c.z) + 1500 - 2, "no lower than its floor")
     local station = find("space_station")
     local x0 = station.x
     sim.send("autopilot", { id = find("land_explorer").id }) -- then the hands take over again
