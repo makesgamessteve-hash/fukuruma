@@ -5,4 +5,4 @@
 - [x] 3 Feedback bundles; drawing the snappers, swarms and behemoths
 - [x] 4 Ruins by height
 - [x] 5 Tests: Lua, the dangers scenario; hashes re-recorded
-- [ ] 6 CI green on every target; archive
+- [x] 6 CI green on every target; archive

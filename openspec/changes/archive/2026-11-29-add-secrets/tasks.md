@@ -4,4 +4,4 @@
 - [x] 2 The research tree's tiers; power and oxygen upgrades
 - [x] 3 Power cells and air canisters; the paged craft menu
 - [x] 4 Tests: Lua, the secrets scenario; hashes re-recorded
-- [ ] 5 CI green on every target; archive
+- [x] 5 CI green on every target; archive
