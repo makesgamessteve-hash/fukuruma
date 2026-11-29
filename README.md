@@ -86,6 +86,10 @@ device: Low on phones and software renderers, Medium in desktop browsers, High e
 light flashes, rumble and head bob can be turned down in the menu, which also sets the field of view and the
 vignette while turning.
 
+**The story:** your brother or sister, the Survey's best alien archaeologist, jumped out eighteen months ago and never
+came back. Take survey contracts at Harbour's mission board (the journal at the top of the view says what to do next);
+after the first, the search for them begins, down the chain they left behind.
+
 A game opens on the title screen and starts at Harbour, the station where the Jump Ships berth: walk the concourse,
 take the tram to your ship, go up its ramp and launch from its bridge. `fukuruma --sandbox` (or `?sandbox` on the web)
 starts on the old test range instead, with every doll already out. From a bridge in orbit, with the chain up, the

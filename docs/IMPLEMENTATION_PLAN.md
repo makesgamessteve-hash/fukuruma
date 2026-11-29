@@ -871,6 +871,13 @@ that are places.
   Finds only close sensors reveal (the sibling's field notes, lore, rare items); a research tree of twenty and more;
   more recipes and goods.
 
+**Delivered (2026-11-28/29):** `add-story-start` (the title, Harbour, launch and docking), `add-contracts` (the board,
+the journal), `add-landing-sites`, `add-ground-marvels` (eleven marvels as places), `add-the-search` (six finds, six
+logs in text: the voices wait for the owner to read them), `add-ending` (the carving, the Makers' bridge, the choice),
+`add-dangers` (swarms, snappers, behemoths, weather that hurts, ruins by height) and `add-secrets` (caches, Maker
+shards, field notes; 21 research projects; cells and canisters). A test plays the first contract through by the
+journal alone, from Harbour's board to the ground and home.
+
 ---
 
 ## 7. Risks and Mitigations
