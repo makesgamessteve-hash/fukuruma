@@ -10,6 +10,7 @@ local chain = require("chain")
 local S = require("strings").t
 
 local contracts = { OFFERS = 3, PAY = { chart = 150, sample = 240 } }
+contracts.LOW = 9000 -- metres: a flying doll this low can send its dolls down to the ground and board them
 
 local function state()
   local s = require("story").state()
@@ -102,7 +103,7 @@ function contracts.objective()
   local at = chain.current()
   local walking = chain.walking()
   if not a then return S("journal.board") end
-  if a.complete then return S("journal.hand_in") end
+  if a.complete then return contracts.homeward() end
   if not a.arrived then
     if at.kind == "harbour" then return S("journal.to_ship") end
     if at.kind ~= "jump_ship" then return S("journal.to_bridge") end
@@ -112,14 +113,38 @@ function contracts.objective()
   return contracts.descent()
 end
 
+-- The next step home with a done contract: up the chain, the jump home, docking, the board.
+function contracts.homeward()
+  local dolls = require("dolls")
+  local c = chain.current()
+  local harbour
+  for _, d in ipairs(chain.state().dolls) do if d.kind == "harbour" then harbour = d end end
+  if c.kind == "harbour" then return S("journal.hand_in") end
+  if c.kind == "jump_ship" and not chain.walking() then
+    return S(harbour and chain.here(harbour) and "journal.dock" or "journal.jump_home")
+  end
+  if chain.walking() then return S("journal.inside_up") end
+  local up = chain.up()
+  if up and chain.linked(c, chain.find(up)) then return S("journal.board_up", dolls.by_id[chain.find(up).kind].name:upper()) end
+  if chain.TELEPORT[c.kind] then return S("journal.teleport") end
+  local to = chain.autopilot_target()
+  return S("journal.autopilot", to and dolls.by_id[chain.find(to).kind].name:upper() or "?")
+end
+
 -- The next step down the chain from where the Commander is (the journal's guide to the ground).
 function contracts.descent()
   local dolls = require("dolls")
   if chain.walking() then return S("journal.inside") end
   if chain.on_foot() then return S("journal.chart") end
   local c, down = chain.current(), chain.down()
-  if down then return S("journal.board_down", dolls.by_id[chain.find(down).kind].name:upper()) end
   local kind = chain.next_kind()
+  local ctl = dolls.by_id[c.kind].controller
+  local high = c.y - chain.ground(c.x, c.z)
+  local onward = down and chain.find(down).kind or kind
+  if ctl and ctl.kind == "flight" and high > contracts.LOW and onward and dolls.by_id[onward].place ~= "orbit" then
+    return S("journal.descend", math.floor(high / 1000)) -- (what goes down from here must be near the ground first)
+  end
+  if down then return S("journal.board_down", dolls.by_id[chain.find(down).kind].name:upper()) end
   if kind then return S("journal.deploy", dolls.by_id[kind].name:upper()) end
   if dolls.by_id[c.kind].place == "orbit" then return S("journal.survey") end
   return S("journal.chart")
@@ -128,6 +153,7 @@ end
 -- Sets up the board's fixture (interior: "board" in Harbour's concourse) and the menu it opens.
 function contracts.install()
   local dialogue = require("dialogue")
+  chain.homeward = function() local a = state().active return a ~= nil and a.complete == true end
   chain.fixtures.board = {
     hint = function() return S("hint.board_menu") end,
     act = function() if not dialogue.open() then dialogue.menu("board", "board") end end,

@@ -92,6 +92,7 @@ local function linked(a, b)
   return near(a, b)
 end
 
+chain.linked = function(a, b) return linked(a, b) end -- (the journal asks: contracts.lua)
 chain.TELEPORT = { jump_ship = true, space_station = true } -- the teleport network's nodes
 
 -- The physics world's columns for the legs of the dolls standing on the ground (not the Exosuit, which is the
@@ -282,6 +283,7 @@ end
 function chain.autopilot_target()
   local c = chain.current()
   if c.kind ~= "drop_ship" then return c.parent end
+  if chain.homeward and chain.homeward() and c.parent and here(chain.find(c.parent)) then return c.parent end -- (contracts.lua: going home: up)
   local high = c.y - chain.ground(c.x, c.z) > 50000
   local best, id = math.huge, nil
   for _, d in ipairs(chain.state().dolls) do
