@@ -29,7 +29,11 @@ return {
       { "Goodbye.", },
     } },
     gift = { text = "'A gift... the %s will remember this.'", options = { { "Goodbye.", } } },
-    ruins = { text = "'The old ones' stones stand where the sky-fire fell. Wake the pillars by their marks, the fewest first.'",
+    ruins = { text = function() -- (artifacts.lua: what this ruin's pillars show of their order)
+        local site = require("artifacts").of(require("sensors").state().world)
+        return site.kind == "heights" and "'The old ones' stones stand where the sky-fire fell. Wake the pillars as children grow: the smallest first.'"
+          or "'The old ones' stones stand where the sky-fire fell. Wake the pillars by their marks, the fewest first.'"
+      end,
       options = { { "Thank you.", } } },
     thieves = { text = "'The takers live far from here. They steal what is left alone.'", options = { { "Thank you.", } } },
   },

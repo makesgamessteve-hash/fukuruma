@@ -160,6 +160,7 @@ function game.init()
   settlements.install()
   artifacts.install()
   require("marvels").install() -- (after the ruins: their hazards come later in each world's list)
+  require("dangers").install()
   thieves.install()
   dialogue.install()
   economy.install()
@@ -537,6 +538,7 @@ function game.tick()
   settlements.tick(survival.hurt)
   artifacts.tick(survival.hurt)
   require("marvels").tick(survival.hurt)
+  require("dangers").tick(survival.hurt)
   thieves.tick(universe.key())
   rivals.tick(universe.key())
   if game.in_story() then contracts.tick() end
@@ -741,6 +743,8 @@ function game.draw(alpha, dt)
   game.settlement_view, game.ruin_view, game.boarder_view = game.settlement_view or {}, game.ruin_view or {}, game.boarder_view or {}
   settlements.draw(game.settlement_view, { inv_x, inv_y, inv_z })
   artifacts.draw(game.ruin_view, { inv_x, inv_y, inv_z }, feel.time)
+  game.danger_view = game.danger_view or {}
+  require("dangers").draw(game.danger_view, { inv_x, inv_y, inv_z }, feel.time)
   game.search_view = game.search_view or {}
   require("story.search").draw(game.search_view, { inv_x, inv_y, inv_z }, game.suit_model)
   game.marvel_view = game.marvel_view or {}

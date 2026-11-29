@@ -133,6 +133,11 @@ return {
       life_max = 1.6, size = 0.3, size_end = 0.05, drag = 0.6, color = { 0.4, 0.95, 1 }, intensity = 10, alpha = 1, alpha_end = 0,
       glow = true } },
     light = { color = { 0.4, 0.95, 1 }, intensity = 80, radius = 30, duration = 1.2 } },
+  -- M20's dangers (dangers.lua): a lightning bolt near the suit, a snapper's bite, a behemoth trampling a doll.
+  bolt = { trauma = 0.7, rumble = { 0.9, 0.7, 0.8 }, sound = "thunder",
+    light = { color = { 0.85, 0.9, 1 }, intensity = 400, radius = 80, duration = 0.25 } },
+  snap = { trauma = 0.3, rumble = { 0.6, 0.4, 0.5 }, sound = "bite" },
+  trample = { trauma = 0.8, rumble = { 1, 0.9, 1 }, sound = "impact" },
   -- A ground marvel walked into for the first time (marvels.lua): a chime, a gold burst, a warm light.
   marvel = { trauma = 0.2, rumble = { 0.4, 0.5, 0.4 }, sound = "chime",
     particles = { { count = 80, radius = 3, direction = { 0, 1, 0 }, spread = 0.9, speed_min = 2, speed_max = 7, life_min = 1,

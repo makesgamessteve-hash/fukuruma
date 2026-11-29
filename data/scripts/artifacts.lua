@@ -28,6 +28,9 @@ function artifacts.of(key)
     local b = (i - 1) / 3 * 2 * math.pi + 0.3
     site.pylons[i] = { x = site.x + artifacts.PYLON_RING * fk.math.cos(b), z = site.z + artifacts.PYLON_RING * fk.math.sin(b) }
   end
+  -- what the pylons show of the order (danger-and-variety spec): marks (as many as the pylon's place), or heights (the
+  -- shortest first: no marks at all). From the key, apart from the stream above, so the order stays what it was.
+  site.kind = fk.hash("ruin-kind", key) % 5 >= 3 and "heights" or "marks"
   return site
 end
 
@@ -145,9 +148,16 @@ function artifacts.draw(state, eye, now)
   local pr = artifacts.progress(key)
   for i, py in ipairs(site.pylons) do
     local py_y = chain.ground(py.x, py.z)
-    fk.gfx.draw(state.pylon, mat4.translation(py.x, py_y, py.z), { roughness = 0.6, metalness = 0.5 })
     local lit = pr.solved or artifacts.glyphs(site, i) <= pr.step
-    for g = 1, artifacts.glyphs(site, i) do
+    if site.kind == "heights" then -- (the pylon's height is its place; one mark on top shows it woken)
+      local k = 0.55 + 0.45 * artifacts.glyphs(site, i)
+      fk.gfx.draw(state.pylon, mat4.multiply(mat4.translation(py.x, py_y, py.z), { 1, 0, 0, 0, 0, k, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 }),
+        { roughness = 0.6, metalness = 0.5 })
+      if lit then fk.gfx.draw(state.glyph, mat4.translation(py.x, py_y + 4 * k + 0.4, py.z + 0.62), { emission = { 3, 6, 8 }, emissive_colors = true }) end
+    else
+      fk.gfx.draw(state.pylon, mat4.translation(py.x, py_y, py.z), { roughness = 0.6, metalness = 0.5 })
+    end
+    for g = 1, site.kind == "heights" and 0 or artifacts.glyphs(site, i) do
       fk.gfx.draw(state.glyph, mat4.translation(py.x, py_y + 1 + g * 0.6, py.z + 0.62),
         { emission = lit and { 3, 6, 8 } or { 0.3, 0.6, 0.8 }, emissive_colors = true })
     end
