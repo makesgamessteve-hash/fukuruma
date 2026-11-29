@@ -161,7 +161,7 @@ rooms.register("suit bay", { lights = function(w, d) return {
     { "box", at = { w / 2 - 0.7, 2.6, -1.15 }, size = { 0.9, 0.14, 0.14 }, color = STEEL }, -- the arms that hold it at the shoulders
     { "box", at = { w / 2 - 0.7, 2.6, 1.15 }, size = { 0.9, 0.14, 0.14 }, color = STEEL },
     { "box", at = { x, 4.45, 0 }, size = { 2.2, 0.25, 3.0 }, color = STEEL }, -- the charging gantry overhead
-    { "box", at = { x, 4.31, 0 }, size = { 1.6, 0.04, 2.4 }, color = { 0.85, 0.92, 1 }, glow = true },
+    { "box", at = { x, 4.31, 0 }, size = { 1.2, 0.04, 2.0 }, color = { 0.3, 0.34, 0.4 }, glow = true }, -- (dim: no glare from the door)
     { "strut", from = { x - 0.4, 4.3, -0.5 }, to = { w / 2 - 0.5, 2.3, -0.35 }, size = { 0.06, 0.06 }, color = { 0.12, 0.12, 0.13 } }, -- its cables
     { "strut", from = { x - 0.4, 4.3, 0.5 }, to = { w / 2 - 0.5, 2.3, 0.35 }, size = { 0.06, 0.06 }, color = { 0.12, 0.12, 0.13 } },
     { "box", at = { w / 2 - 0.32, 3.2, 0 }, size = { 0.05, 0.12, 1.4 }, color = WARN, glow = true },

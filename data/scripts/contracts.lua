@@ -108,8 +108,21 @@ function contracts.objective()
     if at.kind ~= "jump_ship" then return S("journal.to_bridge") end
     return walking and S("journal.to_seat") or S("journal.jump", a.name)
   end
-  if a.kind == "chart" then return S("journal.chart") end
-  return S("journal.sample")
+  if a.kind == "sample" and chain.on_foot() then return S("journal.sample") end
+  return contracts.descent()
+end
+
+-- The next step down the chain from where the Commander is (the journal's guide to the ground).
+function contracts.descent()
+  local dolls = require("dolls")
+  if chain.walking() then return S("journal.inside") end
+  if chain.on_foot() then return S("journal.chart") end
+  local c, down = chain.current(), chain.down()
+  if down then return S("journal.board_down", dolls.by_id[chain.find(down).kind].name:upper()) end
+  local kind = chain.next_kind()
+  if kind then return S("journal.deploy", dolls.by_id[kind].name:upper()) end
+  if dolls.by_id[c.kind].place == "orbit" then return S("journal.survey") end
+  return S("journal.chart")
 end
 
 -- Sets up the board's fixture (interior: "board" in Harbour's concourse) and the menu it opens.

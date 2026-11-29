@@ -60,7 +60,8 @@ steps[#steps + 1] = { "F at the board opens it; taking a contract; the journal l
     sim.send("jump", { sector = first.sector, seed = first.seed })
     step(2)
     assert(universe.state().seed == first.seed and contracts.active().arrived, "arrived in the contract's system")
-    assert(contracts.objective():find("SET FOOT", 1, true) and not contracts.active().complete, "the journal: go down")
+    assert(contracts.objective():find("DEPLOY", 1, true) or contracts.objective():find("DOWN TO", 1, true), "the journal: the next doll down: " .. contracts.objective())
+    assert(not contracts.active().complete)
   end }
 steps[#steps + 1] = { "the task done there, handed in at the board, paid, new contracts posted", function()
     local on_foot, current = chain.on_foot, chain.current
@@ -99,7 +100,11 @@ steps[#steps + 1] = { "a sample contract: done when a sample is taken in its sys
     end
     assert(contracts.objective():find("HAND IN", 1, true))
     a.complete = false
-    assert(contracts.objective():find("SAMPLE", 1, true))
+    local on_foot = chain.on_foot
+    chain.on_foot = function() return true end
+    assert(contracts.objective():find("SAMPLE", 1, true), "on foot: take a sample")
+    chain.on_foot = on_foot
+    assert(contracts.descent(), "otherwise: the next step down")
     a.arrived = false
     local current = chain.current
     chain.current = function() return { kind = "walker" } end
@@ -123,6 +128,30 @@ return {
     chain.on_foot, chain.current = on_foot, current
     dialogue.state().open = nil
     sandbox()
+    assert(ok, err)
+  end,
+  ["the journal's way down names the next key and doll"] = function()
+    local saved = { walking = chain.walking, on_foot = chain.on_foot, current = chain.current, down = chain.down, next_kind = chain.next_kind, find = chain.find }
+    local ok, err = pcall(function()
+      chain.walking = function() return { doll = 1 } end
+      assert(contracts.descent():find("SEAT", 1, true))
+      chain.walking = function() return nil end
+      chain.on_foot = function() return true end
+      assert(contracts.descent():find("EXOSUIT", 1, true))
+      chain.on_foot = function() return false end
+      chain.current = function() return { kind = "jump_ship" } end
+      chain.down = function() return 9 end
+      chain.find = function() return { kind = "space_station" } end
+      assert(contracts.descent():find("N: DOWN TO THE SPACE STATION", 1, true))
+      chain.down = function() return nil end
+      chain.next_kind = function() return "space_station" end
+      assert(contracts.descent():find("T: DEPLOY THE SPACE STATION", 1, true))
+      chain.next_kind = function() return nil end
+      assert(contracts.descent():find("CHOOSE A WORLD", 1, true), "in orbit with nothing to deploy: survey")
+      chain.current = function() return { kind = "walker" } end
+      assert(contracts.descent():find("EXOSUIT", 1, true))
+    end)
+    for k, v in pairs(saved) do chain[k] = v end
     assert(ok, err)
   end,
 }
