@@ -62,6 +62,13 @@ marvels.register({ id = "city_ruins", name = "RUINED CITY", signature = "EM", ra
 marvels.register({ id = "jump_ship_wreck", name = "MAKERS' WRECK", signature = "exotic", radius = 160, look = "wreck",
   danger = function(c) if math.floor(c.now) % 5 == 0 then c.hurt(0.02) end end, reward = { goods = { ore = 4, tools = 3 }, credits = 200, codex = true } })
 
+marvels.register({ id = "singing_dunes", name = "SINGING DUNES", signature = "seismic", radius = 120, look = "dunes",
+  danger = function() power(0.008) end, reward = { samples = { vent = 1 }, credits = 60 } }) -- (their hum drains the suit's cells)
+marvels.register({ id = "mercury_lakes", name = "MERCURY LAKES", signature = "chemical", radius = 80, look = "mercury",
+  danger = function() filter(0.04) end, reward = { goods = { crystal = 2, ore = 2 } } })
+marvels.register({ id = "hollow_caves", name = "CAVE MOUTHS", signature = "seismic", radius = 70, look = "caves",
+  danger = function(c) if math.floor(c.now) % 6 == 0 then c.hurt(0.04) end end, reward = { goods = { ore = 4 }, samples = { radiation = 1 } } })
+
 -- The ground marvels of the world the range is at, for world key: {{id, x, z, key}}, placed from the key.
 function marvels.sites(key)
   local v = require("universe").view()
@@ -233,6 +240,33 @@ function marvels.parts(site, ground)
         end
       end
     end
+  elseif look == "dunes" then -- long crescent ridges of pale sand, combed by the wind
+    for i = -4, 4 do
+      local x, z = i * 26 + (rng:float() - 0.5) * 10, (rng:float() - 0.5) * 60
+      local y, h, w = ground(x, z), 12 + rng:float() * 14, 70 + rng:float() * 50
+      p[#p + 1] = { "taper", at = { x, y + h / 2 - 1, z }, size = { 18, h, w }, top = { 0.15, 0.9 }, shift = { 0.3, 0 }, color = { 0.86, 0.72, 0.5 } }
+    end
+  elseif look == "mercury" then -- mirror pools of liquid metal in a crust of red rock
+    for _ = 1, 9 do
+      local x, y, z = spot(def.radius)
+      local r = 8 + rng:float() * 16
+      p[#p + 1] = { "lathe", axis = "y", at = { x, y - 0.4, z }, stations = { { 0, r + 3 }, { 0.6, r + 2 } }, sides = 18, color = { 0.45, 0.18, 0.12 } }
+      p[#p + 1] = { "lathe", axis = "y", at = { x, y + 0.22, z }, stations = { { 0, r }, { 0.02, r } }, sides = 18, color = { 0.82, 0.84, 0.88 }, mirror_pool = true }
+    end
+  elseif look == "caves" then -- dark mouths in rock outcrops, scree before them
+    for _ = 1, 6 do
+      local x, y, z = spot(def.radius)
+      local s = 10 + rng:float() * 14
+      p[#p + 1] = { "lathe", axis = "y", at = { x, y - 1, z }, stations = { { 0, s }, { s * 0.35, s * 0.85 }, { s * 0.6, s * 0.5 }, { s * 0.75, 0.5 } },
+        sides = 7, cap = true, color = { 0.42, 0.38, 0.34 } } -- (a rough mound of rock)
+      for _, d in ipairs({ { 0, -1 }, { -1, 0 }, { 1, 0.3 } }) do -- mouths on its sides, dark
+        p[#p + 1] = { "box", at = { x + d[1] * s * 0.78, y + s * 0.18, z + d[2] * s * 0.78 }, size = { d[2] ~= 0 and s * 0.45 or 0.6, s * 0.35, d[2] ~= 0 and 0.6 or s * 0.45 },
+          color = { 0.02, 0.02, 0.03 } }
+      end
+      for k = 1, 4 do
+        p[#p + 1] = { "box", at = { x + (rng:float() - 0.5) * s, y + 0.4, z - s * 0.7 - k }, size = { 1.2, 0.8, 1 }, color = { 0.45, 0.4, 0.36 } }
+      end
+    end
   elseif look == "wreck" then -- the Makers' Jump Ship, 520 m of it, nose down in the ground
     local def_js = require("dolls").by_id.jump_ship
     for _, part in ipairs(def_js.hull) do
@@ -271,7 +305,8 @@ function marvels.draw(state, eye, now)
       if e.wreck then -- (nose down, half buried, on its side)
         at = mat4.multiply(mat4.translation(site.x, e.base + 40, site.z), mat4.multiply(mat4.rotation_y(0.7), mat4.rotation_x(0.45)))
       end
-      if e.mesh then fk.gfx.draw(e.mesh, at, { roughness = site.id == "glass_desert" and 0.05 or 0.55, metalness = site.id == "jump_ship_wreck" and 0.6 or 0.1 }) end
+      local shiny = site.id == "glass_desert" or site.id == "mercury_lakes"
+      if e.mesh then fk.gfx.draw(e.mesh, at, { roughness = shiny and 0.05 or 0.55, metalness = (site.id == "jump_ship_wreck" or site.id == "mercury_lakes") and 0.7 or 0.1 }) end
       if e.glow then fk.gfx.draw(e.glow, at, { emission = { 3, 3, 3 }, emissive_colors = true }) end
       if site.id == "geyser_fields" then -- the eruptions (presentation: the danger is in marvels.tick)
         for v, p in ipairs(marvels.vents(site)) do

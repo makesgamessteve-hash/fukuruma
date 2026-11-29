@@ -77,6 +77,7 @@ return {
       assert(hurt > 0, "running among the spires cuts")
       for i = 2, #sites do
         hurt = 0
+        s.power, s.filter = 1, 1 -- (a fresh suit for each: what the last one drained does not hide this one's bite)
         local power, filter = s.power, s.filter
         local credits = e.credits
         at(i)

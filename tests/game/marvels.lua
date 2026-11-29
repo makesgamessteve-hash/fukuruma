@@ -24,7 +24,7 @@ return scenario {
     end
     marvels.sites = function() return sites end -- (all eight here, for the test)
     local view = { crystal_forest = 110, glass_desert = 80, floating_islands = 190, geyser_fields = 90, ice_cathedrals = 170,
-      fungal_network = 60, city_ruins = 230, jump_ship_wreck = 380 }
+      fungal_network = 60, city_ruins = 230, jump_ship_wreck = 380, singing_dunes = 130, mercury_lakes = 90, hollow_caves = 90 }
     for _, site in ipairs(sites) do
       local d = view[site.id]
       local ox, oz = site.x * (1 + d / 1400), site.z * (1 + d / 1400) -- (outside it, looking in)
