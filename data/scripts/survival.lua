@@ -43,13 +43,14 @@ function survival.codex()
   codex.hazards, codex.worlds, codex.species = codex.hazards or {}, codex.worlds or {}, codex.species or {}
   codex.artifacts, codex.names, codex.threads = codex.artifacts or {}, codex.names or {}, codex.threads or {}
   codex.marvels = codex.marvels or {} -- (marvels.lua: the ground marvels walked into)
+  codex.lore = codex.lore or {} -- (secrets.lua: the lines of lore read)
   codex.commanders = codex.commanders or 0
   return codex
 end
 
 function survival.codex_size(codex)
   local n = 0
-  for _, group in ipairs({ codex.hazards, codex.worlds, codex.species, codex.artifacts or {}, codex.threads or {}, codex.marvels or {} }) do
+  for _, group in ipairs({ codex.hazards, codex.worlds, codex.species, codex.artifacts or {}, codex.threads or {}, codex.marvels or {}, codex.lore or {} }) do
     for _ in pairs(group) do n = n + 1 end
   end
   return n
@@ -133,17 +134,19 @@ function survival.tick()
   if chain.on_foot() then
     local p = chain.suit()
     local e = environment.at(p.x, p.z)
-    if not e.breathable then s.oxygen = math.max(0, s.oxygen - dt / survival.OXYGEN) end
+    local items = require("economy").state().items -- (economy.lua: crafted cartridges, canisters, cells and kits)
+    if not e.breathable then s.oxygen = math.max(0, s.oxygen - dt / (survival.OXYGEN * (survival.oxygen_factor and survival.oxygen_factor() or 1))) end
+    if s.oxygen <= 0 and (items.air or 0) > 0 then s.oxygen, items.air = 1, items.air - 1 end -- an air canister
     if s.oxygen <= 0 then hurt(s, dt * 0.1) end
     if e.toxin > 0 then
-      local items = require("economy").state().items -- (economy.lua: crafted cartridges and kits)
       if s.filter <= 0 and (items.filter or 0) > 0 then s.filter, items.filter = 1, items.filter - 1 end -- a fresh cartridge
       local life = survival.FILTER * (survival.filter_factor and survival.filter_factor() or 1)
       if s.filter > 0 then s.filter = math.max(0, s.filter - dt * e.toxin / life)
       else hurt(s, dt * e.toxin * 0.05) end
     end
     local extreme = math.max(0, math.abs(e.temperature - 293) - 60) / 100
-    s.power = math.max(0, s.power - dt * (1 + extreme * 20) / survival.POWER)
+    s.power = math.max(0, s.power - dt * (1 + extreme * 20) / (survival.POWER * (survival.power_factor and survival.power_factor() or 1)))
+    if s.power <= 0 and (items.cell or 0) > 0 then s.power, items.cell = 1, items.cell - 1 end -- a power cell
     if s.shield then
       s.power = math.max(0, s.power - dt / survival.SHIELD.drain)
       if s.power <= 0 then s.shield = nil end -- (spent: it drops)

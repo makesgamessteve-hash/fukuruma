@@ -85,6 +85,8 @@ function research.install()
   local survival = require("survival")
   survival.filter_factor = function() return factor("filter") end
   survival.armour = function() return factor("armour") end
+  survival.power_factor = function() return factor("power") end
+  survival.oxygen_factor = function() return factor("oxygen") end
   dialogue.trees.workshop.nodes.lab = {
     text = function()
       local s, text = research.state(), "LAB. "

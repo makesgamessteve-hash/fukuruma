@@ -133,6 +133,8 @@ return {
       life_max = 1.6, size = 0.3, size_end = 0.05, drag = 0.6, color = { 0.4, 0.95, 1 }, intensity = 10, alpha = 1, alpha_end = 0,
       glow = true } },
     light = { color = { 0.4, 0.95, 1 }, intensity = 80, radius = 30, duration = 1.2 } },
+  -- A secret taken (secrets.lua): a soft chime.
+  secret = { trauma = 0.05, rumble = { 0.2, 0.3, 0.2 }, sound = "chime" },
   -- M20's dangers (dangers.lua): a lightning bolt near the suit, a snapper's bite, a behemoth trampling a doll.
   bolt = { trauma = 0.7, rumble = { 0.9, 0.7, 0.8 }, sound = "thunder",
     light = { color = { 0.85, 0.9, 1 }, intensity = 400, radius = 80, duration = 0.25 } },

@@ -1,7 +1,7 @@
 -- The research tree (research spec): {id, name, needs = {samples}, after = {ids done first}, time (seconds),
 -- upgrade = what it changes}. Upgrades: sensors = {kind, range, resolution (factors), kinds (added)}; filter (how much
--- longer the filter lasts), armour (what the suit's integrity takes), jump (the drive's range). Mods add nodes with
--- research.register.
+-- longer the filter lasts), armour (what the suit's integrity takes), jump (the drive's range), power and oxygen (how
+-- much longer the suit's cells and tanks last). Mods add nodes with research.register.
 return {
   { "bio_sensors", "BIO-SENSORS", needs = { grazer = 1 }, time = 20,
     upgrade = { sensors = { kind = "exosuit", range = 2, resolution = 0.5 } } },
@@ -11,4 +11,28 @@ return {
     upgrade = { filter = 2 } },
   { "armour_weave", "ARMOUR WEAVE", needs = { predator = 1, radiation = 1 }, time = 45, upgrade = { armour = 0.7 } },
   { "drive_tuning", "DRIVE TUNING", needs = { exotic = 1 }, time = 60, upgrade = { jump = 1.5 } },
+  -- (M21: the deeper tree: second and third tiers, every doll's sensors, the suit's cells and tanks)
+  { "cell_chemistry", "CELL CHEMISTRY", needs = { vent = 2 }, time = 40, upgrade = { power = 1.5 } },
+  { "cell_lattice", "CRYSTAL CELLS", needs = { vent = 2, exotic = 1 }, after = { "cell_chemistry" }, time = 80, upgrade = { power = 1.6 } },
+  { "rebreather", "REBREATHER", needs = { grazer = 2 }, time = 40, upgrade = { oxygen = 1.5 } },
+  { "deep_lungs", "DEEP LUNGS", needs = { grazer = 2, gas_pocket = 1 }, after = { "rebreather" }, time = 80, upgrade = { oxygen = 1.6 } },
+  { "filter_membranes", "FILTER MEMBRANES", needs = { gas_pocket = 3 }, after = { "filter_chemistry" }, time = 80, upgrade = { filter = 1.6 } },
+  { "armour_plates", "ARMOUR PLATES", needs = { predator = 2 }, after = { "armour_weave" }, time = 80, upgrade = { armour = 0.75 } },
+  { "armour_maker", "MAKERS' WEAVE", needs = { exotic = 2, predator = 1 }, after = { "armour_plates" }, time = 140, upgrade = { armour = 0.8 } },
+  { "drive_harmonics", "DRIVE HARMONICS", needs = { exotic = 2 }, after = { "drive_tuning" }, time = 120, upgrade = { jump = 1.4 } },
+  { "drive_resonance", "DRIVE RESONANCE", needs = { exotic = 3 }, after = { "drive_harmonics" }, time = 200, upgrade = { jump = 1.3 } },
+  { "suit_radar", "SUIT RADAR", needs = { radiation = 2 }, after = { "bio_sensors" }, time = 60,
+    upgrade = { sensors = { kind = "exosuit", range = 1.6, kinds = { "seismic" } } } },
+  { "walker_eyes", "WALKER OPTICS", needs = { grazer = 1, vent = 1 }, after = { "chemical_mapping" }, time = 60,
+    upgrade = { sensors = { kind = "walker", range = 1.4, resolution = 0.6 } } },
+  { "land_eyes", "LAND EXPLORER ARRAYS", needs = { predator = 1, vent = 1 }, time = 70,
+    upgrade = { sensors = { kind = "land_explorer", range = 1.5, kinds = { "chemical" } } } },
+  { "continental_eyes", "CONTINENTAL RADAR", needs = { radiation = 1, vent = 2 }, after = { "land_eyes" }, time = 90,
+    upgrade = { sensors = { kind = "continental_explorer", range = 1.5, resolution = 0.6 } } },
+  { "station_eyes", "STATION TELESCOPES", needs = { exotic = 1, radiation = 1 }, after = { "continental_eyes" }, time = 120,
+    upgrade = { sensors = { kind = "space_station", range = 1.5, kinds = { "bio" } } } },
+  { "ship_eyes", "DEEP-SPACE ARRAYS", needs = { exotic = 2 }, after = { "station_eyes" }, time = 160,
+    upgrade = { sensors = { kind = "jump_ship", range = 2, kinds = { "seismic" } } } },
+  { "maker_sight", "MAKERS' SIGHT", needs = { exotic = 3 }, after = { "suit_radar", "ship_eyes" }, time = 240,
+    upgrade = { sensors = { kind = "exosuit", range = 1.5, kinds = { "exotic" } } } },
 }

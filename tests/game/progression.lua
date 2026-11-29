@@ -109,7 +109,8 @@ return scenario {
     t.frames(2)
     press(t, "K", 2)
     press(t, "1", 2) -- craft
-    press(t, "3", 2) -- an outpost kit
+    press(t, "3", 2) -- more recipes (two a page)
+    press(t, "1", 2) -- an outpost kit
     t.expect(economy.state().items.outpost == 1, "an outpost kit")
     while dialogue.open() do press(t, tostring(#dialogue.options()), 1) end
     sim.send("board", { id = chain.down() })

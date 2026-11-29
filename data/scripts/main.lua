@@ -161,6 +161,7 @@ function game.init()
   artifacts.install()
   require("marvels").install() -- (after the ruins: their hazards come later in each world's list)
   require("dangers").install()
+  require("secrets").install()
   thieves.install()
   dialogue.install()
   economy.install()
@@ -743,6 +744,8 @@ function game.draw(alpha, dt)
   game.settlement_view, game.ruin_view, game.boarder_view = game.settlement_view or {}, game.ruin_view or {}, game.boarder_view or {}
   settlements.draw(game.settlement_view, { inv_x, inv_y, inv_z })
   artifacts.draw(game.ruin_view, { inv_x, inv_y, inv_z }, feel.time)
+  game.secret_view = game.secret_view or {}
+  require("secrets").draw(game.secret_view, { inv_x, inv_y, inv_z }, feel.time)
   game.danger_view = game.danger_view or {}
   require("dangers").draw(game.danger_view, { inv_x, inv_y, inv_z }, feel.time)
   game.search_view = game.search_view or {}

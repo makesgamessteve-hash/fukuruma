@@ -123,8 +123,9 @@ return {
     assert(dialogue.open().tree == "workshop" and dialogue.text():find("WORKSHOP", 1, true))
     choose(1)
     assert(dialogue.text():find("FILTER CARTRIDGE", 1, true))
-    choose(1) choose(1) choose(2) choose(3)
+    choose(1) choose(1) choose(2) choose(3) choose(1) -- (two recipes a page: More, then the outpost kit)
     assert(s.items.filter == 1 and s.items.repair == 1 and s.items.outpost == 1, "made; the second cartridge could not be")
+    assert(dialogue.options()[2][1]:find("power cell", 1, true), "the second page: the kit and the power cell")
     choose(4) -- back
     choose(#dialogue.options())
     assert(not dialogue.open())

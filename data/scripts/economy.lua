@@ -24,6 +24,8 @@ economy.RECIPES = { -- {id, name, needs = {goods and samples}, makes}
   { "filter", "FILTER CARTRIDGE", needs = { spice = 1, gas_pocket = 1 } },
   { "repair", "REPAIR KIT", needs = { ore = 2 } },
   { "outpost", "OUTPOST KIT", needs = { ore = 3, tools = 1 } },
+  { "cell", "POWER CELL", needs = { crystal = 1, ore = 1 } }, -- (survival.lua: used when the suit's power runs out)
+  { "air", "AIR CANISTER", needs = { spice = 1, ore = 1 } },  -- (used when its oxygen runs out)
 }
 economy.MODULES = { { "power", { ore = 1 } }, { "storage", { tools = 1 } }, { "pad", { ore = 2 } }, { "scanner", { crystal = 1 } } }
 -- Doll modules, fitted in the workshop to the doll the Commander is in (beyond the sensor suites, research.lua): their
@@ -239,10 +241,14 @@ dialogue.register("workshop", { start = {}, nodes = {
       for _, r in ipairs(economy.RECIPES) do lines[#lines + 1] = r[2] .. " (" .. (economy.state().items[r[1]] or 0) .. "): " .. cost_text(r.needs) .. "." end
       return table.concat(lines, " ")
     end,
-    options = function()
-      local out = {}
-      for _, r in ipairs(economy.RECIPES) do out[#out + 1] = { "Make a " .. r[2]:lower(), go = "craft", act = function() craft(r) end } end
-      out[#out + 1] = { "Back", go = "workshop" }
+    options = function(o) -- (two recipes a page: the menu has four keys)
+      local out, page = {}, o.page or 0
+      for i = page * 2 + 1, math.min(#economy.RECIPES, page * 2 + 2) do
+        local r = economy.RECIPES[i]
+        out[#out + 1] = { "Make a " .. r[2]:lower(), go = "craft", act = function() craft(r) end }
+      end
+      out[#out + 1] = { "More", go = "craft", act = function(open) open.page = (page + 1) % math.ceil(#economy.RECIPES / 2) end }
+      out[#out + 1] = { "Back", go = "workshop", act = function(open) open.page = nil end }
       return out
     end },
   modules = {
