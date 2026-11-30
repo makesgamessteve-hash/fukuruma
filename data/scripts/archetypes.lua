@@ -30,8 +30,10 @@ function archetypes.motes(class, eye, wind)
   local m = archetypes.of(class).motes
   if not m or m.count <= 0 then return 0 end
   local w = wind or { 0.8, 0.35 }
+  local d = { w[1] * m.drift, m.rise, w[2] * m.drift }
+  local l = math.max(math.sqrt(d[1] * d[1] + d[2] * d[2] + d[3] * d[3]), 1e-3) -- (emit takes a unit direction; the length goes into the speed)
   fk.gfx.emit({ count = m.count, position = { eye[1] + w[1] * 3, eye[2] + 0.5, eye[3] + w[2] * 3 }, radius = 6,
-    direction = { w[1] * m.drift, m.rise, w[2] * m.drift }, spread = 0.6, speed_min = 0.3, speed_max = 1, life_min = 2, life_max = 4,
+    direction = { d[1] / l, d[2] / l, d[3] / l }, spread = 0.6, speed_min = 0.3 * l, speed_max = l, life_min = 2, life_max = 4,
     size = m.size, size_end = m.size, color = m.color, intensity = m.glow and 4 or nil, alpha = 0.8, alpha_end = 0, glow = m.glow })
   return m.count
 end

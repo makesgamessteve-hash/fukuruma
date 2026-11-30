@@ -95,4 +95,13 @@ return {
     assert(contracts.objective():find("THIEVES TOOK THE", 1, true), contracts.objective())
     start()
   end,
+  ["motes drift on every world, in any wind (emit takes a unit direction)"] = function()
+    local archetypes = require("archetypes")
+    for class in pairs(archetypes.CLASSES) do
+      for _, wind in ipairs({ { 0.8, 0.35 }, { 3, -2 }, { 0, 0 } }) do
+        assert(archetypes.motes(class, { 0, 2, 0 }, wind) > 0, class)
+      end
+    end
+    assert(archetypes.motes("gas_giant", { 0, 2, 0 }) > 0, "the default")
+  end,
 }
