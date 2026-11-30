@@ -9,6 +9,7 @@ local settlements = require("settlements")
 local dialogue = require("dialogue")
 local artifacts = require("artifacts")
 local thieves = require("thieves")
+local interior = require("interior")
 local survival = require("survival")
 
 local function start()
@@ -136,12 +137,13 @@ return {
       if wp.ransack then rooms = rooms + 1 end
       if wp.wait then cargo = wp.door == "cargo deck" end
     end
-    assert(rooms >= 10 and cargo, "the rooms before the cargo deck, then the cargo deck: " .. rooms)
+    assert(rooms >= 5 and cargo, "the rooms before the cargo deck, then the cargo deck: " .. rooms)
+    local deck = interior.layout("jump_ship").boarding_deck -- (the Jump Ship's hold: Frame 1's top deck)
     chain.state().at = ship.id
     ship.stores = 12
     local s = chain.state()
     s.doors = s.doors or {}
-    s.doors["jump_ship/quarters 1"] = true -- (one room shut)
+    s.doors["jump_ship#" .. deck .. "/quarters 1"] = true -- (one room shut)
     local p = thieves.board(ship)
     local searched = {}
     sim.listen("ransacked", function(e) searched[e.room] = true end)
@@ -227,14 +229,15 @@ return {
     local p = thieves.board(ship)
     sim.send("seal", {})
     step()
-    assert(not chain.door_open("jump_ship")("cargo deck"))
+    local deck = interior.layout("jump_ship").boarding_deck
+    assert(not chain.door_open("jump_ship", deck)("cargo deck"))
     step(math.floor((thieves.PATIENCE + 120) / sim.dt)) -- (the walk to the cargo deck, then the wait)
     assert(#thieves.state().parties == 0 and not ship.looted and p.waited >= thieves.PATIENCE)
     chain.state().at = find("walker").id
     thieves.state().raid_at = sim.tick
     step(thieves.CHECK)
     assert(thieves.state().raids >= 1, "a raid came")
-    chain.state().walk = { doll = ship.id, x = 0, z = 2 }
+    chain.state().walk = { doll = ship.id, x = 0, z = 2, deck = deck }
     thieves.board(ship)
     assert(thieves.draw({}, chain.interior_frame) == 3)
   end,

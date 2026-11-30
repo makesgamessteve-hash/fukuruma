@@ -77,6 +77,85 @@ return {
     table.remove(list)
     table.remove(dolls.list)
     dolls.by_id.test_hull = nil
-    assert(interior.layout("jump_ship").hull_true == nil, "the Jump Ship keeps its interior until its layout comes")
+    assert(interior.layout("jump_ship").hull_true, "the Jump Ship's interior is hull-true")
+  end,
+  ["the Jump Ship's decks: lifts both ways, every deck reached, a platform for each bay, the seat in the Crown"] = function()
+    local jsi = require("dolls.jump_ship_interior")
+    local open = function() return true end
+    local main = interior.layout("jump_ship")
+    assert(main.hull_true and main.deck == 1 and interior.free(main, main.spawn[1], main.spawn[2], open))
+    local reached, todo, platforms = { [1] = true }, { 1 }, {}
+    while #todo > 0 do
+      local n = table.remove(todo)
+      local l = interior.deck("jump_ship", n)
+      assert(l.hull_true and l.level and l.name, "deck " .. n)
+      for _, f in ipairs(l.fixtures) do
+        if f[1] == "lift" then
+          local back
+          for _, g in ipairs(interior.deck("jump_ship", f.to).fixtures) do if g[1] == "lift" and g.to == n then back = g end end
+          assert(back, "deck " .. n .. ": its lift to deck " .. f.to .. " has one back")
+          local there = interior.deck("jump_ship", f.to)
+          assert(interior.free(there, back[2] - (back[2] > 0 and 1.2 or -1.2), back[3], open), "out beside it on deck " .. f.to)
+          if not reached[f.to] then reached[f.to] = true todo[#todo + 1] = f.to end
+        end
+        if f[1] == "ramp" and f.bay then platforms[f.bay] = l end
+        if f[1] == "tram" or f[1] == "seat" or f[1] == "exit" or f[1] == "ramp" then -- (what one walks to)
+          assert(interior.free(l, f[2], f[3], open), "deck " .. n .. ": " .. f[1] .. " is free")
+        end
+      end
+    end
+    for _, n in ipairs(main.decks) do assert(reached[n], "deck " .. n .. " is reached from the keel deck") end
+    for i = 1, 20 do -- each bay: its platform just under (or over) its station, inside the bay's width
+      local b, l = jsi.bay(i), platforms[i]
+      assert(l, "bay " .. i .. " has a platform")
+      local r = l.rooms[1]
+      assert(r.x0 > b.x - 11000 and r.x1 < b.x + 11000 and r.z0 > b.z - 16000 and r.z1 < b.z + 16000, "under its station " .. i)
+      if b.up then assert(l.level + 6 < b.y - 10400 and l.level > b.y - 10600, "just below its folded rings")
+      else assert(l.level > b.y + 10400 and l.level < b.y + 10600, "just over them") end
+    end
+    for _, r in ipairs(main.rooms) do -- the keel deck inside the hull: within the frames' reach, between the ends
+      assert(math.abs(r.x0) <= 27500 and math.abs(r.x1) <= 27500 and r.z0 >= -92400 and r.z1 <= 110000, r.name)
+    end
+    sim.reset()
+    actions.reset()
+    game.init()
+    sim.step(game)
+    local ship
+    for _, d in ipairs(chain.state().dolls) do if d.kind == "jump_ship" then ship = d end end
+    local crown = interior.deck("jump_ship", jsi.CROWN)
+    local seat, eye = chain.seat(ship), chain.frame_point(chain.interior_frame(ship, nil, jsi.CROWN), crown.seat[1], require("dolls.cockpit").EYE, crown.seat[2])
+    for k = 1, 3 do assert(math.abs(seat[k] - eye[k]) < 0.1, "the Crown's seat is the hull's seat: " .. k) end
+    -- on a platform: the station's status, up its ramp into it, and back down onto the platform
+    local s = chain.state()
+    s.at = ship.id
+    local p = platforms[1]
+    local ramp
+    for _, f in ipairs(p.fixtures) do if f[1] == "ramp" then ramp = f end end
+    s.walk = { doll = ship.id, deck = p.deck, x = ramp[2], z = ramp[3] }
+    assert(chain.use_hint() == "BOARD THE SPACE STATION", tostring(chain.use_hint()))
+    sim.send("use", {})
+    sim.step(game)
+    assert(s.walk.docked == "space_station" and s.walk.deck == p.deck, "inside it, the platform's deck kept")
+    local f = chain.interior_frame(ship, "space_station", p.deck)
+    assert(math.abs(f.y - chain.interior_frame(ship, nil, p.deck).y) < 1e-6, "its rooms at the platform's level")
+    s.walk.x, s.walk.z = interior.layout("space_station").spawn[1], interior.layout("space_station").spawn[2]
+    sim.send("use", {})
+    sim.step(game)
+    assert(not s.walk.docked and s.walk.deck == p.deck and math.abs(s.walk.z - (ramp[3] + 1.5)) < 1e-9, "back on the platform")
+    local status
+    for _, g in ipairs(p.fixtures) do if g[1] == "status" then status = g end end
+    s.walk.x, s.walk.z = status[2], status[3]
+    assert(chain.use_hint() == "STATION 1: FOLDED, READY TO DEPLOY", tostring(chain.use_hint()))
+    local held = ship.hold.space_station
+    ship.hold.space_station = 0
+    assert(chain.use_hint() == "STATION 1: DEPLOYED, ITS CRADLE EMPTY")
+    s.walk.x, s.walk.z = ramp[2], ramp[3]
+    assert(chain.use_hint() == nil, "an empty cradle: nothing to board")
+    ship.hold.space_station = held
+    -- docked at Harbour: its rooms stand where Harbour draws it, each deck at its level
+    local harbour = { id = 77, kind = "harbour", x = 10, y = 20, z = 30, yaw = 0.3, hold = {} } -- (where it stands is all the frame needs)
+    local a, b = chain.interior_frame(harbour, "jump_ship", jsi.CROWN), chain.interior_frame(harbour, "jump_ship")
+    assert(math.abs((a.y - b.y) - (crown.level - main.level)) < 1e-6, "the Crown over the keel deck by its height")
+    s.walk = nil
   end,
 }

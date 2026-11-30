@@ -1,5 +1,6 @@
--- vessel-interiors spec (hangar boarding, interior transit, drones): from the Jump Ship's bridge down its corridor,
--- by tram along the hangars to the docked Space Station, up its ramp, to its bridge, and out of the hold at its
+-- vessel-interiors and jump-ship-interior specs (hangar boarding, interior transit): up from the Jump Ship's seat in
+-- the Crown, its lift down to the Bow; the keel line aft to Frame 3; the gallery's tram out to a station's collar; the
+-- clamp lift up to the platform under the folded station; up its ramp, to its bridge, and out of its cradle at its
 -- controls.
 local sim = require("fk.sim")
 
@@ -8,19 +9,14 @@ local function press(t, key, frames)
   t.key(key, false); t.frames(frames or 1)
 end
 
-local function fixture(layout, name, kind)
-  for _, f in ipairs(layout.fixtures) do
-    if f[1] == name and (not kind or f.kind == kind) then return f end
-  end
-end
-
 return scenario {
   seed = 1,
-  timeout_s = 180,
+  timeout_s = 240,
   run = function(t)
     local game = require("game")
     local chain = require("chain")
     local interior = require("interior")
+    local jsi = require("dolls.jump_ship_interior")
     t.frames(5)
     local ship
     for _, d in ipairs(chain.state().dolls) do
@@ -29,52 +25,72 @@ return scenario {
     chain.state().at = ship.id
     t.frames(2)
     press(t, "F", 2)
-    game.helmet.yaw, game.helmet.pitch = math.pi, 0 -- down the corridor
-    t.key("W", true); t.frames(120); t.key("W", false); t.frames(2)
-    t.screenshot("hangars_corridor")
-    local l = interior.layout("jump_ship")
     local w = chain.walking()
-    t.expect(w.z < l.seat[2] - 3, "walked down the corridor")
-    local stop = fixture(l, "tram")
-    w.x, w.z = stop[2], stop[3] + 1 -- shortcut: the rest of the corridor without the walk
-    t.frames(2)
-    t.expect(chain.use_hint() == "TRAM TO THE DROP SHIP HANGAR", "the tram stop: " .. tostring(chain.use_hint()))
-    press(t, "F", 2)
-    t.expect(chain.walking().ride, "riding the tram")
-    for _ = 1, 60 * chain.TRAM + 30 do -- (the ride along the Drop Ship's hangar, without drawing it)
-      sim.step(game)
-      if not chain.walking().ride then break end
+    t.expect(w and w.deck == jsi.CROWN, "up from the seat, in the Crown")
+    local function find(name, test) -- a fixture on the deck the Commander is on
+      for _, f in ipairs(chain.walk_layout(w).fixtures) do
+        if f[1] == name and (not test or test(f)) then return f end
+      end
     end
-    t.frames(2)
-    w = chain.walking()
-    t.expect(not w.ride and chain.use_hint() == "TRAM TO THE SPACE STATION HANGAR", "at the Drop Ship's hangar")
-    press(t, "F", 2)
-    for _ = 1, 6 * 60 do sim.step(game) end -- (the ride, without drawing it)
-    t.frames(1)
-    t.expect(chain.walking().ride and chain.use_hint() == nil, "on the tram along the hangar")
-    t.screenshot("hangars_tram")
-    for _ = 1, 6 * 60 + 30 do sim.step(game) end
-    t.frames(1)
-    w = chain.walking()
-    local ramp = fixture(l, "ramp", "space_station")
-    t.expect(not w.ride and math.abs(w.z - ramp[3]) < 2, "at the Space Station's hangar")
-    game.helmet.yaw, game.helmet.pitch = math.pi, 0.1 -- the docked station, down the hangar
-    t.frames(3)
-    t.screenshot("hangars_station")
-    w.x, w.z = ramp[2], ramp[3]
-    t.frames(2)
-    t.expect(chain.use_hint() == "BOARD THE SPACE STATION")
+    local function stand(f) w.x, w.z = f[2], f[3] + 1 t.frames(2) end
+    game.helmet.yaw, game.helmet.pitch = math.pi, -0.05 -- aft, along the whole ship
+    t.frames(12)
+    t.screenshot("hangars_crown")
+    stand(find("lift"))
+    t.expect(chain.use_hint() == "LIFT TO THE KEEL DECK", "the Crown's lift: " .. tostring(chain.use_hint()))
     press(t, "F", 2)
     w = chain.walking()
-    t.expect(w.docked == "space_station", "inside the docked station")
-    local seat = fixture(interior.layout("space_station"), "seat")
+    t.expect(w.deck == nil, "down at the Bow")
+    local function ride() -- the use command at a stop, and the ride without drawing it
+      press(t, "F", 1)
+      t.expect(chain.walking().ride, "riding")
+      for _ = 1, 60 * chain.TRAM + 30 do
+        sim.step(game)
+        if not chain.walking().ride then break end
+      end
+      t.frames(2)
+      w = chain.walking()
+    end
+    stand(find("tram", function(f) return f.line == "keel" and f.stop == "Bow" end))
+    game.helmet.yaw, game.helmet.pitch = math.pi, 0.05
+    t.frames(10)
+    t.screenshot("hangars_bow")
+    t.expect(chain.use_hint() == "TRAM TO THE FRAME 5", "the keel line: " .. tostring(chain.use_hint()))
+    for _ = 1, 3 do ride() end
+    t.expect(math.abs(w.z - jsi.STOPS[4].z) < 5, "at Frame 3")
+    stand(find("tram", function(f) return f.line == "Frame 3 starboard" and f.stop == "Frame 3 concourse" end))
+    t.expect(chain.use_hint() == "TRAM TO THE STATION COLLAR", "the gallery's tram: " .. tostring(chain.use_hint()))
+    ride()
+    game.helmet.yaw, game.helmet.pitch = 0, 0.6 -- the folded stations over the gallery's glass
+    t.frames(10)
+    t.screenshot("hangars_gallery")
+    stand(find("lift", function(f) return f.to and f.to > 24 and f[3] > jsi.STOPS[4].z end))
+    t.expect(chain.use_hint():find("PLATFORM", 1, true), "the clamp lift: " .. tostring(chain.use_hint()))
+    press(t, "F", 2)
+    w = chain.walking()
+    local ramp = find("ramp")
+    t.expect(w.deck and w.deck > 24 and ramp, "on the station's platform")
+    game.helmet.yaw, game.helmet.pitch = 0, 1.0
+    t.frames(10)
+    t.screenshot("hangars_platform")
+    stand(ramp)
+    w.z = ramp[3]
+    t.frames(2)
+    t.expect(chain.use_hint() == "BOARD THE SPACE STATION", "its ramp: " .. tostring(chain.use_hint()))
+    press(t, "F", 2)
+    w = chain.walking()
+    t.expect(w.docked == "space_station", "inside the folded station")
+    local seat
+    for _, f in ipairs(interior.layout("space_station").fixtures) do if f[1] == "seat" then seat = f end end
     w.x, w.z = seat[2], seat[3]
     game.helmet.yaw, game.helmet.pitch = 0, 0
     t.frames(3)
     t.screenshot("hangars_station_bridge")
     t.expect(chain.use_hint() == "LAUNCH THE SPACE STATION")
+    local held = ship.hold.space_station
     press(t, "F", 3)
-    t.expect(chain.current().kind == "space_station" and not chain.walking(), "out of the hold at the station's controls")
+    t.expect(chain.current().kind == "space_station" and not chain.walking() and ship.hold.space_station == held - 1,
+      "out of its cradle at the station's controls")
     print("hangars state hash " .. sim.hash())
   end,
 }

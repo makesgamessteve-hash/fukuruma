@@ -1,6 +1,7 @@
 -- Cockpits and bridges (cockpits spec, add-detailed-cockpits design): the cabin around a doll's seat, sized for the
 -- 3.6 m Exosuit the Commander sits in, from the Walker's cab to the Jump Ship's bridge. A doll's definition gives
 -- cockpit = {width, height, depth (metres), posts (window posts), screens (text monitors on the main panel), color,
+-- open (no cabin round it: the consoles, the seat and the bridge's furniture stand in a hall of the doll's own),
 -- trim, instruments}; instruments lists what sits on the cabin's surfaces ({kind, on = surface, at = {u, v} metres
 -- along it, options}: dolls/instruments.lua). Built from hull parts (dolls/hull.lua) in metres around the eye: x
 -- across (+x on the left), y up, z forward to the windows. The screens show what the doll knows, drawn where they
@@ -54,13 +55,13 @@ function cockpit.parts(c, id)
   local oy = a.overhead.origin[2]
   local parts = {
     { "box", at = { 0, y0 - 0.05, front - d / 2 }, size = { w, 0.1, d }, color = trim }, -- floor
-    { "box", at = { 0, y0 + h, front - d / 2 }, size = { w, 0.1, d }, color = col }, -- ceiling
+    { "box", at = { 0, y0 + h, front - d / 2 }, size = { w, 0.1, d }, color = col, shell = true }, -- ceiling
     -- the back wall, its doorway into the doll's corridor (interior.lua) 3 m wide and 2.4 m high
-    { "box", at = { (w / 2 + 1.5) / 2, y0 + h / 2, front - d }, size = { w / 2 - 1.5, h, 0.1 }, color = col, mirror = true },
-    { "box", at = { 0, y0 + (h + 2.4) / 2, front - d }, size = { 3, h - 2.4, 0.1 }, color = col },
-    { "box", at = { w / 2, y0 + h / 2, front - d / 2 }, size = { 0.1, h, d }, color = col, mirror = true }, -- sides
-    { "box", at = { 0, y0 + sill / 2, front }, size = { w, sill, 0.15 }, color = col }, -- below the windows
-    { "box", at = { 0, y0 + h - head / 2, front }, size = { w, head, 0.15 }, color = col }, -- above them
+    { "box", at = { (w / 2 + 1.5) / 2, y0 + h / 2, front - d }, size = { w / 2 - 1.5, h, 0.1 }, color = col, mirror = true, shell = true },
+    { "box", at = { 0, y0 + (h + 2.4) / 2, front - d }, size = { 3, h - 2.4, 0.1 }, color = col, shell = true },
+    { "box", at = { w / 2, y0 + h / 2, front - d / 2 }, size = { 0.1, h, d }, color = col, mirror = true, shell = true }, -- sides
+    { "box", at = { 0, y0 + sill / 2, front }, size = { w, sill, 0.15 }, color = col, shell = true }, -- below the windows
+    { "box", at = { 0, y0 + h - head / 2, front }, size = { w, head, 0.15 }, color = col, shell = true }, -- above them
     -- the main panel's body under its sloped face, and the glare shield over its top edge
     { "box", at = { 0, (y0 + low) / 2, (lowz + front) / 2 }, size = { span, low - y0, front - lowz }, color = col },
     { "box", at = { 0, a.top[2] + 0.06, (a.top[3] - 0.12 + front) / 2 }, size = { span + 0.2, 0.1, front - a.top[3] + 0.12 }, color = trim },
@@ -81,17 +82,17 @@ function cockpit.parts(c, id)
   end
   for i = 0, 3 do -- ribs up the walls and over the ceiling
     local z = front - 0.6 - (d - 1) * i / 3
-    parts[#parts + 1] = { "box", at = { w / 2 - 0.12, y0 + h / 2, z }, size = { 0.16, h, 0.2 }, color = trim, mirror = true }
-    parts[#parts + 1] = { "box", at = { 0, y0 + h - 0.08, z }, size = { w, 0.12, 0.2 }, color = trim }
+    parts[#parts + 1] = { "box", at = { w / 2 - 0.12, y0 + h / 2, z }, size = { 0.16, h, 0.2 }, color = trim, mirror = true, shell = true }
+    parts[#parts + 1] = { "box", at = { 0, y0 + h - 0.08, z }, size = { w, 0.12, 0.2 }, color = trim, shell = true }
   end
   for i = -2, 2 do -- floor grating
     parts[#parts + 1] = { "box", at = { i * 0.5, y0 + 0.01, front - d / 2 }, size = { 0.05, 0.02, d - 0.4 }, color = { 0.42, 0.44, 0.48 } }
   end
   local lights = { -- strip lights along the ceiling's edges
-    { "box", at = { w / 2 - 0.12, y0 + h - 0.3, -0.5 }, size = { 0.08, 0.08, d * 0.6 }, color = { 0.82, 0.9, 1 }, mirror = true } }
+    { "box", at = { w / 2 - 0.12, y0 + h - 0.3, -0.5 }, size = { 0.08, 0.08, d * 0.6 }, color = { 0.82, 0.9, 1 }, mirror = true, shell = true } }
   for i = 1, c.posts do -- window posts, evenly across the front
     parts[#parts + 1] = { "box", at = { -w / 2 + w * i / (c.posts + 1), y0 + (sill + h - head) / 2, front },
-      size = { 0.25, h - sill - head, 0.25 }, color = trim }
+      size = { 0.25, h - sill - head, 0.25 }, color = trim, shell = true }
   end
   local bridge = id and require("dolls.bridges")[id] -- (the big dolls' bridges, made by hand, behind the seat)
   if bridge then
@@ -99,10 +100,18 @@ function cockpit.parts(c, id)
     for _, p in ipairs(more) do parts[#parts + 1] = p end
     for _, p in ipairs(glow) do lights[#lights + 1] = p end
   end
-  if st then
+  if st and not c.open then
     local more, glow = require("interior.style").bridge(w, h, d, y0, front, st.livery)
     for _, p in ipairs(more) do parts[#parts + 1] = p end
     for _, p in ipairs(glow) do lights[#lights + 1] = p end
+  end
+  if c.open then -- (an open bridge on a dais in a hall of its own: no walls, windows or ceiling of the cabin's)
+    local function keep(list)
+      local out = {}
+      for _, p in ipairs(list) do if not p.shell then out[#out + 1] = p end end
+      return out
+    end
+    parts, lights = keep(parts), keep(lights)
   end
   return parts, lights
 end

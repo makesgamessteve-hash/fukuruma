@@ -21,10 +21,12 @@ local function step(n)
   for _ = 1, n or 1 do sim.step(game) end
 end
 
-local function types(kind)
+local function types(kind) -- (on every deck of a hull-true doll)
   local out = {}
-  for _, r in ipairs(interior.layout(kind).rooms) do
-    if r.type then out[r.type] = (out[r.type] or 0) + 1 end
+  for _, n in ipairs(interior.layout(kind).decks or { 1 }) do
+    for _, r in ipairs(interior.deck(kind, n).rooms) do
+      if r.type then out[r.type] = (out[r.type] or 0) + 1 end
+    end
   end
   return out
 end
@@ -108,11 +110,11 @@ return {
     end
   end,
   ["big dolls have decks, joined by lifts; doors are kept per deck"] = function()
-    assert(interior.decks("walker") == 1 and interior.decks("land_explorer") == 2 and interior.decks("jump_ship") == 17)
+    assert(interior.decks("walker") == 1 and interior.decks("land_explorer") == 2 and interior.decks("space_station") == 11)
     local rooms = 0
-    for n = 1, interior.decks("jump_ship") do
-      local l = interior.deck("jump_ship", n)
-      assert(interior.deck("jump_ship", n) == l and l.deck == n, "built once")
+    for n = 1, interior.decks("space_station") do
+      local l = interior.deck("space_station", n)
+      assert(interior.deck("space_station", n) == l and l.deck == n, "built once")
       rooms = rooms + #l.rooms
       local up, down, names = nil, nil, {}
       for _, f in ipairs(l.fixtures) do
@@ -125,8 +127,8 @@ return {
       end
       if n > 1 then assert(l.theme and not l.seat, "deck " .. n .. " has a theme and no bridge") end
     end
-    assert(rooms > 150, "more rooms than are kept in memory at once: " .. rooms)
-    local d = aboard("jump_ship")
+    assert(rooms > 80, "more rooms than are kept in memory at once: " .. rooms)
+    local d = aboard("space_station")
     local w = chain.state().walk
     local function ride(dir)
       for _, f in ipairs(chain.walk_layout(w).fixtures) do
@@ -145,15 +147,15 @@ return {
     w.x, w.z = room.door.x, room.door.z + 1.2
     sim.send("use", {})
     step()
-    assert(not chain.door_open("jump_ship", 2)(room.name) and chain.door_open("jump_ship")(room.name), "shut on deck 2 only")
-    assert(chain.state().doors["jump_ship#2/" .. room.name])
+    assert(not chain.door_open("space_station", 2)(room.name) and chain.door_open("space_station")(room.name), "shut on deck 2 only")
+    assert(chain.state().doors["space_station#2/" .. room.name])
     assert(ride(-1) == "LIFT UP TO THE MAIN DECK" and w.deck == nil, "back up")
-    for _ = 2, interior.decks("jump_ship") do ride(1) end
-    assert(w.deck == 17 and ride(1) == nil, "the bottom deck")
-    assert(d and chain.interior_frame(d, nil, 16).y < chain.interior_frame(d).y, "lower decks are lower")
+    for _ = 2, interior.decks("space_station") do ride(1) end
+    assert(w.deck == 11 and ride(1) == nil, "the bottom deck")
+    assert(d and chain.interior_frame(d, nil, 10).y < chain.interior_frame(d).y, "lower decks are lower")
   end,
   ["rooms stream in near the Commander, a few a frame, and go when far"] = function()
-    local l = interior.layout("jump_ship")
+    local l = interior.layout("space_station")
     local cache, made = {}, 0
     local function make(m) made = made + 1 return m end -- (counts meshes: a room with lights makes two)
     local closed = function() return false end

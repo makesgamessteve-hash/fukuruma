@@ -39,8 +39,10 @@ end
 
 -- Whether doll kind has a room of type t.
 local function has(kind, t)
-  for _, r in ipairs(interior.layout(kind).rooms) do
-    if r.type == t then return true end
+  for _, n in ipairs(interior.layout(kind).decks or { 1 }) do -- (a hull-true doll: on any of its decks)
+    for _, r in ipairs(interior.deck(kind, n).rooms) do
+      if r.type == t then return true end
+    end
   end
   return false
 end

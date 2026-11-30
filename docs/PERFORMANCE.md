@@ -8,8 +8,9 @@ a frame asks of the GPU. It counts draws and triangles, not milliseconds, so it 
 | Scene | Measured (2026-11-28) | Budget |
 |-------|-----------------------|--------|
 | On foot at the range (flora, creatures, dolls) | 51 draws, 80k triangles | 400 draws, 600k triangles |
-| The Jump Ship's corridor (streamed rooms, lamps) | 120 draws, 91k triangles | 400 draws, 600k triangles |
-| The Jump Ship's station hangar | 70 draws, 86k triangles | 400 draws, 600k triangles |
+| The Jump Ship's Bow concourse (2026-11-30: the hull and its stations seen from within) | 134 draws, 141k triangles | 400 draws, 600k triangles |
+| The Jump Ship's gallery among the stations (2026-11-30) | 143 draws, 145k triangles | 400 draws, 600k triangles |
+| The Jump Ship's Crown (2026-11-30) | 78 draws, 148k triangles | 400 draws, 600k triangles |
 | The Continental Explorer's biotope | 105 draws, 99k triangles | 400 draws, 600k triangles |
 | At the Continental Explorer's controls | 69 draws, 109k triangles | 400 draws, 600k triangles |
 
@@ -31,8 +32,8 @@ performance overlay: frame time (smoothed), frames a second, draws, triangles an
 
 For each device, visit these places and note the frame time:
 - the range on foot;
-- a Jump Ship corridor;
-- the station hangar;
+- the Jump Ship's Bow concourse and a gallery among the stations;
+- the Crown;
 - a biotope;
 - the descent from orbit;
 - a storm.

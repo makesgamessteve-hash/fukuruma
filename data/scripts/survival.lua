@@ -115,11 +115,8 @@ local function die(s)
   end
   for _, d in ipairs(cs.dolls) do
     if d.kind == "jump_ship" then
-      local bay
-      for _, f in ipairs(interior.layout("jump_ship").fixtures) do
-        if f[1] == "clone" then bay = f end
-      end
-      cs.at, cs.walk = d.id, { doll = d.id, x = bay[2], z = bay[3] }
+      local bay, deck = interior.find("jump_ship", "clone")
+      cs.at, cs.walk = d.id, { doll = d.id, x = bay[2], z = bay[3], deck = deck }
     end
   end
   s.oxygen, s.filter, s.power, s.integrity = 1, 1, 1, 1

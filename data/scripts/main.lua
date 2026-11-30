@@ -768,9 +768,10 @@ function game.draw(alpha, dt)
   local inside = copilot or walk and chain.find(walk.doll) or (not chain.on_foot() and chain.current())
   if inside and game.view == "helmet" then -- the doll's cockpit at the seat and, on foot, its rooms (vessel-interiors spec)
     local kind = walk and chain.walk_kind(walk) or inside.kind
-    local frame = chain.interior_frame(inside, walk and walk.docked, walk and walk.deck)
-    local layout = walk and chain.walk_layout(walk) or interior.layout(kind) -- (the deck the Commander walks)
-    local open = chain.door_open(kind, walk and not walk.docked and walk.deck)
+    local deck = walk and walk.deck or not walk and interior.layout(kind).seat_deck -- (seated: the seat's deck)
+    local frame = chain.interior_frame(inside, walk and walk.docked, deck)
+    local layout = walk and chain.walk_layout(walk) or interior.deck(kind, deck) -- (the deck the Commander walks)
+    local open = chain.door_open(kind, walk and walk.deck)
     if walk then -- the rooms near the Commander, streamed in and out (kilometre-long hangars reach into the planetary slice)
       game.room_cache = game.room_cache or {}
       local here = kind .. "#" .. (layout.deck or 1)
@@ -780,7 +781,17 @@ function game.draw(alpha, dt)
       if layout.length > 400 then fk.gfx.slices({ planetary = { frames.LOCAL_FAR, frames.PLANETARY[2] } }) end -- (no gap from orbit)
       local m = chain.frame_matrix(frame)
       game.tram_view = game.tram_view or {}
-      if not walk.docked then require("tram").draw(game.tram_view, layout, frame, walk) end -- (the cars wait at every stop)
+      if not walk.docked or layout.hull_true then require("tram").draw(game.tram_view, layout, frame, walk) end -- (the cars wait at every stop)
+      if walk.docked and layout.hull_true then -- inside a hull-true doll docked in its parent: its hull around the rooms
+        game.docked_hull = game.docked_hull or {}
+        local def = dolls.by_id[walk.docked]
+        local own = { x = inside.x, y = inside.y, z = inside.z, yaw = inside.yaw, kind = walk.docked, hold = inside.hold }
+        local base = chain.interior_frame(inside, walk.docked, deck)
+        local o = layout.origin or { 0, 0 }
+        local at = chain.frame_point(base, -o[1], -layout.level, -o[2]) -- (the docked doll's own origin)
+        chain.draw_hull(game.docked_hull, def, chain.frame_matrix({ x = at[1], y = at[2], z = at[3], yaw = base.yaw }),
+          (inside.kept and inside.kept[walk.docked] or own).hold, true)
+      end
       game.walk_frame = frame
       for _, slice in ipairs(layout.length > 400 and { "local", "planetary" } or { "local" }) do
         for _, e in ipairs(near) do

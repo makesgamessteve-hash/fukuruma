@@ -46,6 +46,8 @@ return {
   ["hint.close_door"] = "CLOSE THE %s DOOR", ["hint.open_door"] = "OPEN THE %s DOOR", ["hint.lift_up"] = "LIFT UP TO %s",
   ["hint.lift_down"] = "LIFT DOWN TO %s", ["hint.main_deck"] = "THE MAIN DECK", ["hint.deck"] = "DECK %d: %s",
   ["hint.launch"] = "LAUNCH THE %s", ["hint.controls"] = "TAKE THE CONTROLS", ["hint.board"] = "BOARD THE %s",
+  ["hint.lift_to"] = "LIFT TO %s", ["hint.station_ready"] = "STATION %d: FOLDED, READY TO DEPLOY",
+  ["hint.station_out"] = "STATION %d: DEPLOYED, ITS CRADLE EMPTY",
   ["hint.ramp"] = "DOWN THE RAMP", ["hint.suit"] = "SUIT UP AND GO OUT", ["hint.on_tram"] = "ON THE TRAM",
   ["hint.tram"] = "TRAM TO THE %s", ["hint.eat"] = "EAT", ["hint.galley_empty"] = "THE GALLEY IS EMPTY",
   ["hint.sleep"] = "SLEEP", ["hint.wash"] = "WASH", ["hint.treatment"] = "TREATMENT",

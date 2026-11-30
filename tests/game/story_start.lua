@@ -81,7 +81,14 @@ return scenario {
     t.expect(chain.use_hint():find("BOARD THE JUMP SHIP", 1, true), "the ramp: " .. tostring(chain.use_hint()))
     press(t, "F", 3)
     t.expect(s.walk.docked == "jump_ship", "aboard the docked Jump Ship")
-    stand(fixture("jump_ship", "seat"))
+    local jsi = require("dolls.jump_ship_interior")
+    for _, f in ipairs(interior.layout("jump_ship").fixtures) do -- (aboard at the Bow: the lift up to the Crown)
+      if f[1] == "lift" and f.to == jsi.CROWN then stand(f, 0, 1) end
+    end
+    t.expect(chain.use_hint() == "LIFT TO THE CROWN", "the Crown's lift: " .. tostring(chain.use_hint()))
+    press(t, "F", 3)
+    t.expect(s.walk.deck == jsi.CROWN, "up in the Crown")
+    stand((interior.find("jump_ship", "seat"))) -- (the fixture only: its deck is the one the Commander is on)
     t.expect(chain.use_hint():find("LAUNCH", 1, true), "the seat: " .. tostring(chain.use_hint()))
     press(t, "F", 6)
     local ship = chain.current()

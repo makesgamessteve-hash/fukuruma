@@ -64,8 +64,9 @@ return scenario {
     for _, kind in ipairs({ "continental_explorer", "jump_ship" }) do
       local d
       for _, o in ipairs(chain.state().dolls) do if o.kind == kind then d = o end end
-      local seat = interior.layout(kind).seat
-      chain.state().at, chain.state().walk = d.id, { doll = d.id, x = seat[1], z = seat[2] - 1.5 }
+      local deck = interior.layout(kind).seat_deck -- (the Jump Ship's: the Crown, a deck of its own)
+      local seat = interior.deck(kind, deck).seat
+      chain.state().at, chain.state().walk = d.id, { doll = d.id, x = seat[1], z = seat[2] - 1.5, deck = deck }
       game.helmet.yaw, game.helmet.pitch = math.pi, -0.12
       t.frames(12)
       t.screenshot("decks_bridge_" .. kind)

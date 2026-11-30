@@ -34,8 +34,8 @@ return {
       sim.send("choose", { option = 1 }) step()
       local c = contracts.active()
       assert(c and c.tutorial)
-      local seat = fixture("jump_ship", "seat") -- (the tram and the ramp: walked in the story-start scenario)
-      s.walk = { doll = 1, docked = "jump_ship", x = seat[2], z = seat[3] }
+      local seat, deck = require("interior").find("jump_ship", "seat") -- (the tram and the ramp: walked in the story-start scenario)
+      s.walk = { doll = 1, docked = "jump_ship", x = seat[2], z = seat[3], deck = deck }
       sim.send("use") step()
       assert(contracts.objective():find("GALAXY MAP", 1, true))
       local home = universe.state()

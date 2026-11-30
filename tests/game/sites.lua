@@ -17,9 +17,8 @@ return scenario {
     t.frames(3)
     game.new_game({ sibling = "castor" })
     t.frames(3)
-    local seat
-    for _, f in ipairs(interior.layout("jump_ship").fixtures) do if f[1] == "seat" then seat = f end end
-    chain.state().walk = { doll = 1, docked = "jump_ship", x = seat[2], z = seat[3] } -- (at the docked ship's seat)
+    local seat, deck = interior.find("jump_ship", "seat")
+    chain.state().walk = { doll = 1, docked = "jump_ship", x = seat[2], z = seat[3], deck = deck } -- (at the docked ship's seat)
     press(t, "F", 6)
     t.expect(chain.current().kind == "jump_ship", "launched")
     local u = universe.state()

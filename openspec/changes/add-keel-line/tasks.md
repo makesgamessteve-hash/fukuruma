@@ -14,13 +14,13 @@
 
 ## 3. Layout (`dolls/jump_ship_interior.lua`)
 
-- [ ] 3.1 The keel deck: the keel tube, seven stops with concourses (skylights, floor windows) and lift lobbies
-- [ ] 3.2 Rack galleries at Frames 1–5, end lounges, glazed roof, floor and rack-side wall
-- [ ] 3.3 Collars and twenty clamp platforms (status screen, ramp into the folded station, empty cradle when deployed)
-- [ ] 3.4 District decks 2–4 per stop from the themes; windows into the racks
-- [ ] 3.5 The Drop Ship hangar at the bow, the entry ramp and spawn
-- [ ] 3.6 The Crown: round free space, 48-segment glass wall, dome, dais
-- [ ] 3.7 Floor and ceiling windows in room meshes (openings with a lit mullion grid)
+- [x] 3.1 The keel deck: the keel tube, seven stops with concourses (skylights, floor windows) and lift lobbies
+- [x] 3.2 Rack galleries at Frames 1–5, end lounges, glazed roof, floor and rack-side wall
+- [x] 3.3 Collars and twenty clamp platforms (status screen, ramp into the folded station, empty cradle when deployed)
+- [x] 3.4 District decks 2–4 per stop from the themes; windows into the racks
+- [x] 3.5 The Drop Ship hangar at the bow, the entry ramp and spawn
+- [x] 3.6 The Crown: round free space, 48-segment glass wall, dome, dais
+- [x] 3.7 Floor and ceiling windows in room meshes (openings with a lit mullion grid)
 
 ## 4. Getting around
 

@@ -96,6 +96,25 @@ upper station's belly hangs about 530 m above the keel plate; a lower station's 
   the front, and the existing four crew stations are on the dais.
 - The express lift from the Bow stop climbs 20.6 km.
 
+### 4.5 As built (phase 3)
+
+- **Deck numbers:** 1 the keel deck (the main deck: boarders, room upkeep and the like keep working on it), 2 the
+  Crown, 3 the Drop Ship hangar, 4–24 the districts (three under each stop, stern to bow), 25–44 the twenty platforms
+  (bay order). `dolls/jump_ship_interior.lua` builds each on demand; `interior.find` looks for a fixture on any deck.
+- **Lifts** name the deck they go to (`to`). The car out on the other deck is the one whose `to` is the deck left.
+- **A docked doll keeps a deck:** a station or the Drop Ship docked in the Jump Ship keeps the platform's (or the
+  hangar's) deck. The Jump Ship docked at Harbour walks its own decks, placed where Harbour draws it.
+- **Platforms** sit 14 m under (or over) the point where the folded station comes nearest the keel on its middle
+  line, found in its mesh. Its folded rings leave gaps, and under a gap there is nothing to see.
+- **The keel line's stops run from the Bow aft**, since that is where the Commander comes aboard. The rides use the
+  existing tram (12 s at most) until phase 4.
+- **District decks** carry an `origin` (where their corridor starts in the hull). Frame 1's top deck is the hold:
+  rooms, then one cargo deck, where boarders head.
+- **Big halls** bring their own lamps (`room.lamps`) and load distance (`room.reach`). Glass walls are windows between
+  a sill and a lintel with mullions every 4 m; glass floors and ceilings are a grid of mullions every 6 m.
+- **The Crown's cockpit is open** (`cockpit.open`): the consoles, the seat and the bridge's furniture stand on the
+  Crown's floor without the cabin's walls, ceiling and posts.
+
 ## 5. Getting around
 
 | Way | From → to | Speed | Time |

@@ -56,14 +56,15 @@ return scenario {
     t.frames(2)
     thieves.board(ship)
     steps(game, 60 * 360) -- (room by room, every one searched, then the cargo deck)
-    t.expect(ship.looted == 1 and #thieves.state().parties == 0 and (ship.ransacked or 0) >= 10, "unopposed, the boarders searched the rooms and looted the cargo deck")
+    t.expect(ship.looted == 1 and #thieves.state().parties == 0 and (ship.ransacked or 0) >= 5, "unopposed, the boarders searched the rooms and looted the cargo deck")
     local party = thieves.board(ship)
     press(t, "L", 2)
-    t.expect(not chain.door_open("jump_ship")("cargo deck"), "the sectors are sealed")
+    local hold = require("interior").layout("jump_ship").boarding_deck -- (the Jump Ship's hold, where boarders come aboard)
+    t.expect(not chain.door_open("jump_ship", hold)("cargo deck"), "the sectors are sealed")
     press(t, "F", 2) -- up from the seat, to see them coming
     local w = chain.walking()
-    w.x, w.z = 0, party.path[1][2] + 6
-    game.helmet.yaw, game.helmet.pitch = math.pi, 0
+    w.deck, w.x, w.z = hold, 0, 1 -- shortcut: down to the hold, at the corridor's start, looking the way they go
+    game.helmet.yaw, game.helmet.pitch = 0, 0
     steps(game, 60 * 25)
     t.frames(3)
     t.screenshot("civ_boarders")

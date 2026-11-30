@@ -50,8 +50,11 @@ end
 -- middle of the room and back (a shut door: on to the next room), and last into the cargo deck (a shut door there:
 -- they wait). Waypoints {x, z, door = the room whose door it passes, wait = they wait at it, skip = the waypoint after
 -- the room, ransack = the room they search there}.
+-- The deck boarders come aboard on: a hull-true doll's boarding deck, else the main deck (nil).
+local function boarding(kind) return interior.layout(kind).boarding_deck end
+
 function thieves.path(kind)
-  local layout, rooms, cargo = interior.layout(kind), {}, nil
+  local layout, rooms, cargo = interior.deck(kind, boarding(kind)), {}, nil
   for _, r in ipairs(layout.rooms) do
     if r.name == "cargo deck" then cargo = r
     elseif r.door and r.type and r.type ~= "lift" then rooms[#rooms + 1] = r end
@@ -76,12 +79,13 @@ end
 
 -- A boarding party comes aboard doll d; returns it.
 function thieves.board(d)
-  local layout = interior.layout(d.kind)
+  local layout = interior.deck(d.kind, boarding(d.kind))
   local start = { 0, 0.5 } -- in through the hangar's passage, or the door at the corridor's end
   for _, f in ipairs(layout.fixtures) do
     if f[1] == "tram" and f.stop == "corridor" then start = { 0, -1 } end
   end
-  local party = { doll = d.id, members = 3, x = start[1], z = start[2], waited = 0, path = thieves.path(d.kind), step = 1 }
+  local party = { doll = d.id, members = 3, x = start[1], z = start[2], waited = 0, path = thieves.path(d.kind), step = 1,
+    deck = boarding(d.kind) }
   thieves.state().parties[#thieves.state().parties + 1] = party
   sim.emit("boarders", { position = { d.x, d.y, d.z }, kind = d.kind, id = d.id, strength = 0.9 })
   return party
@@ -92,8 +96,10 @@ function thieves.seal()
   local s, d = chain.state(), chain.current()
   if d.kind == "exosuit" then return end
   s.doors = s.doors or {}
-  for _, r in ipairs(interior.layout(d.kind).rooms) do
-    if r.door then s.doors[d.kind .. "/" .. r.name] = true end
+  for _, n in ipairs(interior.layout(d.kind).decks or { 1 }) do -- (every deck's doors)
+    for _, r in ipairs(interior.deck(d.kind, n).rooms) do
+      if r.door then s.doors[(n > 1 and (d.kind .. "#" .. n) or d.kind) .. "/" .. r.name] = true end
+    end
   end
   sim.emit("sealed", { position = { d.x, d.y, d.z }, kind = d.kind, strength = 0.5 })
 end
@@ -163,7 +169,7 @@ function thieves.tick(world_key)
   for _, party in ipairs(s.parties) do
     local d = chain.find(party.doll)
     if not d then goto continue end -- (its doll was recalled into another: the party is gone with it)
-    local open = chain.door_open(d.kind)
+    local open = chain.door_open(d.kind, party.deck)
     local target = party.path[party.step]
     while target.door and not target.wait and not open(target.door) do -- (a shut room: on to the next)
       party.step = target.skip
@@ -222,8 +228,8 @@ function thieves.draw(state, frame_of)
     { "box", at = { 0, 1.55, 0.18 }, size = { 0.35, 0.12, 0.05 }, color = require("look").DANGER } }, 1))
   local n = 0
   for _, party in ipairs(thieves.state().parties) do
-    if party.doll == walk.doll and not walk.docked then
-      local frame = frame_of(chain.find(party.doll))
+    if party.doll == walk.doll and not walk.docked and (walk.deck or 1) == (party.deck or 1) then
+      local frame = frame_of(chain.find(party.doll), nil, party.deck)
       for m = 1, party.members do
         local p = chain.frame_point(frame, party.x + (m - 2) * 0.7, 0, party.z - (m - 1) * 0.8)
         fk.gfx.draw(state.mesh, mat4.multiply(mat4.translation(p[1], p[2], p[3]), mat4.rotation_y(frame.yaw)),

@@ -45,9 +45,8 @@ steps[#steps + 1] = { "F at the board opens it; taking a contract; the journal l
     assert(contracts.active() == first and not dialogue.open(), "taken")
     assert(not contracts.take(2), "one at a time")
     assert(contracts.objective():find("TRAM", 1, true), "the journal: to the ship")
-    local seat
-    for _, f in ipairs(interior.layout("jump_ship").fixtures) do if f[1] == "seat" then seat = f end end
-    s.walk = { doll = 1, docked = "jump_ship", x = seat[2], z = seat[3] }
+    local seat, deck = interior.find("jump_ship", "seat")
+    s.walk = { doll = 1, docked = "jump_ship", x = seat[2], z = seat[3], deck = deck }
     assert(contracts.objective():find("TRAM", 1, true), "still at Harbour")
     sim.send("use")
     step()

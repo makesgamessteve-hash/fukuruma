@@ -33,11 +33,12 @@ function tram.stops(layout)
   return #out > 0 and out or nil
 end
 
--- Where stop f's car waits: {x, z, dz} (dz: the way along the line, towards the next stop).
+-- Where stop f's car waits: {x, z, dz, dx} (dx, dz: the unit way along its line, towards the next stop).
 function tram.car_at(layout, f)
   local to = interior.next_stop(layout, f)
-  local dz = to[3] < f[3] and -1 or 1
-  return { f[2], f[3] + dz * tram.BACK, dz }
+  local dx, dz = to[2] - f[2], to[3] - f[3] -- (lines run along x or z: the way is the larger)
+  if math.abs(dz) >= math.abs(dx) then dx, dz = 0, dz < 0 and -1 or 1 else dx, dz = dx < 0 and -1 or 1, 0 end
+  return { f[2] + dx * tram.BACK, f[3] + dz * tram.BACK, dz, dx }
 end
 
 -- Where the visor points (on foot in a doll: chain.walk_layout), or nil: what the journal asks for next. At Harbour
@@ -72,14 +73,17 @@ function tram.draw(state, layout, frame, walk)
   state.car = state.car or fk.gfx.mesh(hull.build(CAR, 1))
   state.glow = state.glow or fk.gfx.mesh(hull.build(GLOW, 1))
   if not state.rails or state.layout ~= layout then -- (the rails: two lit strips from each stop's car to the next's)
-    local parts = {}
-    for _, f in ipairs(stops) do
-      local a, b = tram.car_at(layout, f), tram.car_at(layout, interior.next_stop(layout, f))
-      if a[3] == -1 then -- (each stretch once: from the stop nearer the corridor)
-        for side = -1, 1, 2 do
-          parts[#parts + 1] = { "strut", from = { a[1] + side * 0.8, 0.03, a[2] }, to = { b[1] + side * 0.8, 0.03, b[2] }, size = { 0.12, 0.06 }, color = { 0.45, 0.7, 0.9 } }
+    local parts, prev = {}, {}
+    for _, f in ipairs(stops) do -- (each line's stretches once: from each stop to the one after it, not back round)
+      local p = prev[f.line or ""]
+      if p then
+        local a, b = tram.car_at(layout, p), tram.car_at(layout, f)
+        for side = -1, 1, 2 do -- (beside the line: across its way)
+          local ox, oz = a[3] * side * 0.8, -a[4] * side * 0.8
+          parts[#parts + 1] = { "strut", from = { a[1] + ox, 0.03, a[2] + oz }, to = { b[1] + ox, 0.03, b[2] + oz }, size = { 0.12, 0.06 }, color = { 0.45, 0.7, 0.9 } }
         end
       end
+      prev[f.line or ""] = f
     end
     state.rails, state.layout = #parts > 0 and fk.gfx.mesh(hull.build(parts, 1)) or false, layout
   end
@@ -88,17 +92,18 @@ function tram.draw(state, layout, frame, walk)
     if state.rails then fk.gfx.draw(state.rails, m, { emission = { 1.5, 1.5, 1.5 }, emissive_colors = true, indoor = true, slice = slice }) end
   end
   local n = 0
-  local function car(x, z)
-    local at = mat4.multiply(m, mat4.translation(x, 0, z))
+  local function car(x, z, dx, dz)
+    local at = mat4.multiply(m, mat4.multiply(mat4.translation(x, 0, z), mat4.rotation_y(math.atan(dx or 0, dz or 1))))
     fk.gfx.draw(state.car, at, { roughness = 0.5, metalness = 0.4, indoor = true, slice = "local" })
     fk.gfx.draw(state.glow, at, { emission = { 2, 2, 2 }, emissive_colors = true, indoor = true, slice = "local" })
     n = n + 1
   end
   for _, f in ipairs(stops) do
     local c = tram.car_at(layout, f)
-    if not (walk.ride and math.abs(walk.z - f[3]) < tram.BACK * 2) then car(c[1], c[2]) end -- (riding: that car has left with them)
+    local near = walk.ride and math.abs(walk.z - f[3]) + math.abs(walk.x - f[2]) < tram.BACK * 2
+    if not near then car(c[1], c[2], c[4], c[3]) end -- (riding: that car has left with them)
   end
-  if walk.ride then car(walk.x, walk.z) end
+  if walk.ride then car(walk.x, walk.z, walk.ride[1] - walk.x, walk.ride[2] - walk.z) end
   return n
 end
 

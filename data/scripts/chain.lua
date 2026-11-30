@@ -217,11 +217,8 @@ function chain.install(suit, move_suit, world, story)
       end
       d.kept = d.kept or {}
       d.kept.jump_ship, d.hold.jump_ship, c.auto = c, (d.hold.jump_ship or 0) + 1, nil
-      local seat
-      for _, f in ipairs(require("interior").layout("jump_ship").fixtures) do
-        if f[1] == "seat" then seat = f end
-      end
-      s.at, s.walk = d.id, { doll = d.id, docked = "jump_ship", x = seat[2], z = seat[3] }
+      local seat, deck = require("interior").find("jump_ship", "seat")
+      s.at, s.walk = d.id, { doll = d.id, docked = "jump_ship", x = seat[2], z = seat[3], deck = deck }
       sim.emit("dock", { position = { d.x, d.y, d.z }, kind = c.kind, id = d.id, strength = 0.8 })
       return
     end
@@ -566,10 +563,16 @@ function chain.walk_kind(w)
   return w and (w.docked or chain.find(w.doll).kind)
 end
 
--- The layout the walk is on: a docked doll's main deck, else the doll's deck the Commander is on.
+-- Whether a docked walk is on the docked doll's own decks (a hull-true doll docked: w.deck is its deck), else on the
+-- docked doll's main deck (w.deck: the parent's deck, where its ramp is).
+local function own_decks(w) return w.docked and interior.layout(w.docked).hull_true end
+
+-- The layout the walk is on: a docked doll's main deck (or its deck, hull-true), else the doll's deck the Commander is on.
 function chain.walk_layout(w)
   w = w or chain.state().walk
-  return w and (w.docked and interior.layout(w.docked) or interior.deck(chain.find(w.doll).kind, w.deck))
+  if not w then return nil end
+  if w.docked then return own_decks(w) and interior.deck(w.docked, w.deck) or interior.layout(w.docked) end
+  return interior.deck(chain.find(w.doll).kind, w.deck)
 end
 
 -- The move command while walking: the wanted velocity in the doll's frame (main.lua's helmet turns from its front).
@@ -605,16 +608,29 @@ end
 -- place. A docked doll's interior stands at its ramp in its parent's hangar.
 function chain.interior_frame(d, docked, deck)
   local cockpit = require("dolls.cockpit")
+  local own = docked and interior.layout(docked).hull_true -- (a hull-true doll docked: deck is its own, not the parent's)
+  local at = not own and deck or nil -- the parent's deck
   local seat, layout = chain.seat(d), interior.layout(d.kind)
   local c, s = fk.math.cos(d.yaw or 0), fk.math.sin(d.yaw or 0)
-  local sz = layout.seat[2]
-  local frame = { x = seat[1] - sz * s, y = seat[2] - cockpit.EYE - ((deck or 1) - 1) * interior.DECK, z = seat[3] - sz * c,
-    yaw = d.yaw or 0 } -- (lower decks below the main one)
-  if layout.hull_true then -- in the hull's own frame (as chain.draw places it), each deck at its level
-    frame.x, frame.y, frame.z = d.x, d.y - 0.05 + interior.deck(d.kind, deck).level, d.z
+  local frame
+  if layout.hull_true then -- in the hull's own frame (as chain.draw places it), each deck at its level and origin
+    local L = interior.deck(d.kind, at)
+    local o = L.origin or { 0, 0 }
+    frame = { x = d.x + o[1] * c + o[2] * s, y = d.y - 0.05 + L.level, z = d.z - o[1] * s + o[2] * c, yaw = d.yaw or 0 }
+  else
+    local sz = layout.seat[2]
+    frame = { x = seat[1] - sz * s, y = seat[2] - cockpit.EYE - ((at or 1) - 1) * interior.DECK, z = seat[3] - sz * c,
+      yaw = d.yaw or 0 } -- (lower decks below the main one)
   end
-  if docked then
-    local ramp, spawn = fixture(layout, "ramp", docked), interior.layout(docked).spawn
+  if own then -- where its parent draws it (main.lua): in the middle of its hangar, its decks at their levels and origins
+    local hall
+    for _, r in ipairs(layout.rooms) do if r.docked == docked then hall = r end end
+    local L = interior.deck(docked, deck)
+    local o = L.origin or { 0, 0 }
+    local x, z = o[1], (hall.z0 + hall.z1) / 2 + o[2]
+    frame.x, frame.y, frame.z = frame.x + x * c + z * s, frame.y + L.level, frame.z - x * s + z * c
+  elseif docked then
+    local ramp, spawn = fixture(interior.deck(d.kind, at), "ramp", docked), interior.layout(docked).spawn
     local x, z = ramp[2] - spawn[1], ramp[3] + 2 - spawn[2]
     frame.x, frame.z = frame.x + x * c + z * s, frame.z - x * s + z * c
   end
@@ -665,12 +681,15 @@ function chain.use_hint()
   local d = chain.find(w.doll)
   if f[1] == "door" and chain.locked and chain.locked(kind, f.name) then return S("hint.sealed", f.name:upper())
   elseif f[1] == "door" then return S(door_open(kind, w.deck)(f.name) and "hint.close_door" or "hint.open_door", f.name:upper())
+  elseif f[1] == "lift" and f.to then return S("hint.lift_to", interior.deck(kind, f.to).name:upper())
   elseif f[1] == "lift" then
     local to = (w.deck or 1) + f.dir
     if to < 1 or to > interior.decks(kind) then return nil end
     return S(f.dir < 0 and "hint.lift_up" or "hint.lift_down", to == 1 and S("hint.main_deck") or S("hint.deck", to, interior.deck(kind, to).theme:upper()))
   elseif f[1] == "seat" then return w.docked and S("hint.launch", label(w.docked)) or S("hint.controls")
-  elseif f[1] == "ramp" then return (d.hold[f.kind] or 0) > 0 and S("hint.board", label(f.kind)) or nil
+  elseif f[1] == "ramp" then return (d.hold[f.kind] or 0) >= (f.bay or 1) and not (w.docked and not own_decks(w)) and S("hint.board", label(f.kind)) or nil
+  elseif f[1] == "status" then
+    return S((d.hold.space_station or 0) >= f.bay and "hint.station_ready" or "hint.station_out", f.bay)
   elseif f[1] == "exit" then return S("hint.ramp")
   elseif f[1] == "suit" then return (d.hold.exosuit or 0) > 0 and S("hint.suit") or nil
   elseif f[1] == "tram" then return w.ride and S("hint.on_tram") or S("hint.tram", interior.next_stop(layout, f).stop:upper())
@@ -696,8 +715,8 @@ function chain.use()
       s.at, s.walk = p.id, { doll = p.id, x = f[2] - (f[2] > 0 and 1.2 or -1.2), z = f[3] } -- (towards the door)
       sim.emit("board", { position = { p.x, p.y, p.z }, kind = p.kind, id = p.id, strength = 0.6 })
     else -- up from the seat, onto the bridge
-      local f = fixture(interior.layout(c.kind), "seat")
-      s.walk = { doll = c.id, x = f[2], z = f[3] }
+      local f, deck = interior.find(c.kind, "seat")
+      s.walk = { doll = c.id, x = f[2], z = f[3], deck = deck }
     end
     return
   end
@@ -706,7 +725,13 @@ function chain.use()
   local f = interior.near(layout, w.x, w.z, w.docked ~= nil)
   if not f then return end
   local d = chain.find(w.doll)
-  if f[1] == "lift" and not w.docked then -- up or down a deck, out beside the same lift car there
+  if f[1] == "lift" and f.to and (not w.docked or own_decks(w)) then -- to its deck, out beside the lift that comes back
+    local from = w.deck or 1
+    for _, g in ipairs(interior.deck(kind, f.to).fixtures) do
+      if g[1] == "lift" and g.to == from then w.deck, w.x, w.z = f.to > 1 and f.to or nil, g[2] - (g[2] > 0 and 1.2 or -1.2), g[3] end
+    end
+    sim.emit("lift", { position = { d.x, d.y, d.z }, deck = f.to, strength = 0.4 })
+  elseif f[1] == "lift" and not w.docked then -- up or down a deck, out beside the same lift car there
     local to = (w.deck or 1) + f.dir
     if to < 1 or to > interior.decks(kind) then return end
     for _, g in ipairs(interior.deck(kind, to).fixtures) do
@@ -730,12 +755,13 @@ function chain.use()
     else
       s.walk = nil -- at the controls
     end
-  elseif f[1] == "ramp" and (d.hold[f.kind] or 0) > 0 and not w.docked then
-    local spawn = interior.layout(f.kind).spawn
-    s.walk = { doll = d.id, docked = f.kind, x = spawn[1], z = spawn[2] }
+  elseif f[1] == "ramp" and (d.hold[f.kind] or 0) >= (f.bay or 1) and not w.docked then
+    local inner = interior.layout(f.kind) -- (into it: a hull-true doll on its own main deck, else the parent's deck kept)
+    s.walk = { doll = d.id, docked = f.kind, x = inner.spawn[1], z = inner.spawn[2], deck = not inner.hull_true and w.deck or nil }
   elseif f[1] == "exit" and w.docked then
-    local ramp = fixture(interior.layout(d.kind), "ramp", w.docked)
-    s.walk = { doll = d.id, x = ramp[2], z = ramp[3] + 1.5 }
+    local at = not own_decks(w) and w.deck or nil -- (the parent's deck its ramp is on)
+    local ramp = fixture(interior.deck(d.kind, at), "ramp", w.docked)
+    s.walk = { doll = d.id, x = ramp[2], z = ramp[3] + 1.5, deck = at }
   elseif f[1] == "tram" and not w.ride then -- on to the next stop (interior-transit: the hangars are kilometres long)
     local to = interior.next_stop(layout, f)
     w.ride = { to[2], to[3], math.sqrt((to[2] - w.x) * (to[2] - w.x) + (to[3] - w.z) * (to[3] - w.z)) }
@@ -857,6 +883,45 @@ local function meshes(state, kind)
   return state.meshes[kind]
 end
 
+-- Draws doll def's hull at matrix m (slice: its depth slice, the planetary one by default) and what rides in its open
+-- bays, as many as hold says (presentation). From within (cull), its back faces are culled and it is drawn in the local
+-- slice too: the planetary one starts 400 m out.
+function chain.draw_hull(state, def, m, hold, cull, slice)
+  state.meshes, state.stowed = state.meshes or {}, state.stowed or {}
+  local ms = meshes(state, def.id)
+  local slices = cull and { slice or "planetary", "local" } or { slice or "planetary" }
+  for _, sl in ipairs(slices) do
+    if ms.body then fk.gfx.draw(ms.body, m, { roughness = def.roughness or 0.6, metalness = def.metalness or 0, slice = sl, cull = cull }) end
+    if ms.lights then fk.gfx.draw(ms.lights, m, { roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = sl, cull = cull }) end
+  end
+  for kind, bay in pairs(def.bays or {}) do -- what rides in open bays: one draw for all of a kind (instances)
+    local count = math.min(hold[kind] or 0, #bay.at)
+    if bay.shown and count > 0 then
+      local key = def.id .. "/" .. kind
+      local st = state.stowed[key] or {}
+      state.stowed[key] = st
+      if not st.body then
+        local inner = dolls.by_id[kind]
+        st.body = fk.gfx.mesh(hull.stowed(inner, nil, bay.turn))
+        st.lights = fk.gfx.mesh(hull.stowed(inner, "glow", bay.turn))
+        st.solid = { roughness = inner.roughness or 0.6, metalness = inner.metalness or 0 }
+      end
+      if st.count ~= count then
+        local list = {}
+        for i = 1, count do
+          local at = bay.at[i]
+          for _, v in ipairs({ at[1] * def.size_m, at[2] * def.size_m, at[3] * def.size_m, 1, 0, 1, 0, 0 }) do list[#list + 1] = v end
+        end
+        st.count, st.instances = count, fk.gfx.instances(list)
+      end
+      for _, sl in ipairs(slices) do -- (from within: the stations next to a platform are near)
+        fk.gfx.draw(st.body, m, { instances = st.instances, roughness = st.solid.roughness, metalness = st.solid.metalness, slice = sl })
+        fk.gfx.draw(st.lights, m, { instances = st.instances, roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = sl })
+      end
+    end
+  end
+end
+
 -- Draws every doll out in the world but the Exosuit (presentation): hulls built once per kind, in the depth slice
 -- their distance from the eye needs; a newly deployed one eases out of its parent (now: presentation time) and then
 -- unfolds; dolls riding in open bays (the Jump Ship's racks) are drawn folded in them.
@@ -876,43 +941,12 @@ function chain.draw(state, eye, now)
       local slice = far + def.size_m * 0.75 < 400 and "local" or far < 2e7 and "planetary" or "celestial"
       if slice == "planetary" and not seen then nearest = math.min(nearest, far - def.size_m * 0.75) end
       local m = chain.matrix(d, -0.05)
-      local solid = { roughness = def.roughness or 0.6, metalness = def.metalness or 0, slice = slice, cull = seen }
-      local lit = { roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = slice, cull = seen }
-      if ms.body then fk.gfx.draw(ms.body, m, solid) end
-      if ms.lights then fk.gfx.draw(ms.lights, m, lit) end
-      if seen and ms.body then -- (from within, its near parts are in the local slice too: the planetary one starts 400 m out)
-        fk.gfx.draw(ms.body, m, { roughness = solid.roughness, metalness = solid.metalness, slice = "local", cull = true })
-        if ms.lights then fk.gfx.draw(ms.lights, m, { roughness = 0.3, emission = lit.emission, emissive_colors = true, slice = "local", cull = true }) end
-      end
+      chain.draw_hull(state, def, m, real.hold, seen, slice)
       if ms.fold then
         local k = chain.unfolded(state, real, now)
         local f = { m[1] * k, m[2] * k, m[3] * k, 0, m[5], m[6], m[7], 0, m[9] * k, m[10] * k, m[11] * k, 0, m[13], m[14], m[15], 1 }
-        fk.gfx.draw(ms.fold, f, solid)
-        if ms.fold_lights then fk.gfx.draw(ms.fold_lights, f, lit) end
-      end
-      for kind, bay in pairs(def.bays or {}) do -- what rides in open bays: one draw for all of a kind (instances)
-        local count = math.min(real.hold[kind] or 0, #bay.at)
-        if bay.shown and count > 0 then
-          local key = real.kind .. "/" .. kind
-          local st = state.stowed[key] or {}
-          state.stowed[key] = st
-          if not st.body then
-            local inner = dolls.by_id[kind]
-            st.body = fk.gfx.mesh(hull.stowed(inner, nil, bay.turn))
-            st.lights = fk.gfx.mesh(hull.stowed(inner, "glow", bay.turn))
-            st.solid = { roughness = inner.roughness or 0.6, metalness = inner.metalness or 0 }
-          end
-          if st.count ~= count then
-            local list = {}
-            for i = 1, count do
-              local at = bay.at[i]
-              for _, v in ipairs({ at[1] * def.size_m, at[2] * def.size_m, at[3] * def.size_m, 1, 0, 1, 0, 0 }) do list[#list + 1] = v end
-            end
-            st.count, st.instances = count, fk.gfx.instances(list)
-          end
-          fk.gfx.draw(st.body, m, { instances = st.instances, roughness = st.solid.roughness, metalness = st.solid.metalness, slice = slice })
-          fk.gfx.draw(st.lights, m, { instances = st.instances, roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = slice })
-        end
+        fk.gfx.draw(ms.fold, f, { roughness = def.roughness or 0.6, metalness = def.metalness or 0, slice = slice })
+        if ms.fold_lights then fk.gfx.draw(ms.fold_lights, f, { roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = slice }) end
       end
       n = n + 1
     end

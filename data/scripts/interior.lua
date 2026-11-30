@@ -132,6 +132,7 @@ local function corridor_rooms(plan, catalog)
   end
   return free, doors, fixtures, rooms, spine, corridor
 end
+interior.corridor_rooms = corridor_rooms -- (hull-true layouts build their districts with it)
 
 -- The furniture people bump into (layout.solid), from the rooms' catalog parts.
 local function furnish(layout, catalog)
@@ -146,6 +147,17 @@ local function furnish(layout, catalog)
     end
   end
   return layout
+end
+interior.furnish = furnish
+
+-- Fixture name in doll kind, on whichever deck it is (a hull-true layout's decks: its main deck's decks list):
+-- f, deck (nil: the main deck), or nil.
+function interior.find(kind, name, of)
+  for _, n in ipairs(interior.layout(kind).decks or { 1 }) do
+    for _, f in ipairs(interior.deck(kind, n).fixtures) do
+      if f[1] == name and (not of or f.kind == of) then return f, n > 1 and n or nil end
+    end
+  end
 end
 
 -- Deck n of a doll kind (1: the main deck, interior.layout). Lower decks are a corridor of rooms from their plan with
@@ -287,11 +299,11 @@ function interior.move(layout, w, dx, dz, open)
   if interior.free(layout, w.x, w.z + dz, open) then w.z = w.z + dz end
 end
 
--- The tram stop after stop f (fixtures in order, wrapping round).
+-- The tram stop after stop f on its line (fixtures in order, wrapping round).
 function interior.next_stop(layout, f)
   local stops, at = {}, 1
   for _, s in ipairs(layout.fixtures) do
-    if s[1] == "tram" then
+    if s[1] == "tram" and s.line == f.line then
       stops[#stops + 1] = s
       if s == f then at = #stops end
     end
@@ -359,9 +371,39 @@ local function walls(mesh, r, closed, st)
   local h = interior.room_height(r, st)
   local fl, clad, ce, shell = { 1, floor }, nil, { 3, ceiling }, { 2, wall }
   if st then fl, clad, ce, shell = style.surfaces(r) end -- (interior/style.lua: a Maker shell, people's cladding on it)
+  local glass = r.glass or {}
+  local FRAME = { 0.78, 0.8, 0.84 } -- (window frames and mullions)
+  if r.round then -- a round hall: a floor disc, a ring of glass between a sill and a lintel, ribs up to a glass dome
+    local cx, cz, R, n = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, r.round, 48
+    local apex = h + R * 0.35
+    for i = 0, n - 1 do
+      local a0, a1 = i / n * 2 * math.pi, (i + 1) / n * 2 * math.pi
+      local p0, p1 = { cx + R * math.cos(a0), cz + R * math.sin(a0) }, { cx + R * math.cos(a1), cz + R * math.sin(a1) }
+      quad({ cx, 0, cz }, { p1[1], 0, p1[2] }, { p0[1], 0, p0[2] }, { p0[1], 0, p0[2] }, fl[2], fl[1])
+      quad({ p0[1], 0, p0[2] }, { p1[1], 0, p1[2] }, { p1[1], 0.9, p1[2] }, { p0[1], 0.9, p0[2] }, shell[2], shell[1]) -- (the sill)
+      quad({ p0[1], h - 1.5, p0[2] }, { p1[1], h - 1.5, p1[2] }, { p1[1], h, p1[2] }, { p0[1], h, p0[2] }, FRAME, 2) -- (the lintel)
+      local t0 = { -math.sin(a0) * 0.45, math.cos(a0) * 0.45 } -- (frames thick enough to see across the hall)
+      quad({ p0[1] - t0[1], 0.9, p0[2] - t0[2] }, { p0[1] + t0[1], 0.9, p0[2] + t0[2] }, { p0[1] + t0[1], h - 1.5, p0[2] + t0[2] },
+        { p0[1] - t0[1], h - 1.5, p0[2] - t0[2] }, FRAME, 2) -- (a mullion)
+      if i % 4 == 0 then -- a rib of the dome, from the lintel to the apex
+        quad({ p0[1] - t0[1] * 2, h, p0[2] - t0[2] * 2 }, { p0[1] + t0[1] * 2, h, p0[2] + t0[2] * 2 }, { cx + t0[1] * 0.5, apex, cz + t0[2] * 0.5 },
+          { cx - t0[1] * 0.5, apex, cz - t0[2] * 0.5 }, FRAME, 2)
+      end
+    end
+    return
+  end
+  -- a glass floor or ceiling: its frame and a grid of mullions every 6 m, open between them
+  local function grid(y, color, kind)
+    local m, W = 0.15, 6
+    local function strip(x0, z0, x1, z1) quad({ x0, y, z0 }, { x1, y, z0 }, { x1, y, z1 }, { x0, y, z1 }, color, kind) end
+    strip(r.x0, r.z0, r.x1, r.z0 + 0.6) strip(r.x0, r.z1 - 0.6, r.x1, r.z1)
+    strip(r.x0, r.z0, r.x0 + 0.6, r.z1) strip(r.x1 - 0.6, r.z0, r.x1, r.z1)
+    for x = r.x0 + W, r.x1 - W / 2, W do strip(x - m, r.z0, x + m, r.z1) end
+    for z = r.z0 + W, r.z1 - W / 2, W do strip(r.x0, z - m, r.x1, z + m) end
+  end
   if not r.wall_only then
-    quad({ r.x0, 0, r.z0 }, { r.x1, 0, r.z0 }, { r.x1, 0, r.z1 }, { r.x0, 0, r.z1 }, fl[2], fl[1])
-    quad({ r.x0, h, r.z1 }, { r.x1, h, r.z1 }, { r.x1, h, r.z0 }, { r.x0, h, r.z0 }, ce[2], ce[1])
+    if glass.floor then grid(0, FRAME, fl[1]) else quad({ r.x0, 0, r.z0 }, { r.x1, 0, r.z0 }, { r.x1, 0, r.z1 }, { r.x0, 0, r.z1 }, fl[2], fl[1]) end
+    if glass.ceiling then grid(h, FRAME, ce[1]) else quad({ r.x0, h, r.z1 }, { r.x1, h, r.z1 }, { r.x1, h, r.z0 }, { r.x0, h, r.z0 }, ce[2], ce[1]) end
   end
   -- a stretch of wall from y0 to y1: the shell, with the cladding on its lower part where the room has one
   local function stretch(axis, v, u0, u1, y0, y1, facing)
@@ -380,6 +422,20 @@ local function walls(mesh, r, closed, st)
       for _, g in ipairs(r.open and r.open[name] or {}) do gaps[#gaps + 1] = g end
       if window and window[1] == name then gaps[#gaps + 1] = { window[2], window[3], sill = window[4], top = window[5] } end
       table.sort(gaps, function(p, q) return p[1] < q[1] end)
+      if glass[name] then -- a glass wall: windows from a sill to a lintel wherever the wall has no opening, mullions every 4 m
+        local panes, at = {}, u0
+        for _, g in ipairs(gaps) do
+          if g[1] - at > 1 then panes[#panes + 1] = { at + 0.3, g[1] - 0.3, sill = 0.9, top = h - 0.5 } end
+          panes[#panes + 1], at = g, math.max(at, g[2])
+        end
+        if u1 - at > 1 then panes[#panes + 1] = { at + 0.3, u1 - 0.3, sill = 0.9, top = h - 0.5 } end
+        gaps = panes
+        for _, g in ipairs(gaps) do
+          if g.sill == 0.9 then
+            for u = g[1] + 4, g[2] - 2, 4 do panel(axis, v, u - 0.08, u + 0.08, 0.9, h - 0.5, facing, FRAME, 2) end
+          end
+        end
+      end
       local at = u0
       for _, g in ipairs(gaps) do
         stretch(axis, v, at, g[1], 0, h, facing)
@@ -478,7 +534,8 @@ function interior.lights(layout, i)
   if layout.lamps[i] then return layout.lamps[i] end
   local r, out = layout.rooms[i], {}
   local t = r.type and require("interior.rooms").types[r.type]
-  if t and t.lights then
+  if r.lamps then out = r.lamps -- (rooms that bring their own: hull-true halls)
+  elseif t and t.lights then
     local cx, cz, side = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, r.side or 1
     for _, l in ipairs(t.lights(r.x1 - r.x0, r.z1 - r.z0)) do
       local y = math.min(l[2], interior.room_height(r, require("interior.style").of(layout.kind)) - 0.5) -- (hung below the ceiling: no blown-out spot over it)
@@ -514,11 +571,11 @@ function interior.stream(cache, layout, x, z, closed, make)
   local rev = styled and interior.context().rev or 0 -- (a new find: the rooms that show it are built again)
   for i, r in ipairs(layout.rooms) do
     local dist = interior.distance(r, x, z)
-    local key = r.name .. (r.door and closed(r.name) and "|shut" or "") .. (styled and ("|" .. rev) or "")
-    for _, g in ipairs(r.open and r.open.x0 or {}) do if g.door and closed(g.door) then key = key .. "|" .. g.door end end
-    for _, g in ipairs(r.open and r.open.x1 or {}) do if g.door and closed(g.door) then key = key .. "|" .. g.door end end
     local e = cache[i]
-    if dist <= interior.LOAD or r.docked or r.name == "corridor" then
+    if dist <= (r.reach or interior.LOAD) or r.docked or r.name == "corridor" then -- (big halls are seen from afar: their reach)
+      local key = r.name .. (r.door and closed(r.name) and "|shut" or "") .. (styled and ("|" .. rev) or "")
+      for _, g in ipairs(r.open and r.open.x0 or {}) do if g.door and closed(g.door) then key = key .. "|" .. g.door end end
+      for _, g in ipairs(r.open and r.open.x1 or {}) do if g.door and closed(g.door) then key = key .. "|" .. g.door end end
       if (not e or e.key ~= key) and built < interior.PER_FRAME then
         local m, g, bl = interior.room_mesh(layout, i, closed)
         e = { mesh = make(m), glow = #g.indices > 0 and make(g) or nil, key = key,
@@ -527,7 +584,7 @@ function interior.stream(cache, layout, x, z, closed, make)
         built = built + 1
       end
       if e then out[#out + 1] = e end
-    elseif e and dist > interior.UNLOAD then
+    elseif e and dist > (r.reach and r.reach * 1.5 or interior.UNLOAD) then
       cache[i] = nil -- (garbage collection frees its mesh)
     end
   end

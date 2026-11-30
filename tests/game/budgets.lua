@@ -25,13 +25,13 @@ return scenario {
       for _, d in ipairs(chain.state().dolls) do if d.kind == kind then return d end end
     end
     local js = find("jump_ship")
-    chain.state().at, chain.state().walk = js.id, { doll = js.id, x = 0, z = 6 }
-    measure("the Jump Ship's corridor")
-    local l = interior.layout("jump_ship")
-    for _, f in ipairs(l.fixtures) do
-      if f[1] == "ramp" and f.kind == "space_station" then chain.state().walk.x, chain.state().walk.z = f[2], f[3] end
-    end
-    measure("the Jump Ship's station hangar")
+    local jsi = require("dolls.jump_ship_interior")
+    chain.state().at, chain.state().walk = js.id, { doll = js.id, x = 0, z = jsi.STOPS[7].z + 40 }
+    measure("the Jump Ship's Bow concourse")
+    chain.state().walk.x, chain.state().walk.z = 5000, jsi.STOPS[4].z
+    measure("the Jump Ship's gallery among the stations")
+    chain.state().walk.deck, chain.state().walk.x, chain.state().walk.z = jsi.CROWN, 0, jsi.CROWN_AT.z - 60
+    measure("the Jump Ship's Crown")
     local ce = find("continental_explorer")
     chain.state().at, chain.state().walk = ce.id, { doll = ce.id, x = 0, z = 1 }
     for _, r in ipairs(interior.layout("continental_explorer").rooms) do

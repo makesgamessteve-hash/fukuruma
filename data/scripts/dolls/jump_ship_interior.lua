@@ -1,0 +1,240 @@
+-- The Jump Ship's hull-true interior (jump-ship-interior spec, the Keel Line): its rooms in the hull's own frame
+-- (metres; x to starboard, z to the bow), inside the keel plate, the spine and the bow tower, so their windows look
+-- out at the real ship. Decks (interior.deck(kind, n) asks deck(n)):
+--   1 the keel deck (y +70 m): seven stops (Stern, Frames 1-5, Bow) along the keel line, each with a concourse; at
+--     Frames 1-5 a glass gallery each way across the keel plate to an end lounge at the frame ring, with a tram, and a
+--     collar for each of the four stations of that frame's rack: clamp lifts up (or down) to their platforms;
+--   2 the Crown, the bridge: a round glass hall 300 m across on top of the bow tower (20.7 km up);
+--   3 the Drop Ship hangar under the tower;
+--   4-24 three decks under each stop (its district), corridors of rooms by theme;
+--   25-44 the twenty clamp platforms: glass rooms just under (or over) each folded station, where it comes nearest the
+--     keel, its status and a ramp into it.
+local jsi = {}
+
+local L = 220000                  -- the hull's unit (its length), metres
+jsi.KEEL, jsi.CROWN, jsi.HANGAR = 1, 2, 3
+jsi.LEVEL = { 70, 55, 40, 25 }    -- the keel deck's floor, then its districts' three decks
+jsi.STOPS = {                     -- along the keel line, stern to bow: z, and the district's themes (interior.THEMES)
+  { name = "Stern", z = -88000, themes = { "engineering", "engineering", "cargo" } },
+  { name = "Frame 1", z = -69300, frame = 1, themes = { "hold", "cargo", "engineering" } },
+  { name = "Frame 2", z = -36300, frame = 2, themes = { "research", "habitation", "research" } },
+  { name = "Frame 3", z = -3300, frame = 3, themes = { "habitation", "habitation", "agriculture" } },
+  { name = "Frame 4", z = 29700, frame = 4, themes = { "agriculture", "habitation", "research" } },
+  { name = "Frame 5", z = 62700, frame = 5, themes = { "habitation", "research", "cargo" } },
+  { name = "Bow", z = 95700, themes = { "crew", "crew quarters", "crew works" } },
+}
+jsi.CONCOURSE = { w = 120, d = 200, h = 12 }
+jsi.GALLERY = { w = 30, h = 8, reach = 22000, segment = 500, lounge = 100 }
+jsi.CROWN_AT = { z = 0.4675 * L, y = 0.094 * L, r = 150 }
+jsi.BOARDING = 4 + 3 -- (boarders come aboard into Frame 1's cargo deck: its first district deck)
+
+local CREW = { -- the Bow's districts (the people who run the ship), and the hold boarders make for (thieves.lua)
+  hold = { { "galley", 1 }, { "quarters", 2 }, { "workshop", 1 }, { "drone bay", 1 }, { "cargo deck", 1 } },
+  crew = { { "clone bay", 1 }, { "galley", 1 }, { "quarters", 3 }, { "bath", 1 }, { "med bay", 1 } },
+  ["crew quarters"] = { { "quarters", 4 }, { "bath", 1 }, { "lab", 1 }, { "workshop", 1 } },
+  ["crew works"] = { { "life support", 1 }, { "engine room", 1 }, { "cargo deck", 1 }, { "drone bay", 1 } },
+}
+
+function jsi.district(s, k) return 3 + (s - 1) * 3 + k end
+function jsi.platform(bay) return 24 + bay end
+
+-- Bay i's station (the hull's bays, in metres): {x, y, z, frame (the frame at its stern end), up (the upper racks)}.
+function jsi.bay(i)
+  local at = require("dolls").by_id.jump_ship.bays.space_station.at[i]
+  return { x = at[1] * L, y = at[2] * L, z = at[3] * L, frame = math.floor((at[3] - 0.073 + 0.315) / 0.15 + 0.5) + 1, up = at[2] > 0 }
+end
+
+-- Every deck's number, the keel deck first (interior.find and living.lua go through them all).
+function jsi.decks()
+  local out = {}
+  for n = 1, 44 do out[n] = n end
+  return out
+end
+
+local function room(t, r)
+  t.rooms[#t.rooms + 1] = r
+  return r
+end
+local function free(t, x0, z0, x1, z1)
+  t.free[#t.free + 1] = { x0 = math.min(x0, x1), z0 = math.min(z0, z1), x1 = math.max(x0, x1), z1 = math.max(z0, z1) }
+end
+local function fixture(t, f) t.fixtures[#t.fixtures + 1] = f return f end
+local function lamp(x, y, z, power, radius) return { x, y, z, { 0.92, 0.95, 1 }, power or 4, radius or 14 } end
+local function new(n, level, name) return { free = {}, doors = {}, fixtures = {}, rooms = {}, solid = {}, spawn = { 0, 0 },
+  deck = n, kind = "jump_ship", hull_true = true, level = level, name = name, length = 2 * L } end
+
+local function keel()
+  local t = new(jsi.KEEL, jsi.LEVEL[1], "the keel deck")
+  local C, G = jsi.CONCOURSE, jsi.GALLERY
+  local bow = jsi.STOPS[#jsi.STOPS]
+  t.spawn = { 0, bow.z + 40 }
+  t.decks, t.seat_deck, t.boarding_deck = jsi.decks(), jsi.CROWN, jsi.BOARDING
+  local bays = {} -- [frame][side][up] = bay
+  for i = 1, #require("dolls").by_id.jump_ship.bays.space_station.at do
+    local b = jsi.bay(i)
+    bays[b.frame] = bays[b.frame] or { [-1] = {}, [1] = {} }
+    bays[b.frame][b.x > 0 and 1 or -1][b.up] = i
+  end
+  for s, stop in ipairs(jsi.STOPS) do
+    local z = stop.z
+    local open = { z0 = s > 1 and { { -4, 4 } } or nil, z1 = s < #jsi.STOPS and { { -4, 4 } } or nil, x0 = {}, x1 = {} }
+    if stop.frame then open.x0[1], open.x1[1] = { z - G.w / 2, z + G.w / 2 }, { z - G.w / 2, z + G.w / 2 } end
+    room(t, { name = stop.name:lower() .. " concourse", x0 = -C.w / 2, z0 = z - C.d / 2, x1 = C.w / 2, z1 = z + C.d / 2,
+      height = C.h, open = open, glass = { ceiling = true }, reach = 400,
+      lamps = { lamp(-30, C.h - 1, z - 50, 8, 40), lamp(30, C.h - 1, z - 50, 8, 40), lamp(-30, C.h - 1, z + 50, 8, 40), lamp(30, C.h - 1, z + 50, 8, 40) } })
+    free(t, -C.w / 2 + 0.3, z - C.d / 2 + 0.3, C.w / 2 - 0.3, z + C.d / 2 - 0.3)
+    fixture(t, { "lift", -40, z - 60, to = jsi.district(s, 1) })
+    if s == #jsi.STOPS then
+      fixture(t, { "lift", 40, z - 60, to = jsi.CROWN })
+      fixture(t, { "lift", 40, z + 60, to = jsi.HANGAR })
+      fixture(t, { "exit", 0, z + 90 }) -- (docked at Harbour: down the ramp into its berth)
+    end
+    local nxt = jsi.STOPS[s + 1]
+    if nxt then -- the keel line's tube to the next stop: a walkway beside the rails, glass above and to the sides
+      local z0, z1 = z + C.d / 2, nxt.z - C.d / 2
+      free(t, -3.7, z0 - 1, 3.7, z1 + 1)
+      local n = math.ceil((z1 - z0) / 1000)
+      for k = 0, n - 1 do
+        local a, b = z0 + (z1 - z0) * k / n, z0 + (z1 - z0) * (k + 1) / n
+        room(t, { name = "keel line", x0 = -4, z0 = a, x1 = 4, z1 = b, height = 6, reach = 300,
+          open = { z0 = { { -4, 4 } }, z1 = { { -4, 4 } } }, glass = { ceiling = true, x0 = true, x1 = true },
+          lamps = { lamp(0, 5, (a + b) / 2, 3, 30) } })
+      end
+    end
+    if stop.frame then -- the galleries across the keel plate, each with its tram, collars and an end lounge
+      for _, side in ipairs({ -1, 1 }) do
+        local line = stop.name .. (side < 0 and " port" or " starboard")
+        local x0 = C.w / 2
+        free(t, side * (x0 - 1), z - G.w / 2 + 0.3, side * (G.reach + 1), z + G.w / 2 - 0.3)
+        local n = math.ceil((G.reach - x0) / G.segment)
+        for k = 0, n - 1 do
+          local a, b = x0 + (G.reach - x0) * k / n, x0 + (G.reach - x0) * (k + 1) / n
+          local seg = { name = "gallery", x0 = math.min(side * a, side * b), z0 = z - G.w / 2, x1 = math.max(side * a, side * b),
+            z1 = z + G.w / 2, height = G.h, reach = 600, open = { x0 = { { z - G.w / 2, z + G.w / 2 } }, x1 = { { z - G.w / 2, z + G.w / 2 } } },
+            glass = { floor = true, ceiling = true, z0 = true, z1 = true }, lamps = {} }
+          for x = a + 50, b, 100 do seg.lamps[#seg.lamps + 1] = lamp(side * x, G.h - 0.8, z, 3, 30) end
+          room(t, seg)
+        end
+        local lx = G.reach
+        room(t, { name = "end lounge", x0 = math.min(side * lx, side * (lx + G.lounge)), z0 = z - 40, x1 = math.max(side * lx, side * (lx + G.lounge)),
+          z1 = z + 40, height = 10, reach = 600, open = { [side > 0 and "x0" or "x1"] = { { z - G.w / 2, z + G.w / 2 } } },
+          glass = { floor = true, ceiling = true, x0 = true, x1 = true, z0 = true, z1 = true },
+          lamps = { lamp(side * (lx + 50), 9, z, 5, 50) } })
+        free(t, side * (lx - 1), z - 39.7, side * (lx + G.lounge - 0.3), z + 39.7)
+        fixture(t, { "tram", side * (C.w / 2 - 10), z, stop = stop.name .. " concourse", line = line })
+        local collar = math.abs(jsi.bay(bays[stop.frame][side][true]).x)
+        fixture(t, { "tram", side * collar, z, stop = "station collar", line = line })
+        fixture(t, { "tram", side * (lx + 50), z, stop = "end lounge", line = line })
+        fixture(t, { "lift", side * collar, z + 12, to = jsi.platform(bays[stop.frame][side][true]) }) -- up to the station above
+        fixture(t, { "lift", side * collar, z - 12, to = jsi.platform(bays[stop.frame][side][false]) }) -- down to the one below
+      end
+    end
+  end
+  for s = #jsi.STOPS, 1, -1 do -- the keel line's stops, from the Bow (where the Commander comes aboard) aft
+    fixture(t, { "tram", 0, jsi.STOPS[s].z, stop = jsi.STOPS[s].name, line = "keel" })
+  end
+  return t
+end
+
+local function crown()
+  local c = jsi.CROWN_AT
+  local t = new(jsi.CROWN, c.y, "the Crown")
+  local R = c.r
+  room(t, { name = "the Crown", x0 = -R, z0 = c.z - R, x1 = R, z1 = c.z + R, round = R, height = 9, reach = 1000,
+    lamps = { lamp(0, 8, c.z, 10, 120), lamp(-80, 8, c.z, 6, 60), lamp(80, 8, c.z, 6, 60) } })
+  for j = 0, 9 do -- the round floor as strips (each as wide as its narrower end allows)
+    local a, b = c.z - R + j * 2 * R / 10, c.z - R + (j + 1) * 2 * R / 10
+    local far = math.max(math.abs(a - c.z), math.abs(b - c.z))
+    local half = math.sqrt(math.max(0, R * R - far * far)) - 0.6
+    if half > 1 then free(t, -half, a - 0.01, half, b + 0.01) end
+  end
+  free(t, -1.5, c.z - R + 1, 1.5, c.z + R - 1) -- (the middle strip reaches the walls: the lift at the back)
+  t.seat = { 0, c.z }
+  t.spawn = { 0, c.z - R + 30 }
+  fixture(t, { "seat", 1.2, c.z - 0.5 })
+  fixture(t, { "lift", 0, c.z - R + 6, to = jsi.KEEL })
+  return t
+end
+
+local function hangar()
+  local t = new(jsi.HANGAR, -0.03 * L, "the Drop Ship hangar")
+  local x0, x1, z0, z1 = -0.035 * L, 0.035 * L, 0.44 * L, 0.5 * L
+  room(t, { name = "Drop Ship hangar", x0 = x0, z0 = z0, x1 = x1, z1 = z1, docked = "drop_ship" })
+  free(t, x0 + 0.3, z0 + 0.3, x1 - 0.3, z1 - 0.3)
+  local cz, size = (z0 + z1) / 2, require("dolls").by_id.drop_ship.size_m
+  fixture(t, { "lift", 0, z0 + 20, to = jsi.KEEL })
+  fixture(t, { "ramp", 0, cz - size / 2 - 4, kind = "drop_ship" })
+  t.spawn = { 0, z0 + 30 }
+  return t
+end
+
+-- A district deck: a corridor of rooms (interior's own builder), the lift at its start, placed under its stop.
+local function district(s, k)
+  local interior = require("interior")
+  local stop = jsi.STOPS[s]
+  local theme = stop.themes[k]
+  local plan = { { name = "lift", type = "lift", slots = 1, width = 9 } }
+  local list = CREW[theme]
+  if not list then for _, th in ipairs(interior.THEMES) do if th[1] == theme then list = th[2] end end end
+  for _, e in ipairs(list) do
+    for i = 1, e[2] do plan[#plan + 1] = { name = e[2] > 1 and (e[1] .. " " .. i) or e[1], type = e[1], slots = e[3] or 1, width = e[4] or 9 } end
+  end
+  local catalog = require("interior.rooms").types
+  local free_, doors, fixtures, rooms, spine, corridor = interior.corridor_rooms(plan, catalog)
+  corridor.open.z1 = nil
+  local n = jsi.district(s, k)
+  for _, f in ipairs(fixtures) do -- the lift: up to the deck above (the keel deck from the first), down to the next
+    if f[1] == "lift" then f.to = f.dir < 0 and (k == 1 and jsi.KEEL or n - 1) or (k < 3 and n + 1 or nil) end
+  end
+  local kept = {}
+  for _, f in ipairs(fixtures) do if f[1] ~= "lift" or f.to then kept[#kept + 1] = f end end
+  local t = interior.furnish({ free = free_, doors = doors, fixtures = kept, rooms = rooms, spawn = { 0, 2 }, length = spine,
+    deck = n, kind = "jump_ship", hull_true = true, level = jsi.LEVEL[k + 1], origin = { 30, stop.z + 110 },
+    theme = theme, name = stop.name:lower() .. " " .. theme .. " deck" }, catalog)
+  return t
+end
+
+-- Where a folded station comes nearest the keel on its middle line: {dz, dy} from its centre (the lowest point of its
+-- folded hull within 30 m of the middle, found once in its mesh; stations above and below the keel are the same).
+local nearest
+local function closest()
+  if nearest then return nearest end
+  local dolls = require("dolls")
+  local m = require("dolls.hull").stowed(dolls.by_id.space_station, nil, dolls.by_id.jump_ship.bays.space_station.turn)
+  local best = { 0, 0 }
+  for v = 1, #m.positions, 3 do
+    if math.abs(m.positions[v]) < 30 and m.positions[v + 1] < best[2] then best = { m.positions[v + 2], m.positions[v + 1] } end
+  end
+  nearest = best
+  return best
+end
+
+local function platform(i)
+  local b = jsi.bay(i)
+  local c = closest() -- (the platform under its nearest part: a folded ring's rim)
+  local z = b.z + c[1]
+  local level = b.up and b.y + c[2] - 20 or b.y - c[2] + 14 -- (6 m of room, its glass 14 m short of the rim)
+  local t = new(jsi.platform(i), level, "station " .. i .. "'s platform")
+  local x0, x1, z0, z1 = b.x - 20, b.x + 20, z - 20, z + 20
+  room(t, { name = "clamp platform", x0 = x0, z0 = z0, x1 = x1, z1 = z1, height = 6, reach = 200,
+    glass = { ceiling = b.up, floor = not b.up, x0 = true, x1 = true, z0 = true, z1 = true },
+    lamps = { lamp(b.x, 5.2, z0 + 20, 4, 25) } })
+  free(t, x0 + 0.3, z0 + 0.3, x1 - 0.3, z1 - 0.3)
+  fixture(t, { "lift", b.x - 12, z0 + 3, to = jsi.KEEL })
+  fixture(t, { "status", b.x + 12, z0 + 3, bay = i })
+  fixture(t, { "ramp", b.x, z1 - 4, kind = "space_station", bay = i })
+  t.spawn = { b.x - 12, z0 + 5 }
+  t.length = 40
+  return t
+end
+
+-- Deck n's layout.
+function jsi.deck(n)
+  if n == jsi.KEEL then return keel() end
+  if n == jsi.CROWN then return crown() end
+  if n == jsi.HANGAR then return hangar() end
+  if n <= 24 then return district((n - 4) // 3 + 1, (n - 4) % 3 + 1) end
+  return platform(n - 24)
+end
+
+return jsi

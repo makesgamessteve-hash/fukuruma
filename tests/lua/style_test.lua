@@ -71,8 +71,8 @@ return {
     local plain_look = interior.mesh({ rooms = layout.rooms }, open) -- (a layout of no doll: the plain look)
     for i = 1, #plain_look.uvs, 2 do assert(plain_look.uvs[i] <= 4, "plain surfaces only") end
     local hangar
-    for i, r in ipairs(interior.layout("jump_ship").rooms) do if r.docked then hangar = i end end
-    local hall, lamps, beacons = interior.room_mesh(interior.layout("jump_ship"), hangar, open)
+    for i, r in ipairs(interior.layout("space_station").rooms) do if r.docked then hangar = i end end
+    local hall, lamps, beacons = interior.room_mesh(interior.layout("space_station"), hangar, open)
     assert(#hall.indices > 0 and #lamps.indices > 0 and #beacons[1].indices > 0, "a hangar: arches, floodlights, the gantry's beacon")
     assert(interior.context().rev == 0 or interior.context().worlds, "the context is always there")
   end,
@@ -82,8 +82,12 @@ return {
     local parts, lights = style.bridge(28, 8, 18, -2.7, 6.3, 0.66)
     assert(#parts > 20 and #lights == 2, "arches, inlays, livery, plants; coves and strips")
     local cockpit = require("dolls.cockpit")
-    local big, small = cockpit.parts(require("dolls").by_id.jump_ship.cockpit, "jump_ship"), cockpit.parts(require("dolls").by_id.walker.cockpit, "walker")
-    assert(#big > #small + 20, "the Jump Ship's bridge has the hall's fittings; the Walker's cab is too small for them")
+    local dolls = require("dolls")
+    local big, small = cockpit.parts(dolls.by_id.space_station.cockpit, "space_station"), cockpit.parts(dolls.by_id.walker.cockpit, "walker")
+    assert(#big > #small + 20, "the station's bridge has the hall's fittings; the Walker's cab is too small for them")
+    local open = cockpit.parts(dolls.by_id.jump_ship.cockpit, "jump_ship") -- (the Jump Ship's: on its dais in the Crown)
+    for _, p in ipairs(open) do assert(not p.shell, "no cabin round an open bridge") end
+    assert(#open > 20, "its consoles, seat and furniture")
   end,
   ["the corridor's ribs keep the doorways clear"] = function()
     local r = { z0 = 0, z1 = 12, open = { x1 = { { 3.9, 5.1 } } } }

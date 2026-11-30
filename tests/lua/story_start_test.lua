@@ -75,8 +75,8 @@ return {
     new_game()
     local s = chain.state()
     local harbour = s.dolls[1]
-    local seat = fixture("jump_ship", "seat")
-    s.walk = { doll = harbour.id, docked = "jump_ship", x = seat[2], z = seat[3] } -- (at the docked ship's seat)
+    local seat, deck = require("interior").find("jump_ship", "seat")
+    s.walk = { doll = harbour.id, docked = "jump_ship", x = seat[2], z = seat[3], deck = deck } -- (at the docked ship's seat)
     sim.send("use")
     sim.step(game)
     local ship = chain.current()

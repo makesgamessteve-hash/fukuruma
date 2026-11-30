@@ -31,9 +31,8 @@ return {
       game.new_game({ sibling = "mira" })
       step()
       assert(not universe.can_survey(), "on foot at Harbour: not from here")
-      local seat
-      for _, f in ipairs(interior.layout("jump_ship").fixtures) do if f[1] == "seat" then seat = f end end
-      chain.state().walk = { doll = 1, docked = "jump_ship", x = seat[2], z = seat[3] }
+      local seat, deck = interior.find("jump_ship", "seat")
+      chain.state().walk = { doll = 1, docked = "jump_ship", x = seat[2], z = seat[3], deck = deck }
       sim.send("use")
       step()
       assert(chain.current().kind == "jump_ship" and universe.can_survey(), "at the Jump Ship's controls, the chain up")

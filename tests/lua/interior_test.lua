@@ -41,20 +41,27 @@ return {
     for _, def in ipairs(dolls.list) do
       local l = interior.layout(def.id)
       assert(interior.layout(def.id) == l, "built once")
-      assert((def.concourse or fixture(l, "seat")) and fixture(l, "exit"), def.id) -- (Harbour: a concourse, no seat)
+      local function has(name, of) -- the fixture and its deck's layout (a hull-true doll's: on whichever deck it is)
+        local f, n = interior.find(def.id, name, of)
+        return f, interior.deck(def.id, n)
+      end
+      assert((def.concourse or has("seat")) and has("exit"), def.id) -- (Harbour: a concourse, no seat)
       assert(interior.free(l, l.spawn[1], l.spawn[2], open), def.id .. ": the spawn is free")
-      if not def.concourse then assert(interior.free(l, fixture(l, "seat")[2], fixture(l, "seat")[3], open), def.id .. ": the seat is free") end
+      if not def.concourse then
+        local seat, at = has("seat")
+        assert(interior.free(at, seat[2], seat[3], open), def.id .. ": the seat is free")
+      end
       for k in pairs(def.carries) do
         if k ~= "exosuit" then
-          local r = fixture(l, "ramp", k)
-          assert(r and interior.free(l, r[2], r[3], open), def.id .. ": a free ramp to " .. k)
+          local r, at = has("ramp", k)
+          assert(r and interior.free(at, r[2], r[3], open), def.id .. ": a free ramp to " .. k)
         end
       end
-      assert((fixture(l, "suit") ~= nil) == (def.carries.exosuit ~= nil), def.id .. ": a suit bay where the suit is carried")
+      assert((has("suit") ~= nil) == (def.carries.exosuit ~= nil), def.id .. ": a suit bay where the suit is carried")
       local mesh = interior.mesh(l, function() return true end)
       assert(#mesh.indices > 0 and #mesh.positions == #mesh.colors and #mesh.indices % 6 == 0)
     end
-    assert(fixture(interior.layout("jump_ship"), "clone"), "the Jump Ship's clone bay")
+    assert(interior.find("jump_ship", "clone"), "the Jump Ship's clone bay")
   end,
   ["walking slides along walls and stops at shut doors"] = function()
     local l = interior.layout("walker")
@@ -126,42 +133,48 @@ return {
     use()
     assert(chain.walking().x == 0, "and the hand does nothing")
   end,
-  ["the tram runs from the corridor along the hangars and back"] = function()
+  ["the keel line and a gallery's tram carry the Commander from stop to stop, each on its own line"] = function()
     start()
     local ship = find("jump_ship")
     chain.state().at = ship.id
-    use()
     local l = interior.layout("jump_ship")
-    local stops = {}
+    local keel, gallery = {}, {}
     for _, f in ipairs(l.fixtures) do
-      if f[1] == "tram" then stops[#stops + 1] = f end
+      if f[1] == "tram" and f.line == "keel" then keel[#keel + 1] = f end
+      if f[1] == "tram" and f.line == "Frame 3 starboard" then gallery[#gallery + 1] = f end
     end
-    assert(#stops == 3 and stops[1].stop == "corridor" and interior.next_stop(l, stops[3]) == stops[1])
+    assert(#keel == 7 and interior.next_stop(l, keel[7]) == keel[1] and interior.next_stop(l, keel[1]) == keel[2])
+    assert(#gallery == 3 and interior.next_stop(l, gallery[1]) == gallery[2] and interior.next_stop(l, gallery[3]) == gallery[1])
+    chain.state().walk = { doll = ship.id, x = keel[1][2], z = keel[1][3] + 1 }
     local w = chain.walking()
-    w.x, w.z = stops[1][2], stops[1][3] + 1
-    assert(chain.use_hint() == "TRAM TO THE DROP SHIP HANGAR")
-    for i = 2, 3 do
+    assert(keel[1].stop == "Bow" and chain.use_hint() == "TRAM TO THE FRAME 5", tostring(chain.use_hint()))
+    local function ride(to)
       use()
-      assert(w.ride and chain.use_hint() == nil or chain.use_hint() == "ON THE TRAM")
+      w = chain.walking()
+      assert(w.ride and (chain.use_hint() == nil or chain.use_hint() == "ON THE TRAM"), "riding")
       for _ = 1, 60 * chain.TRAM + 10 do
         step()
         if not w.ride then break end
       end
-      assert(not w.ride and w.x == stops[i][2] and w.z == stops[i][3] + 1.5, "off at stop " .. i)
+      assert(not w.ride and w.x == to[2] and w.z == to[3] + 1.5, "off at " .. to.stop)
     end
-    local ride = { 0, 0, 0 }
-    w.ride = ride
-    assert(chain.use_hint() == "ON THE TRAM")
+    ride(keel[2])
+    w.x, w.z = gallery[1][2], gallery[1][3] + 1
+    assert(chain.use_hint() == "TRAM TO THE STATION COLLAR", tostring(chain.use_hint()))
+    ride(gallery[2])
+    local r = { 0, 0, 0 }
+    w.ride = r
     use()
-    assert(w.ride == ride, "the hand does nothing on the tram")
+    assert(w.ride == r, "the hand does nothing on the tram")
   end,
   ["up a ramp into a docked doll, down again, and out at its controls"] = function()
     start()
-    local ship = find("jump_ship")
+    local ship = find("space_station")
+    ship.hold.drop_ship = 1
     chain.state().at = ship.id
     use()
     local w = chain.walking()
-    local l = interior.layout("jump_ship")
+    local l = interior.layout("space_station")
     local ramp = fixture(l, "ramp", "drop_ship")
     w.x, w.z = ramp[2], ramp[3]
     assert(chain.use_hint() == "BOARD THE DROP SHIP")
@@ -179,13 +192,10 @@ return {
     local seat = fixture(interior.layout("drop_ship"), "seat")
     w.x, w.z = seat[2], seat[3]
     assert(chain.use_hint() == "LAUNCH THE DROP SHIP")
-    local held = ship.hold.drop_ship
     use()
-    assert(chain.walking() == nil and chain.current().kind == "drop_ship" and ship.hold.drop_ship == held - 1,
+    assert(chain.walking() == nil and chain.current().kind == "drop_ship" and ship.hold.drop_ship == 0,
       "launched, at its controls")
-    ship.hold.space_station = 0
-    chain.state().at, chain.state().walk = ship.id, { doll = ship.id, x = fixture(l, "ramp", "space_station")[2],
-      z = fixture(l, "ramp", "space_station")[3] }
+    chain.state().at, chain.state().walk = ship.id, { doll = ship.id, x = ramp[2], z = ramp[3] }
     assert(chain.use_hint() == nil, "an empty hangar has nothing to board")
   end,
 }
