@@ -779,6 +779,9 @@ function game.draw(alpha, dt)
       local near = interior.stream(game.room_cache[here], layout, walk.x, walk.z, function(name) return not open(name) end, fk.gfx.mesh)
       if layout.length > 400 then fk.gfx.slices({ planetary = { frames.LOCAL_FAR, frames.PLANETARY[2] } }) end -- (no gap from orbit)
       local m = chain.frame_matrix(frame)
+      game.tram_view = game.tram_view or {}
+      if not walk.docked then require("tram").draw(game.tram_view, layout, frame, walk) end -- (the cars wait at every stop)
+      game.walk_frame = frame
       for _, slice in ipairs(layout.length > 400 and { "local", "planetary" } or { "local" }) do
         for _, e in ipairs(near) do
           fk.gfx.draw(e.mesh, m, { roughness = 0.7, metalness = 0.2, indoor = true, slice = slice })
@@ -992,6 +995,23 @@ function game.draw(alpha, dt)
         local text = "[STOLEN: " .. dolls.by_id[d.kind].name:upper() .. " " .. dist .. "]"
         fk.gfx.text(math.floor(x - #text * 4), math.floor(y), text, UI.danger)
       end
+    end
+  end
+  local afoot = chain.walking()
+  local way = game.view == "helmet" and afoot and game.walk_frame and not dialogue.open()
+    and require("tram").waypoint(chain.walk_layout(), afoot, chain.walk_kind(), require("contracts").active())
+  if way then -- the visor's pointer to what the journal asks for next (tram.lua): over it, or at the edge it lies past
+    local dist = math.sqrt((way[1] - afoot.x) ^ 2 + (way[2] - afoot.z) ^ 2)
+    local label = way[3] .. " " .. (dist >= 1000 and string.format("%.1f KM", dist / 1000) or string.format("%.0f M", dist))
+    local p = chain.frame_point(game.walk_frame, way[1], 2.5, way[2])
+    local x, y = cockpit.project(p, view, projection, w, h)
+    if x and x > 0 and x < w and y > 20 and y < h - 60 then
+      local text = "[" .. label .. "]"
+      fk.gfx.text(math.floor(x - #text * 4), math.floor(y), text, UI.accent)
+    else -- (off the visor: an arrow at the side it lies on)
+      local right = view[1] * p[1] + view[5] * p[2] + view[9] * p[3] + view[13] > 0
+      local text = right and (label .. " >") or ("< " .. label)
+      fk.gfx.text(right and w - 8 - #text * 8 or 8, math.floor(h / 2), text, UI.accent)
     end
   end
   dialogue.draw(w, h)

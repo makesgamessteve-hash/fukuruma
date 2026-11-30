@@ -58,6 +58,13 @@ return scenario {
     local contracts = require("contracts")
     t.expect(contracts.active() and contracts.active().tutorial, "the first contract is taken")
     t.expect(contracts.objective():find("TRAM", 1, true), "the journal points to the tram")
+    local tram = require("tram") -- the visor's pointer leads there, and a car waits at the stop
+    t.expect(tram.waypoint(interior.layout("harbour"), s.walk, "harbour", contracts.active())[3] == "TRAM", "the pointer: the tram")
+    stand(fixture("harbour", "tram"), 0, 8)
+    game.helmet.yaw, game.helmet.pitch = math.pi, -0.05
+    t.frames(8)
+    t.screenshot("story_tram_waits")
+    game.helmet.yaw, game.helmet.pitch = 0, 0
     stand(fixture("harbour", "tram")) -- the corridor's tram stop
     t.expect(chain.use_hint():find("TRAM", 1, true), "the tram: " .. tostring(chain.use_hint()))
     press(t, "F", 2)

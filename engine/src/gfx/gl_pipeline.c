@@ -622,10 +622,15 @@ static void render_once(double dt, int window_w, int window_h, bool to_window) {
     program = use(P_GBUFFER);
     for (int sl = 0; sl < FK_SLICE_COUNT; sl++) { /* each slice in its own part of the depth buffer */
         if (!(used & 1u << sl)) continue;
-        float vp[16];
+        float vp[16], inv_vp[16];
         fk_mat4_mul(vp, slice_proj[sl], f->view);
+        if (!fk_mat4_inverse(inv_vp, vp)) fk_mat4_identity(inv_vp);
         depth_range(sl);
         gl.UniformMatrix4fv(LOC("u_view_proj"), 1, GL_FALSE, vp);
+        /* indoor patterns rebuild their position from the depth (giant triangles interpolate it too coarsely) */
+        gl.UniformMatrix4fv(LOC("u_inv_view_proj"), 1, GL_FALSE, inv_vp);
+        float span[4] = {FK_SLICE_DEPTH[sl], FK_SLICE_DEPTH[sl + 1], 1.0f / (float)R.sw, 1.0f / (float)R.sh};
+        gl.Uniform4fv(LOC("u_depth_span"), 1, span);
         draw_meshes(program, true, 1u << sl);
     }
     gl.DepthRange(0, 1);

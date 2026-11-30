@@ -194,10 +194,21 @@ float pictogram(vec2 p, float id) { // below 0 inside the sign's picture (p: -0.
     if (id < 12.5) return min(length(p - vec2(0.0, 0.2)) - 0.09, box2(p - vec2(0.0, -0.08), vec2(0.11, 0.17))); // clone bay: a person
     return min(max(abs(p.x) * 1.4 - p.y + 0.06, p.y - 0.3), max(abs(p.x) * 1.4 + p.y + 0.06, -p.y - 0.3)); // lift: up and down
 }
+uniform int u_instanced;      // (common.glsl declares it for the vertex stage)
+uniform mat4 u_inv_view_proj; // this slice's
+uniform vec4 u_depth_span;     // this slice's depth range (near, far), then 1 / the target's size
+// Where this fragment is in the mesh's own metres, from its depth rather than interpolated: across the triangles of a
+// hall kilometres long, an interpolated position is off by decimetres and swims with the camera's sub-pixel jitter.
+vec3 object_point() {
+    float z = (gl_FragCoord.z - u_depth_span.x) / (u_depth_span.y - u_depth_span.x) * 2.0 - 1.0;
+    vec4 w = u_inv_view_proj * vec4(gl_FragCoord.xy * u_depth_span.zw * 2.0 - 1.0, z, 1.0);
+    vec3 d = w.xyz / w.w - u_model[3].xyz;
+    return transpose(mat3(u_model)) * d / dot(u_model[0].xyz, u_model[0].xyz); // (rotation and uniform scale)
+}
 float interior_surface(inout vec3 base, inout vec3 n, float rough) {
     float kind = floor(v_uv.x + 0.5);
     vec3 on = normalize(transpose(mat3(u_model)) * n); // the normal in the mesh's axes
-    vec3 p = v_object;
+    vec3 p = u_instanced == 1 ? v_object : object_point(); // (instances: their own frame is not u_model's)
     vec2 q = abs(on.y) > 0.7 ? p.xz : abs(on.x) > abs(on.z) ? vec2(p.z, p.y) : vec2(p.x, p.y); // the surface's plane
     float h = 0.0, tint = 1.0;
     float mottle = value_noise(p * 2.3, 64.0) * 0.6 + value_noise(p * 9.0, 64.0) * 0.4; // 0..1
