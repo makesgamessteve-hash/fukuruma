@@ -4,3 +4,4 @@ node_modules
 luacov.*.out
 *.gcda
 *.gcno
+.claude/worktrees/
