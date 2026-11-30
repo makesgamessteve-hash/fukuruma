@@ -316,6 +316,7 @@ function choose_ground(v, b, to_star)
   local up, to_body = site.up, site.to_body
   v.start = site.start
   desc.surface:flatten(up[1], up[2], up[3], universe.SITE)
+  if desc.phased then planet_view.zone(desc, up) end -- (the plan: the ground's detail ready around the site from the start)
   local east, north = frames.rotate(to_body, { 1, 0, 0 }), frames.rotate(to_body, { 0, 0, 1 })
   local waters = desc.ocean and desc.surface:waters({ up = up, east = east, north = north, n = universe.WATERS_N,
     cell = universe.WATERS_CELL, keep = 2 * universe.SITE }) or nil -- rivers and lakes around the range

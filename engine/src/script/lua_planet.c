@@ -30,6 +30,7 @@ static bool flag(lua_State *L, int t, const char *name) {
 }
 
 /* fk.planet.new{radius, relief, sea_level, ocean, life, bands, temperature, ice_latitude, palette = {name = {r, g, b}},
+   plan = graph, region = graph (the coarser phases: phased-planets spec),
    height = graph, moisture = graph} */
 static int l_new(lua_State *L) {
     luaL_checktype(L, 1, LUA_TTABLE);
@@ -61,6 +62,10 @@ static int l_new(lua_State *L) {
     else if (!p->bands) return luaL_error(L, "planet: 'height' must be a noise graph");
     lua_pop(L, 1);
     if (lua_getfield(L, 1, "moisture") != LUA_TNIL) p->moisture = *fk_lua_noise_arg(L, lua_gettop(L));
+    lua_pop(L, 1);
+    if (lua_getfield(L, 1, "plan") != LUA_TNIL) p->plan = *fk_lua_noise_arg(L, lua_gettop(L)); /* (phased-planets spec) */
+    lua_pop(L, 1);
+    if (lua_getfield(L, 1, "region") != LUA_TNIL) p->region = *fk_lua_noise_arg(L, lua_gettop(L));
     lua_pop(L, 1);
     if (lua_getfield(L, 1, "clouds") != LUA_TNIL) p->clouds = *fk_lua_noise_arg(L, lua_gettop(L));
     lua_pop(L, 1);
@@ -289,7 +294,7 @@ static int l_color(lua_State *L) {
 
 typedef struct {
     const fk_planet *planet;
-    int face, level, x, y;
+    int face, level, x, y, phase;
     fk_vertex *vertices;
     uint32_t *indices;
     double centre[3], bound;
@@ -298,10 +303,11 @@ typedef struct {
 
 static void build(void *data) {
     chunk *c = data;
-    c->bound = fk_planet_chunk(c->planet, c->face, c->level, c->x, c->y, c->vertices, c->indices, c->centre);
+    c->bound = fk_planet_chunk_phase(c->planet, c->phase, c->face, c->level, c->x, c->y, c->vertices, c->indices, c->centre);
 }
 
-/* planet:chunk(face (0..5), level (0..24), x, y) -> a request built in the background */
+/* planet:chunk(face (0..5), level (0..24), x, y[, phase (1 plan, 2 region, 3 ground: the default)]) -> a request
+   built in the background */
 static int l_chunk(lua_State *L) {
     fk_planet *p = planet_arg(L, 1);
     int face = (int)luaL_checkinteger(L, 2), level = (int)luaL_checkinteger(L, 3);
@@ -309,12 +315,14 @@ static int l_chunk(lua_State *L) {
     luaL_argcheck(L, face >= 0 && face < 6, 2, "the face must be from 0 to 5");
     luaL_argcheck(L, level >= 0 && level <= 24, 3, "the level must be from 0 to 24");
     luaL_argcheck(L, x >= 0 && y >= 0 && x < (1 << level) && y < (1 << level), 4, "x and y must be inside the face at this level");
+    int phase = (int)luaL_optinteger(L, 6, 3);
+    luaL_argcheck(L, phase >= 1 && phase <= 3, 6, "the phase must be 1, 2 or 3");
     chunk *c = lua_newuserdatauv(L, sizeof *c, 2);
     memset(c, 0, sizeof *c);
     luaL_setmetatable(L, "fk.planet_chunk");
     lua_pushvalue(L, 1);
     lua_setiuservalue(L, -2, 1); /* the planet stays alive while its chunk is built */
-    c->planet = p, c->face = face, c->level = level, c->x = x, c->y = y;
+    c->planet = p, c->face = face, c->level = level, c->x = x, c->y = y, c->phase = phase;
     c->vertices = malloc((size_t)FK_CHUNK_VERTICES * sizeof *c->vertices);
     c->indices = malloc((size_t)FK_CHUNK_INDICES * sizeof *c->indices);
     if (!c->vertices || !c->indices) return luaL_error(L, "out of memory");

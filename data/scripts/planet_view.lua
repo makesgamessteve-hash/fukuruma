@@ -14,6 +14,15 @@ planet_view.NEAR = 2e6     -- metres above the surface below which chunks are pl
 planet_view.MATERIAL = 3   -- the terrain material's quality: 1 layers, 2 with detail, 3 with bumps (graphics levels)
 planet_view.REACH = nil    -- metres: chunks further away are left to the air's ground colour (lower graphics levels)
 planet_view.KEEP = 300     -- frames an unused chunk stays
+-- Generation phases (phased-planets spec): chunks whose quads are wider than PLAN_QUAD metres come from the world plan
+-- (the continents); the rest from the region (the great landmarks), except in a detail zone, where chunks whose quads
+-- are at most DETAIL_QUAD metres come from the full ground. A zone reaches ZONE metres (about as far as the eye can
+-- see from a doll on the ground, mountains included); one is added where the eye comes below ZONE_ALT metres and no
+-- zone covers it, so the detail follows the Commander wherever they go, and stays.
+planet_view.PLAN_QUAD = 25e3
+planet_view.DETAIL_QUAD = 4e3
+planet_view.ZONE = 80e3
+planet_view.ZONE_ALT = 25e3
 
 local GRID = fk.planet.GRID
 
@@ -55,14 +64,41 @@ function planet_view.new(descriptor, seed)
   return v
 end
 
-local function key(f, l, x, y) return f .. "/" .. l .. "/" .. x .. "/" .. y end
+local function key(f, l, x, y, phase) return f .. "/" .. l .. "/" .. x .. "/" .. y .. "/" .. (phase or 3) end
+
+-- Adds a detail zone to descriptor d around unit direction dir (planet axes), unless one already covers it (within half
+-- its reach). Returns the zone the direction is in.
+function planet_view.zone(d, dir, reach)
+  d.zones = d.zones or {}
+  reach = reach or planet_view.ZONE
+  for _, z in ipairs(d.zones) do
+    local cosine = math.max(-1, math.min(1, z.dir[1] * dir[1] + z.dir[2] * dir[2] + z.dir[3] * dir[3]))
+    if math.acos(cosine) * d.radius < z.reach * 0.5 then return z end -- (presentation: math.acos is fine here)
+  end
+  local z = { dir = { dir[1], dir[2], dir[3] }, reach = reach }
+  d.zones[#d.zones + 1] = z
+  return z
+end
+
+-- The phase a chunk is built from: its quads' size (metres) and whether it lies in a detail zone (centre direction,
+-- extent in metres).
+function View:phase(quad, dx, dy, dz, extent)
+  if not self.d.phased then return 3 end
+  if quad > planet_view.PLAN_QUAD then return 1 end
+  if quad > planet_view.DETAIL_QUAD then return 2 end
+  for _, z in ipairs(self.d.zones or {}) do
+    local cosine = math.max(-1, math.min(1, z.dir[1] * dx + z.dir[2] * dy + z.dir[3] * dz))
+    if math.acos(cosine) * self.d.radius - extent < z.reach then return 3 end
+  end
+  return 2
+end
 
 -- The chunk's request, started if needed.
-function View:request(f, l, x, y)
-  local k = key(f, l, x, y)
+function View:request(f, l, x, y, phase)
+  local k = key(f, l, x, y, phase)
   local c = self.chunks[k]
   if not c then
-    c = { req = self.d.surface:chunk(f, l, x, y), used = self.frame }
+    c = { req = self.d.surface:chunk(f, l, x, y, phase or 3), used = self.frame, phase = phase or 3 }
     self.chunks[k] = c
     self.built = self.built + 1
   end
@@ -84,8 +120,14 @@ function View:select(cam, focal, wait, look)
   local peak = R + (self.d.relief or 0) + 1000
   local reach = math.acos(math.min(1, R / dist_c)) + math.acos(R / peak) -- presentation: math.acos is fine here
   local out = {}
+  local function phase_of(l, x, y, f)
+    local size = 2 / (1 << l)
+    local dx, dy, dz = fk.planet.direction(f, -1 + (x + 0.5) * size, -1 + (y + 0.5) * size)
+    return self:phase(R * size * 0.8 / GRID, dx, dy, dz, R * size * 0.8)
+  end
   local function visit(f, l, x, y)
-    local c = self:request(f, l, x, y)
+    local ph = phase_of(l, x, y, f)
+    local c = self:request(f, l, x, y, ph)
     local size = 2 / (1 << l)
     local dx, dy, dz = fk.planet.direction(f, -1 + (x + 0.5) * size, -1 + (y + 0.5) * size)
     local extent = R * size * 0.8 + math.min(self.d.relief or 0, R * size) -- a chunk's heights span at most its size
@@ -112,7 +154,7 @@ function View:select(cam, focal, wait, look)
       local kids, all = {}, true
       for j = 0, 1 do
         for i = 0, 1 do
-          local k = self:request(f, l + 1, x * 2 + i, y * 2 + j)
+          local k = self:request(f, l + 1, x * 2 + i, y * 2 + j, phase_of(l + 1, x * 2 + i, y * 2 + j, f))
           kids[#kids + 1] = { l + 1, x * 2 + i, y * 2 + j }
           all = ready(k, wait) and all
         end
@@ -122,7 +164,14 @@ function View:select(cam, focal, wait, look)
         return
       end
     end
-    if ready(c, wait) then out[#out + 1] = c end
+    if ready(c, wait) then out[#out + 1] = c
+    elseif ph == 3 then -- (the ground's detail not built yet: the region's chunk meanwhile, when it is there)
+      local old = self.chunks[key(f, l, x, y, 2)]
+      if old and ready(old) then
+        old.used = self.frame
+        out[#out + 1] = old
+      end
+    end
   end
   for f = 0, 5 do visit(f, 0, 0, 0) end
   return out
@@ -164,7 +213,7 @@ local function draw_near(self, chosen, rel, q, eye, material, weather)
   for _, c in ipairs(chosen) do place(c, 1) end
   local k = 1 - 0.003 - (self.d.relief or 0) / self.d.radius
   for f = 0, 5 do
-    local c = self.chunks[key(f, 0, 0, 0)]
+    local c = self.chunks[key(f, 0, 0, 0, self:phase(math.huge))]
     if c and c.mesh then place(c, k) end
   end
   return draws
@@ -180,6 +229,10 @@ function View:draw(rel, q, focal, wait, opts)
   local eye = opts and opts.eye or { 0, 0, 0 }
   local cam = frames.rotate(inv, { eye[1] - rel[1], eye[2] - rel[2], eye[3] - rel[3] })
   local look = opts and opts.look and { frames.rotate(inv, opts.look[1]), opts.look[2] }
+  local cl = math.sqrt(cam[1] * cam[1] + cam[2] * cam[2] + cam[3] * cam[3])
+  if self.d.phased and cl - self.d.radius < planet_view.ZONE_ALT then -- (the ground's detail where the eye comes down)
+    planet_view.zone(self.d, { cam[1] / cl, cam[2] / cl, cam[3] / cl })
+  end
   local chosen = self:select(cam, focal, wait, look)
   local slice, at, s = frames.place_in_slices(rel, self.d.radius + (self.d.relief or 0))
   local scale = s
@@ -189,7 +242,7 @@ function View:draw(rel, q, focal, wait, opts)
   -- the cloud layer seen from afar thins out on the way down (one fade for every chunk: no seams between levels)
   material.clouds = math.max(0, math.min(1, (altitude - 1e4) / 4e4)) * material.clouds
   if opts and opts.eye and altitude < planet_view.NEAR then
-    for f = 0, 5 do ready(self:request(f, 0, 0, 0), wait) end
+    for f = 0, 5 do ready(self:request(f, 0, 0, 0, self:phase(math.huge)), wait) end
     self.draws = draw_near(self, chosen, rel, q, eye, material, opts.weather)
     self:forget()
     return #chosen
@@ -203,7 +256,7 @@ function View:draw(rel, q, focal, wait, opts)
   -- planet rather than space.
   local k = 1 - 0.003 - (self.d.relief or 0) / self.d.radius
   for f = 0, 5 do
-    local c = self:request(f, 0, 0, 0)
+    local c = self:request(f, 0, 0, 0, self:phase(math.huge))
     if ready(c, wait) then
       local p = frames.rotate(q, c.centre)
       fk.gfx.draw(c.mesh, frames.matrix(q, { at[1] + p[1] * scale * k, at[2] + p[2] * scale * k, at[3] + p[3] * scale * k }, scale * k), material)

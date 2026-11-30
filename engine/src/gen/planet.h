@@ -22,6 +22,7 @@ typedef struct fk_planet {
     double ice_latitude;/* |y| above which the poles are ice */
     float palette[FK_PAL_COUNT][3]; /* sRGB */
     fk_noise height, moisture;      /* moisture.count == 0: none (dry) */
+    fk_noise plan, region;          /* the coarser phases' heights (phased-planets spec); count == 0: height's */
     fk_noise clouds;                /* clouds.count == 0: none; stored in the vertices' u for the draw to fade */
     double cloud_cover;             /* 0..1 */
     double site[3], site_radius;    /* a levelled site (the range's pad): flat within site_radius metres of the */
@@ -52,3 +53,7 @@ void fk_planet_grid(const fk_planet *p, const double up[3], const double east[3]
 void fk_planet_layers(const fk_planet *p, const double d[3], double height, double *snow, double *wet);
 double fk_planet_chunk(const fk_planet *p, int face, int level, int x, int y, fk_vertex *vertices, uint32_t *indices,
                        double centre[3]);
+/* The same from the graph of a generation phase (phased-planets spec): 1 the world plan (from afar), 2 the region (from
+   orbit: the great landmarks), 3 the ground (every layer; what fk_planet_height gives). */
+double fk_planet_chunk_phase(const fk_planet *p, int phase, int face, int level, int x, int y, fk_vertex *vertices,
+                             uint32_t *indices, double centre[3]);

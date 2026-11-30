@@ -136,7 +136,7 @@ planets.TERRAIN = {
 }
 
 -- The recipe's nodes with the local relief added: the nodes, and how many metres the relief can add at most.
-local function with_terrain(r, body)
+function planets.with_terrain(r, body)
   local t = r.terrain
   if t == nil then t = planets.TERRAIN[body.class] or planets.TERRAIN.default end
   if r.bands or not t or r.relief <= 0 or body.radius < 5e5 then return r.nodes, 0 end -- (comets and moonlets: their own shapes)
@@ -148,23 +148,40 @@ local function with_terrain(r, body)
   n.terrain_rugged = { "smooth", { "fbm", frequency = f(900e3), octaves = 2, seed = 901 }, edge0 = 0.1, edge1 = 0.45 }
   n.terrain_land = r.ocean and { "smooth", "terrain_continents", edge0 = r.sea_level or 0, edge1 = (r.sea_level or 0) + m(150) }
     or { "const", value = 1 }
-  local layers = {
-    { "mul", { "scale", { "fbm", frequency = f(3000), octaves = 3, seed = 902 }, scale = m(t.hills or 0) }, { "scale", "terrain_rugged", bias = 1 } },
-    { "mul", { "scale", { "ridged", frequency = f(12e3), octaves = 3, seed = 903 }, scale = m(t.ridges or 0) }, { "scale", "terrain_rugged", scale = 4, bias = 1 } },
-    { "mul", { "scale", { "ridged", frequency = f(60e3), octaves = 3, seed = 904 }, scale = m(t.ranges or 0) }, "terrain_rugged" },
-  }
-  if t.canyons then
-    layers[#layers + 1] = { "mul", { "scale", { "smooth", { "abs", { "fbm", frequency = f(30e3), octaves = 2, seed = 905 } }, edge0 = 0.16, edge1 = 0 },
-      scale = -m(t.canyons) }, "terrain_rugged" }
+  -- Each layer's noise, with the phase from which it is drawn (phased-planets spec): from afar (1) only the continents,
+  -- from orbit (2) the great landmarks too (ranges, canyons), on the ground (3) every layer. A layer left out stands at
+  -- its mean (MEAN), so the coarser phases lie where the full ground does on average.
+  local function layer(noise, phase, mean, phases)
+    return phases >= phase and noise or { "const", value = mean }
   end
-  if t.dunes then layers[#layers + 1] = { "scale", { "ridged", frequency = f(400), octaves = 2, seed = 906 }, scale = m(t.dunes) } end
-  if t.craters then layers[#layers + 1] = { "scale", { "craters", frequency = f(8000), density = 0.5, seed = 907 }, scale = m(t.craters) } end
-  local sum = layers[1]
-  for i = 2, #layers do sum = { "add", sum, layers[i] } end
-  n.terrain_local = sum
-  n.height = { "add", "terrain_continents", { "mul", "terrain_local", "terrain_land" } }
-  return n, (t.hills or 0) * 2 + (t.ridges or 0) * 5 + (t.ranges or 0) + (t.dunes or 0) + (t.craters or 0) * 0.3 -- (canyons only cut down)
+  local function build(phases)
+    local layers = {
+      { "mul", { "scale", layer({ "fbm", frequency = f(3000), octaves = 3, seed = 902 }, 3, 0, phases), scale = m(t.hills or 0) }, { "scale", "terrain_rugged", bias = 1 } },
+      { "mul", { "scale", layer({ "ridged", frequency = f(12e3), octaves = 3, seed = 903 }, 3, planets.MEAN.ridged, phases), scale = m(t.ridges or 0) }, { "scale", "terrain_rugged", scale = 4, bias = 1 } },
+      { "mul", { "scale", layer({ "ridged", frequency = f(60e3), octaves = 3, seed = 904 }, 2, planets.MEAN.ridged, phases), scale = m(t.ranges or 0) }, "terrain_rugged" },
+    }
+    if t.canyons then
+      layers[#layers + 1] = { "mul", { "scale", layer({ "smooth", { "abs", { "fbm", frequency = f(30e3), octaves = 2, seed = 905 } }, edge0 = 0.16, edge1 = 0 }, 2, planets.MEAN.canyon, phases),
+        scale = -m(t.canyons) }, "terrain_rugged" }
+    end
+    if t.dunes then layers[#layers + 1] = { "scale", layer({ "ridged", frequency = f(400), octaves = 2, seed = 906 }, 3, planets.MEAN.ridged, phases), scale = m(t.dunes) } end
+    if t.craters then layers[#layers + 1] = { "scale", layer({ "craters", frequency = f(8000), density = 0.5, seed = 907 }, 3, 0, phases), scale = m(t.craters) } end
+    local sum = layers[1]
+    for i = 2, #layers do sum = { "add", sum, layers[i] } end
+    local g = {}
+    for k, v in pairs(n) do g[k] = v end
+    g.terrain_local = sum
+    g.height = { "add", "terrain_continents", { "mul", "terrain_local", "terrain_land" } }
+    return g
+  end
+  local full = build(3)
+  return full, (t.hills or 0) * 2 + (t.ridges or 0) * 5 + (t.ranges or 0) + (t.dunes or 0) + (t.craters or 0) * 0.3, -- (canyons only cut down)
+    { plan = build(1), region = build(2) }
 end
+
+-- The mean of each kind of noise over the sphere (measured: tests/lua/phased_planets_test.lua checks them), where a
+-- coarser phase leaves a layer out.
+planets.MEAN = { ridged = 0.633, canyon = 0.298 }
 
 -- The descriptor of a body: its surface (an fk.planet), air optics, clouds and colour grading. Same body, same result.
 function planets.describe(body)
@@ -172,10 +189,14 @@ function planets.describe(body)
   local build = planets.recipes[body.class] or planets.recipes.barren
   local r = build(rng, body)
   local seed = rng:range(1, 1e6)
-  local nodes, added = with_terrain(r, body)
+  local nodes, added, phased = planets.with_terrain(r, body)
   local def = { radius = body.radius, relief = r.relief, sea_level = r.sea_level or 0, ocean = r.ocean, life = r.life,
     bands = r.bands, temperature = body.temperature, ice_latitude = r.ice_latitude or 0.9, palette = r.palette,
     height = fk.noise.graph({ nodes = nodes, output = r.bands and "turbulence" or "height" }, body.seed) }
+  if phased then -- the coarser phases' graphs (phased-planets spec)
+    def.plan = fk.noise.graph({ nodes = phased.plan, output = "height" }, body.seed)
+    def.region = fk.noise.graph({ nodes = phased.region, output = "height" }, body.seed)
+  end
   if r.life then
     def.moisture = fk.noise.graph({ nodes = { m = { "fbm", frequency = 1.7, octaves = 4, seed = seed } }, output = "m" }, body.seed)
   end
@@ -187,7 +208,8 @@ function planets.describe(body)
     def.cloud_cover = cloud
   end
   local d = { class = body.class, radius = body.radius, relief = r.relief + added, surface = fk.planet.new(def), bands = r.bands, -- (relief: the highest the ground can rise)
-    rings = body.rings, cloud_cover = def.cloud_cover, ocean = r.ocean }
+    rings = body.rings, cloud_cover = def.cloud_cover, ocean = r.ocean, phased = phased ~= nil,
+    zones = {} } -- (the ground's detail zones: planet_view.lua adds them where the Commander goes)
   if air then
     local o = AIR[air.gas] or AIR.n2
     local p = math.min(air.pressure, 50) -- deeper air than that looks the same from outside
