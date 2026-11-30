@@ -11,4 +11,4 @@
 ## 3. Tests and ship
 
 - [x] 3.1 Lua tests: means, phases from orbit and on the ground, zones, the site's zone
-- [ ] 3.2 Goldens re-recorded; QA, push, CI green, archive
+- [x] 3.2 Goldens re-recorded; QA, push, CI green, archive

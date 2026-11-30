@@ -10,4 +10,4 @@
 
 ## 3. Ship
 
-- [ ] 3.1 Goldens re-recorded; QA, push, CI green, archive
+- [x] 3.1 Goldens re-recorded; QA, push, CI green, archive
