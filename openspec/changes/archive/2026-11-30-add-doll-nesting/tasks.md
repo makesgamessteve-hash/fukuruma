@@ -15,4 +15,4 @@
 - [x] 3.1 Physical-fit test for every bay and carried doll; draw and unfold test
 - [x] 3.2 Chain, deck and Drop Ship tests updated; hashes and goldens re-recorded on purpose
 - [x] 3.3 CONCEPT sizes and decision 22
-- [ ] 3.4 QA, push, CI green, archive
+- [x] 3.4 QA, push, CI green, archive

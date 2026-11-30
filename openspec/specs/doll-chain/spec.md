@@ -12,8 +12,8 @@ hull parts. Mods SHALL add dolls the same way. Each doll's hull SHALL be built f
 
 #### Scenario: The registry
 - **WHEN** the dolls are listed
-- **THEN** the Jump Ship is 144 km, the Space Station 31 km, the Continental Explorer 6.7 km, the Land Explorer
-  1.44 km, the Walker 72 m, the Exosuit 3.6 m and the Drop Ship 100 m, and each hull is about its doll's size
+- **THEN** the Jump Ship is 220 km, the Space Station 31 km, the Drop Ship 12 km, the Continental Explorer 6.7 km,
+  the Land Explorer 1.44 km, the Walker 72 m and the Exosuit 3.6 m, and each hull is about its doll's size
 
 ### Requirement: The chain
 The simulation SHALL hold which dolls are out in the world, where they stand, what each holds docked, and which one
@@ -94,12 +94,17 @@ Commander SHALL be able to set it down and to take aboard a Continental Explorer
 - **THEN** the Drop Ship that brought the Continental Explorer down waits beside it, its hold empty
 
 ### Requirement: Continental Explorers leave stations in Drop Ships
-A Space Station SHALL carry Drop Ships, each holding a Continental Explorer. A station SHALL NOT deploy a Continental
+A Space Station SHALL carry one Drop Ship, holding a Continental Explorer. A station SHALL NOT deploy a Continental
 Explorer itself. At the start, the Continental Explorer's parent SHALL be the Drop Ship waiting beside it.
 
 #### Scenario: Deploying from a station
-- **WHEN** the Commander at a station's controls deploys
-- **THEN** a Drop Ship comes out with a Continental Explorer aboard, and a Continental Explorer cannot be deployed directly
+- **WHEN** the Commander at a station's controls deploys while its Drop Ship is aboard
+- **THEN** the Drop Ship comes out with a Continental Explorer aboard, and a Continental Explorer cannot be deployed
+  directly
+
+#### Scenario: One Drop Ship per station
+- **WHEN** the station's Drop Ship is already out and the Commander deploys another
+- **THEN** nothing comes out
 
 ### Requirement: Harbour, the eighth doll
 The chain SHALL have Harbour above the Jump Ship: a doll in orbit of the home world that holds the Jump Ship docked,
@@ -115,3 +120,28 @@ A doll docked at Harbour SHALL be kept as it is and put back as the same doll wh
 #### Scenario: The same ship
 - **WHEN** the Jump Ship is docked and launched again
 - **THEN** it has the same ID, hold and modules as before
+
+### Requirement: Every doll fits where it rides
+A doll def MAY list bays (`bays[kind] = {size, turn, at, shown}` in hull units) and `folded`. Every carried doll,
+folded where it folds, SHALL fit its bay on every axis; a carrier SHALL have a bay for each doll it carries of that
+kind, its bays SHALL NOT overlap, and a carried doll without a bay SHALL fit inside its carrier's bounding box.
+
+#### Scenario: The physical fit
+- **WHEN** every doll's bays are checked against the stowed hulls of what they carry
+- **THEN** each fits, the bays hold the counts and do not overlap
+
+### Requirement: The Jump Ship is a carrier
+The Jump Ship SHALL carry twenty folded Space Stations, one per world it may survey in a system, and a Drop Ship;
+each Space Station SHALL hold one Drop Ship in its hangar drum.
+
+#### Scenario: The counts
+- **WHEN** the dolls are listed
+- **THEN** the Jump Ship carries twenty Space Stations and the Space Station one Drop Ship
+
+#### Scenario: The carrier's open racks
+- **WHEN** the Jump Ship is drawn with nineteen stations aboard
+- **THEN** nineteen folded stations are drawn in its racks, and never more than its twenty bays
+
+#### Scenario: A station unfolds
+- **WHEN** a Space Station is deployed from the Jump Ship
+- **THEN** it eases out folded, then its rings and command arm open over six seconds, without changing the simulation

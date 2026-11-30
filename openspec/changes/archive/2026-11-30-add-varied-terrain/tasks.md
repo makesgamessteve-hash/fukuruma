@@ -7,4 +7,4 @@
 - [x] 5 Memoised shared nodes in noise graphs; descent timed before and after
 - [x] 6 Tests: relief, sites, grade; updated tests; hashes re-recorded on purpose
 - [x] 7 Every golden re-recorded on purpose; QA; before/after ground views for the owner
-- [ ] 8 CI green on every target; archive
+- [x] 8 CI green on every target; archive

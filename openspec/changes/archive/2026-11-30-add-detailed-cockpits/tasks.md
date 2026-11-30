@@ -19,4 +19,4 @@
 - [x] 3.1 Lua tests: builds, counts, bindings, errors, draw count
 - [x] 3.2 Game scenario `cockpits` with screenshots from every seat
 - [x] 3.3 Goldens re-recorded on purpose; budgets green; hashes unchanged
-- [ ] 3.4 CONCEPT decision; QA, push, CI green, archive
+- [x] 3.4 CONCEPT decision; QA, push, CI green, archive
