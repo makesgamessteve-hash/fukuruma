@@ -12,4 +12,4 @@
 
 ## 3. Ship
 
-- [ ] 3.1 QA, push, CI green, archive
+- [x] 3.1 QA, push, CI green, archive
