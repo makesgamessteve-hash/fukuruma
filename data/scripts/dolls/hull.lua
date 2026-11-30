@@ -92,12 +92,13 @@ local function lathe(mesh, at, axis, stations, sides, color, s, cap)
     local q = point_on(at, axis, t, fk.math.cos(a) * r, fk.math.sin(a) * r)
     return { q[1] * s, q[2] * s, q[3] * s }
   end
-  local flip = axis == "y"
+  -- outwards for every axis (y and x turn the other way round from z) and for stations listed backwards along it
+  local flip = (axis ~= "z") ~= (stations[#stations][1] < stations[1][1] - 1e-9) -- (a torus ends where it began)
   for k = 1, #stations - 1 do
     local t1, r1, t2, r2 = stations[k][1], stations[k][2], stations[k + 1][1], stations[k + 1][2]
     for i = 0, sides - 1 do
       local a1, a2 = i / sides * 2 * math.pi, (i + 1) / sides * 2 * math.pi
-      if flip then a1, a2 = a2, a1 end -- outwards for every axis
+      if flip then a1, a2 = a2, a1 end
       local p1, p2, p3, p4 = point(t1, r1, a1), point(t1, r1, a2), point(t2, r2, a2), point(t2, r2, a1)
       if r1 <= 0 then triangle(mesh, p1, p3, p4, color) -- (a point at the axis: one triangle, none degenerate)
       elseif r2 <= 0 then triangle(mesh, p1, p2, p3, color)
@@ -111,7 +112,7 @@ local function lathe(mesh, at, axis, stations, sides, color, s, cap)
       local centre = point(t, 0, 0)
       for i = 0, sides - 1 do
         local a1, a2 = i / sides * 2 * math.pi, (i + 1) / sides * 2 * math.pi
-        if (e[2] > 0) == flip then a1, a2 = a2, a1 end
+        if (e[2] > 0) ~= flip then a1, a2 = a2, a1 end
         triangle(mesh, centre, point(t, r, a2), point(t, r, a1), color)
       end
     end

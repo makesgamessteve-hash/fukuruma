@@ -610,6 +610,9 @@ function chain.interior_frame(d, docked, deck)
   local sz = layout.seat[2]
   local frame = { x = seat[1] - sz * s, y = seat[2] - cockpit.EYE - ((deck or 1) - 1) * interior.DECK, z = seat[3] - sz * c,
     yaw = d.yaw or 0 } -- (lower decks below the main one)
+  if layout.hull_true then -- in the hull's own frame (as chain.draw places it), each deck at its level
+    frame.x, frame.y, frame.z = d.x, d.y - 0.05 + interior.deck(d.kind, deck).level, d.z
+  end
   if docked then
     local ramp, spawn = fixture(layout, "ramp", docked), interior.layout(docked).spawn
     local x, z = ramp[2] - spawn[1], ramp[3] + 2 - spawn[2]
@@ -862,18 +865,24 @@ function chain.draw(state, eye, now)
   local n, walk, nearest = 0, chain.state().walk, math.huge
   for _, real in ipairs(chain.state().dolls) do
     local d = shown(state, real, now)
-    if real.kind ~= "exosuit" and here(real) and not (walk and walk.doll == real.id) then -- (inside it: its rooms instead)
+    local within = walk and walk.doll == real.id -- (inside it: its rooms instead, or its hull seen from within)
+    local seen = within and interior.layout(real.kind).hull_true
+    if real.kind ~= "exosuit" and here(real) and (not within or seen) then
       local def, ms = dolls.by_id[real.kind], meshes(state, real.kind)
       local dx, dy, dz = d.x - eye[1], d.y - eye[2], d.z - eye[3]
       local far = math.sqrt(dx * dx + dy * dy + dz * dz)
       -- the local slice reaches 400 m: a doll goes there only if all of it is nearer
       local slice = far + def.size_m * 0.75 < 400 and "local" or far < 2e7 and "planetary" or "celestial"
-      if slice == "planetary" then nearest = math.min(nearest, far - def.size_m * 0.75) end
+      if slice == "planetary" and not seen then nearest = math.min(nearest, far - def.size_m * 0.75) end
       local m = chain.matrix(d, -0.05)
-      local solid = { roughness = def.roughness or 0.6, metalness = def.metalness or 0, slice = slice }
-      local lit = { roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = slice }
+      local solid = { roughness = def.roughness or 0.6, metalness = def.metalness or 0, slice = slice, cull = seen }
+      local lit = { roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = slice, cull = seen }
       if ms.body then fk.gfx.draw(ms.body, m, solid) end
       if ms.lights then fk.gfx.draw(ms.lights, m, lit) end
+      if seen and ms.body then -- (from within, its near parts are in the local slice too: the planetary one starts 400 m out)
+        fk.gfx.draw(ms.body, m, { roughness = solid.roughness, metalness = solid.metalness, slice = "local", cull = true })
+        if ms.lights then fk.gfx.draw(ms.lights, m, { roughness = 0.3, emission = lit.emission, emissive_colors = true, slice = "local", cull = true }) end
+      end
       if ms.fold then
         local k = chain.unfolded(state, real, now)
         local f = { m[1] * k, m[2] * k, m[3] * k, 0, m[5], m[6], m[7], 0, m[9] * k, m[10] * k, m[11] * k, 0, m[13], m[14], m[15], 1 }

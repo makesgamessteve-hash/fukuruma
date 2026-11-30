@@ -1,9 +1,9 @@
 ## 1. Engine and frames
 
-- [ ] 1.1 `cull = "back"` draw option (G-buffer and shadow passes), Lua binding, C test
-- [ ] 1.2 Hull winding test for every doll's hull parts; fix any inward-wound builders
-- [ ] 1.3 Hull-true interiors: `layout.hull_true`, `layout.levels`, `chain.interior_frame` from the doll's origin
-- [ ] 1.4 `chain.draw` draws the walked hull-true doll and its stowed dolls with back faces culled
+- [x] 1.1 `cull = true` draw option (G-buffer pass), Lua binding; `tests/game/hull_inside.lua`
+- [x] 1.2 Hull winding test for every doll's hull parts; fix any inward-wound builders
+- [x] 1.3 Hull-true interiors: `def.interior` (a module with `deck(n)`), `layout.hull_true` and each deck's `level`; `chain.interior_frame` from the doll's origin
+- [x] 1.4 `chain.draw` draws the walked hull-true doll with back faces culled (its stowed dolls as before)
 
 ## 2. Hull
 

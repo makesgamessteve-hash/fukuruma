@@ -32,6 +32,7 @@ typedef struct {
     float roughness, metalness, emission[3]; /* emission: linear radiance added to the surface */
     float normal_scale;
     bool one_sided; /* closed surfaces seen from outside: back faces keep their normals (no two-sided flip) */
+    bool cull_back; /* back faces are not drawn in the G-buffer (a hull seen from inside shows what is beyond it) */
     bool emissive_colors; /* the vertex colours tint the emission (stars) */
     bool indoor; /* rooms inside a doll: no starlight (their own lights and the fill only) */
     bool no_ink; /* small, busy shapes (grass, shrubs): no ink lines (visual-style) */

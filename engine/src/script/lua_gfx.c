@@ -410,7 +410,9 @@ static int l_draw(lua_State *L) {
         mat.indoor = lua_toboolean(L, -1);
         lua_getfield(L, 3, "emissive_colors");
         mat.emissive_colors = lua_toboolean(L, -1);
-        lua_pop(L, 2);
+        lua_getfield(L, 3, "cull");
+        mat.cull_back = lua_toboolean(L, -1);
+        lua_pop(L, 4);
         lua_getfield(L, 3, "ink"); /* false: no ink lines (nil: the default, inked) */
         mat.no_ink = lua_isboolean(L, -1) && !lua_toboolean(L, -1);
         lua_pop(L, 1);

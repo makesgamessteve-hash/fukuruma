@@ -399,7 +399,9 @@ static void draw_meshes(GLuint program, bool materials, unsigned slices) {
             gl.DisableVertexAttribArray(7);
             gl.DisableVertexAttribArray(8);
         } else {
+            if (materials && d->material.cull_back) gl.Enable(GL_CULL_FACE); /* (the shadows keep both faces) */
             gl.DrawElements(GL_TRIANGLES, d->mesh->count, GL_UNSIGNED_INT, (const void *)0);
+            if (materials && d->material.cull_back) gl.Disable(GL_CULL_FACE);
         }
     }
 }

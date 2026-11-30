@@ -154,6 +154,8 @@ function interior.deck(kind, n)
   if not n or n <= 1 then return interior.layout(kind) end
   local key = kind .. "#" .. n
   if layouts[key] then return layouts[key] end
+  local own = dolls.by_id[kind].interior
+  if own then layouts[key] = (type(own) == "table" and own or require(own)).deck(n) return layouts[key] end
   local catalog = require("interior.rooms").types
   local plan, theme = interior.deck_plan(kind, n)
   local free, doors, fixtures, rooms, spine, corridor = corridor_rooms(plan, catalog)
@@ -164,6 +166,9 @@ function interior.deck(kind, n)
   return layout
 end
 
+-- A doll whose definition names an interior module (def.interior: its name or the module) has a hull-true layout: the module's deck(n) gives
+-- each deck in the doll's own frame (metres, as its hull is built), with hull_true = true and level, the deck's floor
+-- height (chain.interior_frame).
 -- The layout of a doll kind: {free = {rects}, doors = {rects}, fixtures = {{kind, x, z, ...}}, rooms = {{name, x0,
 -- z0, x1, z1, type}}, spawn = {x, z}}. Fixtures: seat (the controls), ramp (into a docked doll of kind), exit (out of a
 -- docked doll), tram (a stop of the tram along the hangars: from the corridor to each hangar's ramp in turn and back),
@@ -171,6 +176,10 @@ end
 function interior.layout(kind)
   if layouts[kind] then return layouts[kind] end
   local def = dolls.by_id[kind]
+  if def.interior then -- (a hull-true layout of its own: a module's name, or the module)
+    layouts[kind] = (type(def.interior) == "table" and def.interior or require(def.interior)).deck(1)
+    return layouts[kind]
+  end -- (a hull-true layout of its own)
   local catalog = require("interior.rooms").types
   local free, doors, fixtures, rooms, spine, corridor = corridor_rooms(interior.plan(kind), catalog)
   -- the bridge at the front: the doll's cockpit (dolls/cockpit.lua draws it), its back open to the corridor; the seat

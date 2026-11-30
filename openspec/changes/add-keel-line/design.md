@@ -28,15 +28,17 @@ upper station's belly hangs about 530 m above the keel plate; a lower station's 
 
 ## 3. The ship drawn from inside
 
-- `chain.draw` today skips the doll the Commander walks in. For a hull-true doll it draws the hull and its stowed
-  dolls with a new `cull = "back"` draw option.
+- `chain.draw` today skips the doll the Commander walks in. For a hull-true doll it draws the hull with a new
+  `cull = true` draw option, in the planetary slice and again in the local one (the planetary slice starts 400 m out).
+  Its stowed dolls are outside the rooms and are drawn as before.
 - From inside a closed part (the spine, the plates), that part's faces point away and are culled, so the room's
   windows show what lies beyond: the frames, the stations, the tower, the world and the stars.
 - The rooms' own walls, floors and window frames are what the Commander sees as "the ship".
-- `hull.build` parts must wind outward. A test checks this for every doll's hull. Parts that are open shells are drawn
-  without culling.
-- Engine: `cull` is set per draw in the G-buffer and shadow passes (`glEnable(GL_CULL_FACE)` / `glCullFace`). It is
-  WebGL 2 baseline and costs nothing when unused.
+- `hull.build` parts must wind outward. A test checks every part of every doll's hull: closed, with a positive volume.
+  Lathes now wind outward on every axis, caps included, whichever way their stations run.
+- Engine: `cull` is set per draw in the G-buffer pass (`glEnable(GL_CULL_FACE)`, back faces). The shadow passes keep
+  both faces, so the hull still shades the rooms inside it from the sun. It is WebGL 2 baseline and costs nothing when
+  unused.
 - Glass: windows remain openings with frames and mullions, as today; there is no transparent pass. Floor and ceiling
   windows are openings with a lit mullion grid. They are walkable, and the free space ignores them.
 
