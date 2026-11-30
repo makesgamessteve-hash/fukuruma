@@ -866,7 +866,8 @@ function chain.draw(state, eye, now)
   for _, real in ipairs(chain.state().dolls) do
     local d = shown(state, real, now)
     local within = walk and walk.doll == real.id -- (inside it: its rooms instead, or its hull seen from within)
-    local seen = within and interior.layout(real.kind).hull_true
+    local seated = not walk and real.id == chain.state().at and dolls.by_id[real.kind].seat_within -- (a seat inside its hull)
+    local seen = within and interior.layout(real.kind).hull_true or seated
     if real.kind ~= "exosuit" and here(real) and (not within or seen) then
       local def, ms = dolls.by_id[real.kind], meshes(state, real.kind)
       local dx, dy, dz = d.x - eye[1], d.y - eye[2], d.z - eye[3]

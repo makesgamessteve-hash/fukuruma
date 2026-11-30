@@ -1,6 +1,8 @@
 -- The Jump Ship (220 km): a carrier parked in high orbit (doll-nesting spec). Twenty Space Stations ride folded in
 -- four racks of five bays round a cross-shaped keel, one for each world it may survey; the Drop Ship rides in the
--- bow's hangar under the bridge; the jump ring and the engines are at the stern. Bays are in the hull's units (its
+-- bow's hangar under the bridge; the jump ring and the engines are at the stern. Its people live in the keel (the
+-- Keel Line, jump-ship-interior spec): the cradle frames are rings with window bands, lit strips of windows run along
+-- the spine, and the bridge is the Crown, a glass dome on top of the bow tower. Bays are in the hull's units (its
 -- length): bays[kind] = {size = the bay's inner box, turn = "y_to_z" (the doll lies along the ship), at = centres,
 -- shown = open to space (chain.draw draws what rides in it)}.
 local HULL, PANEL, DARK = { 0.9, 0.91, 0.93 }, { 0.7, 0.73, 0.78 }, { 0.38, 0.4, 0.45 }
@@ -20,6 +22,14 @@ local hull = {
   -- the cradle frames between the bays, with a lit band each
   { "torus", at = { 0, 0, -0.315 }, axis = "z", r = 0.125, tube = 0.005, sides = 8, segments = 40, color = HULL, array = { 6, { 0, 0, 0.15 } } },
   { "torus", at = { 0, 0, -0.315 }, axis = "z", r = 0.13, tube = 0.0015, segments = 40, color = ENGINE, glow = true, array = { 6, { 0, 0, 0.15 } } },
+  -- the frames' window bands: two rows on each face of every ring (the ring galleries' windows)
+  { "torus", at = { 0, 0, -0.3197 }, axis = "z", r = 0.1235, tube = 0.0006, sides = 6, segments = 64, color = WINDOW, glow = true, array = { 6, { 0, 0, 0.15 } } },
+  { "torus", at = { 0, 0, -0.3197 }, axis = "z", r = 0.1265, tube = 0.0006, sides = 6, segments = 64, color = WINDOW, glow = true, array = { 6, { 0, 0, 0.15 } } },
+  { "torus", at = { 0, 0, -0.3103 }, axis = "z", r = 0.1235, tube = 0.0006, sides = 6, segments = 64, color = WINDOW, glow = true, array = { 6, { 0, 0, 0.15 } } },
+  { "torus", at = { 0, 0, -0.3103 }, axis = "z", r = 0.1265, tube = 0.0006, sides = 6, segments = 64, color = WINDOW, glow = true, array = { 6, { 0, 0, 0.15 } } },
+  -- the spine's windows: four lit strips along it, between the keel plates (the decks inside look out through them)
+  { "box", at = { 0.0141, 0.0141, 0.05 }, size = { 0.0012, 0.0012, 0.72 }, color = WINDOW, glow = true, mirror = true },
+  { "box", at = { 0.0141, -0.0141, 0.05 }, size = { 0.0012, 0.0012, 0.72 }, color = WINDOW, glow = true, mirror = true },
   { "strut", from = { 0, 0.125, -0.315 }, to = { 0, 0.125, 0.435 }, size = { 0.008, 0.006 }, color = PANEL },
   { "strut", from = { 0, -0.125, -0.315 }, to = { 0, -0.125, 0.435 }, size = { 0.008, 0.006 }, color = PANEL },
   { "strut", from = { 0.125, 0, -0.315 }, to = { 0.125, 0, 0.435 }, size = { 0.006, 0.008 }, color = PANEL, mirror = true },
@@ -27,8 +37,12 @@ local hull = {
   { "taper", at = { 0, -0.005, 0.47 }, size = { 0.16, 0.08, 0.08 }, top = { 0.12, 0.06 }, shift = { 0, 0 }, color = HULL },
   { "box", at = { 0, -0.005, 0.511 }, size = { 0.07, 0.05, 0.002 }, color = DARK },
   { "box", at = { 0, -0.005, 0.5125 }, size = { 0.002, 0.048, 0.001 }, color = WINDOW, glow = true },
-  { "taper", at = { 0, 0.06, 0.47 }, size = { 0.06, 0.05, 0.06 }, top = { 0.04, 0.045 }, shift = { 0, -0.005 }, color = HULL },
+  { "taper", at = { 0, 0.0645, 0.47 }, size = { 0.06, 0.059, 0.06 }, top = { 0.04, 0.045 }, shift = { 0, -0.005 }, color = HULL },
   { "box", at = { 0, 0.07, 0.497 }, size = { 0.03, 0.006, 0.002 }, color = WINDOW, glow = true },
+  -- the Crown: a round hall 300 m across on the tower's top (20.7 km up), under a glass dome
+  { "lathe", axis = "y", at = { 0, 0.094, 0.4675 }, stations = { { -0.0003, 0.0009 }, { 0, 0.00075 } }, sides = 32, color = HULL },
+  { "lathe", axis = "y", at = { 0, 0.094, 0.4675 }, stations = { { 0, 0.00068 }, { 0.00012, 0.00064 }, { 0.0002, 0.0005 }, { 0.00026, 0.0003 }, { 0.00028, 0.0001 } },
+    sides = 32, color = WINDOW, glow = true },
   { "box", at = { 0.07, -0.005, 0.47 }, size = { 0.004, 0.004, 0.07 }, color = WINDOW, glow = true, mirror = true, array = { 3, { 0, -0.015, 0 } } },
   -- the stern: the jump ring on four struts, radiator wings, the engine block and its nozzles
   { "torus", at = { 0, 0, -0.37 }, axis = "z", r = 0.16, tube = 0.01, sides = 8, segments = 48, color = DARK },
@@ -41,14 +55,15 @@ local hull = {
   { "lathe", at = { 0.035, 0.035, -0.47 }, stations = { { -0.02, 0.022 }, { 0.02, 0.028 } }, sides = 12, color = DARK, mirror = true, array = { 2, { 0, -0.07, 0 } } },
   { "lathe", at = { 0.035, 0.035, -0.491 }, stations = { { 0, 0.02 }, { 0.002, 0.017 } }, sides = 12, color = ENGINE, glow = true, mirror = true, array = { 2, { 0, -0.07, 0 } } },
   -- sensor spires and beacons
-  { "strut", from = { 0, 0.085, 0.47 }, to = { 0, 0.12, 0.47 }, size = { 0.003, 0.003 }, color = DARK },
-  { "ball", at = { 0, 0.12, 0.47 }, r = 0.004, color = BEACON, glow = true },
+  { "strut", from = { 0, 0.09, 0.452 }, to = { 0, 0.125, 0.452 }, size = { 0.003, 0.003 }, color = DARK }, -- (behind the Crown)
+  { "ball", at = { 0, 0.125, 0.452 }, r = 0.004, color = BEACON, glow = true },
   { "ball", at = { 0, -0.131, -0.315 }, r = 0.004, color = BEACON, glow = true },
 }
 
 return {
   id = "jump_ship", name = "Jump Ship", size_m = 220000, place = "orbit", offset = { 0, 3.0e7, 0 },
-  carries = { space_station = 20, drop_ship = 1 }, seat = { 0, 0.075, 0.5 }, roughness = 0.45, metalness = 0.55,
+  carries = { space_station = 20, drop_ship = 1 }, seat = { 0, 0.094 + 2.7 / 220000, 0.4675 }, -- (in the Crown: the eye over its floor)
+  seat_within = true, -- (seated, its hull is drawn from within: chain.draw) roughness = 0.45, metalness = 0.55,
   bays = { space_station = { size = { 0.1, 0.1, 0.146 }, turn = "y_to_z", at = bays, shown = true }, -- (shown: the racks are open)
     drop_ship = { size = { 0.07, 0.05, 0.06 }, at = { { 0, -0.005, 0.47 } } } },
   sensors = { range = 1.5e13, resolution = 1e6, kinds = { "thermal", "EM", "exotic" } }, -- (sensor-system spec: how far, how small, which signatures)

@@ -67,8 +67,13 @@ return {
     assert(culled() == 0, "from outside: drawn as ever")
     chain.state().walk = { doll = d.id, x = 0, z = 0 }
     assert(culled() >= 2, "from inside: its hull, culled, in the planetary and the local slice")
-    fk.gfx.draw = draw
     chain.state().walk = nil
+    local at = chain.state().at
+    dolls.by_id.test_hull.seat_within = true
+    chain.state().at = d.id
+    assert(culled() >= 2, "seated, a seat within the hull: culled as well")
+    chain.state().at = at
+    fk.gfx.draw = draw
     table.remove(list)
     table.remove(dolls.list)
     dolls.by_id.test_hull = nil

@@ -7,8 +7,10 @@
 
 ## 2. Hull
 
-- [ ] 2.1 Cradle frames 600 m deep with window bands; glazed keel strip; tower raised 2 km with the Crown's dome
-- [ ] 2.2 The seat moved into the Crown; the cockpit and bridge parts placed on the dais
+- [x] 2.1 Window bands on the cradle frames (two rows on each face); lit window strips along the spine; tower raised
+  2 km with the Crown's plinth and glass dome; the sensor spire moved behind the Crown
+- [x] 2.2 The seat moved into the Crown (`seat_within`: seated, the hull is drawn culled from within); the cockpit and
+  bridge parts are placed on the dais with the Crown's room (3.6)
 
 ## 3. Layout (`dolls/jump_ship_interior.lua`)
 

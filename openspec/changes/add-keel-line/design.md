@@ -9,11 +9,12 @@ units L (L = 220 km). This document is authoritative for the numbers; the layout
 | Part | Today | After |
 |---|---|---|
 | Spine | lathe, radius 4.4 km, z −92.4…+92.4 km | unchanged; it holds the keel line and the districts |
-| Horizontal keel plate | 176 m thick, ±22 km wide, z −70…+97 km | unchanged in size; a glazed strip ±60 m wide over the keel line |
+| Horizontal keel plate | 176 m thick, ±22 km wide, z −70…+97 km | unchanged |
+| Spine windows | none | four lit strips along the spine between the plates, z −74…+85 km |
 | Vertical keel plate | 660 m thick, ±22 km high | unchanged |
-| Cradle frames | 6 tori, r = 27.5 km, at z = −69.3, −36.3, −3.3, 29.7, 62.7, 95.7 km | thicker (600 m deep), with a window band all round |
+| Cradle frames | 6 tori, r = 27.5 km, tube 1.1 km, at z = −69.3, −36.3, −3.3, 29.7, 62.7, 95.7 km | two rows of window bands on each face |
 | Bays | 4 racks of 5; stations folded 21 × 21 × 31 km at (±11.44, ±11.11) km | unchanged |
-| Bow tower | top at y 18.7 km, seat at (0, 16.5, 110) km | raised 2 km, crowned by the Crown's dome; the seat moves into the Crown |
+| Bow tower | top at y 18.7 km, seat at (0, 16.5, 110) km | raised 2 km to y 20.7 km, crowned by the Crown (plinth and glass dome at z 102.9 km); the seat moves into the Crown, and the sensor spire behind it |
 | Drop Ship bay | under the tower, z ≈ 103 km | unchanged; it becomes the Drop Ship hangar |
 
 The frames sit in the 0.8 km gaps between the bays. Each station's stern end faces a frame across about 400 m. An
@@ -150,7 +151,7 @@ No new audio is generated (the owner's instruction); existing sounds are reused.
 - **Hull winding:** a part that winds inward would vanish when seen from outside once `cull` is set. The winding test
   catches this, and culling is used only for the walked doll.
 - **Seeing through the keel plate:** from inside the plate, the plate itself is culled. Rooms have walls, so only their
-  windows show out. The glazed keel strip makes this intended.
+  windows show out.
 - **Ride length:** 2 minutes between frames is real time. If it feels long in play, the top speed is one constant
   (`KEEL.top`).
 - **Scope:** other dolls keep their generic interiors; hull-true layouts are opt-in per doll.

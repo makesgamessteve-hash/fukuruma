@@ -37,8 +37,8 @@ They chose concept A, **the Keel Line**, from three concepts
 - **The Crown.** The bridge is a round glass hall 300 m across on top of the raised bow tower, 18.7 km above the keel.
   An express lift runs up to it from the Bow stop. From the Crown, the whole length of the ship and its racks are in
   view.
-- **Hull changes.** The six cradle frames become habitable rings with window bands. The keel plate gets a glazed
-  strip over the keel line. The bow tower is raised by 2 km and crowned with the glass dome, and the seat moves into it.
+- **Hull changes.** The six cradle frames get window bands, and lit window strips run along the spine. The bow tower
+  is raised by 2 km and crowned with the glass dome, and the seat moves into it.
 - **Engine.**
   - A back-face culling option for draws, so a hull can be drawn while the Commander is inside it.
   - Interiors can be anchored to the doll's own origin, with a height per deck.
