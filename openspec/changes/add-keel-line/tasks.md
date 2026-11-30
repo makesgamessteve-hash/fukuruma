@@ -1,0 +1,50 @@
+## 1. Engine and frames
+
+- [ ] 1.1 `cull = "back"` draw option (G-buffer and shadow passes), Lua binding, C test
+- [ ] 1.2 Hull winding test for every doll's hull parts; fix any inward-wound builders
+- [ ] 1.3 Hull-true interiors: `layout.hull_true`, `layout.levels`, `chain.interior_frame` from the doll's origin
+- [ ] 1.4 `chain.draw` draws the walked hull-true doll and its stowed dolls with back faces culled
+
+## 2. Hull
+
+- [ ] 2.1 Cradle frames 600 m deep with window bands; glazed keel strip; tower raised 2 km with the Crown's dome
+- [ ] 2.2 The seat moved into the Crown; the cockpit and bridge parts placed on the dais
+
+## 3. Layout (`dolls/jump_ship_interior.lua`)
+
+- [ ] 3.1 The keel deck: the keel tube, seven stops with concourses (skylights, floor windows) and lift lobbies
+- [ ] 3.2 Rack galleries at Frames 1–5, end lounges, glazed roof, floor and rack-side wall
+- [ ] 3.3 Collars and twenty clamp platforms (status screen, ramp into the folded station, empty cradle when deployed)
+- [ ] 3.4 District decks 2–4 per stop from the themes; windows into the racks
+- [ ] 3.5 The Drop Ship hangar at the bow, the entry ramp and spawn
+- [ ] 3.6 The Crown: round free space, 48-segment glass wall, dome, dais
+- [ ] 3.7 Floor and ceiling windows in room meshes (openings with a lit mullion grid)
+
+## 4. Getting around
+
+- [ ] 4.1 Rides with a line, a profile (acceleration, top speed) and stops; the keel line and the gallery trams
+- [ ] 4.2 Lifts as vertical rides (district, clamp and Crown lifts)
+- [ ] 4.3 The keel car, the gallery cars and the lift cabins drawn (presentation)
+- [ ] 4.4 Feedback bundles for rides, lifts and collars
+
+## 5. Systems
+
+- [ ] 5.1 Boarding parties' route in the hull-true layout
+- [ ] 5.2 The visor's pointer and journal lines to the Crown and to the collars
+- [ ] 5.3 The deploy cue at the collars
+- [ ] 5.4 Saved games inside the old Jump Ship layout moved to the Bow spawn
+
+## 6. Tests and docs
+
+- [ ] 6.1 `tests/lua/jump_ship_interior_test.lua`:
+  - every room lies inside the hull;
+  - every place can be reached from the spawn (decks, rides, lifts);
+  - the collars match the bays;
+  - ride times are as designed;
+  - rides are deterministic.
+- [ ] 6.2 `tests/game/keel_line.lua`: the Bow, the Crown (looking aft), the keel car, a gallery, a clamp platform
+  under a station, boarding it; frame budgets
+- [ ] 6.3 Existing scenarios brought to the new layout (decks, hangars, cockpits, civilisations, travel, story_start);
+  goldens re-recorded on purpose
+- [ ] 6.4 CONCEPT decision 25 and the implementation plan; coverage ≥ 95 %
+- [ ] 6.5 Milestone QA, push, CI green, archive
