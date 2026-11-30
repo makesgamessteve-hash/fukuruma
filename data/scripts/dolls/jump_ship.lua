@@ -52,7 +52,8 @@ return {
   bays = { space_station = { size = { 0.1, 0.1, 0.146 }, turn = "y_to_z", at = bays, shown = true }, -- (shown: the racks are open)
     drop_ship = { size = { 0.07, 0.05, 0.06 }, at = { { 0, -0.005, 0.47 } } } },
   sensors = { range = 1.5e13, resolution = 1e6, kinds = { "thermal", "EM", "exotic" } }, -- (sensor-system spec: how far, how small, which signatures)
-  cockpit = { width = 28, height = 8, depth = 18, posts = 6, screens = 8, color = { 0.82, 0.84, 0.87 } },
+  cockpit = { width = 28, height = 8, depth = 18, posts = 6, screens = 8, color = { 0.82, 0.84, 0.87 },
+    instruments = require("dolls.cockpits.jump_ship") },
   controller = { kind = "orbit" },
   style = { livery = 0.66 }, -- (interior/style.lua: the Makers' shell with people's fittings)
   hull = hull,

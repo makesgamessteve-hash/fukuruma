@@ -8,7 +8,8 @@ return {
   carries = { continental_explorer = 1 },
   sensors = { range = 2e5, resolution = 20, kinds = { "thermal", "EM", "seismic" } },
   seat = { 0, 0.48, 0.3 }, roughness = 0.35, metalness = 0.6, -- (just in front of the ball: nothing ahead of the eye)
-  cockpit = { width = 6, height = 4.4, depth = 5, posts = 2, screens = 2, color = { 0.8, 0.82, 0.85 } },
+  cockpit = { width = 6, height = 4.4, depth = 5, posts = 2, screens = 2, color = { 0.8, 0.82, 0.85 },
+    instruments = require("dolls.cockpits.drop_ship") },
   controller = { kind = "flight", speed = 220, accel = 18, turn = 0.15, climb = 120, min_altitude = 4000 },
   style = { livery = 0.0 }, -- (interior/style.lua: the Makers' shell with people's fittings)
   hull = {

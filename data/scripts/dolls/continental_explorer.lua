@@ -7,7 +7,8 @@ return {
   carries = { land_explorer = 2 }, -- (the Drop Ship that brought it down carries it: it is the bigger one)
   seat = { 0, 0.3, 0.4 }, roughness = 0.7, metalness = 0.25,
   sensors = { range = 1e6, resolution = 50, kinds = { "thermal", "EM", "seismic", "bio" } }, -- (sensor-system spec: how far, how small, which signatures)
-  cockpit = { width = 22, height = 7, depth = 14, posts = 5, screens = 6 },
+  cockpit = { width = 22, height = 7, depth = 14, posts = 5, screens = 6,
+    instruments = require("dolls.cockpits.continental_explorer") },
   controller = { kind = "flight", speed = 250, accel = 15, turn = 0.08, climb = 60, min_altitude = 1500 },
   style = { livery = 0.58 }, -- (interior/style.lua: the Makers' shell with people's fittings)
   hull = {

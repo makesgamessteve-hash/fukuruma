@@ -5,7 +5,8 @@ return {
   id = "land_explorer", name = "Land Explorer", size_m = 1440, place = "ground", offset = { 900, 0, 4200 },
   carries = { walker = 2 }, seat = { 0, 0.93, 0.34 }, roughness = 0.65, metalness = 0.35,
   sensors = { range = 3e4, resolution = 5, kinds = { "thermal", "bio", "seismic", "EM" } }, -- (sensor-system spec: how far, how small, which signatures)
-  cockpit = { width = 16, height = 6, depth = 12, posts = 4, screens = 5, color = { 0.78, 0.8, 0.82 } },
+  cockpit = { width = 16, height = 6, depth = 12, posts = 4, screens = 5, color = { 0.78, 0.8, 0.82 },
+    instruments = require("dolls.cockpits.land_explorer") },
   controller = { kind = "legged", speed = 5, accel = 0.6, turn = 0.06, stride = 320, grade = 0.5 },
   style = { livery = 0.3 }, -- (interior/style.lua: the Makers' shell with people's fittings)
   hull = {

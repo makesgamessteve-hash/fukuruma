@@ -5,7 +5,8 @@ return {
   id = "walker", name = "Exploration Walker", size_m = 72, place = "ground", offset = { -260, 0, 160 },
   carries = { exosuit = 1 }, seat = { 0, 0.88, 0.32 }, roughness = 0.5, metalness = 0.45,
   sensors = { range = 2000, resolution = 0.5, kinds = { "thermal", "bio", "seismic", "EM" } }, -- (sensor-system spec: how far, how small, which signatures)
-  cockpit = { width = 8, height = 5, depth = 7, posts = 2, screens = 3, color = { 0.8, 0.81, 0.83 } },
+  cockpit = { width = 8, height = 5, depth = 7, posts = 2, screens = 3, color = { 0.8, 0.81, 0.83 },
+    instruments = require("dolls.cockpits.walker") },
   controller = { kind = "legged", speed = 9, accel = 2.5, turn = 0.35, stride = 22, grade = 0.8 }, -- (grade: the steepest it climbs, rise over run)
   style = { livery = 0.08 }, -- (interior/style.lua: the Makers' shell with people's fittings; its livery is orange)
   hull = {

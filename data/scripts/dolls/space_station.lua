@@ -11,7 +11,8 @@ return {
   folded = 0.75, -- how far the folding parts come in for the jump (their size across, folded / open)
   bays = { drop_ship = { size = { 0.44, 0.3, 0.32 }, at = { { 0, 0, 0 } } } }, -- (in the drum: dolls/jump_ship.lua says how bays read)
   sensors = { range = 1e7, resolution = 1e4, kinds = { "thermal", "EM", "seismic" } }, -- (sensor-system spec: how far, how small, which signatures)
-  cockpit = { width = 18, height = 6, depth = 14, posts = 4, screens = 6, color = { 0.82, 0.84, 0.87 } },
+  cockpit = { width = 18, height = 6, depth = 14, posts = 4, screens = 6, color = { 0.82, 0.84, 0.87 },
+    instruments = require("dolls.cockpits.space_station") },
   controller = { kind = "orbit" },
   style = { livery = 0.5 }, -- (interior/style.lua: the Makers' shell with people's fittings)
   hull = {

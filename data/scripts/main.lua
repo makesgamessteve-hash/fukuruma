@@ -793,7 +793,8 @@ function game.draw(alpha, dt)
     if layout.seat then -- (the bridge is on the main deck)
       game.cockpit_eye = chain.frame_point(frame, layout.seat[1], cockpit.EYE, layout.seat[2])
       game.cockpit_yaw = frame.yaw
-      game.cockpit_now = cockpit.draw(game.cockpits, dolls.by_id[kind], game.cockpit_eye, frame.yaw, true) -- (lit as a room: the cabin fill)
+      game.cockpit_now = cockpit.draw(game.cockpits, dolls.by_id[kind], game.cockpit_eye, frame.yaw, true,
+        inside.kind == kind and inside or nil, feel.time) -- (lit as a room: the cabin fill)
     end
     if walk then -- the bridge's light over the seat, the lamps of the rooms near the Commander, the hangars' floodlights
       local lights = {}
