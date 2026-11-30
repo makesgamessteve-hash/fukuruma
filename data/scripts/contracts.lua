@@ -34,6 +34,9 @@ local function stars()
   for _, s in ipairs(galaxy.near(home.position, universe.reach())) do
     if s.seed ~= home.seed then out[#out + 1] = { s = s, d = galaxy.distance(home.position, s.position) } end
   end
+  local ground = {} -- (only stars with a world to come down on, unless none in reach has one)
+  for _, e in ipairs(out) do if universe.welcoming(e.s) then ground[#ground + 1] = e end end
+  if #ground > 0 then out = ground end
   table.sort(out, function(a, b) return a.d < b.d or a.d == b.d and a.s.seed < b.s.seed end)
   return out, home
 end
@@ -118,6 +121,8 @@ function contracts.objective()
   local a = c.active
   local at = chain.current()
   local walking = chain.walking()
+  local warning = contracts.warning()
+  if warning then return warning end
   if not a then return S("journal.board") end
   if a.complete then return contracts.homeward() end
   if not a.arrived then
@@ -134,6 +139,21 @@ function contracts.objective()
     if chain.on_foot() then return S("journal.marvel", require("marvels").by_id[a.marvel.id].name) end
   end
   return contracts.descent()
+end
+
+-- What comes before the contract: the suit running out of power in heat or cold, or a doll the thieves took (its
+-- beacon is on the visor; reached on foot, F takes it back). nil when neither.
+function contracts.warning()
+  if chain.on_foot() then
+    local p = chain.suit()
+    local t = require("environment").at(p.x, p.z).temperature
+    local power = require("survival").state().power
+    if math.abs(t - 293) > 60 and power < 0.5 then return S("journal.heat", math.floor(t), math.floor(power * 100)) end
+  end
+  local dolls = require("dolls")
+  for _, d in ipairs(chain.state().dolls) do
+    if d.stolen and chain.here(d) then return S("journal.stolen", dolls.by_id[d.kind].name:upper()) end
+  end
 end
 
 -- On the wrong world with the chain down: back up to a bridge in orbit to survey world.

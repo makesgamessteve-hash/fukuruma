@@ -38,6 +38,7 @@ return scenario {
     local x0, z0 = le.x, le.z
     steps(game, 60 * 20)
     t.expect((le.x - x0) ^ 2 + (le.z - z0) ^ 2 > 200 * 200, "driven off towards the hideout")
+    t.expect(require("contracts").objective():find("THIEVES TOOK THE LAND EXPLORER", 1, true), "the journal says so")
     local suit = chain.current()
     game.helmet.yaw = math.atan(le.x - suit.x, le.z - suit.z)
     game.helmet.pitch = -0.05

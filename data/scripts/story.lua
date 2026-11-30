@@ -41,6 +41,9 @@ local function pick_star(world)
   for _, s in ipairs(galaxy.near(universe.view().star.position, universe.RANGE)) do
     if s.seed ~= home then list[#list + 1] = s end
   end
+  local ground = {} -- (only stars with a world to come down on, unless none in reach has one)
+  for _, s in ipairs(list) do if universe.welcoming(s) then ground[#ground + 1] = s end end
+  if #ground > 0 then list = ground end
   if #list == 0 then return nil end
   local s = list[fk.rng("story-star", world):range(1, #list)]
   return { seed = s.seed, sector = s.sector }

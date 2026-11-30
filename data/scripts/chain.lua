@@ -290,6 +290,7 @@ function chain.autopilot_target()
     local fits = here(d) and (high and d.kind == "continental_explorer" or not high and dolls.by_id[d.kind].place == "orbit")
     if fits and distance(c, d) < best then best, id = distance(c, d), d.id end
   end
+  if not id and c.parent and here(chain.find(c.parent)) then id = c.parent end -- (high, no explorer out: its station)
   return id
 end
 
@@ -446,6 +447,10 @@ local function transfer(d, t, ctl, dt)
   local ax, ay, bx, by = d.x, d.y + R, t.x, t.y + R
   local ra, rb = math.sqrt(ax * ax + ay * ay), math.sqrt(bx * bx + by * by)
   local top = top_speed(d, ctl)
+  if dolls.by_id[t.kind].place == "orbit" then -- (catching a station up: six times its orbital speed, on any world)
+    local gravity = chain.world and -chain.world:gravity()[2] or 9.81
+    top = math.max(top, 6 * math.sqrt(gravity * R * R / rb))
+  end
   local step = top * dt
   local r = ra + math.max(-step, math.min(step, rb - ra))
   local cos, sin = (ax * bx + ay * by) / (ra * rb), (ax * by - ay * bx) / (ra * rb)
@@ -470,9 +475,18 @@ end
 local function steer(d, dt)
   local ctl = dolls.by_id[d.kind].controller
   if ctl and ctl.kind == "orbit" then return orbit(d, dt) end
+  if d.escort then -- arrived beside a station: keeping pace with it until the Commander steers or leaves
+    local t, drive = chain.find(d.escort[1]), d.drive
+    if t and not d.auto and chain.current() == d and not (drive and (drive.throttle ~= 0 or drive.turn ~= 0 or drive.lift ~= 0)) then
+      d.x, d.y, d.z, d.speed = t.x + d.escort[2], t.y + d.escort[3], t.z + d.escort[4], 0
+      return
+    end
+    d.escort = nil
+  end
   if ctl and ctl.kind == "flight" and d.auto and require("universe").ground() then -- flying on autopilot: a transfer
     local t = chain.find(d.auto)
     if t and autopilot(d, t, ctl) then return transfer(d, t, ctl, dt) end
+    if t and dolls.by_id[t.kind].place == "orbit" then d.escort = { t.id, d.x - t.x, d.y - t.y, d.z - t.z } end
   end
   if not ctl or ctl.kind == "fixed" then return end
   d.yaw, d.speed, d.stride = d.yaw or 0, d.speed or 0, d.stride or 0 -- (games saved before the controllers)

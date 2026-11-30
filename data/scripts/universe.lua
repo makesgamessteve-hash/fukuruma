@@ -333,6 +333,13 @@ function universe.landable(sys, i)
   return d.surface ~= nil and not d.bands
 end
 
+-- Whether star s has a world to come down on (the one its range would stand on: universe.place_for).
+function universe.welcoming(s)
+  local sys = systems.generate(s)
+  local place = universe.place_for(sys)
+  return place ~= nil and universe.landable(sys, place)
+end
+
 -- Takes the range to world place of this system, at site (1..SITES); false (and a refusal event) when it may not go.
 function universe.survey(place, site)
   local u = sim.get(universe.id, "universe")

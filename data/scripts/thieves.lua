@@ -162,6 +162,7 @@ function thieves.tick(world_key)
   local keep = {}
   for _, party in ipairs(s.parties) do
     local d = chain.find(party.doll)
+    if not d then goto continue end -- (its doll was recalled into another: the party is gone with it)
     local open = chain.door_open(d.kind)
     local target = party.path[party.step]
     while target.door and not target.wait and not open(target.door) do -- (a shut room: on to the next)
@@ -194,6 +195,7 @@ function thieves.tick(world_key)
       party.x, party.z = party.x + dx / left * thieves.WALK * dt, party.z + dz / left * thieves.WALK * dt
     end
     if party then keep[#keep + 1] = party end
+    ::continue::
   end
   s.parties = keep
 end

@@ -143,4 +143,6 @@ return {
   ["journal.jump_home"] = "DONE: M, CHOOSE HARBOUR'S STAR, ENTER TO JUMP HOME", ["journal.board_up"] = "DONE: B, UP TO THE %s",
   ["journal.inside_up"] = "DONE: F AT THE SEAT, THEN UP THE CHAIN (B)", ["journal.teleport"] = "DONE: P, TELEPORT TO THE JUMP SHIP",
   ["journal.autopilot"] = "DONE: O, AUTOPILOT TO THE %s",
+  ["journal.heat"] = "%d K OUTSIDE, SUIT POWER %d%%: BACK INSIDE (B) BEFORE IT RUNS OUT",
+  ["journal.stolen"] = "THIEVES TOOK THE %s: FOLLOW ITS BEACON, THEN F ON FOOT TO TAKE IT BACK",
 }
