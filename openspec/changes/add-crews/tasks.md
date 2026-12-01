@@ -1,12 +1,12 @@
 ## 1. People
 
-- [ ] 1.1 `data/people/`: the MakeHuman CC0 base mesh, the chosen targets and the rig, reduced; `CREDITS.md`
-- [ ] 1.1b `people/face.lua`, `people/body.lua`: parameters from a seed; morphs on a job, cached; adults at 1.77 m,
-  children by age; three levels of detail
-- [ ] 1.2 Style C uniforms (muted working colours, role trims, rolled sleeves, belts, headsets); children's clothes;
-  portraits rendered from the head at 48 × 48, 32 colours, cached
-- [ ] 1.3 Procedural animation: stand, walk, sit, type, look, talk
-- [ ] 1.4 `tests/game/faces.lua`: a line-up of officers; a test that faces are varied and the same for the same seed
+- [x] 1.1 `data/people/`: the MakeHuman CC0 base mesh, the chosen targets and the rig, reduced; `CREDITS.md`
+- [x] 1.1b `people/look.lua`, `people/figure.lua`, `assets/human.c`: looks from a seed; morphs cached per look (about
+  10 ms each, no job needed); adults at 1.77 m, children by age; three levels of detail
+- [x] 1.2 Style C uniforms (muted working colours, collar and cuff trims, rolled sleeves, belts, headsets); children's
+  clothes; portraits rendered in software from the head at 48 × 48, 32 colours, cached
+- [x] 1.3 Procedural animation (`people/pose.lua`): stand, walk, sit, type, look, talk
+- [x] 1.4 `tests/game/faces.lua`: a line-up of officers; a test that faces are varied and the same for the same seed
 
 ## 2. Rosters
 

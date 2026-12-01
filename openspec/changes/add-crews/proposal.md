@@ -30,9 +30,9 @@ The owner's second round (2026-12-01):
 
 - **People:** a generator for human figures.
   - Each figure has a body of its own (height, build), a face of its own (skin, eyes, brows, nose, mouth, hair, age,
-    accessories), a uniform in its doll's colours and its role's trim, and a pixel portrait for the HUD.
-  - Figures are built from hull parts and rigidly skinned, with procedural animation: standing, walking, sitting,
-    working a console, turning to look, talking.
+    accessories), a uniform in its doll's colours and its role's trim, and a 48 × 48 portrait for the HUD.
+  - Figures are morphed from the MakeHuman CC0 base mesh and skinned on 17 bones, with procedural animation:
+    standing, walking, sitting, working a console, turning to look, talking.
 - **Rosters:** every doll has a crew in the simulation, made when the doll first exists from the world seed and
   saved with the game.
   - **Bridge officers** have a name, a role, a bonus, a personality and a story thread. Bridge crews are, from small

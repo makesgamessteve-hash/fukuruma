@@ -95,35 +95,54 @@ Owner's numbers (2026-12-01): the whole crew is people, each with a name, a job,
 
 ## 4. People
 
-- **Figures** are built from the MakeHuman base mesh and its morph targets (CC0, shipped in `data/people/` with a
-  `CREDITS.md`), as in the style renders the owner chose from.
-  - A person's macro values (sex, age, build, ancestry mix) and some thirty face targets come from their seed; the
-    targets are applied once, on a job, and the mesh is cached per person.
-  - Skinned on the base mesh's default rig, reduced to 16 bones: pelvis, spine, chest, neck, head, two arms of three,
-    two legs of three, with the rig's weights.
-  - Three levels of detail: the full face up close (talks, the bridge), a reduced mesh across a room, an impostor
-    beyond that.
+- **Figures** are built from the MakeHuman base mesh and its morph targets (CC0, in `data/people/human.bin` with a
+  `CREDITS.md`, written by `tools/people/build_human.py`), as in the style renders the owner chose from.
+  - **The file:** the body, the tights and the eyes (16,326 vertices); 362 targets as signed bytes times a scale per
+    target (the macros for child, young and old, and the face targets); parts with three levels of detail each.
+    Coarser levels are decimations snapped back onto base vertices, so the targets still apply. 4.5 MB.
+  - **The engine (`assets/human.c`, `fk.human`):** a person's macro values (sex, age, build, ancestry mix) and 26 face
+    targets come from their seed. The morph, the meshes and the portrait take about 10 ms a person, so they run
+    where asked rather than on a job. They are cached for as long as the person's look is kept.
+  - **Skeleton:** skinned on the base mesh's default rig, reduced to 17 bones: pelvis, spine, chest, neck, head, two
+    arms of three, two legs of three, with the rig's weights (four per vertex). Each joint is the mean of base
+    vertices, so it follows the morphs.
+  - **Levels of detail:** the full mesh within 4 m (talks, the bridge), 30 % of it to 12 m and 10 % beyond. Each
+    figure is two draws (the body: skin, eyes, brows, hair and beard; the clothes) plus one for small hull parts.
+- **Parts:**
+  - **skin:** the head, neck, forearms and hands;
+  - **suit:** the tights below a straight neckline, with shoes, a belt and cuffs painted in;
+  - **sleeves:** forearms, drawn unless rolled up;
+  - **eyes**;
+  - **brows** and **beard**;
+  - **hair:** crop, short, bun, bob, or bald. Hair, brows and beards are shells over the skin that thin to nothing at
+    their edges. The bun's knot, glasses, a headset and the uniform's collar are small hull parts on the head and
+    chest bones.
 - **Variation from the seed:**
-  - **height:** every adult is the Commander's height (1.77 m), as the owner asked; children are scaled by their
-  age. Build varies;
-  - skin tone (a wide range), face shape, eyes (shape, colour), brows, nose, mouth, age (lines, grey);
-  - hair: fourteen styles and natural colours, with a dyed one now and then; facial hair;
-  - accessories: glasses, earrings, a headset.
+  - **height:** every adult is the Commander's height (1.77 m), as the owner asked; children are scaled by their age.
+    Build varies;
+  - skin tone (three ranges mixed by ancestry), face shape (the face targets), eye colour, brows, age (the macros,
+    grey hair);
+  - hair: the four styles and bald, in natural colours greying with age; beards on a third of the men;
+  - accessories: glasses (a quarter of those over 40) and a headset (comms and flight).
+  - More hair styles are more scalp regions in the tool.
 - **The look (owner's choice, style C "lived-in working crew"):** realistic human proportions and faces, not comic.
-  Worn working uniforms in muted khaki, olive and rust with rolled sleeves where the job is physical, belts and
-  pockets, a headset for those on comms. Skin with subsurface scattering; warm practical light in the rooms.
-- **Uniforms** are in muted working colours from the doll's livery, with a role trim on the shoulders and cuffs:
+  Working uniforms in muted khaki, olive, rust and slate, with sleeves rolled where the job is physical and a belt.
+- **Uniforms** are in muted working colours from the doll's livery. The department's colour is the collar ring and
+  the cuffs:
   - command: gold;
   - flight: blue;
   - engineering: amber;
   - science and sensors: green;
-  - medical and life support: white with red;
+  - medical and life support: red;
   - operations and stores: grey.
-- **Animation** is procedural, presentation only: idle breathing and weight shifts, walking (the creatures' gait),
-  sitting, typing at a console, the head turning to look at the Commander within 4 m, and talking gestures.
-- **Portraits (owner's choice: 48 × 48):** the person's own 3D head and shoulders, rendered once in a portrait pass
-  (the game's renderer and lights, warm key light, dark warm backdrop) into a 48 × 48 target and reduced to 32
-  colours. Cached per person; shown beside a speaker's line, in dialogue and on the crew page.
+- **Animation** is procedural and presentation only (`people/pose.lua`): breathing and weight shifts standing, a
+  walking gait, sitting, typing at a console, talking gestures, and the head turning towards a point. The neck helps
+  the head turn.
+- **Portraits (owner's choice: 48 × 48):** the person's own head and shoulders, from the same figure.
+  - They are rendered in software (`fk_human_portrait`) with a warm key light, a cool fill and a rim against a dark
+    warm backdrop. Each pixel takes four by four samples, and the result is reduced to 32 colours by median cut.
+  - Software rendering makes them the same on every platform and costs no GPU pass.
+  - They are cached per person and drawn with HUD rectangles, in runs of one colour.
 - **Children** wear their own clothes, not uniforms.
 - **Names** come from syllable tables for several naming traditions, mixed (no real people), from a named stream.
 
@@ -226,7 +245,7 @@ type with its own fixtures and lamps; cabin and mess counts follow the crew size
 
 | Phase | What |
 |---|---|
-| 1 · People | the figure, face, uniform, portrait and animation generators; a showcase scenario of faces |
+| 1 · People | the figure, face, uniform, portrait and animation generators; a showcase scenario of faces (done) |
 | 2 · Rosters | crews in the simulation, written officers' data, generated officers, bonuses wired to their factors, saves |
 | 3 · Bridges | officer stations in every cockpit; the Crown reworked |
 | 4 · Life aboard | everyone's day, families, the places aboard (cabins, messes, bars, courts, pools, schools), reactions |
