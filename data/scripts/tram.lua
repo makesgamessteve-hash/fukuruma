@@ -72,6 +72,7 @@ end
 -- Where the visor points (on foot in a doll: chain.walk_layout), or nil: what the journal asks for next. At Harbour
 -- without a contract, the mission board; with one, the tram stop until the Jump Ship's ramp is nearer. {x, z, label}.
 function tram.waypoint(layout, walk, kind, contract)
+  if walk and layout.hull_true and kind == "jump_ship" then return require("dolls.jump_ship_interior").waypoint(walk, contract) end
   if kind ~= "harbour" or not walk or walk.docked or walk.ride then return nil end
   local function nearest(name)
     local best, found = math.huge, nil

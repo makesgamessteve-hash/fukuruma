@@ -47,7 +47,7 @@ steps[#steps + 1] = { "F at the board opens it; taking a contract; the journal l
     assert(contracts.objective():find("TRAM", 1, true), "the journal: to the ship")
     local seat, deck = interior.find("jump_ship", "seat")
     s.walk = { doll = 1, docked = "jump_ship", x = seat[2], z = seat[3], deck = deck }
-    assert(contracts.objective():find("TRAM", 1, true), "still at Harbour")
+    assert(contracts.objective():find("CROWN", 1, true), "aboard at its berth: up to the Crown's seat")
     sim.send("use")
     step()
     assert(chain.current().kind == "jump_ship" and contracts.objective():find("GALAXY MAP", 1, true), "at the controls: jump")

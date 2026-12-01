@@ -126,6 +126,7 @@ function contracts.objective()
   if not a then return S("journal.board") end
   if a.complete then return contracts.homeward() end
   if not a.arrived then
+    if walking and chain.walk_kind() == "jump_ship" then return S("journal.to_seat") end -- (aboard, docked or not)
     if at.kind == "harbour" then return S("journal.to_ship") end
     if at.kind ~= "jump_ship" then return S("journal.to_bridge") end
     return walking and S("journal.to_seat") or S("journal.jump", a.name)

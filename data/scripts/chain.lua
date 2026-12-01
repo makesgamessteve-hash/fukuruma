@@ -667,6 +667,19 @@ function chain.interior_frame(d, docked, deck)
   return frame
 end
 
+-- A walk saved on a layout built differently since (the Jump Ship's old corridor and its seventeen decks) is put at its
+-- deck's spawn, on a deck that exists (after loading a game): never inside a wall.
+function chain.settle_walk()
+  local w = chain.state().walk
+  if not w then return end
+  local kind = chain.walk_kind(w)
+  local decks = interior.layout(kind).decks
+  if w.deck and decks and w.deck > #decks then w.deck = nil end
+  local layout = chain.walk_layout(w)
+  if interior.free(layout, w.x, w.z, function() return true end) then return end
+  w.x, w.z, w.ride, w.lift = layout.spawn[1], layout.spawn[2], nil, nil
+end
+
 -- Where the Commander's eyes are on foot inside doll d (walk w): in the deck's frame, or between two decks' frames as
 -- a lift carries them (eased, as its ride goes). Returns the point and the frame's yaw (presentation).
 function chain.walk_eye(d, w)

@@ -201,4 +201,49 @@ return {
     assert(math.abs(eye[2] - (ship.y - 0.05 + jsi.CROWN_AT.y + interior.EYE)) < 1e-6, "at the Crown's floor")
     s.walk = nil
   end,
+  ["aboard, the visor leads to the Crown's seat (or down to the ramp), the cues show which stations are out, and an old save's walk is put on the floor"] = function()
+    local jsi = require("dolls.jump_ship_interior")
+    local tram = require("tram")
+    local function way(deck, x, z, docked, contract)
+      local w = { doll = 1, deck = deck, x = x, z = z, docked = docked }
+      local l = interior.deck("jump_ship", deck)
+      local p = tram.waypoint(l, w, "jump_ship", contract)
+      return p and p[3], p
+    end
+    local job = { name = "x" }
+    assert(way(jsi.district(4, 2), 0, 3, nil, job) == "LIFT", "on a district deck: up")
+    assert(way(nil, 3000, jsi.STOPS[4].z, nil, job) == "TRAM", "out in a gallery: its tram")
+    assert(way(nil, 0, jsi.STOPS[4].z, nil, job) == "KEEL LINE", "at a frame's concourse: the keel line")
+    assert(way(nil, 0, jsi.STOPS[7].z + 40, nil, job) == "CROWN LIFT", "at the Bow: the Crown's lift")
+    assert(way(jsi.CROWN, 0, jsi.CROWN_AT.z - 60, nil, job) == "SEAT", "in the Crown: the seat")
+    assert(way(nil, 0, jsi.STOPS[7].z + 40, "jump_ship", nil) == "RAMP", "docked, no contract: down the ramp")
+    assert(way(jsi.CROWN, 0, jsi.CROWN_AT.z - 60, "jump_ship", { complete = true }) == "LIFT", "a contract done: down again")
+    assert(way(nil, 0, jsi.STOPS[7].z + 40, "jump_ship", job) == "CROWN LIFT", "docked with a contract: up to the seat")
+    assert(tram.waypoint(interior.layout("jump_ship"), { x = 0, z = 0, ride = { 0, 0, 0 } }, "jump_ship", job) == nil, "not while riding")
+    local cues = jsi.cues(interior.layout("jump_ship"), 19)
+    local out = 0
+    for _, c in ipairs(cues) do if not c[4] then out = out + 1 end end
+    assert(#cues == 20 and out == 1, "a lamp at every collar; station 20 is out")
+    local p = jsi.cues(interior.deck("jump_ship", jsi.platform(3)), 2)
+    assert(#p == 1 and p[1][4] == false, "the platform's screen: its station is out")
+    sim.reset()
+    actions.reset()
+    game.init()
+    sim.step(game)
+    local ship
+    for _, d in ipairs(chain.state().dolls) do if d.kind == "jump_ship" then ship = d end end
+    local s = chain.state()
+    s.at, s.walk = ship.id, { doll = ship.id, deck = 17, x = 0.5, z = 9999 } -- (an old save: a deck of the old layout, in a wall)
+    chain.settle_walk()
+    local l = chain.walk_layout(s.walk)
+    assert(s.walk.x == l.spawn[1] and s.walk.z == l.spawn[2], "on the deck's floor again")
+    s.walk = { doll = ship.id, deck = 60, x = 500, z = 1 }
+    chain.settle_walk()
+    assert(s.walk.deck == nil and s.walk.z == interior.layout("jump_ship").spawn[2], "a deck that is gone: the keel deck's spawn")
+    local x, z = s.walk.x, s.walk.z
+    chain.settle_walk()
+    assert(s.walk.x == x and s.walk.z == z, "a walk on the floor stays")
+    s.walk = nil
+    chain.settle_walk()
+  end,
 }

@@ -230,6 +230,52 @@ local function platform(i)
   return t
 end
 
+-- Where the visor points aboard (tram.waypoint), or nil: walk on its deck; contract (contracts.active()). Docked at
+-- Harbour with no contract or a finished one, the ramp; otherwise the seat in the Crown. The way there: a deck's lift
+-- up to the keel deck, the keel line to the Bow, the Bow's lift up to the Crown. {x, z, label} on the walk's deck.
+function jsi.waypoint(walk, contract)
+  if walk.lift or walk.ride then return nil end
+  local deck = walk.deck or jsi.KEEL
+  local here = require("interior").deck("jump_ship", deck)
+  local out = walk.docked and (not contract or contract.complete)
+  local function find(name, test)
+    for _, f in ipairs(here.fixtures) do if f[1] == name and (not test or test(f)) then return f end end
+  end
+  if deck == jsi.CROWN then
+    if out then local f = find("lift") return { f[2], f[3], "LIFT" } end
+    local f = find("seat") return { f[2], f[3], "SEAT" }
+  end
+  if deck ~= jsi.KEEL then -- (up a deck at a time to the keel deck: the lift with the lowest deck it goes to)
+    local best
+    for _, f in ipairs(here.fixtures) do if f[1] == "lift" and (not best or f.to < best.to) then best = f end end
+    return best and { best[2], best[3], "LIFT" }
+  end
+  local bow = jsi.STOPS[#jsi.STOPS].z
+  if math.abs(walk.z - bow) > jsi.CONCOURSE.d then -- (away from the Bow: the keel line's nearest stop, or out in a
+    local gallery = math.abs(walk.x) > jsi.CONCOURSE.w / 2 -- gallery, its own tram's nearest stop first)
+    local best, near = nil, math.huge
+    for _, f in ipairs(here.fixtures) do
+      local d = (f[2] - walk.x) ^ 2 + (f[3] - walk.z) ^ 2
+      if f[1] == "tram" and (f.line == "keel") ~= gallery and d < near then best, near = f, d end
+    end
+    return { best[2], best[3], gallery and "TRAM" or "KEEL LINE" }
+  end
+  if out then local f = find("exit") return { f[2], f[3], "RAMP" } end
+  local f = find("lift", function(g) return g.to == jsi.CROWN end)
+  return { f[2], f[3], "CROWN LIFT" }
+end
+
+-- The stations' cues aboard (presentation): a lamp at each collar's clamp lift on the keel deck and the screen on each
+-- platform, lit green while the station is aboard and amber once it is out. {{x, z, y, ready}, ...} on that deck.
+function jsi.cues(layout, held)
+  local out = {}
+  for _, f in ipairs(layout.fixtures) do
+    if f[1] == "lift" and f.to and f.to > 24 then out[#out + 1] = { f[2], f[3], 2.8, held >= f.to - 24 }
+    elseif f[1] == "status" then out[#out + 1] = { f[2], f[3], 1.4, held >= f.bay } end
+  end
+  return out
+end
+
 -- Deck n's layout.
 function jsi.deck(n)
   if n == jsi.KEEL then return keel() end

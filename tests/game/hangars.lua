@@ -45,6 +45,9 @@ return scenario {
     game.helmet.yaw, game.helmet.pitch = math.pi, -0.05 -- aft, along the whole ship
     t.frames(12)
     t.screenshot("hangars_crown")
+    local tram = require("tram")
+    local function points() return (tram.waypoint(chain.walk_layout(w), w, "jump_ship", { name = "x" }) or {})[3] end
+    t.expect(points() == "SEAT", "the visor: back to the seat, with a contract to fly")
     stand(find("lift"))
     t.expect(chain.use_hint() == "LIFT TO THE KEEL DECK", "the Crown's lift: " .. tostring(chain.use_hint()))
     press(t, "F", 2)
@@ -67,9 +70,11 @@ return scenario {
     t.expect(chain.use_hint() == "TRAM TO THE FRAME 5", "the keel line: " .. tostring(chain.use_hint()))
     for _ = 1, 3 do ride() end
     t.expect(math.abs(w.z - jsi.STOPS[4].z) < 5, "at Frame 3")
+    t.expect(points() == "KEEL LINE", "the visor: the keel line, back to the Bow")
     stand(find("tram", function(f) return f.line == "Frame 3 starboard" and f.stop == "Frame 3 concourse" end))
     t.expect(chain.use_hint() == "TRAM TO THE STATION COLLAR", "the gallery's tram: " .. tostring(chain.use_hint()))
     ride()
+    t.expect(points() == "TRAM", "the visor out at the collar: the gallery's tram")
     game.helmet.yaw, game.helmet.pitch = 0, 0.6 -- the folded stations over the gallery's glass
     t.frames(10)
     t.screenshot("hangars_gallery")

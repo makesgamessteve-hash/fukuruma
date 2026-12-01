@@ -160,6 +160,20 @@ upper station's belly hangs about 530 m above the keel plate; a lower station's 
   shows DEPLOYED.
 - **Saved games:** a walk in the old Jump Ship layout (no `walk.v`) is put at the Bow concourse spawn on load.
 
+### 6.1 As built (phase 5)
+
+- **Boarders** come aboard into Frame 1's hold (its top district deck, `boarding_deck`) rather than riding there from
+  the Bow; their doors are that deck's, and sealing shuts every deck's doors.
+- **The visor's pointer aboard** (`jsi.waypoint`): in the Crown, the seat; on any other deck, its lift up; on the keel
+  deck away from the Bow, the keel line's nearest stop (out in a gallery, its own tram's); at the Bow, the Crown's lift.
+  Docked at Harbour with no contract or a finished one, it leads the other way: down from the Crown and to the ramp.
+- **The journal**, aboard with a contract to fly (docked or not), names the Crown and its lift at the Bow.
+- **The stations' cues** (`jsi.cues`): a lamp on a post at every collar's clamp lift and the platform's screen, green
+  while the station is aboard, amber once it is out. There is no collar journal step: nothing asks the Commander to go
+  to one, so the pointer never does.
+- **Saved games:** after loading, a walk on a deck that is gone goes to the keel deck, and a walk off the floor (the old
+  layout's places) goes to its deck's spawn (`chain.settle_walk`).
+
 ## 7. Feedback bundles
 
 | Action | Sound | Particles and light | Camera | Rumble |

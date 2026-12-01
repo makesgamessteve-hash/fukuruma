@@ -31,10 +31,10 @@
 
 ## 5. Systems
 
-- [ ] 5.1 Boarding parties' route in the hull-true layout
-- [ ] 5.2 The visor's pointer and journal lines to the Crown and to the collars
-- [ ] 5.3 The deploy cue at the collars
-- [ ] 5.4 Saved games inside the old Jump Ship layout moved to the Bow spawn
+- [x] 5.1 Boarding parties' route in the hull-true layout
+- [x] 5.2 The visor's pointer and journal lines to the Crown and to the collars
+- [x] 5.3 The deploy cue at the collars
+- [x] 5.4 Saved games inside the old Jump Ship layout moved to the Bow spawn
 
 ## 6. Tests and docs
 

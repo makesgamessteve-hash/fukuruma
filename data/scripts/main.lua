@@ -366,6 +366,7 @@ end
 
 function game.load()
   if not save.read("quick") then return game.notice("No saved game yet") end
+  chain.settle_walk() -- (a game saved aboard an interior since rebuilt: on its floor again)
   local s = sim.get(game.suit, "suit")
   game.control = { x = s.wx, z = s.wz, fx = s.lx, fz = s.lz } -- the input compares against the loaded wish
   game.helmet.yaw, game.helmet.pitch = math.atan(s.lx, s.lz), 0  -- look where the loaded suit looked
@@ -799,6 +800,18 @@ function game.draw(alpha, dt)
           (inside.kept and inside.kept[walk.docked] or own).hold, true)
       end
       game.walk_frame = frame
+      if layout.hull_true and kind == "jump_ship" then -- the stations' cues: green while aboard, amber once out
+        local tv = game.tram_view
+        tv.cue_stand = tv.cue_stand or fk.gfx.mesh(hull.build({ { "box", at = { 0, -0.6, 0 }, size = { 0.3, 1.2, 0.3 }, color = { 0.42, 0.44, 0.48 } } }, 1))
+        tv.cue_on = tv.cue_on or fk.gfx.mesh(hull.build({ { "box", at = { 0, 0, 0 }, size = { 0.8, 0.5, 0.08 }, color = { 0.3, 1, 0.5 } } }, 1))
+        tv.cue_off = tv.cue_off or fk.gfx.mesh(hull.build({ { "box", at = { 0, 0, 0 }, size = { 0.8, 0.5, 0.08 }, color = { 1, 0.6, 0.15 } } }, 1))
+        for _, c in ipairs(require("dolls.jump_ship_interior").cues(layout, inside.hold.space_station or 0)) do
+          local p = chain.frame_point(frame, c[1], c[3], c[2])
+          local at = chain.frame_matrix({ x = p[1], y = p[2], z = p[3], yaw = frame.yaw })
+          fk.gfx.draw(tv.cue_stand, at, { roughness = 0.5, metalness = 0.4, indoor = true, slice = "local" })
+          fk.gfx.draw(c[4] and tv.cue_on or tv.cue_off, at, { emission = { 3, 3, 3 }, emissive_colors = true, indoor = true, slice = "local" })
+        end
+      end
       if walk.lift then -- the lift's glass cabin round the Commander as it carries them
         local tv = game.tram_view
         tv.cabin = tv.cabin or fk.gfx.mesh(hull.build(require("tram").CABIN, 1))
