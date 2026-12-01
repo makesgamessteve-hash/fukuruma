@@ -2,26 +2,42 @@
 
 ## 1. Who is aboard
 
-| Doll | Bridge officers | Hands (a count, drawn in the rooms) |
-|---|---|---|
-| Walker | 1 | none: its cab holds two |
-| Land Explorer | 3 | 8 |
-| Drop Ship | 4 | 6 |
-| Continental Explorer | 6 | 30 |
-| Space Station | 8 | 120 |
-| Jump Ship | 12, in the Crown | 2,000 |
+Owner's numbers (2026-12-01): the whole crew is people, each with a name, a job, a cabin, a mess and a day.
+
+| Doll | Bridge officers | Crew in all (officers included) | Families aboard |
+|---|---|---|---|
+| Walker | 1 | 6 | none |
+| Land Explorer | 3 | 48 | none |
+| Drop Ship | 4 | 80 | none |
+| Continental Explorer | 6 | 320 | none |
+| Space Station | 8 | 1,500 each | about 500: partners and 300 children |
+| Jump Ship | 12, in the Crown | 12,000 | about 4,000: partners and 2,500 children |
 
 - **The first doll of each kind** has its officers written by hand (34 people, §2). This is the doll the game starts
   with.
 - **A station deployed later** (one for each new world) gets eight generated officers. Their names come from name
   tables, their faces from the generator, and their personality from one of twelve archetypes (§3), each with a
   three-step thread.
+- **Every member of a crew is a person:** a name, a face, a job and a department, a cabin, a mess, a workplace, a
+  watch, and one or two pastimes (a bar, a court, the pool, the gym, a club). Children have a family cabin, a school
+  and a playground instead of a job and a watch.
+- **Permanent but lazy:** a person is a pure function of the world seed, their doll's id and their index: generating
+  them again gives the same person, so nobody is stored until something about them changes.
+  - `crews.person(doll, i)` returns them; `crews.where(doll, i, t)` gives the place their day puts them at ship time
+    `t` (their schedule is part of their seed).
+  - Nobody is simulated while out of reach. When the Commander enters a room (a cabin, a workplace, a mess, a bar, a
+    court) or a keel car or lift, the people whose day puts them there at that hour are evaluated and drawn. Riders in
+    a car are drawn from those whose day has them commuting along that line at that hour.
+  - Per-person state is sparse: only what play changed (a talk, a thread step, a moved cabin) is saved, keyed by the
+    person's id.
 - **Rosters are simulation state:**
-  `crews.state()[doll_id] = { officers = {{id, role, seed, name, archetype, thread = step}}, hands = n }`.
+  `crews.state()[doll_id] = { officers = {{id, role, seed, name, archetype, thread = step}}, size = n, changed = {} }`.
   - A roster is made when its doll first exists, from a named stream of the world seed and the doll's id, and saved
     with the game.
   - Games saved before crews existed get theirs made on load.
   - Ids are stable across saves and co-op.
+- **The written officers keep their places in the rosters;** everyone else is generated, the first dolls
+  included.
 - **Crews stay with their doll.** They do not follow the Commander out in the Exosuit, and they are not lost: there
   is no injury, no death and no morale.
 
@@ -79,17 +95,24 @@
 
 ## 4. People
 
-- **Figures** are built from hull parts and rigidly skinned on 16 bones: pelvis, spine, chest, neck, head, two arms
-  of three, two legs of three. This is the creatures' skinning (`ecology.lua`) with more bones.
-  - About 700 triangles each, built once per person and cached by their seed.
+- **Figures** are built from the MakeHuman base mesh and its morph targets (CC0, shipped in `data/people/` with a
+  `CREDITS.md`), as in the style renders the owner chose from.
+  - A person's macro values (sex, age, build, ancestry mix) and some thirty face targets come from their seed; the
+    targets are applied once, on a job, and the mesh is cached per person.
+  - Skinned on the base mesh's default rig, reduced to 16 bones: pelvis, spine, chest, neck, head, two arms of three,
+    two legs of three, with the rig's weights.
+  - Three levels of detail: the full face up close (talks, the bridge), a reduced mesh across a room, an impostor
+    beyond that.
 - **Variation from the seed:**
-  - height (1.55 to 1.95 m) and build;
+  - **height:** every adult is the Commander's height (1.77 m), as the owner asked; children are scaled by their
+  age. Build varies;
   - skin tone (a wide range), face shape, eyes (shape, colour), brows, nose, mouth, age (lines, grey);
   - hair: fourteen styles and natural colours, with a dyed one now and then; facial hair;
   - accessories: glasses, earrings, a headset.
-- **The look** matches the game's style (decision 20, anime science fiction): clean shapes, slightly large eyes,
-  readable from two metres at the internal resolution.
-- **Uniforms** are in their doll's livery colours, with a role trim on the shoulders and cuffs:
+- **The look (owner's choice, style C "lived-in working crew"):** realistic human proportions and faces, not comic.
+  Worn working uniforms in muted khaki, olive and rust with rolled sleeves where the job is physical, belts and
+  pockets, a headset for those on comms. Skin with subsurface scattering; warm practical light in the rooms.
+- **Uniforms** are in muted working colours from the doll's livery, with a role trim on the shoulders and cuffs:
   - command: gold;
   - flight: blue;
   - engineering: amber;
@@ -98,8 +121,10 @@
   - operations and stores: grey.
 - **Animation** is procedural, presentation only: idle breathing and weight shifts, walking (the creatures' gait),
   sitting, typing at a console, the head turning to look at the Commander within 4 m, and talking gestures.
-- **Portraits:** a 24 × 24 pixel face from the same parameters, drawn with HUD rectangles beside a speaker's line, in
-  dialogue and on the crew page.
+- **Portraits (owner's choice: 48 × 48):** the person's own 3D head and shoulders, rendered once in a portrait pass
+  (the game's renderer and lights, warm key light, dark warm backdrop) into a 48 × 48 target and reduced to 32
+  colours. Cached per person; shown beside a speaker's line, in dialogue and on the crew page.
+- **Children** wear their own clothes, not uniforms.
 - **Names** come from syllable tables for several naming traditions, mixed (no real people), from a named stream.
 
 ## 5. Bridges
@@ -133,16 +158,35 @@
 - **Ship time:** three eight-hour watches.
 - **Officers** stand two of the three watches. The rest of the day they eat at a galley, sleep in quarters or work at
   a workshop or lab, the same every day for the same person. About two thirds of a bridge is manned at any hour.
-- **Hands** fill rooms by the hour: galleys at mealtimes, workshops by day, quarters at night. In the Jump Ship they
-  also fill its concourses, galleries and keel cars.
-  - Hands are presentation only: placed from the room, the hour and a slot.
-  - Only those within the rooms' load distance are drawn: about 30 figures at most.
+- **Everyone else** keeps a day of their own: one watch at their workplace, three meals at their mess, sleep in
+  their cabin, and in the off hours their pastimes. The Jump Ship and the stations keep a town's day: a school
+  morning, the courts and bars full in the evening, a quiet night watch.
+  - Where people are is a pure function of the person and the hour (§1), never stored.
+  - Only those in the loaded rooms are drawn: about 30 figures at most, the nearest first.
 - **Reactions:**
   - **The Commander:** heads turn to them; a hand says a line when spoken to.
-  - **Boarders:** officers stay at their stations; hands go to their quarters and shut the doors.
+  - **Boarders:** officers stay at their stations; everyone else goes to their cabins and shuts the doors; children first.
   - **Docking, landing or a jump:** a short line and a look out of the nearest window.
 - **Effects:** none of this changes the simulation, except where an officer is (on watch or not): a report needs an
   officer, and the talk is the officer's.
+
+## 6b. Places aboard
+
+Every doll gives its crew what a crew needs; the bigger the doll, the more of a town it is. Each place is a room
+type with its own fixtures and lamps; cabin and mess counts follow the crew size.
+
+| Doll | Cabins | To eat | To unwind | Other |
+|---|---|---|---|---|
+| Walker | 3 two-bunk cabins | a galley nook | — | — |
+| Land Explorer | 24 two-berth cabins | a mess | a lounge with a bar corner, a gym | a sick bay |
+| Drop Ship | 40 two-berth cabins | a mess | a bar, a gym, a rec room | a sick bay |
+| Continental Explorer | 160 cabins on two decks | two messes, a galley | a bar, a gym, a sports court, a library, a quiet room | a med bay |
+| Space Station | 1,500 cabins and 150 family cabins | three messes, a café, a restaurant | two bars, a sports court, a pool, a gym, a hydroponic park, a cinema | a school, a playground, a clinic, a market |
+| Jump Ship | in its 21 districts, each a town of about 750 | a mess and a café in each district, restaurants | bars in every district; courts, pools, gyms; an arena, a park deck, a theatre | schools, playgrounds, a hospital, markets |
+
+- **The Jump Ship's districts** (decks 4–24) are each laid out as a town: cabin streets, a square with the mess, the
+  bar and the shops, a court and a school. Their names and the mix of places come from the district's seed.
+- **Rooms are only built when near**, like the districts today, so the counts cost nothing until walked.
 
 ## 7. Talking
 
@@ -154,6 +198,8 @@
 - **Threads** take three or four steps. Each step is ready after something the Commander did: contracts done, worlds
   visited, a find or a story step. The last step's payoff is the officer's bonus at 1.5 times, or a find (lore, a
   marker on the map).
+- **Anyone else:** F at a crew member gives their name, their job and a line about their day or the place; they
+  say where to find them ("Mess C at the evening meal").
 - **Reports in flight:** events the ship AI reports today are reported, when an officer for them is aboard, by that
   officer: "HELM — INOUE: AUTOPILOT ENGAGED", with the portrait.
 
@@ -173,7 +219,8 @@
 
 - People are drawn in the local slice like furniture. They are not instanced, because every person is unique, so
   their meshes are cached and only the near ones are drawn.
-- `tests/game/budgets.lua` gains the Crown with its twelve officers and a full galley.
+- Faces are morphed on a job and cached; only the near level of detail carries the full face.
+- `tests/game/budgets.lua` gains the Crown with its twelve officers, a full mess at dinner and a crowded keel car.
 
 ## 9. Phases
 
@@ -182,7 +229,7 @@
 | 1 · People | the figure, face, uniform, portrait and animation generators; a showcase scenario of faces |
 | 2 · Rosters | crews in the simulation, written officers' data, generated officers, bonuses wired to their factors, saves |
 | 3 · Bridges | officer stations in every cockpit; the Crown reworked |
-| 4 · Life aboard | watches, hands in the rooms, reactions |
+| 4 · Life aboard | everyone's day, families, the places aboard (cabins, messes, bars, courts, pools, schools), reactions |
 | 5 · Talking | the crew dialogue, reports by officers with portraits, the journal's crew page |
 | 6 · Writing | the 34 officers' lines and threads, the twelve archetypes |
 | 7 · Proving | tests, goldens, budgets, CONCEPT decision 26, QA, CI, archive |
@@ -191,6 +238,8 @@
 
 - **Faces at the internal resolution** are a few pixels from afar. They are made to read up close (the bridge, a
   talk) and by the portraits; from afar it is the uniform and the hair that tell people apart.
+- **Head count:** 12,000 people are never all evaluated; only those in reach at the hour are. A test walks the
+  whole ship at several hours and checks that no more than the budget are ever drawn.
 - **Writing load:** 34 officers with threads. The threads are short (three or four steps) and their text sits in data
   files, so it can be rewritten freely.
 - **Balance:** the bonuses multiply with research and modules; they are capped at the factor's existing range.
