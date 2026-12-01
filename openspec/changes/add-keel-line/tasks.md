@@ -24,10 +24,10 @@
 
 ## 4. Getting around
 
-- [ ] 4.1 Rides with a line, a profile (acceleration, top speed) and stops; the keel line and the gallery trams
-- [ ] 4.2 Lifts as vertical rides (district, clamp and Crown lifts)
-- [ ] 4.3 The keel car, the gallery cars and the lift cabins drawn (presentation)
-- [ ] 4.4 Feedback bundles for rides, lifts and collars
+- [x] 4.1 Rides with a line, a profile (acceleration, top speed) and stops; the keel line and the gallery trams
+- [x] 4.2 Lifts as vertical rides (district, clamp and Crown lifts)
+- [x] 4.3 The keel car, the gallery cars and the lift cabins drawn (presentation)
+- [x] 4.4 Feedback bundles for rides, lifts and collars
 
 ## 5. Systems
 

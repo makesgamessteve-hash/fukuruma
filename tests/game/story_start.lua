@@ -87,6 +87,11 @@ return scenario {
     end
     t.expect(chain.use_hint() == "LIFT TO THE CROWN", "the Crown's lift: " .. tostring(chain.use_hint()))
     press(t, "F", 3)
+    for _ = 1, 60 * 300 do -- (the lift up the bow tower, without drawing it)
+      if not s.walk.lift then break end
+      sim.step(game)
+    end
+    t.frames(2)
     t.expect(s.walk.deck == jsi.CROWN, "up in the Crown")
     stand((interior.find("jump_ship", "seat"))) -- (the fixture only: its deck is the one the Commander is on)
     t.expect(chain.use_hint():find("LAUNCH", 1, true), "the seat: " .. tostring(chain.use_hint()))

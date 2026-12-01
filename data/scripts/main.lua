@@ -707,9 +707,8 @@ function game.draw(alpha, dt)
     local eye = seated and chain.seat(seated) or eye_position(model, head) -- at a doll's controls: its seat
     if seated and not game.xr then eye[2] = eye[2] + chain.bob(seated) * comfort.current.head_bob end
     local turn = seated and seated.yaw or 0
-    if walk then -- on foot inside a doll: a human's eyes in its rooms
-      local frame = chain.interior_frame(chain.find(walk.doll), walk.docked, walk.deck)
-      eye, turn = chain.frame_point(frame, walk.x, interior.EYE, walk.z), frame.yaw
+    if walk then -- on foot inside a doll: a human's eyes in its rooms (or in a lift between two decks)
+      eye, turn = chain.walk_eye(chain.find(walk.doll), walk)
     end
     game.eye = eye
     local look = game.helmet.yaw -- in a seat or inside a doll, the head turns from the doll's front
@@ -720,6 +719,13 @@ function game.draw(alpha, dt)
       local roll, pitch = chain.sway(game.sway, seated, dt)
       shake[3], shake[2] = shake[3] + roll * comfort.current.head_bob, shake[2] + pitch * comfort.current.head_bob
     end
+    local ride = walk and (walk.ride or walk.lift)
+    if ride and ride.v and not game.xr and dt > 0 then -- riding: pressed back as it speeds up, forward as it brakes
+      local push = math.max(-0.04, math.min(0.04, -(ride.v - (game.ride_v or 0)) / dt * 0.004))
+      game.ride_push = (game.ride_push or 0) + (push - (game.ride_push or 0)) * math.min(1, dt * 4)
+      game.ride_v = ride.v
+      shake[2] = shake[2] + game.ride_push * comfort.current.head_bob
+    else game.ride_v, game.ride_push = nil, nil end
     view, projection = game.helmet:matrices(eye, w / h, shake)
     game.helmet.yaw = look
     local loud = seated and chain.engine(seated) or 0 -- the engines heard from the seat
@@ -793,6 +799,14 @@ function game.draw(alpha, dt)
           (inside.kept and inside.kept[walk.docked] or own).hold, true)
       end
       game.walk_frame = frame
+      if walk.lift then -- the lift's glass cabin round the Commander as it carries them
+        local tv = game.tram_view
+        tv.cabin = tv.cabin or fk.gfx.mesh(hull.build(require("tram").CABIN, 1))
+        tv.cabin_glow = tv.cabin_glow or fk.gfx.mesh(hull.build(require("tram").CABIN_GLOW, 1))
+        local at = chain.frame_matrix({ x = game.eye[1], y = game.eye[2] - interior.EYE, z = game.eye[3], yaw = frame.yaw })
+        fk.gfx.draw(tv.cabin, at, { roughness = 0.4, metalness = 0.5, indoor = true, slice = "local" })
+        fk.gfx.draw(tv.cabin_glow, at, { emission = { 2, 2, 2 }, emissive_colors = true, indoor = true, slice = "local" })
+      end
       for _, slice in ipairs(layout.length > 400 and { "local", "planetary" } or { "local" }) do
         for _, e in ipairs(near) do
           fk.gfx.draw(e.mesh, m, { roughness = 0.7, metalness = 0.2, indoor = true, slice = slice })

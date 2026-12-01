@@ -581,16 +581,46 @@ function chain.walk_input(x, z)
   if w then w.wx, w.wz = x * chain.WALK, z * chain.WALK end
 end
 
-chain.TRAM = 12 -- seconds a tram ride takes at most (speed: at least 40 m/s)
+chain.TRAM = 12 -- seconds a tram ride takes at most (speed: at least 40 m/s), on a line without a profile of its own
+
+-- A ride's speed this tick with a profile (jump-ship-interior spec): up by accel, at most top, and never faster than
+-- it can stop in the left metres; at least 1 m/s, so it arrives.
+local function pace(v, left, accel, top, dt)
+  return math.max(1, math.min(top, v + accel * dt, math.sqrt(2 * accel * left)))
+end
+chain.pace = pace
+
+-- A lift's profile for a ride of D metres: a deck's step slowly, the long shafts (to the Crown, out to a platform) at
+-- 1 g up to 400 m/s.
+function chain.lift_profile(D)
+  if D > 500 then return 9.81, 400 end
+  return 1.5, 3
+end
 
 local function walk_tick(dt)
   local w = chain.state().walk
   if w and w.ride then -- on the tram: carried to the stop, the walk held
-    local dx, dz = w.ride[1] - w.x, w.ride[2] - w.z
+    local r = w.ride
+    local dx, dz = r[1] - w.x, r[2] - w.z
     local left = math.sqrt(dx * dx + dz * dz)
-    local step = math.max(40, w.ride[3] / chain.TRAM) * dt
-    if left <= step then w.x, w.z, w.ride = w.ride[1], w.ride[2] + 1.5, nil -- (off the tram, beside its stop)
+    if r.accel then r.v = pace(r.v or 0, left, r.accel, r.top, dt) end
+    local step = (r.accel and r.v or math.max(40, r[3] / chain.TRAM)) * dt
+    if left <= step then
+      w.x, w.z, w.ride = r[1], r[2] + 1.5, nil -- (off the tram, beside its stop)
+      local d = chain.find(w.doll)
+      sim.emit("tram_stop", { position = { d.x, d.y, d.z }, strength = 0.3 })
     else w.x, w.z = w.x + dx / left * step, w.z + dz / left * step end
+    return
+  end
+  if w and w.lift then -- in a lift: carried to its deck, the walk held
+    local l = w.lift
+    l.v = pace(l.v, l.D - l.d, l.accel, l.top, dt)
+    l.d = math.min(l.D, l.d + l.v * dt)
+    if l.d >= l.D then
+      w.deck, w.x, w.z, w.lift = l.to > 1 and l.to or nil, l.x, l.z, nil
+      local d = chain.find(w.doll)
+      sim.emit("lift_stop", { position = { d.x, d.y, d.z }, deck = l.to, strength = 0.3 })
+    end
     return
   end
   if not w or not w.wx then return end
@@ -637,6 +667,20 @@ function chain.interior_frame(d, docked, deck)
   return frame
 end
 
+-- Where the Commander's eyes are on foot inside doll d (walk w): in the deck's frame, or between two decks' frames as
+-- a lift carries them (eased, as its ride goes). Returns the point and the frame's yaw (presentation).
+function chain.walk_eye(d, w)
+  local frame = chain.interior_frame(d, w.docked, w.deck)
+  local p = chain.frame_point(frame, w.x, interior.EYE, w.z)
+  local l = w.lift
+  if l then
+    local q = chain.frame_point(chain.interior_frame(d, w.docked, l.to), l.x, interior.EYE, l.z)
+    local s = l.d / l.D
+    p = { p[1] + (q[1] - p[1]) * s, p[2] + (q[2] - p[2]) * s, p[3] + (q[3] - p[3]) * s }
+  end
+  return p, frame.yaw
+end
+
 -- A point of an interior frame in the range's frame, and the frame as a column-major matrix.
 function chain.frame_point(f, x, y, z)
   local c, s = fk.math.cos(f.yaw), fk.math.sin(f.yaw)
@@ -675,6 +719,7 @@ function chain.use_hint()
     end
     return S("hint.stand")
   end
+  if w.lift then return S("hint.on_lift") end
   local kind, layout = chain.walk_kind(w), chain.walk_layout(w)
   local f = interior.near(layout, w.x, w.z, w.docked ~= nil)
   if not f then return nil end
@@ -720,15 +765,23 @@ function chain.use()
     end
     return
   end
+  if w.lift then return end -- (in a lift: the hand rests until it stops)
   local kind = chain.walk_kind(w)
   local layout = chain.walk_layout(w)
   local f = interior.near(layout, w.x, w.z, w.docked ~= nil)
   if not f then return end
   local d = chain.find(w.doll)
-  if f[1] == "lift" and f.to and (not w.docked or own_decks(w)) then -- to its deck, out beside the lift that comes back
+  if f[1] == "lift" and f.to and (not w.docked or own_decks(w)) then -- a ride to its deck, out beside the lift that comes back
     local from = w.deck or 1
-    for _, g in ipairs(interior.deck(kind, f.to).fixtures) do
-      if g[1] == "lift" and g.to == from then w.deck, w.x, w.z = f.to > 1 and f.to or nil, g[2] - (g[2] > 0 and 1.2 or -1.2), g[3] end
+    local a, b = interior.deck(kind, from), interior.deck(kind, f.to)
+    for _, g in ipairs(b.fixtures) do
+      if g[1] == "lift" and g.to == from then
+        local oa, ob = a.origin or { 0, 0 }, b.origin or { 0, 0 } -- (the shaft's length in the doll's own frame)
+        local dx, dy, dz = ob[1] + g[2] - oa[1] - f[2], b.level - a.level, ob[2] + g[3] - oa[2] - f[3]
+        local D = math.max(1, math.sqrt(dx * dx + dy * dy + dz * dz))
+        local accel, top = chain.lift_profile(D)
+        w.lift = { to = f.to, x = g[2] - (g[2] > 0 and 1.2 or -1.2), z = g[3], fx = w.x, fz = w.z, d = 0, D = D, v = 0, accel = accel, top = top }
+      end
     end
     sim.emit("lift", { position = { d.x, d.y, d.z }, deck = f.to, strength = 0.4 })
   elseif f[1] == "lift" and not w.docked then -- up or down a deck, out beside the same lift car there
@@ -764,8 +817,11 @@ function chain.use()
     s.walk = { doll = d.id, x = ramp[2], z = ramp[3] + 1.5, deck = at }
   elseif f[1] == "tram" and not w.ride then -- on to the next stop (interior-transit: the hangars are kilometres long)
     local to = interior.next_stop(layout, f)
-    w.ride = { to[2], to[3], math.sqrt((to[2] - w.x) * (to[2] - w.x) + (to[3] - w.z) * (to[3] - w.z)) }
+    w.ride = { to[2], to[3], math.sqrt((to[2] - w.x) * (to[2] - w.x) + (to[3] - w.z) * (to[3] - w.z)), accel = f.accel, top = f.top,
+      v = f.accel and 0 or nil, line = f.line } -- (a line with a profile: up to speed and down again; else the old pace)
     sim.emit("tram", { position = { d.x, d.y, d.z }, strength = 0.4 })
+  elseif f[1] == "status" then -- a station's status read at its platform: the console answers
+    sim.emit("inspect", { position = { d.x, d.y, d.z }, bay = f.bay, strength = 0.2 })
   elseif f[1] == "suit" and not w.docked then -- the Exosuit goes on: out beside the doll, on foot
     local exo = chain.deploy_from(d, "exosuit")
     if exo then s.at, s.walk = exo.id, nil end

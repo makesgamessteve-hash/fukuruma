@@ -190,6 +190,14 @@ return {
     light = { color = { 0.6, 0.5, 1 }, intensity = 25, radius = 20, duration = 1.5 } },
   -- The tram pulls away: a push and a hum.
   tram = { trauma = 0.1, rumble = { 0.3, 0.2, 0.4 }, sound = "tram" },
+  -- Arriving at a stop: a gentle settle and a chime, the platform's lamps flaring.
+  tram_stop = { trauma = 0.05, rumble = { 0.2, 0.15, 0.3 }, sound = "chime",
+    light = { color = { 0.5, 0.85, 1 }, intensity = 10, radius = 12, duration = 0.8, offset = { 0, 3, 0 } } },
+  -- A lift's doors opening on its deck: a soft bump and the chime.
+  lift_stop = { trauma = 0.03, rumble = { 0.15, 0.15, 0.25 }, sound = "chime",
+    light = { color = { 0.5, 0.85, 1 }, intensity = 6, radius = 5, duration = 0.5, offset = { 0, 2, 0 } } },
+  -- A station's status read at its platform: the console's beep and its screen lighting up.
+  inspect = { sound = "ui_confirm", light = { color = { 0.3, 0.9, 1 }, intensity = 4, radius = 3, duration = 0.4, offset = { 0, 1.4, 0 } } },
   -- A lift ride to another deck: a soft lurch, the doors and the chime.
   lift = { trauma = 0.06, rumble = { 0.3, 0.3, 0.6 }, sound = "lift",
     light = { color = { 0.5, 0.85, 1 }, intensity = 6, radius = 5, duration = 0.6, offset = { 0, 2, 0 } } },

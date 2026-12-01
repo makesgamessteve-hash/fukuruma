@@ -26,6 +26,34 @@ local GLOW = {
   { "box", at = { 0, 1.52, 3.0 }, size = { 1.0, 0.04, 0.4 }, color = { 0.3, 0.8, 1 } }, -- (the desk's screen)
 }
 
+-- The Jump Ship's keel car (the keel line): 24 m long, rows of seats under a glass roof on ribs, lit along its sill.
+local KEEL_CAR, KEEL_GLOW = {
+  { "box", at = { 0, 0.35, 0 }, size = { 3.4, 0.3, 24 }, color = { 0.86, 0.88, 0.9 } },
+  { "box", at = { 0, 0.12, 0 }, size = { 2.6, 0.24, 24.4 }, color = { 0.3, 0.32, 0.36 } },
+  { "box", at = { 1.65, 0.9, 0 }, size = { 0.1, 1.0, 24 }, color = { 0.78, 0.8, 0.84 }, mirror = true }, -- (the sides, waist high)
+  { "box", at = { 0, 1.5, 12.05 }, size = { 3.4, 2.4, 0.1 }, color = { 0.78, 0.8, 0.84 } }, -- (the nose and tail)
+  { "box", at = { 0, 1.5, -12.05 }, size = { 3.4, 2.4, 0.1 }, color = { 0.78, 0.8, 0.84 } },
+  { "box", at = { 0, 3.3, 0 }, size = { 0.12, 0.12, 24 }, color = { 0.6, 0.63, 0.68 } }, -- (the roof's spine)
+}, {
+  { "box", at = { 1.6, 0.42, 0 }, size = { 0.04, 0.08, 23.6 }, color = { 0.3, 0.8, 1 }, mirror = true }, -- (blue: the keel line)
+  { "box", at = { 0, 3.2, 0 }, size = { 0.3, 0.04, 23 }, color = { 0.85, 0.92, 1 } },
+  { "box", at = { 0.9, 0.5, 12.1 }, size = { 0.4, 0.2, 0.02 }, color = { 1, 0.95, 0.8 }, mirror = true },
+}
+for z = -10.5, 10.6, 3 do -- ribs over the glass roof, and a pair of seats either side of the aisle
+  KEEL_CAR[#KEEL_CAR + 1] = { "strut", from = { 1.65, 1.4, z }, to = { 0, 3.3, z }, size = { 0.1, 0.1 }, color = { 0.6, 0.63, 0.68 }, mirror = true }
+  KEEL_CAR[#KEEL_CAR + 1] = { "box", at = { 1.0, 0.75, z + 1 }, size = { 1.0, 0.5, 0.6 }, color = { 0.4, 0.45, 0.52 }, mirror = true }
+  KEEL_CAR[#KEEL_CAR + 1] = { "box", at = { 1.0, 1.15, z + 1.3 }, size = { 1.0, 0.8, 0.12 }, color = { 0.4, 0.45, 0.52 }, mirror = true }
+end
+
+-- A lift's cabin: a glass box on a frame, drawn round the Commander as it carries them (main.lua).
+tram.CABIN, tram.CABIN_GLOW = {
+  { "box", at = { 0, -0.05, 0 }, size = { 3, 0.1, 3 }, color = { 0.55, 0.58, 0.62 } },
+  { "box", at = { 0, 3.05, 0 }, size = { 3, 0.1, 3 }, color = { 0.7, 0.72, 0.76 } },
+  { "box", at = { 1.45, 1.5, 1.45 }, size = { 0.1, 3, 0.1 }, color = { 0.7, 0.72, 0.76 }, mirror = true },
+  { "box", at = { 1.45, 1.5, -1.45 }, size = { 0.1, 3, 0.1 }, color = { 0.7, 0.72, 0.76 }, mirror = true },
+  { "box", at = { 1.45, 1.0, 0 }, size = { 0.06, 0.06, 2.9 }, color = { 0.7, 0.72, 0.76 }, mirror = true }, -- (rails)
+}, { { "box", at = { 0, 2.98, 0 }, size = { 2.6, 0.03, 0.2 }, color = { 0.5, 0.85, 1 } } }
+
 -- The tram's stops in a layout, in order ({fixture, ...}), or nil when it has none.
 function tram.stops(layout)
   local out = {}
@@ -72,6 +100,8 @@ function tram.draw(state, layout, frame, walk)
   if not stops then return 0 end
   state.car = state.car or fk.gfx.mesh(hull.build(CAR, 1))
   state.glow = state.glow or fk.gfx.mesh(hull.build(GLOW, 1))
+  state.keel = state.keel or fk.gfx.mesh(hull.build(KEEL_CAR, 1))
+  state.keel_glow = state.keel_glow or fk.gfx.mesh(hull.build(KEEL_GLOW, 1))
   if not state.rails or state.layout ~= layout then -- (the rails: two lit strips from each stop's car to the next's)
     local parts, prev = {}, {}
     for _, f in ipairs(stops) do -- (each line's stretches once: from each stop to the one after it, not back round)
@@ -92,18 +122,18 @@ function tram.draw(state, layout, frame, walk)
     if state.rails then fk.gfx.draw(state.rails, m, { emission = { 1.5, 1.5, 1.5 }, emissive_colors = true, indoor = true, slice = slice }) end
   end
   local n = 0
-  local function car(x, z, dx, dz)
+  local function car(x, z, dx, dz, keel)
     local at = mat4.multiply(m, mat4.multiply(mat4.translation(x, 0, z), mat4.rotation_y(math.atan(dx or 0, dz or 1))))
-    fk.gfx.draw(state.car, at, { roughness = 0.5, metalness = 0.4, indoor = true, slice = "local" })
-    fk.gfx.draw(state.glow, at, { emission = { 2, 2, 2 }, emissive_colors = true, indoor = true, slice = "local" })
+    fk.gfx.draw(keel and state.keel or state.car, at, { roughness = 0.5, metalness = 0.4, indoor = true, slice = "local" })
+    fk.gfx.draw(keel and state.keel_glow or state.glow, at, { emission = { 2, 2, 2 }, emissive_colors = true, indoor = true, slice = "local" })
     n = n + 1
   end
   for _, f in ipairs(stops) do
     local c = tram.car_at(layout, f)
     local near = walk.ride and math.abs(walk.z - f[3]) + math.abs(walk.x - f[2]) < tram.BACK * 2
-    if not near then car(c[1], c[2], c[4], c[3]) end -- (riding: that car has left with them)
+    if not near then car(c[1], c[2], c[4], c[3], f.line == "keel") end -- (riding: that car has left with them)
   end
-  if walk.ride then car(walk.x, walk.z, walk.ride[1] - walk.x, walk.ride[2] - walk.z) end
+  if walk.ride then car(walk.x, walk.z, walk.ride[1] - walk.x, walk.ride[2] - walk.z, walk.ride.line == "keel") end
   return n
 end
 

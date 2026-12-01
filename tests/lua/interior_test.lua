@@ -152,13 +152,13 @@ return {
       use()
       w = chain.walking()
       assert(w.ride and (chain.use_hint() == nil or chain.use_hint() == "ON THE TRAM"), "riding")
-      for _ = 1, 60 * chain.TRAM + 10 do
-        step()
-        if not w.ride then break end
-      end
+      local ticks = 0
+      repeat step() ticks = ticks + 1 until not w.ride or ticks > 60 * 600
       assert(not w.ride and w.x == to[2] and w.z == to[3] + 1.5, "off at " .. to.stop)
+      return ticks / 60
     end
-    ride(keel[2])
+    local t = ride(keel[2])
+    assert(t > 100 and t < 130, "about two minutes from the Bow to Frame 5 at 1 g: " .. t)
     w.x, w.z = gallery[1][2], gallery[1][3] + 1
     assert(chain.use_hint() == "TRAM TO THE STATION COLLAR", tostring(chain.use_hint()))
     ride(gallery[2])

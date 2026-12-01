@@ -33,23 +33,32 @@ return scenario {
       end
     end
     local function stand(f) w.x, w.z = f[2], f[3] + 1 t.frames(2) end
+    local function carried() -- a ride or a lift, run without drawing until it stops
+      for _ = 1, 60 * 600 do
+        local now = chain.walking()
+        if not (now.ride or now.lift) then break end
+        sim.step(game)
+      end
+      t.frames(2)
+      w = chain.walking()
+    end
     game.helmet.yaw, game.helmet.pitch = math.pi, -0.05 -- aft, along the whole ship
     t.frames(12)
     t.screenshot("hangars_crown")
     stand(find("lift"))
     t.expect(chain.use_hint() == "LIFT TO THE KEEL DECK", "the Crown's lift: " .. tostring(chain.use_hint()))
     press(t, "F", 2)
-    w = chain.walking()
+    t.expect(chain.walking().lift, "in the lift")
+    game.helmet.yaw, game.helmet.pitch = math.pi, -0.2
+    for _ = 1, 60 * 20 do sim.step(game) end -- (twenty seconds down the tower)
+    t.frames(6)
+    t.screenshot("hangars_lift")
+    carried()
     t.expect(w.deck == nil, "down at the Bow")
     local function ride() -- the use command at a stop, and the ride without drawing it
       press(t, "F", 1)
       t.expect(chain.walking().ride, "riding")
-      for _ = 1, 60 * chain.TRAM + 30 do
-        sim.step(game)
-        if not chain.walking().ride then break end
-      end
-      t.frames(2)
-      w = chain.walking()
+      carried()
     end
     stand(find("tram", function(f) return f.line == "keel" and f.stop == "Bow" end))
     game.helmet.yaw, game.helmet.pitch = math.pi, 0.05
@@ -67,7 +76,7 @@ return scenario {
     stand(find("lift", function(f) return f.to and f.to > 24 and f[3] > jsi.STOPS[4].z end))
     t.expect(chain.use_hint():find("PLATFORM", 1, true), "the clamp lift: " .. tostring(chain.use_hint()))
     press(t, "F", 2)
-    w = chain.walking()
+    carried()
     local ramp = find("ramp")
     t.expect(w.deck and w.deck > 24 and ramp, "on the station's platform")
     game.helmet.yaw, game.helmet.pitch = 0, 1.0

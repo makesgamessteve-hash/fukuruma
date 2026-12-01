@@ -26,6 +26,8 @@ jsi.STOPS = {                     -- along the keel line, stern to bow: z, and t
 jsi.CONCOURSE = { w = 120, d = 200, h = 12 }
 jsi.GALLERY = { w = 30, h = 8, reach = 22000, segment = 500, lounge = 100 }
 jsi.CROWN_AT = { z = 0.4675 * L, y = 0.094 * L, r = 150 }
+jsi.KEEL_LINE = { accel = 9.81, top = 1000 }   -- the keel line: 1 g up to 1 km/s (about 2 min from frame to frame)
+jsi.GALLERY_LINE = { accel = 4.9, top = 200 }  -- the galleries' trams: half a g up to 200 m/s
 jsi.BOARDING = 4 + 3 -- (boarders come aboard into Frame 1's cargo deck: its first district deck)
 
 local CREW = { -- the Bow's districts (the people who run the ship), and the hold boarders make for (thieves.lua)
@@ -121,17 +123,17 @@ local function keel()
           glass = { floor = true, ceiling = true, x0 = true, x1 = true, z0 = true, z1 = true },
           lamps = { lamp(side * (lx + 50), 9, z, 5, 50) } })
         free(t, side * (lx - 1), z - 39.7, side * (lx + G.lounge - 0.3), z + 39.7)
-        fixture(t, { "tram", side * (C.w / 2 - 10), z, stop = stop.name .. " concourse", line = line })
+        fixture(t, { "tram", side * (C.w / 2 - 10), z, stop = stop.name .. " concourse", line = line, accel = jsi.GALLERY_LINE.accel, top = jsi.GALLERY_LINE.top })
         local collar = math.abs(jsi.bay(bays[stop.frame][side][true]).x)
-        fixture(t, { "tram", side * collar, z, stop = "station collar", line = line })
-        fixture(t, { "tram", side * (lx + 50), z, stop = "end lounge", line = line })
+        fixture(t, { "tram", side * collar, z, stop = "station collar", line = line, accel = jsi.GALLERY_LINE.accel, top = jsi.GALLERY_LINE.top })
+        fixture(t, { "tram", side * (lx + 50), z, stop = "end lounge", line = line, accel = jsi.GALLERY_LINE.accel, top = jsi.GALLERY_LINE.top })
         fixture(t, { "lift", side * collar, z + 12, to = jsi.platform(bays[stop.frame][side][true]) }) -- up to the station above
         fixture(t, { "lift", side * collar, z - 12, to = jsi.platform(bays[stop.frame][side][false]) }) -- down to the one below
       end
     end
   end
   for s = #jsi.STOPS, 1, -1 do -- the keel line's stops, from the Bow (where the Commander comes aboard) aft
-    fixture(t, { "tram", 0, jsi.STOPS[s].z, stop = jsi.STOPS[s].name, line = "keel" })
+    fixture(t, { "tram", 0, jsi.STOPS[s].z, stop = jsi.STOPS[s].name, line = "keel", accel = jsi.KEEL_LINE.accel, top = jsi.KEEL_LINE.top })
   end
   return t
 end

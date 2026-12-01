@@ -158,4 +158,47 @@ return {
     assert(math.abs((a.y - b.y) - (crown.level - main.level)) < 1e-6, "the Crown over the keel deck by its height")
     s.walk = nil
   end,
+  ["rides and lifts take their time: 1 g up to speed and down again, the hand resting until they stop"] = function()
+    local jsi = require("dolls.jump_ship_interior")
+    -- the keel line's profile: about five minutes from the Stern to the Bow (the longest ride), never above 1 km/s
+    local v, x, t, top = 0, 0, 0, 0
+    local D = jsi.STOPS[7].z - jsi.STOPS[1].z
+    repeat
+      v = chain.pace(v, D - x, jsi.KEEL_LINE.accel, jsi.KEEL_LINE.top, 1 / 60)
+      x, t, top = math.min(D, x + v / 60), t + 1 / 60, math.max(top, v)
+    until x >= D
+    assert(t > 250 and t < 320 and top <= 1000, "stern to bow: " .. t .. " s")
+    assert(select(2, chain.lift_profile(15)) == 3 and select(2, chain.lift_profile(20000)) == 400, "a deck's step slowly, a long shaft fast")
+    sim.reset()
+    actions.reset()
+    game.init()
+    sim.step(game)
+    local ship
+    for _, d in ipairs(chain.state().dolls) do if d.kind == "jump_ship" then ship = d end end
+    local s = chain.state()
+    s.at = ship.id
+    local lift
+    for _, f in ipairs(interior.layout("jump_ship").fixtures) do if f[1] == "lift" and f.to == jsi.CROWN then lift = f end end
+    s.walk = { doll = ship.id, x = lift[2], z = lift[3] + 1 }
+    local heard = {}
+    for _, e in ipairs({ "lift", "lift_stop" }) do sim.listen(e, function() heard[e] = (heard[e] or 0) + 1 end) end
+    sim.send("use", {})
+    sim.step(game)
+    local w = s.walk
+    assert(w.lift and w.deck == nil and chain.use_hint() == "IN THE LIFT" and heard.lift == 1, "riding up")
+    local before = chain.walk_eye(ship, w)
+    for _ = 1, 600 do sim.step(game) end
+    local mid = chain.walk_eye(ship, w)
+    assert(w.lift and mid[2] > before[2] + 100, "on the way up, the eye between the decks")
+    sim.send("use", {})
+    sim.step(game)
+    assert(w.lift and w.lift.to == jsi.CROWN, "the hand rests in a lift")
+    local ticks = 0
+    repeat sim.step(game) ticks = ticks + 1 until not w.lift or ticks > 60 * 300
+    local secs = ticks / 60 + 11
+    assert(w.deck == jsi.CROWN and heard.lift_stop == 1 and secs > 40 and secs < 120, "up in the Crown after " .. secs .. " s")
+    local eye = chain.walk_eye(ship, w)
+    assert(math.abs(eye[2] - (ship.y - 0.05 + jsi.CROWN_AT.y + interior.EYE)) < 1e-6, "at the Crown's floor")
+    s.walk = nil
+  end,
 }

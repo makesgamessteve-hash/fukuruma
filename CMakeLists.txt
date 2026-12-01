@@ -225,7 +225,7 @@ set_tests_properties(unit_c unit_lua game_showcase_shafts game_planets game_desc
 # The sandbox scenes draw the world's ground (software rendering, instrumented builds): slower than the rest.
 set_tests_properties(game_boot game_boot_reproducible game_input game_feel game_first_person game_showcase_lighting
   game_physics game_graphics_menu PROPERTIES TIMEOUT 300) # planet chunks are slow in unoptimised coverage builds
-set_tests_properties(game_terrain_materials game_weather game_hangars game_interiors game_survival game_civilisations game_progression game_living PROPERTIES TIMEOUT 900) # the heaviest: with the coverage run's parallel tests
+set_tests_properties(game_terrain_materials game_weather game_hangars game_interiors game_survival game_civilisations game_progression game_living game_story_start PROPERTIES TIMEOUT 900) # the heaviest: with the coverage run's parallel tests
 # The slow scenarios (20 s and more) run at the end of a milestone and on CI, not after every change (AGENTS.md):
 # ctest -LE slow is the quick set.
 set_property(TEST game_terrain_materials game_dig game_weather game_navigation game_descent game_rivers game_physics

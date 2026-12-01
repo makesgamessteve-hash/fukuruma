@@ -135,6 +135,20 @@ upper station's belly hangs about 530 m above the keel plate; a lower station's 
   - gallery cars like today's tram;
   - glass lift cabins.
 
+### 5.1 As built (phase 4)
+
+- Rides on a line whose stops carry a profile (`accel`, `top`) move by `chain.pace`: up by the acceleration, at most
+  the top speed, never faster than they can stop in the metres left, at least 1 m/s. Lines without one (Harbour's
+  tram) keep the old pace. The keel line runs at 9.81 m/s² up to 1 km/s (`jsi.KEEL_LINE`), the galleries at 4.9 m/s²
+  up to 200 m/s (`jsi.GALLERY_LINE`).
+- A lift with a deck to go to (`to`) is a ride along its shaft (`walk.lift`): the shaft's length in the doll's own
+  frame, at `chain.lift_profile` (a deck's step at 3 m/s; shafts over 500 m at 1 g up to 400 m/s). The deck changes
+  when it stops; the eye moves between the two decks' frames as it goes (`chain.walk_eye`), in a glass cabin.
+- The hand rests while a lift travels ("IN THE LIFT"). Arrivals have their own feedback (`tram_stop`, `lift_stop`), and
+  reading a station's status gives the console's (`inspect`). Riding, the camera leans with the acceleration (scaled
+  by the comfort setting's head bob, never in VR).
+- The keel car is 24 m long with rows of seats under a glass roof on ribs; the galleries keep the open car.
+
 ## 6. Systems that follow
 
 - **Boarding parties** come aboard at the Bow concourse. They ride to the nearest district with a cargo deck and walk
