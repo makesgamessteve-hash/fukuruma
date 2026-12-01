@@ -887,6 +887,15 @@ ridges everywhere; mountain ranges in rugged regions; canyons, dunes or craters 
 landing sites by the water, on plains and in the highlands, grade limits for legged dolls, and noise graphs that
 evaluate shared nodes once (the descent is about 10 % faster than before with the new terrain).
 
+**The Jump Ship's interior (2026-12-01, decision 25):** `add-keel-line`, in six phases. (1) The engine: a hull drawn
+from within with its back faces culled, interiors laid out in their doll's own frame ("hull-true"), and every hull part
+wound outwards. (2) The hull: window bands on the frames, lit strips along the spine, the bow tower raised and crowned
+by the Crown. (3) The floor plan (`dolls/jump_ship_interior.lua`, 44 decks): the keel deck, its concourses and
+galleries, twenty clamp platforms, the districts, the Drop Ship's hangar and the Crown. (4) Rides with a speed
+profile and lifts along their shafts. (5) The systems: the visor's way to the Crown, the journal, the stations' cues,
+old saves settled. (6) Tests (`tests/lua/jump_ship_interior_test.lua`, `tests/game/keel_line.lua`, the hangars
+scenario's route) and these notes.
+
 ---
 
 ## 7. Risks and Mitigations

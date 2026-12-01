@@ -38,15 +38,16 @@
 
 ## 6. Tests and docs
 
-- [ ] 6.1 `tests/lua/jump_ship_interior_test.lua`:
+- [x] 6.1 `tests/lua/jump_ship_interior_test.lua`:
   - every room lies inside the hull;
   - every place can be reached from the spawn (decks, rides, lifts);
   - the collars match the bays;
   - ride times are as designed;
   - rides are deterministic.
-- [ ] 6.2 `tests/game/keel_line.lua`: the Bow, the Crown (looking aft), the keel car, a gallery, a clamp platform
-  under a station, boarding it; frame budgets
-- [ ] 6.3 Existing scenarios brought to the new layout (decks, hangars, cockpits, civilisations, travel, story_start);
+- [x] 6.2 `tests/game/keel_line.lua`: the keel car at speed, an end lounge, a collar, the Crown looking ahead, the Drop
+  Ship's hangar, the crew deck (the Bow, the Crown looking aft, a gallery, a platform and boarding a station: the
+  hangars scenario's route; frame budgets: `tests/game/budgets.lua`)
+- [x] 6.3 Existing scenarios brought to the new layout (decks, hangars, cockpits, civilisations, travel, story_start);
   goldens re-recorded on purpose
-- [ ] 6.4 CONCEPT decision 25 and the implementation plan; coverage ≥ 95 %
+- [x] 6.4 CONCEPT decision 25 and the implementation plan; coverage ≥ 95 %
 - [ ] 6.5 Milestone QA, push, CI green, archive
