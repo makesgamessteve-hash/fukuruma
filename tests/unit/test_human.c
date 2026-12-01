@@ -25,7 +25,7 @@ static size_t figure(buf *w) {
     put32(w, 5);
     const float pos[15] = {-0.5f, 0, 0, 0.5f, 0, 0, 0.5f, 1, 0, -0.5f, 1, 0, 0, 0.5f, 0};
     for (int i = 0; i < 15; i++) putf(w, pos[i]);
-    for (int i = 0; i < 5; i++) put8(w, i < 2 ? 0 : 1), put8(w, 0), put8(w, 0), put8(w, 0);           /* joints */
+    for (int i = 0; i < 5; i++) put8(w, (uint8_t)(i < 2 ? 0 : 1)), put8(w, 0), put8(w, 0), put8(w, 0);           /* joints */
     for (int i = 0; i < 5; i++) put8(w, 255), put8(w, 0), put8(w, 0), put8(w, 0);                      /* weights */
     put32(w, 2);
     putname(w, "pelvis"), put8(w, 255), put16(w, 2), put16(w, 0), put16(w, 1);

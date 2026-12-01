@@ -400,8 +400,8 @@ void fk_human_portrait(const fk_human_mesh *meshes, int mesh_count, const float 
             if (behind) continue;
             float area = (s[1].x - s[0].x) * (s[2].y - s[0].y) - (s[2].x - s[0].x) * (s[1].y - s[0].y);
             if (fabsf(area) < 1e-9f) continue;
-            int x0 = (int)fmaxf(0, floorf(fminf(s[0].x, fminf(s[1].x, s[2].x)))), x1 = (int)fminf(S - 1, ceilf(fmaxf(s[0].x, fmaxf(s[1].x, s[2].x))));
-            int y0 = (int)fmaxf(0, floorf(fminf(s[0].y, fminf(s[1].y, s[2].y)))), y1 = (int)fminf(S - 1, ceilf(fmaxf(s[0].y, fmaxf(s[1].y, s[2].y))));
+            int x0 = (int)fmaxf(0, floorf(fminf(s[0].x, fminf(s[1].x, s[2].x)))), x1 = (int)fminf((float)(S - 1), ceilf(fmaxf(s[0].x, fmaxf(s[1].x, s[2].x))));
+            int y0 = (int)fmaxf(0, floorf(fminf(s[0].y, fminf(s[1].y, s[2].y)))), y1 = (int)fminf((float)(S - 1), ceilf(fmaxf(s[0].y, fmaxf(s[1].y, s[2].y))));
             for (int y = y0; y <= y1; y++)
                 for (int x = x0; x <= x1; x++) {
                     float px = x + 0.5f, py = y + 0.5f;
