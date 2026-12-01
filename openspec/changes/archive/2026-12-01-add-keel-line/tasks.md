@@ -50,4 +50,4 @@
 - [x] 6.3 Existing scenarios brought to the new layout (decks, hangars, cockpits, civilisations, travel, story_start);
   goldens re-recorded on purpose
 - [x] 6.4 CONCEPT decision 25 and the implementation plan; coverage ≥ 95 %
-- [ ] 6.5 Milestone QA, push, CI green, archive
+- [x] 6.5 Milestone QA, push, CI green, archive
