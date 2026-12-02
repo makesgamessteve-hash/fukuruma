@@ -11,6 +11,7 @@ local sensors = require("sensors")
 local factions = require("factions")
 local settlements = require("settlements")
 local dialogue = require("dialogue")
+local bonus = require("bonus") -- (crews spec: the officers' bonuses)
 
 local economy = {}
 
@@ -87,7 +88,7 @@ function economy.price(market, g, selling)
   local delta = (economy.state().deltas[market] or {})[g] or 0
   local rep = factions.reputation(factions.of(key).natives)
   local p = economy.GOODS[g][2] * factor * (1 + economy.STEP * delta) * (1 - rep / 400)
-  if selling then p = p * economy.SPREAD * (1 + rep / 200) end
+  if selling then p = p * economy.SPREAD * (1 + rep / 200) else p = p * bonus.factor("prices") end -- (crews: the quartermaster)
   return math.max(1, math.floor(p + 0.5))
 end
 

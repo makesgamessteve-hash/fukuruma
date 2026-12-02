@@ -3,6 +3,7 @@
 -- moves the reputation with each (-100..100, simulation state); the attitude is the base one shifted by it:
 --   hostile < territorial < fearful < curious < trading (friendly enough to trade with).
 local sim = require("fk.sim")
+local bonus = require("bonus") -- (crews spec: the officers' bonuses)
 
 local factions = {}
 
@@ -37,12 +38,18 @@ function factions.install()
   sim.set(factions.id, "factions", { reputation = {} })
 end
 
-function factions.reputation(f) return factions.state().reputation[f.id] or 0 end
+-- (crews: a comms officer's rumours make rival spacefarers friendlier from the start)
+function factions.reputation(f)
+  local r = factions.state().reputation[f.id] or 0
+  if f.kind == "spacefarers" then r = math.min(100, r + bonus.sum("rivals")) end
+  return r
+end
 
 -- Changes the reputation with faction f by amount (clamped), with an event when the attitude changes.
 function factions.change(f, amount)
   local before = factions.attitude(f)
   local r = factions.state().reputation
+  if amount > 0 then amount = amount * bonus.factor("reputation") end -- (crews: comms officers)
   r[f.id] = math.max(-100, math.min(100, (r[f.id] or 0) + amount))
   local after = factions.attitude(f)
   if after ~= before then sim.emit("attitude", { faction = f.name, attitude = after, strength = 0.4 }) end

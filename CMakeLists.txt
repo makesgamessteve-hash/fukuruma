@@ -198,6 +198,7 @@ add_test(NAME game_cockpits COMMAND fukuruma --headless --scenario ${FK_SRC}/tes
 add_test(NAME game_hull_inside COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/hull_inside.lua)
 add_test(NAME game_keel_line COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/keel_line.lua)
 add_test(NAME game_faces COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/faces.lua)
+add_test(NAME game_crews_norender COMMAND fukuruma --no-render --scenario ${FK_SRC}/tests/game/crews.lua)
 add_test(NAME game_touch_layout COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/touch_layout.lua)
 add_test(NAME game_stereo COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/stereo.lua)
 add_test(NAME game_clouds COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/clouds.lua)
@@ -212,7 +213,7 @@ set_tests_properties(unit_c unit_lua game_boot_norender data_missing data_other_
   game_call_order game_only_tick game_simulation_norender game_input_norender game_graphics_menu_norender
   game_feel_norender game_audio_norender game_save_norender game_first_person_norender
   game_scale_ladder_norender game_orbits_norender game_physics_norender
-  game_systems_norender game_navigation_norender PROPERTIES LABELS unit)
+  game_systems_norender game_navigation_norender game_crews_norender PROPERTIES LABELS unit)
 set_tests_properties(game_tick_error_headless game_bad_shader game_boot game_boot_reproducible game_input
   game_showcase_lighting game_showcase_materials game_showcase_skinning game_showcase_shafts game_feel game_graphics_menu game_first_person
   game_scale_ladder game_physics game_navigation game_planets game_stars game_descent game_terrain_materials game_dig game_clouds game_water game_weather game_rivers game_chain game_drive game_travel game_fukuruma game_chain_views game_touch_layout game_stereo game_interiors game_hangars game_sensors game_survival game_civilisations game_progression game_living game_decks game_budgets game_coop game_style game_story_start game_sites game_marvels game_search game_ending game_dangers game_secrets game_cockpits game_hull_inside game_keel_line game_faces PROPERTIES LABELS game)

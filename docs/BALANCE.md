@@ -19,6 +19,7 @@ changing one cannot quietly break the loop: go out, come back, eat, sleep, and k
 | Rival ships | every 15 to 25 min (first after 5 to 10) | `rivals.EVERY`, `rivals.FIRST` |
 | Exchange fee | 10 % | `economy.FEE` |
 | Tyrant's tribute | 30 credits (100 at the start) | `story/tyrant.lua` |
+| Crew bonuses | a written officer's: 5 to 50 % on one factor (rivals: 10 points); a generated officer's: half that | `data/scripts/crews/<doll>.lua`, `bonus.lua` |
 
 Rules of thumb:
 - Several trips out between meals.

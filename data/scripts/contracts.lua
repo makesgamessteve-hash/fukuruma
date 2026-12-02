@@ -8,6 +8,7 @@
 local sim = require("fk.sim")
 local chain = require("chain")
 local S = require("strings").t
+local bonus = require("bonus") -- (crews spec: the officers' bonuses)
 
 local contracts = { OFFERS = 3, PAY = { chart = 150, sample = 240, marvel = 320 } }
 contracts.LOW = 9000 -- metres: a flying doll this low can send its dolls down to the ground and board them
@@ -65,7 +66,7 @@ function contracts.offers()
     local kind = (c.done == 0 and i == 1 or rng:chance(0.5)) and "chart" or "sample"
     if i == 3 and c.done > 0 and #marvel_stars > 0 then pick, kind = marvel_stars[rng:range(1, #marvel_stars)], "marvel" end
     out[i] = { kind = kind, seed = pick.s.seed, sector = { pick.s.sector[1], pick.s.sector[2], pick.s.sector[3] },
-      name = require("gen.systems").generate(pick.s).name:upper(), pay = math.floor(contracts.PAY[kind] * (contracts.pay_bonus and contracts.pay_bonus() or 1)),
+      name = require("gen.systems").generate(pick.s).name:upper(), pay = math.floor(contracts.PAY[kind] * (contracts.pay_bonus and contracts.pay_bonus() or 1) * bonus.factor("pay")),
       marvel = kind == "marvel" and pick.marvel or nil, tutorial = c.done == 0 and i == 1 or nil }
   end
   c.offers = out

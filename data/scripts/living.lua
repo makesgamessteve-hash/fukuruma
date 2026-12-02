@@ -15,6 +15,7 @@ local interior = require("interior")
 local survival = require("survival")
 local environment = require("environment")
 local S = require("strings").t -- (text from the string tables)
+local bonus = require("bonus") -- (crews spec: the officers' bonuses)
 
 local living = {}
 
@@ -50,7 +51,7 @@ end
 -- The doll's wear (engine) and its air plant's, its galley's stores and its crop (fields on the doll, saved with it).
 local function upkeep(d)
   d.wear, d.air = d.wear or 0, d.air or 0
-  d.stores = d.stores or living.STORES
+  d.stores = d.stores or math.floor(living.STORES * (d.kind == "space_station" and bonus.factor("station_stores") or 1)) -- (crews: the rack master)
   d.crop = d.crop or 0
   return d
 end
@@ -71,7 +72,7 @@ living.FIXTURES = {
     hint = function(d) return (upkeep(d).stores > 0 or (require("economy").state().items.food or 0) > 0) and S("hint.eat") or S("hint.galley_empty") end,
     act = function(d)
       local items = require("economy").state().items
-      if upkeep(d).stores > 0 then d.stores = d.stores - 1
+      if upkeep(d).stores > 0 then d.stores = math.max(0, d.stores - 1 / bonus.factor("stores", d)) -- (crews: stores last longer)
       elseif (items.food or 0) > 0 then items.food = items.food - 1
       else return end
       living.state().hunger = 0
@@ -153,7 +154,7 @@ function living.tick()
   for _, d in ipairs(chain.state().dolls) do
     if d.kind ~= "exosuit" then
       upkeep(d)
-      if math.abs(d.speed or 0) > 0.01 then d.wear = math.min(1, d.wear + dt / living.WEAR) end
+      if math.abs(d.speed or 0) > 0.01 then d.wear = math.min(1, d.wear + dt / living.WEAR * bonus.factor("wear", d)) end
       if d == aboard and has(d.kind, "life support") then -- (air scrubbers: half the wear)
         d.air = math.min(1, d.air + dt / living.AIR * (d.modules and d.modules.scrubbers and 0.5 or 1))
       end

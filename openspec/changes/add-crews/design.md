@@ -30,8 +30,13 @@ Owner's numbers (2026-12-01): the whole crew is people, each with a name, a job,
     a car are drawn from those whose day has them commuting along that line at that hour.
   - Per-person state is sparse: only what play changed (a talk, a thread step, a moved cabin) is saved, keyed by the
     person's id.
-- **Rosters are simulation state:**
-  `crews.state()[doll_id] = { officers = {{id, role, seed, name, archetype, thread = step}}, size = n, changed = {} }`.
+- **Rosters are simulation state** (on the chain's entity: `crews.state() = {rosters, of}`):
+  - `rosters["drop_ship#1"] = {kind, n, officers = {{role, written | seed, sex, name, archetype, thread}}, changed,
+    doll}`;
+  - `of[doll_id]` is the roster a doll has.
+  - **Numbered per kind:** a doll's id is new each time it leaves a hold, so a deployed doll takes the lowest free
+    roster of its kind and keeps it while it is out. A Drop Ship recalled and sent out again has its crew back; roster
+    1 of each kind holds the written officers.
   - A roster is made when its doll first exists, from a named stream of the world seed and the doll's id, and saved
     with the game.
   - Games saved before crews existed get theirs made on load.
@@ -46,43 +51,55 @@ Owner's numbers (2026-12-01): the whole crew is people, each with a name, a job,
 | Doll | Role | Name | In a line | Bonus (always, while the doll has its crew) |
 |---|---|---|---|---|
 | Walker | Co-pilot | Tamsin Okoro | a former mountain guide; dry, calm, counts steps | the Walker takes slopes 10 % steeper |
-| Land Explorer | Driver | Ilya Brandt | talks to the engine; hates roads | the Land Explorer 10 % faster off its own tracks |
+| Land Explorer | Driver | Ilya Brandt | talks to the engine; hates roads | the Land Explorer 10 % faster |
 | Land Explorer | Navigator | Sun-mi Hale | maps everything twice | its sensor contacts last 50 % longer |
 | Land Explorer | Engineer | Dario Quell | fixes what is not broken yet | its wear 25 % slower |
-| Drop Ship | Pilot | Noor Vasquez-Lind | the best landing you never felt | autopilot transfers 10 % faster |
-| Drop Ship | Co-pilot | Felix Ambe | reads the weather like a book | hazards on the way stop it 50 % farther off |
+| Drop Ship | Pilot | Noor Vasquez-Lind | the best landing you never felt | its autopilot 10 % faster |
+| Drop Ship | Co-pilot | Felix Ambe | reads the weather like a book | hazards ahead seen 50 % farther off |
 | Drop Ship | Loadmaster | Greta Solberg | everything strapped down twice | its galley stores last 25 % longer |
 | Drop Ship | Flight engineer | Kofi Mensah-Hart | sings to the reactor | its wear 25 % slower |
 | Continental Explorer | Pilot | Aurelio Danz | flies low for the view | 10 % faster below 5 km |
-| Continental Explorer | Navigator | Hira Qadir | collects coastlines | landing sites show their distance from orbit |
+| Continental Explorer | Navigator | Hira Qadir | collects coastlines | its sensor contacts last 50 % longer |
 | Continental Explorer | Sensors | Mateus Ferro | hears things in the static | its sensor range 15 % longer |
 | Continental Explorer | Comms | Lena Arkwright | speaks to everyone, natives included | reputation gains 20 % larger |
 | Continental Explorer | Engineer | Yusuf Kell | spreadsheets for everything | its wear 25 % slower |
-| Continental Explorer | Medic | Ana Ribeiro | patches people and plants | the med bay heals 50 % faster |
+| Continental Explorer | Medic | Ana Ribeiro | patches people and plants | the suit mends 50 % faster aboard |
 | Space Station | Station chief | Irena Volk | strict, fair, misses her garden | contract pay 5 % higher |
-| Space Station | Operations | Tobias Wren | runs on tea and lists | the teleport network ready 25 % sooner |
-| Space Station | Survey | Mei Lin Achterberg | wants to name a mountain | one more landing site offered per survey |
+| Space Station | Operations | Tobias Wren | runs on tea and lists | the station's stores last 25 % longer |
+| Space Station | Survey | Mei Lin Achterberg | wants to name a mountain | research 20 % faster |
 | Space Station | Traffic control | Saul Ondine | talks every ship home | a Drop Ship catches its station 10 % faster |
 | Space Station | Comms | Priya Varghese | collects rumours | rival spacefarers start 10 points friendlier |
 | Space Station | Engineering | Bram Coetzee | builds models of the dolls | the station's wear 25 % slower |
-| Space Station | Medical | Dr Hamid Rostami | worried about everyone | a clone wakes with a full suit |
+| Space Station | Medical | Dr Hamid Rostami | worried about everyone | a clone wakes fed and rested |
 | Space Station | Life support | Ines Calloway | grows the air | the suit's air lasts 10 % longer |
 | Jump Ship | First officer | Marguerite Ashby-Kato | knew the sibling; does not say so at first | contract pay 5 % higher |
-| Jump Ship | Helm | Rafael Inoue | never lets go of the stick | the Jump Ship turns 20 % faster |
+| Jump Ship | Helm | Rafael Inoue | never lets go of the stick | a Drop Ship catches the Jump Ship 10 % faster |
 | Jump Ship | Astrogator | Oyelaran Dube | names stars after people he misses | the jump range 10 % longer |
-| Jump Ship | Jump-drive engineer | Kasimir Lund | afraid of the drive, loves it anyway | jumps leave the hull 50 % less worn |
+| Jump Ship | Jump-drive engineer | Kasimir Lund | afraid of the drive, loves it anyway | the jump range 5 % longer |
 | Jump Ship | Sensors | Elif Demir | sees patterns in the Makers' marks | its sensor range 15 % longer |
 | Jump Ship | Comms | Joaquín Reyes | Harbour's gossip, in both directions | faction reputation gains 10 % larger |
 | Jump Ship | Operations | Hanne Bakke | made the keel line run on time | the keel line and the lifts 20 % faster |
 | Jump Ship | Chief engineer | Ngozi Adeyemi | knows every frame by its creak | the Jump Ship's wear 25 % slower |
-| Jump Ship | Rack master | Viktor Halloran | keeps the twenty stations like a stable | a deployed station's galley starts full |
+| Jump Ship | Rack master | Viktor Halloran | keeps the twenty stations like a stable | a deployed station starts with half again as many meals |
 | Jump Ship | Flight control | Aiyana Torres | was a Drop Ship pilot; misses it | the Drop Ship's autopilot 10 % faster |
-| Jump Ship | Medical officer | Dr Paulo Santangelo | collects patients' stories | the med bay heals 50 % faster |
-| Jump Ship | Quartermaster | Freya Lindqvist | haggles for fun | galley stores 25 % longer; outpost prices 5 % lower |
+| Jump Ship | Medical officer | Dr Paulo Santangelo | collects patients' stories | the suit mends 50 % faster aboard |
+| Jump Ship | Quartermaster | Freya Lindqvist | haggles for fun | galley stores 25 % longer; prices 5 % lower |
 
-- **Composition:** bonuses compose with research and the doll modules by multiplying the same factors. Where a
-  factor has no hook yet, it gets one at the line that computes it (`sensors.range_factor`, `living.stores_factor`,
-  `survival.heal_factor`, `chain.turn_factor`, ride and lift profiles).
+- **Composition:** bonuses compose with research and the doll modules by multiplying the same factors. Each line
+  that computes a factor asks `bonus.lua`: `bonus.factor(key, doll)` (or `bonus.sum` for the rivals' points,
+  `bonus.has` for the clone). It has no dependencies, and `crews.lua` tells it who gives what. The keys are wear,
+  stores, station_stores (living.lua); speed, low_speed, autopilot, drop_autopilot, catch (the target's crew), grade, rides
+  (chain.lua); sensor_range, contacts, hazard_reach (sensors.lua); pay (contracts.lua); reputation and rivals
+  (factions.lua); jump_range (universe.lua); research (research.lua); prices (economy.lua); and air, mend and
+  clone_rested (survival.lua).
+- **Changed from the first plan (2026-12-02):** six bonuses had nothing to act on and were given ones that do:
+  - jumps do not wear the hull, so Lund lengthens the jump range;
+  - the teleport has no cooldown, so Wren makes the station's stores last;
+  - the sites menu has no room for a fourth site, so Achterberg speeds up research;
+  - Qadir's contacts last longer, like the Land Explorer's navigator;
+  - a clone already wakes with a full suit, so Rostami's wakes fed and rested;
+  - the med bay heals at once, so the medics make the suit mend faster aboard their doll;
+  - the Jump Ship orbits and does not turn, so Inoue holds it steady for a Drop Ship catching it.
 - **Values:** these are a first balance, tuned in play like the rest (`docs/BALANCE.md`).
 
 ## 3. Archetypes (generated officers)

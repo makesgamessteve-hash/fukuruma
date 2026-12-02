@@ -5,6 +5,7 @@
 local sim = require("fk.sim")
 local dolls = require("dolls")
 local hull = require("dolls.hull")
+local bonus = require("bonus")
 local S = require("strings").t -- (text from the string tables)
 
 local chain = {}
@@ -416,9 +417,11 @@ end
 -- (an orbiting station goes round at about 7.7 km/s).
 -- Worn engines go slower (living.lua: chain.speed_factor).
 local function top_speed(d, ctl)
-  local worn = chain.speed_factor and chain.speed_factor(d) or 1
+  local worn = (chain.speed_factor and chain.speed_factor(d) or 1) * bonus.factor("speed", d) -- (crews: drivers, pilots)
+  if d.auto then worn = worn * bonus.factor("autopilot", d) * (d.kind == "drop_ship" and bonus.factor("drop_autopilot") or 1) end
   if ctl.kind ~= "flight" then return ctl.speed * worn end
   local r, ground = radial(d)
+  if r - ground < 5000 then worn = worn * bonus.factor("low_speed", d) end
   return math.min(15000, ctl.speed * (1 + math.max(0, r - ground) / 1000)) * worn
 end
 
@@ -446,7 +449,7 @@ local function transfer(d, t, ctl, dt)
   local top = top_speed(d, ctl)
   if dolls.by_id[t.kind].place == "orbit" then -- (catching a station up: six times its orbital speed, on any world)
     local gravity = chain.world and -chain.world:gravity()[2] or 9.81
-    top = math.max(top, 6 * math.sqrt(gravity * R * R / rb))
+    top = math.max(top, 6 * math.sqrt(gravity * R * R / rb) * bonus.factor("catch", t)) -- (crews: the target's traffic control, helm)
   end
   local step = top * dt
   local r = ra + math.max(-step, math.min(step, rb - ra))
@@ -509,7 +512,7 @@ local function steer(d, dt)
   if ctl.kind == "legged" and d.speed ~= 0 then -- (varied-terrain spec) no climbing slopes steeper than the doll's grade
     local reach = math.max(dolls.by_id[d.kind].size_m * 0.5, 8) * (d.speed > 0 and 1 or -1)
     local rise = chain.ground(d.x + fk.math.sin(d.yaw) * reach, d.z + fk.math.cos(d.yaw) * reach) - chain.ground(d.x, d.z)
-    if rise / math.abs(reach) > (ctl.grade or 0.7) then
+    if rise / math.abs(reach) > (ctl.grade or 0.7) * bonus.factor("grade", d) then
       if not d.steep then sim.emit("too_steep", { position = { d.x, d.y, d.z }, kind = d.kind, strength = 0.5 }) end
       d.speed, dx, dz, d.steep, d.auto = 0, 0, 0, true, nil -- (the autopilot hands back control)
     else
@@ -599,12 +602,13 @@ end
 
 local function walk_tick(dt)
   local w = chain.state().walk
+  local quick = w and (w.ride or w.lift) and bonus.factor("rides", chain.find(w.doll)) or 1 -- (crews: operations)
   if w and w.ride then -- on the tram: carried to the stop, the walk held
     local r = w.ride
     local dx, dz = r[1] - w.x, r[2] - w.z
     local left = math.sqrt(dx * dx + dz * dz)
-    if r.accel then r.v = pace(r.v or 0, left, r.accel, r.top, dt) end
-    local step = (r.accel and r.v or math.max(40, r[3] / chain.TRAM)) * dt
+    if r.accel then r.v = pace(r.v or 0, left, r.accel * quick, r.top * quick, dt) end
+    local step = (r.accel and r.v or math.max(40, r[3] / chain.TRAM) * quick) * dt
     if left <= step then
       w.x, w.z, w.ride = r[1], r[2] + 1.5, nil -- (off the tram, beside its stop)
       local d = chain.find(w.doll)
@@ -614,7 +618,7 @@ local function walk_tick(dt)
   end
   if w and w.lift then -- in a lift: carried to its deck, the walk held
     local l = w.lift
-    l.v = pace(l.v, l.D - l.d, l.accel, l.top, dt)
+    l.v = pace(l.v, l.D - l.d, l.accel * quick, l.top * quick, dt)
     l.d = math.min(l.D, l.d + l.v * dt)
     if l.d >= l.D then
       w.deck, w.x, w.z, w.lift = l.to > 1 and l.to or nil, l.x, l.z, nil

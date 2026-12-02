@@ -6,7 +6,7 @@ local chain = require("chain")
 local interior = require("interior")
 local title = require("title")
 local story = require("story")
-local crew = require("crew")
+local crew = require("crowds")
 
 local function new_game(o)
   game.new_game(o or { sibling = "castor" })

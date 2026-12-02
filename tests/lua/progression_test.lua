@@ -184,7 +184,7 @@ return {
     assert(survival.filter_factor() == 2)
     assert(research.start("drive_tuning"))
     step(math.floor(60 / sim.dt) + 1)
-    assert(universe.reach() == universe.RANGE * 1.5 and survival.armour() == 1)
+    assert(math.abs(universe.reach() - universe.RANGE * 1.5 * require("bonus").factor("jump_range")) < 1e-6 and survival.armour() == 1) -- (crews: the astrogator)
     choose(#dialogue.options())
   end,
   ["the codex: species found, named for good"] = function()

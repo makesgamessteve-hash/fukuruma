@@ -16,6 +16,7 @@ local sensors = require("sensors")
 local environment = require("environment")
 local interior = require("interior")
 local S = require("strings").t -- (text from the string tables)
+local bonus = require("bonus") -- (crews spec: the officers' bonuses)
 
 local survival = {}
 
@@ -120,6 +121,10 @@ local function die(s)
     end
   end
   s.oxygen, s.filter, s.power, s.integrity = 1, 1, 1, 1
+  if bonus.has("clone_rested") then -- (crews: the station's doctor) the clone wakes fed and rested
+    local l = require("living").state()
+    l.hunger, l.fatigue = 0, 0
+  end
   sim.emit("clone", { position = { p.x, p.y, p.z }, strength = 1 })
 end
 
@@ -132,7 +137,7 @@ function survival.tick()
     local p = chain.suit()
     local e = environment.at(p.x, p.z)
     local items = require("economy").state().items -- (economy.lua: crafted cartridges, canisters, cells and kits)
-    if not e.breathable then s.oxygen = math.max(0, s.oxygen - dt / (survival.OXYGEN * (survival.oxygen_factor and survival.oxygen_factor() or 1))) end
+    if not e.breathable then s.oxygen = math.max(0, s.oxygen - dt / (survival.OXYGEN * (survival.oxygen_factor and survival.oxygen_factor() or 1) * bonus.factor("air"))) end
     if s.oxygen <= 0 and (items.air or 0) > 0 then s.oxygen, items.air = 1, items.air - 1 end -- an air canister
     if s.oxygen <= 0 then hurt(s, dt * 0.1) end
     if e.toxin > 0 then
@@ -256,7 +261,8 @@ end
 
 -- A tick of restoring the suit (inside a doll, or by an outpost's power).
 function survival.restore()
-  local s, r = survival.state(), sim.dt / survival.RESTORE
+  local w = chain.walking() -- (crews: the medical officers of the doll the Commander is in)
+  local s, r = survival.state(), sim.dt / survival.RESTORE * bonus.factor("mend", w and chain.find(w.doll) or chain.current())
   s.oxygen, s.filter, s.power = math.min(1, s.oxygen + r), math.min(1, s.filter + r), math.min(1, s.power + r)
   s.integrity = math.min(1, s.integrity + r * (survival.weary and survival.weary() and 0 or 1)) -- (no mending when worn out)
 end

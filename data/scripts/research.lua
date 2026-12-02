@@ -7,6 +7,7 @@ local chain = require("chain")
 local sensors = require("sensors")
 local dialogue = require("dialogue")
 local economy = require("economy")
+local bonus = require("bonus") -- (crews spec: the officers' bonuses)
 
 local research = { tree = {} }
 
@@ -113,7 +114,7 @@ end
 function research.tick()
   local s = research.state()
   if not s.current then return end
-  s.current.left = s.current.left - sim.dt
+  s.current.left = s.current.left - sim.dt * bonus.factor("research") -- (crews: the station's survey officer)
   if s.current.left <= 0 then
     s.done[s.current.id] = true
     sim.emit("researched", { position = { chain.suit().x, chain.suit().y, chain.suit().z }, name = node(s.current.id)[2],

@@ -168,6 +168,7 @@ function game.init()
   economy.install()
   living.install()
   research.install()
+  require("crews").install()
   survival.install_codex()
   story.install()
   if story_start then story.state().sibling = story_start.sibling end -- (whom the Commander is looking for: saved)
@@ -535,6 +536,7 @@ function game.tick()
   local u = universe.state()
   dig.tick(game.world, universe.key())
   chain.tick(universe.key())
+  require("crews").tick()
   sensors.tick(universe.key())
   ecology.tick(survival.hurt)
   fire.tick(universe.key(), survival.hurt)
@@ -943,7 +945,7 @@ function game.draw(alpha, dt)
       end
       if layout.concourse then -- Harbour: its crews walk the concourse and the corridor (crew.lua)
         game.crew = game.crew or {}
-        require("crew").draw(game.crew, game.suit_model, layout, function(x, y, z) return chain.frame_point(frame, x, y, z) end,
+        require("crowds").draw(game.crew, game.suit_model, layout, function(x, y, z) return chain.frame_point(frame, x, y, z) end,
           frame.yaw, feel.time, dt)
         require("story.ending").draw(game.suit_model, function(x, y, z) return chain.frame_point(frame, x, y, z) end, frame.yaw,
           feel.time, game.crew.poses and game.crew.poses[1]) -- (the sibling: in the seat, or free)

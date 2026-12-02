@@ -1,7 +1,8 @@
 ## ADDED Requirements
 
 ### Requirement: Every doll has a crew
-Every doll but the Exosuit SHALL have a crew. Its bridge officers SHALL each have a name, a face, a role, a bonus and
+Every doll but the Exosuit and Harbour SHALL have a crew, and a doll recalled and sent out again SHALL have the
+same crew. Its bridge officers SHALL each have a name, a face, a role, a bonus and
 a story thread of their own. Rosters SHALL be part of the simulation, made from the world seed when their doll
 first exists and kept in saved games. The first doll of each kind SHALL have its
 officers written by hand.
@@ -9,6 +10,10 @@ officers written by hand.
 #### Scenario: The bridge crew
 - **WHEN** the Commander walks onto the Jump Ship's bridge
 - **THEN** its officers on watch sit at their stations, each a different person with their own face and name
+
+#### Scenario: Sent out again
+- **WHEN** the Commander recalls a Drop Ship into its hold and deploys it again
+- **THEN** its officers are the same people
 
 #### Scenario: A new station
 - **WHEN** a Space Station is deployed at a new world

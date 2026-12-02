@@ -1,0 +1,28 @@
+-- crews spec: names for generated people, by naming tradition (given names by sex, family names). A generated person
+-- takes a given name from one tradition and, a quarter of the time, a family name from another: crews mix.
+return {
+  { f = { "Amara", "Chiamaka", "Folake", "Imani", "Nkechi", "Zuri", "Ayo", "Adaeze", "Kemi", "Thandiwe" },
+    m = { "Kwame", "Tunde", "Emeka", "Jabari", "Kofi", "Sefu", "Obinna", "Chidi", "Babajide", "Themba" },
+    family = { "Okafor", "Mensah", "Adebayo", "Nwosu", "Asante", "Diallo", "Mbeki", "Okonjo", "Boateng", "Kamara" } },
+  { f = { "Aiko", "Yuna", "Mei", "Hana", "Jiwoo", "Lin", "Sora", "Xiu", "Minji", "Rin" },
+    m = { "Haruto", "Jun", "Wei", "Minho", "Kenji", "Tao", "Daichi", "Seojun", "Hao", "Ren" },
+    family = { "Tanaka", "Nakamura", "Chen", "Park", "Watanabe", "Liu", "Kim", "Fujita", "Zhou", "Han" } },
+  { f = { "Ananya", "Priyanka", "Deepa", "Kavya", "Meera", "Nisha", "Riya", "Sunita", "Tara", "Isha" },
+    m = { "Arjun", "Rohan", "Vikram", "Sanjay", "Nikhil", "Ravi", "Kiran", "Dev", "Amit", "Rahul" },
+    family = { "Sharma", "Iyer", "Nair", "Patel", "Rao", "Menon", "Gupta", "Pillai", "Desai", "Bose" } },
+  { f = { "Ingrid", "Astrid", "Sigrid", "Liv", "Maren", "Elin", "Solveig", "Greta", "Annika", "Hedda" },
+    m = { "Erik", "Lars", "Nils", "Anders", "Magnus", "Sven", "Torvald", "Henrik", "Jonas", "Leif" },
+    family = { "Halvorsen", "Lindgren", "Berg", "Dahl", "Eklund", "Nyberg", "Strand", "Holm", "Sandvik", "Aune" } },
+  { f = { "Lucía", "Inês", "Carmen", "Beatriz", "Sofía", "Marta", "Valentina", "Rosa", "Elena", "Paola" },
+    m = { "Mateo", "Tiago", "Diego", "Rafael", "Andrés", "Lucas", "Joaquín", "Bruno", "Marco", "Pablo" },
+    family = { "Ortega", "Ferreira", "Navarro", "Costa", "Moreno", "Almeida", "Ruiz", "Santos", "Vidal", "Rocha" } },
+  { f = { "Katya", "Olena", "Zofia", "Milena", "Irina", "Darya", "Agata", "Vera", "Ludmila", "Nadia" },
+    m = { "Pavel", "Dmitri", "Tomasz", "Bogdan", "Mikhail", "Andrej", "Ivo", "Stanislav", "Yuri", "Marek" },
+    family = { "Novak", "Petrov", "Kowalski", "Horvat", "Sokolov", "Dvorak", "Zielinski", "Popescu", "Volkov", "Marić" } },
+  { f = { "Leila", "Yasmin", "Samira", "Nour", "Shirin", "Dalia", "Farah", "Rania", "Parisa", "Amira" },
+    m = { "Omar", "Karim", "Tariq", "Reza", "Samir", "Yusuf", "Idris", "Nabil", "Dariush", "Hassan" },
+    family = { "Haddad", "Rahimi", "Nasser", "Karimi", "Saleh", "Farouk", "Tehrani", "Mansour", "Aziz", "Jaber" } },
+  { f = { "Maeve", "Isla", "Clara", "Harriet", "Nell", "Rosalind", "Edith", "Wren", "Iris", "June" },
+    m = { "Callum", "Rhys", "Owen", "Felix", "Hugo", "Silas", "Declan", "Ewan", "Jasper", "Rowan" },
+    family = { "Fletcher", "Harrow", "Marsh", "Penrose", "Whitlock", "Ashdown", "Carrick", "Lowell", "Thorne", "Kendall" } },
+}

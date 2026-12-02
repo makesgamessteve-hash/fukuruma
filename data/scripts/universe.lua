@@ -12,6 +12,7 @@ local units = require("gen.units")
 local planets = require("gen.planets")
 local planet_view = require("planet_view")
 local star_view = require("star_view")
+local bonus = require("bonus") -- (crews spec: the officers' bonuses)
 
 local universe = {}
 
@@ -21,6 +22,7 @@ universe.range_factor = nil -- function() -> how far the drive's upgrades stretc
 -- How far a jump reaches now (light-years).
 function universe.reach()
   return universe.RANGE * (universe.range_factor and universe.range_factor() or 1) * (universe.reach_bonus and universe.reach_bonus() or 1)
+    * bonus.factor("jump_range") -- (crews: the astrogator, the jump-drive engineer)
 end
 local AU = units.AU
 local TAU = 2 * fk.math.pi

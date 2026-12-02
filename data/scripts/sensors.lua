@@ -9,6 +9,7 @@
 local sim = require("fk.sim")
 local dolls = require("dolls")
 local chain = require("chain")
+local bonus = require("bonus") -- (crews spec: the officers' bonuses)
 
 local sensors = {}
 
@@ -89,6 +90,8 @@ function sensors.scan(d, active)
   local suite = dolls.by_id[d.kind].sensors
   if suite and sensors.upgrade then suite = sensors.upgrade(d.kind, suite) end -- (research.lua)
   if not suite then return 0 end
+  local f = bonus.factor("sensor_range", d) -- (crews: sensors officers)
+  if f ~= 1 then suite = { range = suite.range * f, resolution = suite.resolution, kinds = suite.kinds } end
   local n = 0
   for _, h in ipairs(sensors.hazards()) do
     local dx, dz = h.x - d.x, h.z - d.z
@@ -112,7 +115,7 @@ function sensors.contacts(x, z)
   for _, c in pairs(sensors.state().contacts) do
     local age = (sim.tick - c.tick) * sim.dt
     list[#list + 1] = { id = c.id, x = c.x, z = c.z, size = c.size, kind = c.kind, by = c.by, age = age,
-      stale = age > sensors.STALE, dist = math.sqrt((c.x - x) * (c.x - x) + (c.z - z) * (c.z - z)) }
+      stale = age > sensors.STALE * bonus.factor("contacts", c.by), dist = math.sqrt((c.x - x) * (c.x - x) + (c.z - z) * (c.z - z)) }
   end
   table.sort(list, function(a, b)
     if a.dist ~= b.dist then return a.dist < b.dist end
@@ -126,7 +129,7 @@ end
 function sensors.ahead(d)
   local size = dolls.by_id[d.kind].size_m
   local fx, fz = fk.math.sin(d.yaw or 0), fk.math.cos(d.yaw or 0)
-  local reach = math.max(150, size * 3)
+  local reach = math.max(150, size * 3) * bonus.factor("hazard_reach", d) -- (crews: a co-pilot who reads the weather)
   for _, c in pairs(sensors.state().contacts) do
     local dx, dz = c.x - d.x, c.z - d.z
     local along, across = dx * fx + dz * fz, math.abs(dx * fz - dz * fx)

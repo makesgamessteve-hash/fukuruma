@@ -10,12 +10,12 @@
 
 ## 2. Rosters
 
-- [ ] 2.1 `crews.lua`: rosters in the simulation, made with their doll; old saves get theirs; co-op safe
-- [ ] 2.2 `crews/<doll>.lua`: the 34 written officers (roles, names, looks, bonuses)
-- [ ] 2.3 Generated officers for later stations (name tables, archetypes)
-- [ ] 2.3b `crews.person(doll, i)` and `crews.where(doll, i, t)`: everyone else, pure from the seed; sparse saved
+- [x] 2.1 `crews.lua`: rosters in the simulation, made with their doll; old saves get theirs; co-op safe
+- [x] 2.2 `crews/<doll>.lua`: the 34 written officers (roles, names, looks, bonuses)
+- [x] 2.3 Generated officers for later stations (name tables, archetypes)
+- [x] 2.3b `crews.person(doll, i)` and `crews.where(doll, i, t)`: everyone else, pure from the seed; sparse saved
   changes; crew sizes and families per doll
-- [ ] 2.4 Bonuses wired to their factors (new hooks where missing), composed with research and modules
+- [x] 2.4 Bonuses wired to their factors through `bonus.lua`, composed with research and modules
 
 ## 3. Bridges
 
