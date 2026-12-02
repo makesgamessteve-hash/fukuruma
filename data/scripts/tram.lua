@@ -54,6 +54,51 @@ tram.CABIN, tram.CABIN_GLOW = {
   { "box", at = { 1.45, 1.0, 0 }, size = { 0.06, 0.06, 2.9 }, color = { 0.7, 0.72, 0.76 }, mirror = true }, -- (rails)
 }, { { "box", at = { 0, 2.98, 0 }, size = { 2.6, 0.03, 0.2 }, color = { 0.5, 0.85, 1 } } }
 
+-- The express lift's shaft (fix-jump-ship-scale), 100 m of it along +z from its ring: four rails and a ring frame with
+-- a lit band. tram.shaft(path, eye) -> the matrices of the pieces to draw round the rider on the leg of the lift's way
+-- (chain.lift_path) nearest the eye: 200 m behind and ahead, snapped to the rings so they stand still as it rides.
+local RAIL = { 0.62, 0.65, 0.7 }
+tram.SHAFT, tram.SHAFT_GLOW = {
+  { "box", at = { 1.75, 1.75, 50 }, size = { 0.12, 0.12, 100 }, color = RAIL, mirror = true },
+  { "box", at = { 1.75, -1.75, 50 }, size = { 0.12, 0.12, 100 }, color = RAIL, mirror = true },
+  { "box", at = { 0, 1.75, 0 }, size = { 3.6, 0.15, 0.3 }, color = RAIL }, { "box", at = { 0, -1.75, 0 }, size = { 3.6, 0.15, 0.3 }, color = RAIL },
+  { "box", at = { 1.75, 0, 0 }, size = { 0.15, 3.6, 0.3 }, color = RAIL, mirror = true },
+}, {
+  { "box", at = { 0, 1.66, 0 }, size = { 3.2, 0.04, 0.12 }, color = { 0.5, 0.85, 1 } }, { "box", at = { 0, -1.66, 0 }, size = { 3.2, 0.04, 0.12 }, color = { 0.5, 0.85, 1 } },
+  { "box", at = { 1.66, 0, 0 }, size = { 0.04, 3.2, 0.12 }, color = { 0.5, 0.85, 1 }, mirror = true },
+}
+
+function tram.shaft(path, eye)
+  local best, near
+  for i = 2, #path do -- the leg the rider is on: the one nearest the eye
+    local a, b = path[i - 1], path[i]
+    local d = { b[1] - a[1], b[2] - a[2], b[3] - a[3] }
+    local len = math.sqrt(d[1] * d[1] + d[2] * d[2] + d[3] * d[3])
+    if len > 1 then
+      local u = { d[1] / len, d[2] / len, d[3] / len }
+      local e = { eye[1] - a[1], eye[2] - a[2], eye[3] - a[3] }
+      local s = math.max(0, math.min(len, e[1] * u[1] + e[2] * u[2] + e[3] * u[3]))
+      local off = (e[1] - u[1] * s) ^ 2 + (e[2] - u[2] * s) ^ 2 + (e[3] - u[3] * s) ^ 2
+      if not near or off < near then best, near = { a = a, u = u, len = len, s = s }, off end
+    end
+  end
+  local out = {}
+  if not best then return out end
+  local u = best.u
+  local x = math.abs(u[2]) > 0.9 and { 1, 0, 0 } or { u[3], 0, -u[1] } -- (across: level; up the shaft, the hull's x)
+  local y = { u[2] * x[3] - u[3] * x[2], u[3] * x[1] - u[1] * x[3], u[1] * x[2] - u[2] * x[1] }
+  local base = math.floor(best.s / 100) * 100
+  for k = -2, 2 do
+    local z0 = base + k * 100
+    if z0 >= 0 and z0 + 100 <= best.len + 3 then -- (whole pieces only: none out past the lift's stops)
+      local a = best.a
+      out[#out + 1] = { x[1], x[2], x[3], 0, y[1], y[2], y[3], 0, u[1], u[2], u[3], 0,
+        a[1] + u[1] * z0, a[2] + u[2] * z0 - 0.15, a[3] + u[3] * z0, 1 }
+    end
+  end
+  return out
+end
+
 -- The tram's stops in a layout, in order ({fixture, ...}), or nil when it has none.
 function tram.stops(layout)
   local out = {}

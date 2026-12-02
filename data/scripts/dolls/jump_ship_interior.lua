@@ -4,7 +4,7 @@
 --   1 the keel deck (y +70 m): seven stops (Stern, Frames 1-5, Bow) along the keel line, each with a concourse; at
 --     Frames 1-5 a glass gallery each way across the keel plate to an end lounge at the frame ring, with a tram, and a
 --     collar for each of the four stations of that frame's rack: clamp lifts up (or down) to their platforms;
---   2 the Crown, the bridge: a round glass hall 80 m across at the aft edge of the bow tower's top (20.7 km up), the
+--   2 the Crown, the bridge: a round glass hall 80 m across at the aft edge of the bow tower's top (30.8 km up), the
 --     length of the ship below it, with a glass-floored observation balcony out over the tower's back face;
 --   3 the Drop Ship hangar under the tower;
 --   4-24 three decks under each stop (its district), corridors of rooms by theme;
@@ -26,7 +26,7 @@ jsi.STOPS = {                     -- along the keel line, stern to bow: z, and t
 }
 jsi.CONCOURSE = { w = 120, d = 200, h = 12 }
 jsi.GALLERY = { w = 30, h = 8, reach = 22000, segment = 500, lounge = 100 }
-jsi.CROWN_AT = { z = 0.4425 * L, y = 0.094 * L + 0.3, r = 40 } -- (crews spec: at the tower top's aft edge; its floor 0.3 m
+jsi.CROWN_AT = { z = 0.4425 * L, y = 0.14 * L + 0.3, r = 40 } -- (crews spec: at the tower top's aft edge; its floor 0.3 m
 -- over the tower's roof, not in it)
 jsi.BALCONY = { w = 20, d = 14 } -- the observation balcony aft of the Crown
 jsi.KEEL_LINE = { accel = 9.81, top = 1000 }   -- the keel line: 1 g up to 1 km/s (about 2 min from frame to frame)
@@ -84,13 +84,16 @@ local function keel()
     local z = stop.z
     local open = { z0 = s > 1 and { { -4, 4 } } or nil, z1 = s < #jsi.STOPS and { { -4, 4 } } or nil, x0 = {}, x1 = {} }
     if stop.frame then open.x0[1], open.x1[1] = { z - G.w / 2, z + G.w / 2 }, { z - G.w / 2, z + G.w / 2 } end
+    if s == #jsi.STOPS then open.z1 = { { -22, -18 } } end -- (the Crown's express lift leaves through the front wall)
     room(t, { name = stop.name:lower() .. " concourse", x0 = -C.w / 2, z0 = z - C.d / 2, x1 = C.w / 2, z1 = z + C.d / 2,
       height = C.h, open = open, glass = { ceiling = true }, reach = 400,
       lamps = { lamp(-30, C.h - 1, z - 50, 8, 40), lamp(30, C.h - 1, z - 50, 8, 40), lamp(-30, C.h - 1, z + 50, 8, 40), lamp(30, C.h - 1, z + 50, 8, 40) } })
     free(t, -C.w / 2 + 0.3, z - C.d / 2 + 0.3, C.w / 2 - 0.3, z + C.d / 2 - 0.3)
     fixture(t, { "lift", -40, z - 60, to = jsi.district(s, 1) })
     if s == #jsi.STOPS then
-      fixture(t, { "lift", 40, z - 60, to = jsi.CROWN })
+      -- the express lift to the Crown: level through the front wall to under the Crown's own lift, then straight up its
+      -- glass shaft (via: the shaft's foot, in the hull's frame)
+      fixture(t, { "lift", -20, z + C.d / 2 - 3, to = jsi.CROWN, via = { -20, jsi.CROWN_AT.z - 26 } })
       fixture(t, { "lift", 40, z + 60, to = jsi.HANGAR })
       fixture(t, { "exit", 0, z + 90 }) -- (docked at Harbour: down the ramp into its berth)
     end
@@ -164,7 +167,7 @@ local function crown()
   t.seat = { 0, c.z }
   t.spawn = { 0, c.z - R + 12 }
   fixture(t, { "seat", 1.2, c.z - 0.5 })
-  fixture(t, { "lift", -20, c.z - 26, to = jsi.KEEL })
+  fixture(t, { "lift", -20, c.z - 26, to = jsi.KEEL }) -- (over the express lift's shaft: the keel deck's lift has its via)
   return t
 end
 

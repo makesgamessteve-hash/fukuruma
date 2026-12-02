@@ -18,7 +18,7 @@ return {
       local x0, x1, z0, z1, y = r.x0 + o[1], r.x1 + o[1], r.z0 + o[2], r.z1 + o[2], l.level
       if l.deck == jsi.CROWN then -- the Crown at the tower top's aft edge: its aft half and the balcony out over the back face
         local over = jsi.CROWN_AT.r + jsi.BALCONY.d
-        return math.abs(x0) <= 0.02 * L and math.abs(x1) <= 0.02 * L and z0 >= 0.4425 * L - over and z1 <= 0.4875 * L and math.abs(y - 0.094 * L) < 1
+        return math.abs(x0) <= 0.02 * L and math.abs(x1) <= 0.02 * L and z0 >= 0.4425 * L - over and z1 <= 0.4875 * L and math.abs(y - 0.14 * L) < 1
       end
       if l.deck == jsi.HANGAR then -- the Drop Ship's bay under the tower
         return x0 >= -0.035 * L and x1 <= 0.035 * L and z0 >= 0.44 * L and z1 <= 0.5 * L
@@ -152,6 +152,27 @@ return {
     assert(math.abs((a.y - b.y) - (crown.level - main.level)) < 1e-6, "the Crown over the keel deck by its height")
     s.walk = nil
   end,
+  ["every lift has its car, lit doorway towards the room, and the hangars' ramps are drawn (each once)"] = function()
+    local function count(t, test)
+      local n, glow = 0, 0
+      for i = 1, #t.rooms do
+        for _, p in ipairs(interior.fixture_parts(t, i)) do
+          if test(p) then n = n + 1 if p.glow then glow = glow + 1 end end
+        end
+      end
+      return n, glow
+    end
+    local keel = interior.deck("jump_ship", jsi.KEEL)
+    local lifts = 0
+    for _, f in ipairs(keel.fixtures) do if f[1] == "lift" then lifts = lifts + 1 end end
+    local n, glow = count(keel, function(p) return p[1] == "box" end)
+    assert(n == lifts * 9 and glow == lifts * 3, "a car of nine parts at each of the keel deck's " .. lifts .. " lifts: " .. n)
+    local _, ramp_glow = count(interior.deck("jump_ship", jsi.HANGAR), function(p) return p[1] == "strut" end)
+    assert(ramp_glow == 2, "the Drop Ship's ramp, its edges lit")
+    assert(count(interior.layout("harbour"), function(p) return p[1] == "strut" end) == 5, "Harbour's ramp up into the Jump Ship")
+    assert(count(interior.layout("walker"), function() return true end) == 0, "a doll's own lift rooms keep their catalog's car")
+    assert(count(interior.deck("jump_ship", jsi.district(7, 1)), function() return true end) == 0, "as do the districts' lift rooms")
+  end,
   ["rides and lifts take their time: 1 g up to speed and down again, the hand resting until they stop"] = function()
     local jsi = require("dolls.jump_ship_interior")
     -- the keel line's profile: about five minutes from the Stern to the Bow (the longest ride), never above 1 km/s
@@ -179,18 +200,24 @@ return {
     sim.send("use", {})
     sim.step(game)
     local w = s.walk
-    assert(w.lift and w.deck == nil and chain.use_hint() == "IN THE LIFT" and heard.lift == 1, "riding up")
+    assert(w.lift and w.deck == nil and chain.use_hint() == "IN THE LIFT: 0.0 KM" and heard.lift == 1, "riding up: " .. chain.use_hint())
+    local path = chain.lift_path(ship, w) -- (the express lift: level through the Bow's front wall, then straight up its shaft)
+    assert(#path == 4 and math.abs(path[2][2] - path[1][2]) < 1e-6 and math.abs(path[3][1] - path[2][1]) < 1e-6
+      and math.abs(path[3][3] - path[2][3]) < 1e-6 and path[3][2] > path[2][2] + 30000, "level, then straight up")
+    assert(#require("tram").shaft(path, path[1]) == 3, "the shaft round the rider: whole pieces from the car on")
     local before = chain.walk_eye(ship, w)
     for _ = 1, 600 do sim.step(game) end
     local mid = chain.walk_eye(ship, w)
-    assert(w.lift and mid[2] > before[2] + 100, "on the way up, the eye between the decks")
+    assert(w.lift and math.abs(mid[3] - before[3]) > 100, "on the way, the eye between the decks")
+    for _ = 1, 1800 do sim.step(game) end
+    assert(chain.use_hint():match("^IN THE LIFT: %d+%.%d KM$") and chain.walk_eye(ship, w)[2] > before[2] + 1000, "up the shaft: " .. chain.use_hint())
     sim.send("use", {})
     sim.step(game)
     assert(w.lift and w.lift.to == jsi.CROWN, "the hand rests in a lift")
     local ticks = 0
     repeat sim.step(game) ticks = ticks + 1 until not w.lift or ticks > 60 * 300
-    local secs = ticks / 60 + 11
-    assert(w.deck == jsi.CROWN and heard.lift_stop == 1 and secs > 40 and secs < 120, "up in the Crown after " .. secs .. " s")
+    local secs = ticks / 60 + 41
+    assert(w.deck == jsi.CROWN and heard.lift_stop == 1 and secs > 60 and secs < 150, "up in the Crown after " .. secs .. " s")
     local eye = chain.walk_eye(ship, w)
     assert(math.abs(eye[2] - (ship.y - 0.05 + jsi.CROWN_AT.y + interior.EYE)) < 1e-6, "at the Crown's floor")
     s.walk = nil

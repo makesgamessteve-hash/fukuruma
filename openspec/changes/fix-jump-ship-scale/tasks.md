@@ -13,9 +13,9 @@
 
 ## 3. The Crown on the bridge tower; lifts and ramps
 
-- [ ] 3.1 The bow tower raised above the dorsal plates; the Crown, its seat, dome and express lift with it
-- [ ] 3.2 Visible lift cars, doors and frames on the Jump Ship's decks; the express lift's glass shaft
-- [ ] 3.3 The ramps drawn
+- [x] 3.1 The bow tower raised above the dorsal plates; the Crown, its seat, dome and express lift with it
+- [x] 3.2 Visible lift cars, doors and frames on the Jump Ship's decks; the express lift's glass shaft
+- [x] 3.3 The ramps drawn
 
 ## 4. Structure
 

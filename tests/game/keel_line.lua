@@ -1,7 +1,7 @@
 -- jump-ship-interior spec (add-keel-line): the Jump Ship's interior where the hangars scenario does not go. Riding
 -- the keel car between frames with the folded stations passing over the glass; an end lounge at a frame ring; a
 -- collar's lamp, amber once its station is out; the Crown looking ahead, and aft from its balcony; the Drop Ship's
--- hangar; the Bow's crew deck.
+-- hangar and its ramp; the Crown's express lift at the Bow; the Bow's crew deck.
 local sim = require("fk.sim")
 
 local function press(t, key, frames)
@@ -68,6 +68,13 @@ return scenario {
     at(jsi.HANGAR, 0, 0.44 * 220000 + 40, 0, 0.15)
     t.expect(find("ramp", function(f) return f.kind == "drop_ship" end), "the Drop Ship's ramp")
     t.screenshot("keel_hangar")
+    local ramp = find("ramp", function(f) return f.kind == "drop_ship" end) -- (its ramp drawn, up to the Drop Ship)
+    at(jsi.HANGAR, ramp[2] + 2, ramp[3] - 10, 0, 0.05)
+    t.screenshot("keel_hangar_ramp")
+    -- the Crown's express lift at the Bow: its car by the front wall, the way out through the wall to its shaft
+    local bow_lift = (function() at(nil, 0, bow.z, 0, 0) return find("lift", function(f) return f.to == jsi.CROWN end) end)()
+    at(nil, bow_lift[2] - 3, bow_lift[3] - 10, 0.25, 0.05)
+    t.screenshot("keel_express_lift")
     at(jsi.district(7, 1), 0, 3, 0, 0)
     t.expect(chain.walk_layout().theme == "crew" and find("clone"), "the crew deck, its clone bay")
     t.screenshot("keel_crew_deck")

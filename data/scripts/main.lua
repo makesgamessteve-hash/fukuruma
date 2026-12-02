@@ -821,6 +821,14 @@ function game.draw(alpha, dt)
         local at = chain.frame_matrix({ x = game.eye[1], y = game.eye[2] - interior.EYE, z = game.eye[3], yaw = frame.yaw })
         fk.gfx.draw(tv.cabin, at, { roughness = 0.4, metalness = 0.5, indoor = true, slice = "local" })
         fk.gfx.draw(tv.cabin_glow, at, { emission = { 2, 2, 2 }, emissive_colors = true, indoor = true, slice = "local" })
+        if walk.lift.via then -- the express lift's glass shaft, 100 m at a time round the rider, a lit ring at each
+          tv.shaft = tv.shaft or fk.gfx.mesh(hull.build(require("tram").SHAFT, 1))
+          tv.shaft_glow = tv.shaft_glow or fk.gfx.mesh(hull.build(require("tram").SHAFT_GLOW, 1))
+          for _, piece in ipairs(require("tram").shaft(chain.lift_path(chain.find(walk.doll), walk), game.eye)) do
+            fk.gfx.draw(tv.shaft, piece, { roughness = 0.3, metalness = 0.6, indoor = true, slice = "local" })
+            fk.gfx.draw(tv.shaft_glow, piece, { emission = { 3, 3, 3 }, emissive_colors = true, indoor = true, slice = "local" })
+          end
+        end
       end
       for _, slice in ipairs(layout.length > 400 and { "local", "planetary" } or { "local" }) do
         for _, e in ipairs(near) do

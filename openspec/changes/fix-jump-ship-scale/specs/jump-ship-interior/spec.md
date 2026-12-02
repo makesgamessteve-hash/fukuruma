@@ -12,12 +12,12 @@ be the Jump Ship's controls.
 ## ADDED Requirements
 
 ### Requirement: Lifts and ramps are seen
-Every lift and ramp on the Jump Ship's decks SHALL be drawn: a car with doors and a frame, the express lift's shaft,
-the Drop Ship's ramp.
+Every lift and ramp on the Jump Ship's decks SHALL be drawn: a car in a frame with a lit doorway, the express lift's
+shaft round the rider with the height shown, the Drop Ship's ramp and the ramp up into the Jump Ship at Harbour.
 
 #### Scenario: The Bow's express lift
 - **WHEN** the Commander walks up to the Crown's lift at the Bow stop
-- **THEN** its car and doors are in view, clear of the walls
+- **THEN** its car and lit doorway are in view, and its way runs out through an opening in the wall, never into one
 
 ### Requirement: A sense of place and speed
 The keel line, the galleries and the concourses SHALL have structure near the eye at regular steps (ribs, lamps,

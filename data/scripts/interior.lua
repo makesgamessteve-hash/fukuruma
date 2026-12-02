@@ -538,7 +538,51 @@ function interior.room_mesh(layout, i, closed)
       end
     end
   end
+  local fx = interior.fixture_parts(layout, i)
+  if #fx > 0 then put(fx, 0, 0, 1) end
   return mesh, glow, blink
+end
+
+-- What stands at room i's fixtures (fix-jump-ship-scale: the lifts and ramps seen): in a hull-true doll's rooms a
+-- lift's car (a frame open to the room, its doorway lit), and at a hangar's ramp the ramp up to its docked doll. Each
+-- fixture in the first room that holds it; parts in the doll's frame.
+local CAR_STEEL, CAR_DARK, CAR_LIT = { 0.68, 0.7, 0.73 }, { 0.42, 0.44, 0.48 }, { 0.4, 0.85, 1 }
+function interior.fixture_parts(layout, i)
+  local r, out = layout.rooms[i], {}
+  local function holds(q, f) return f[2] >= q.x0 and f[2] <= q.x1 and f[3] >= q.z0 and f[3] <= q.z1 end
+  for _, f in ipairs(layout.fixtures) do
+    local lift, ramp = f[1] == "lift" and layout.hull_true and r.type ~= "lift", f[1] == "ramp" and r.docked == f.kind -- (a lift room has its catalog's cars)
+    if (lift or ramp) and holds(r, f) then
+      local first = true
+      for j = 1, i - 1 do if holds(layout.rooms[j], f) then first = false break end end
+      if first and lift then -- the car faces the room's middle
+        local dx, dz = (r.x0 + r.x1) / 2 - f[2], (r.z0 + r.z1) / 2 - f[3]
+        local along_x = math.abs(dx) > math.abs(dz)
+        local sg = (along_x and dx or dz) < 0 and -1 or 1
+        local function at(u, y, v) return along_x and { f[2] + sg * u, y, f[3] + v } or { f[2] + v, y, f[3] + sg * u } end
+        local function size(u, y, v) return along_x and { u, y, v } or { v, y, u } end
+        out[#out + 1] = { "box", at = at(0, 0.04, 0), size = size(2.6, 0.08, 2.6), color = CAR_DARK }
+        out[#out + 1] = { "box", at = at(0, 3.3, 0), size = size(2.9, 0.25, 2.9), color = CAR_STEEL }
+        for _, c in ipairs({ { 1.3, 1.3 }, { 1.3, -1.3 }, { -1.3, 1.3 }, { -1.3, -1.3 } }) do
+          out[#out + 1] = { "box", at = at(c[1], 1.65, c[2]), size = size(0.16, 3.3, 0.16), color = CAR_STEEL }
+        end
+        out[#out + 1] = { "box", at = at(1.4, 2.75, 0), size = size(0.06, 0.08, 2.4), color = CAR_LIT, glow = true }
+        out[#out + 1] = { "box", at = at(1.4, 1.4, 1.2), size = size(0.06, 2.7, 0.06), color = CAR_LIT, glow = true }
+        out[#out + 1] = { "box", at = at(1.4, 1.4, -1.2), size = size(0.06, 2.7, 0.06), color = CAR_LIT, glow = true }
+      elseif first then -- the ramp: from the floor up towards the docked doll, rails and lit edges either side
+        local dz = (r.z0 + r.z1) / 2 > f[3] and 1 or -1 -- (towards the hall's middle, where the doll is)
+        local z0, z1 = f[3] - dz * 1.5, f[3] + dz * 8
+        out[#out + 1] = { "strut", from = { f[2], 0.05, z0 }, to = { f[2], 2.2, z1 }, size = { 2.4, 0.12 }, color = CAR_DARK, ends = false }
+        for _, x in ipairs({ -1.25, 1.25 }) do
+          out[#out + 1] = { "strut", from = { f[2] + x, 1.0, z0 }, to = { f[2] + x, 3.2, z1 }, size = { 0.07, 0.07 }, color = CAR_STEEL }
+          out[#out + 1] = { "strut", from = { f[2] + x, 0.13, z0 }, to = { f[2] + x, 2.28, z1 }, size = { 0.05, 0.05 }, color = CAR_LIT, glow = true }
+          out[#out + 1] = { "box", at = { f[2] + x, 0.5, z0 }, size = { 0.08, 1.0, 0.08 }, color = CAR_STEEL }
+          out[#out + 1] = { "box", at = { f[2] + x, 1.6, z1 }, size = { 0.08, 3.2, 0.08 }, color = CAR_STEEL }
+        end
+      end
+    end
+  end
+  return out
 end
 
 -- Room i's lamps in the doll's frame (presentation): {{x, y, z, color, intensity, radius, shadow}, ...}. Typed rooms

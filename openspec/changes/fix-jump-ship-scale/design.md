@@ -51,6 +51,9 @@
 - **Lifts:** every lift on the Jump Ship's decks gets a visible car with doors and a frame (as the other dolls'
   lift rooms have). The express lift from the Bow to the Crown rides in a glass shaft drawn round the rider, with a
   ring every 100 m and the height shown, clear of the concourse's walls (its stop is moved off the wall).
+- **The express lift's way** (built): its stop at the Bow is by the concourse's front wall, which opens there; the
+  ride runs level to the shaft's foot under the Crown's lift (the fixture's `via`), then straight up. Its length is
+  that whole way, so the lift's profile and the eye follow it.
 - **Ramps:** the Drop Ship's ramp in its hangar, and the ramp up into the ship at Harbour, are drawn.
 
 ## 4. Structure (phase 4)

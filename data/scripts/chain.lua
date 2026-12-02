@@ -691,11 +691,40 @@ function chain.walk_eye(d, w)
   local p = chain.frame_point(frame, w.x, interior.EYE, w.z)
   local l = w.lift
   if l then
-    local q = chain.frame_point(chain.interior_frame(d, w.docked, l.to), l.x, interior.EYE, l.z)
-    local s = l.d / l.D
-    p = { p[1] + (q[1] - p[1]) * s, p[2] + (q[2] - p[2]) * s, p[3] + (q[3] - p[3]) * s }
+    local pts = chain.lift_path(d, w)
+    local lens, total = {}, 0
+    for i = 2, #pts do
+      local a, b = pts[i - 1], pts[i]
+      lens[i] = math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2 + (b[3] - a[3]) ^ 2)
+      total = total + lens[i]
+    end
+    local left = l.d / l.D * total -- (eased along the way as its ride goes)
+    for i = 2, #pts do
+      local a, b = pts[i - 1], pts[i]
+      if left <= lens[i] or i == #pts then
+        local s = lens[i] > 0 and math.min(1, left / lens[i]) or 1
+        return { a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s, a[3] + (b[3] - a[3]) * s }, frame.yaw
+      end
+      left = left - lens[i]
+    end
   end
   return p, frame.yaw
+end
+
+-- The way a lift carries the Commander (walk w in doll d), as eye points in the range's frame: from where they got in
+-- to where they get out, by an express lift's shaft (its via: level on the deck it leaves, then straight).
+function chain.lift_path(d, w)
+  local l = w.lift
+  local fa, fb = chain.interior_frame(d, w.docked, w.deck), chain.interior_frame(d, w.docked, l.to)
+  local pts = { chain.frame_point(fa, w.x, interior.EYE, w.z) }
+  if l.via then
+    local kind = chain.walk_kind(w)
+    local oa, ob = interior.deck(kind, w.deck).origin or { 0, 0 }, interior.deck(kind, l.to).origin or { 0, 0 }
+    pts[2] = chain.frame_point(fa, l.via[1] - oa[1], interior.EYE, l.via[2] - oa[2])
+    pts[3] = chain.frame_point(fb, l.via[1] - ob[1], interior.EYE, l.via[2] - ob[2])
+  end
+  pts[#pts + 1] = chain.frame_point(fb, l.x, interior.EYE, l.z)
+  return pts
 end
 
 -- A point of an interior frame in the range's frame, and the frame as a column-major matrix.
@@ -736,7 +765,13 @@ function chain.use_hint()
     end
     return S("hint.stand")
   end
-  if w.lift then return S("hint.on_lift") end
+  if w.lift then -- (an express lift: how high it has carried them, over the deck it left)
+    if not w.lift.via then return S("hint.on_lift") end
+    local d = chain.find(w.doll)
+    local pts = chain.lift_path(d, w)
+    local up = chain.walk_eye(d, w)[2] - math.min(pts[1][2], pts[#pts][2]) -- (over the lower deck, both ways)
+    return S("hint.on_express", up / 1000)
+  end
   local kind, layout = chain.walk_kind(w), chain.walk_layout(w)
   local f = interior.near(layout, w.x, w.z, w.docked ~= nil)
   if not f then return nil end
@@ -794,10 +829,17 @@ function chain.use()
     for _, g in ipairs(b.fixtures) do
       if g[1] == "lift" and g.to == from then
         local oa, ob = a.origin or { 0, 0 }, b.origin or { 0, 0 } -- (the shaft's length in the doll's own frame)
-        local dx, dy, dz = ob[1] + g[2] - oa[1] - f[2], b.level - a.level, ob[2] + g[3] - oa[2] - f[3]
-        local D = math.max(1, math.sqrt(dx * dx + dy * dy + dz * dz))
+        local via = f.via or g.via -- (an express lift: level to its shaft's foot on the lower deck, then straight)
+        local pts = { { oa[1] + f[2], a.level, oa[2] + f[3] }, { ob[1] + g[2], b.level, ob[2] + g[3] } }
+        if via then table.insert(pts, 2, { via[1], a.level, via[2] }) table.insert(pts, 3, { via[1], b.level, via[2] }) end
+        local D = 0
+        for i = 2, #pts do
+          local p, q = pts[i - 1], pts[i]
+          D = D + math.sqrt((q[1] - p[1]) ^ 2 + (q[2] - p[2]) ^ 2 + (q[3] - p[3]) ^ 2)
+        end
+        D = math.max(1, D)
         local accel, top = chain.lift_profile(D)
-        w.lift = { to = f.to, x = g[2] - (g[2] > 0 and 1.2 or -1.2), z = g[3], fx = w.x, fz = w.z, d = 0, D = D, v = 0, accel = accel, top = top }
+        w.lift = { to = f.to, x = g[2] - (g[2] > 0 and 1.2 or -1.2), z = g[3], fx = w.x, fz = w.z, d = 0, D = D, v = 0, accel = accel, top = top, via = via }
       end
     end
     sim.emit("lift", { position = { d.x, d.y, d.z }, deck = f.to, strength = 0.4 })

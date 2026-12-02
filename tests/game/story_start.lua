@@ -76,6 +76,10 @@ return scenario {
     game.helmet.yaw, game.helmet.pitch = math.pi, 0.75 -- (the Jump Ship's bow hangs overhead)
     t.frames(10)
     t.screenshot("story_berth")
+    stand(fixture("harbour", "ramp"), 1.5, 9) -- (fix-jump-ship-scale: the ramp drawn, up towards the ship)
+    game.helmet.yaw, game.helmet.pitch = math.pi, 0.05
+    t.frames(10)
+    t.screenshot("story_ramp")
     game.helmet.pitch = 0
     stand(fixture("harbour", "ramp"))
     t.expect(chain.use_hint():find("BOARD THE JUMP SHIP", 1, true), "the ramp: " .. tostring(chain.use_hint()))
