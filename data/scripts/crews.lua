@@ -12,6 +12,7 @@ local chain = require("chain")
 local bonus = require("bonus")
 
 local crews = {}
+local index, index_state -- (the bonuses' index, see source below)
 
 crews.SIZE = { walker = 6, land_explorer = 48, drop_ship = 80, continental_explorer = 320, space_station = 1500, jump_ship = 12000 }
 crews.PARTNERS = { space_station = 200, jump_ship = 1500 } -- families aboard (owner's choice): partners and children
@@ -88,6 +89,7 @@ function crews.assign(d)
   local key = d.kind .. "#" .. n
   s.rosters[key] = s.rosters[key] or make(d.kind, n)
   s.rosters[key].doll, s.of[d.id] = d.id, key
+  index_state = nil -- (the bonuses' index is out of date)
   return key
 end
 
@@ -103,7 +105,7 @@ function crews.tick()
     if crews.assign(d) then present[d.id] = true end
   end
   for id, key in pairs(s.of) do
-    if not present[id] then s.of[id], s.rosters[key].doll = nil, nil end
+    if not present[id] then s.of[id], s.rosters[key].doll, index_state = nil, nil, nil end
   end
 end
 
@@ -209,20 +211,28 @@ function crews.where(p, t)
   return { place = place, room = room, moving = d - began < 0.25 }
 end
 
--- What the crews give (bonus.lua): every officer of the matching dolls whose bonus has key.
-local function source(key, doll)
-  local out, s = {}, sim.get(chain.id, "crews")
-  if not s then return out end
+-- What the crews give (bonus.lua): every officer of the matching dolls whose bonus has key. Asked many times a tick,
+-- so the officers' bonuses are indexed by key, again whenever a roster is given out or freed (or a game loaded).
+local function indexed(s)
+  if index_state == s then return index end
+  index, index_state = {}, s
   for _, d in ipairs(chain.state().dolls) do
-    local match = doll == nil or (type(doll) == "table" and d.id == doll.id) or d.kind == doll
-    local slot = match and s.of[d.id] -- (only rosters the simulation gave out: asking changes nothing)
+    local slot = s.of[d.id] -- (only rosters the simulation gave out: asking changes nothing)
     local r = slot and s.rosters[slot]
     for _, o in ipairs(r and r.officers or {}) do
-      local v = crews.written[r.kind][o.role].bonus[key]
-      if v then out[#out + 1] = { v, o.written == true } end
+      for key, v in pairs(crews.written[r.kind][o.role].bonus) do
+        index[key] = index[key] or {}
+        local list = index[key]
+        list[#list + 1] = { d.id, d.kind, v, o.written == true }
+      end
     end
   end
-  return out
+  return index
+end
+
+local function source(key)
+  local s = sim.get(chain.id, "crews")
+  return s and indexed(s)[key]
 end
 
 function crews.install()

@@ -8,22 +8,34 @@
 -- doll: a doll (only its crew), a doll kind (the crews of dolls of that kind) or nil (every crew in the chain).
 local bonus = {}
 
-bonus.source = nil -- function(key, doll) -> {{value, written}, ...} (crews.lua)
+bonus.source = nil -- function(key) -> {{doll id, doll kind, value, written}, ...} or nil (crews.lua; read only)
 
-local function each(key, doll) return bonus.source and bonus.source(key, doll) or {} end
+-- Calls f(value, written) for each bonus for key from the matching dolls (no tables made: asked many times a tick).
+local function each(key, doll, f)
+  local list = bonus.source and bonus.source(key)
+  if not list then return end
+  local id = type(doll) == "table" and doll.id
+  for _, e in ipairs(list) do
+    if doll == nil or e[1] == id or e[2] == doll then f(e[3], e[4]) end
+  end
+end
 
 function bonus.factor(key, doll)
-  local f = 1
-  for _, b in ipairs(each(key, doll)) do f = f * (b[2] and b[1] or 1 + (b[1] - 1) / 2) end
-  return f
+  local x = 1
+  each(key, doll, function(v, written) x = x * (written and v or 1 + (v - 1) / 2) end)
+  return x
 end
 
 function bonus.sum(key, doll)
-  local s = 0
-  for _, b in ipairs(each(key, doll)) do s = s + (b[2] and b[1] or b[1] / 2) end
-  return s
+  local x = 0
+  each(key, doll, function(v, written) x = x + (written and v or v / 2) end)
+  return x
 end
 
-function bonus.has(key, doll) return #each(key, doll) > 0 end
+function bonus.has(key, doll)
+  local found = false
+  each(key, doll, function() found = true end)
+  return found
+end
 
 return bonus
