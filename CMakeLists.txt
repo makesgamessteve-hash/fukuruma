@@ -226,6 +226,7 @@ endif()
 get_property(FK_ALL_TESTS DIRECTORY PROPERTY TESTS)
 set_tests_properties(${FK_ALL_TESTS} PROPERTIES TIMEOUT 60) # a hanging test fails fast instead of blocking CI
 set_tests_properties(unit_c unit_lua game_showcase_shafts game_planets game_descent game_navigation game_terrain_materials game_dig game_clouds game_water game_weather game_rivers game_chain game_drive game_travel game_fukuruma game_chain_views game_touch_layout game_stereo game_interiors game_hangars game_sensors game_survival game_civilisations game_progression game_living game_decks game_budgets game_coop game_style game_story_start game_sites game_marvels game_search game_ending game_dangers game_secrets game_cockpits game_hull_inside game_keel_line game_faces game_aboard PROPERTIES TIMEOUT 300)
+set_tests_properties(unit_lua PROPERTIES TIMEOUT 600) # (the whole Lua suite: about 215 s in the coverage build, more on a busy runner)
 # The sandbox scenes draw the world's ground (software rendering, instrumented builds): slower than the rest.
 set_tests_properties(game_boot game_boot_reproducible game_input game_feel game_first_person game_showcase_lighting
   game_physics game_graphics_menu PROPERTIES TIMEOUT 300) # planet chunks are slow in unoptimised coverage builds
