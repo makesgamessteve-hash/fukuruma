@@ -79,4 +79,23 @@ return {
     dolls.by_id.test_hull = nil
     assert(interior.layout("jump_ship").hull_true, "the Jump Ship's interior is hull-true")
   end,
+  ["fix-jump-ship-scale: streamed rooms are built round their own centre, kilometres from the doll's origin"] = function()
+    local jsi = require("dolls.jump_ship_interior")
+    local l = interior.deck("jump_ship", jsi.KEEL)
+    local bow = jsi.STOPS[#jsi.STOPS].z
+    local near = interior.stream({}, l, 0, bow, function() return false end, function(t) return t end)
+    assert(#near > 0)
+    for _, e in ipairs(near) do
+      local half = 0
+      for _, r in ipairs(l.rooms) do
+        if math.abs((r.x0 + r.x1) / 2 - e.offset[1]) < 1e-9 and math.abs((r.z0 + r.z1) / 2 - e.offset[3]) < 1e-9 then
+          half = math.max(r.x1 - r.x0, r.z1 - r.z0)
+        end
+      end
+      assert(half > 0, "each streamed room at its room's centre")
+      for v = 1, #e.mesh.positions, 3 do
+        assert(math.abs(e.mesh.positions[v]) <= half and math.abs(e.mesh.positions[v + 2]) <= half, "vertices round the centre")
+      end
+    end
+  end,
 }

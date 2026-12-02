@@ -213,6 +213,67 @@ UTEST(frame, text_rects_and_runs) {
     fk_frame_reset();
 }
 
+UTEST(frame, sub_slices) { /* fix-jump-ship-scale: depth that keeps its precision from centimetres to megametres */
+    fk_frame_reset();
+    fk_frame *f = fk_frame_get();
+    perspective(f->projection, 1.0f, 16.0f / 9.0f, 0.05f, 400.0f);
+    fk_mat4_identity(f->view);
+    fk_sub_slice s[FK_SUB_MAX];
+    int n = fk_frame_sub_slices(f, s);
+    EXPECT_EQ(n, 8); /* near, local in two, planetary in four, celestial */
+    EXPECT_EQ(s[0].slice, FK_SLICE_NEAR);
+    EXPECT_TRUE(s[1].slice == FK_SLICE_LOCAL && s[2].slice == FK_SLICE_LOCAL);
+    EXPECT_NEAR(s[1].near, 0.05f, 1e-4f);
+    EXPECT_NEAR(s[1].far, 20.0f, 1e-4f);
+    EXPECT_NEAR(s[2].far, 400.0f, 0.2f); /* (read back from the projection: float rounding) */
+    EXPECT_NEAR(s[3].near, 400.0f, 1e-2f);
+    EXPECT_NEAR(s[6].far, 2e7f, 1.0f);
+    EXPECT_NEAR(s[4].near / s[3].near, s[5].near / s[4].near, 1e-2f); /* geometric steps */
+    EXPECT_EQ(s[7].slice, FK_SLICE_CELESTIAL);
+    EXPECT_EQ(s[0].lo, 0.0f);
+    for (int i = 0; i < n - 1; i++) EXPECT_EQ(s[i].hi, s[i + 1].lo); /* the depth buffer shared out without gaps */
+    EXPECT_NEAR(s[n - 1].hi, 0.9999f, 1e-6f);
+    float proj[16];
+    fk_frame_sub_projection(f, &s[2], proj); /* the camera's, with 20 and 400 m planes */
+    float z20 = (proj[10] * -20.0f + proj[14]) / 20.0f, z400 = (proj[10] * -400.0f + proj[14]) / 400.0f;
+    EXPECT_NEAR(z20, -1.0f, 1e-4f);
+    EXPECT_NEAR(z400, 1.0f, 1e-4f);
+    /* routing: a 1 m mesh 10 m ahead goes into the close local sub-slice only; a 300 m one into both */
+    fk_mesh mesh = {0};
+    mesh.radius = 0.5f;
+    fk_draw d = {0};
+    d.mesh = &mesh, d.slice = FK_SLICE_LOCAL, d.bone_offset = -1;
+    fk_mat4_identity(d.model);
+    d.model[14] = -10.0f;
+    EXPECT_TRUE(fk_frame_draw_reaches(f, &d, &s[1]));
+    EXPECT_FALSE(fk_frame_draw_reaches(f, &d, &s[2]));
+    EXPECT_FALSE(fk_frame_draw_reaches(f, &d, &s[3])); /* another slice */
+    mesh.radius = 150.0f;
+    EXPECT_TRUE(fk_frame_draw_reaches(f, &d, &s[1]) && fk_frame_draw_reaches(f, &d, &s[2]));
+    d.model[0] = d.model[5] = d.model[10] = 0.001f; /* scaled down: its bounds with it */
+    EXPECT_FALSE(fk_frame_draw_reaches(f, &d, &s[2]));
+    d.bone_offset = 0; /* skinned: posed limbs reach a little further */
+    d.model[14] = -20.2f;
+    EXPECT_TRUE(fk_frame_draw_reaches(f, &d, &s[1]));
+    d.material.instances = (const fk_instances *)&mesh; /* instanced: no bounds of its own, every sub-slice */
+    d.model[14] = -1000.0f;
+    EXPECT_TRUE(fk_frame_draw_reaches(f, &d, &s[1]) && fk_frame_draw_reaches(f, &d, &s[2]));
+    /* a small planetary range takes fewer steps; an orthographic view keeps each slice whole */
+    f->slice_near[FK_SLICE_PLANETARY] = 400.0f, f->slice_far[FK_SLICE_PLANETARY] = 10000.0f;
+    EXPECT_EQ(fk_frame_sub_slices(f, s), 6);
+    f->slice_far[FK_SLICE_PLANETARY] = 2000.0f;
+    EXPECT_EQ(fk_frame_sub_slices(f, s), 5);
+    perspective(f->projection, 1.0f, 1.0f, 30.0f, 50.0f); /* nothing within 20 m: the local slice whole */
+    EXPECT_EQ(fk_frame_sub_slices(f, s), 4);
+    fk_mat4_identity(f->projection);
+    n = fk_frame_sub_slices(f, s);
+    EXPECT_EQ(n, 4);
+    EXPECT_TRUE(fk_frame_draw_reaches(f, &d, &s[1]));
+    fk_frame_sub_projection(f, &s[1], proj);
+    EXPECT_EQ(proj[10], 1.0f);
+    fk_frame_reset();
+}
+
 UTEST(frame, halton) {
     EXPECT_NEAR(fk_halton(1, 2), 0.0f, 1e-6);
     EXPECT_NEAR(fk_halton(2, 2), -0.25f, 1e-6);

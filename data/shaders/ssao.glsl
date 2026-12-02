@@ -12,7 +12,7 @@ vec3 view_at(vec2 uv) { return view_position(uv, texture(u_depth, uv).r); }
 
 void main() {
     float depth = texture(u_depth, v_uv).r;
-    if (is_sky(depth) || depth_slice(depth) > 1) { // the sky, planetary and celestial slices: no occlusion
+    if (is_sky(depth) || depth_slice(depth) > u_slice_local) { // the sky, planetary and celestial slices: no occlusion
         o_color = vec4(1.0);
         return;
     }

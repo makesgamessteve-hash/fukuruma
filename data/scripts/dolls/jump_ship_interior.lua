@@ -26,7 +26,8 @@ jsi.STOPS = {                     -- along the keel line, stern to bow: z, and t
 }
 jsi.CONCOURSE = { w = 120, d = 200, h = 12 }
 jsi.GALLERY = { w = 30, h = 8, reach = 22000, segment = 500, lounge = 100 }
-jsi.CROWN_AT = { z = 0.4425 * L, y = 0.094 * L, r = 40 } -- (crews spec: at the tower top's aft edge)
+jsi.CROWN_AT = { z = 0.4425 * L, y = 0.094 * L + 0.3, r = 40 } -- (crews spec: at the tower top's aft edge; its floor 0.3 m
+-- over the tower's roof, not in it)
 jsi.BALCONY = { w = 20, d = 14 } -- the observation balcony aft of the Crown
 jsi.KEEL_LINE = { accel = 9.81, top = 1000 }   -- the keel line: 1 g up to 1 km/s (about 2 min from frame to frame)
 jsi.GALLERY_LINE = { accel = 4.9, top = 200 }  -- the galleries' trams: half a g up to 200 m/s

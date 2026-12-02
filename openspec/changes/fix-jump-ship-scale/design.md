@@ -11,6 +11,8 @@
   - the cache keeps that centre beside the mesh;
   - the draw matrix gains the translation, computed in Lua's doubles before `fk.gfx.camera` takes out the floating
     origin.
+  - the draw passes the centre as `origin`, so the procedural surface patterns (keyed to the mesh's own space) keep
+    their phase across rooms.
 - Vertices then stay within a room's half-size: millimetre-exact for rooms up to a few kilometres.
 
 ## 2. Depth (phase 2)
@@ -33,9 +35,13 @@
 - **Expected:** local 20 to 400 m resolves about 0.3 mm at 200 m; planetary 2.5 to 15 km about 2 cm at 10 km;
   15 km to 550 km about 0.3 m at 100 km.
 - **Cost:** a big hull seen from within is drawn into several sub-slices. The budgets scenario measures it.
-- **Coplanar surfaces:** a pass over the Jump Ship's rooms and hull finds places where two surfaces lie in one
-  plane (room floors on hull plates, glass grids on frames) and moves one of them by a few centimetres, or removes
-  it.
+- **Coplanar surfaces:** a pass over the Jump Ship's rooms and hull found where two surfaces lie in one plane, and
+  moved one of each pair a little:
+  - the two keel plates crossing end in the same planes, so the flat one is longer by 0.001 of the hull;
+  - the bow doors' light strip was set in the doors' face, so it is moved in by half its depth;
+  - the Crown's floor lay exactly on the tower's roof and on the dome's base, so the floor is 0.3 m higher and the
+    base 0.2 m lower;
+  - glass floors' frames sit 2 cm below floor level, so where a balcony meets a hall the hall's floor wins.
 
 ## 3. The Crown on the bridge tower; lifts and ramps (phase 3)
 

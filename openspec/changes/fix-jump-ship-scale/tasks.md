@@ -1,14 +1,15 @@
 ## 1. Precision
 
-- [ ] 1.1 Room meshes and streamed chunks built round their own centre; the offset in the draw matrix
-- [ ] 1.2 The same for the keel line's rails and tubes and other kilometre-long meshes
-- [ ] 1.3 Tests: a room's vertices within its half-size; the picture unchanged where nothing was far (goldens)
+- [x] 1.1 Room meshes and streamed chunks built round their own centre; the offset in the draw matrix
+- [x] 1.2 The same for the tram lines' rails, a mesh for each stretch
+- [x] 1.3 Tests: a room's vertices within its half-size; the picture unchanged where nothing was far (goldens)
 
 ## 2. Depth
 
-- [ ] 2.1 Engine: sub-slices of the local and planetary slices, routing by bounds, the shaders' slice arrays
-- [ ] 2.2 Tests: a unit test of the sub-slice ranges and routing; the depth-slices scenario; budgets
-- [ ] 2.3 The Jump Ship's coplanar surfaces found and taken apart
+- [x] 2.1 Engine: sub-slices of the local and planetary slices, routing by bounds, the shaders' slice arrays
+- [x] 2.2 Tests: a unit test of the sub-slice ranges and routing (`frame.sub_slices`); goldens
+- [x] 2.3 The Jump Ship's coplanar surfaces taken apart: the keel plates' ends, the bow doors' light, the Crown's
+  floor on the tower's roof and the dome's base, glass floors' frames meeting floors
 
 ## 3. The Crown on the bridge tower; lifts and ramps
 

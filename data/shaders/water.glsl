@@ -38,7 +38,7 @@ void main() {
     vec3 scene = texture(u_scene, v_uv).rgb;
     float depth = texture(u_depth, v_uv).r;
     bool sky = is_sky(depth);
-    vec3 view = view_position(v_uv, sky ? u_slice_hi.w : depth);
+    vec3 view = view_position(v_uv, sky ? sky_depth() : depth);
     vec3 dir = normalize(mat3(u_inv_view) * view);
     vec3 cam = (u_inv_view * vec4(0.0, 0.0, 0.0, 1.0)).xyz - u_water_centre;
     float scene_dist = sky ? 1e30 : length(view);

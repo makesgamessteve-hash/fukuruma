@@ -104,23 +104,30 @@ function tram.draw(state, layout, frame, walk)
   state.keel = state.keel or fk.gfx.mesh(hull.build(KEEL_CAR, 1))
   state.keel_glow = state.keel_glow or fk.gfx.mesh(hull.build(KEEL_GLOW, 1))
   if not state.rails or state.layout ~= layout then -- (the rails: two lit strips from each stop's car to the next's)
-    local parts, prev = {}, {}
+    -- (fix-jump-ship-scale: a mesh for each stretch, round its own middle: rails kilometres from the doll's origin keep
+    -- their precision; the draw puts the middle back in its matrix, in double)
+    local list, prev = {}, {}
     for _, f in ipairs(stops) do -- (each line's stretches once: from each stop to the one after it, not back round)
       local p = prev[f.line or ""]
       if p then
         local a, b = tram.car_at(layout, p), tram.car_at(layout, f)
+        local mx, mz, parts = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, {}
         for side = -1, 1, 2 do -- (beside the line: across its way)
           local ox, oz = a[3] * side * 0.8, -a[4] * side * 0.8
-          parts[#parts + 1] = { "strut", from = { a[1] + ox, 0.03, a[2] + oz }, to = { b[1] + ox, 0.03, b[2] + oz }, size = { 0.12, 0.06 }, color = { 0.45, 0.7, 0.9 } }
+          parts[#parts + 1] = { "strut", from = { a[1] + ox - mx, 0.03, a[2] + oz - mz }, to = { b[1] + ox - mx, 0.03, b[2] + oz - mz },
+            size = { 0.12, 0.06 }, color = { 0.45, 0.7, 0.9 } }
         end
+        list[#list + 1] = { mesh = fk.gfx.mesh(hull.build(parts, 1)), at = { mx, mz } }
       end
       prev[f.line or ""] = f
     end
-    state.rails, state.layout = #parts > 0 and fk.gfx.mesh(hull.build(parts, 1)) or false, layout
+    state.rails, state.layout = list, layout
   end
   local m = require("chain").frame_matrix(frame)
   for _, slice in ipairs(layout.length > 400 and { "local", "planetary" } or { "local" }) do -- (rails kilometres long)
-    if state.rails then fk.gfx.draw(state.rails, m, { emission = { 1.5, 1.5, 1.5 }, emissive_colors = true, indoor = true, slice = slice }) end
+    for _, r in ipairs(state.rails) do
+      fk.gfx.draw(r.mesh, mat4.multiply(m, mat4.translation(r.at[1], 0, r.at[2])), { emission = { 1.5, 1.5, 1.5 }, emissive_colors = true, indoor = true, slice = slice })
+    end
   end
   local n = 0
   local function car(x, z, dx, dz, keel)

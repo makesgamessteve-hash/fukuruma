@@ -350,12 +350,13 @@ static bool culled(const fk_draw *d) {
     return d2 > r * r;
 }
 
-static void draw_meshes(GLuint program, bool materials, unsigned slices) {
+/* route: draw only what reaches this sub-slice (NULL: every draw of the slices in the mask). */
+static void draw_meshes(GLuint program, bool materials, unsigned slices, const fk_sub_slice *route) {
     fk_frame *f = fk_frame_get();
     sampler(program, "u_bones", materials ? 4 : 0, GL_TEXTURE_2D, R.bones);
     for (int i = 0; i < f->ndraws; i++) {
         const fk_draw *d = &f->draws[i];
-        if (!(slices & 1u << d->slice) || culled(d)) continue;
+        if (!(slices & 1u << d->slice) || culled(d) || (route && !fk_frame_draw_reaches(f, d, route))) continue;
         gl.UniformMatrix4fv(LOC("u_model"), 1, GL_FALSE, d->model);
         gl.Uniform1i(LOC("u_bone_offset"), d->bone_offset);
         gl.Uniform1i(LOC("u_ndigs"), d->material.terrain ? d->material.ndigs : 0); /* in the shadows as well */
@@ -374,8 +375,8 @@ static void draw_meshes(GLuint program, bool materials, unsigned slices) {
             gl.Uniform1f(LOC("u_no_ink"), m->no_ink ? 1.0f : 0.0f);
             gl.Uniform1f(LOC("u_clouds"), m->clouds);
             gl.Uniform1f(LOC("u_terrain"), (float)m->terrain);
+            gl.Uniform3fv(LOC("u_terrain_origin"), 1, m->terrain_origin); /* (also the origin of an interior's patterns) */
             if (m->terrain) {
-                gl.Uniform3fv(LOC("u_terrain_origin"), 1, m->terrain_origin);
                 gl.Uniform3fv(LOC("u_terrain_up"), 1, m->terrain_up);
                 gl.Uniform3fv(LOC("u_weather"), 1, m->weather);
             }
@@ -429,17 +430,27 @@ static void water_uniforms(GLuint program, const fk_water *w) {
     gl.Uniform2f(LOC("u_water_waves"), w->time, w->waves);
 }
 
-/* The slices' projections (with this frame's TAA jitter) and their inverses. */
-static float slice_proj[FK_SLICE_COUNT][16], slice_inv[FK_SLICE_COUNT][16];
+/* This frame's sub-slices (fk_frame_sub_slices), their projections (with the TAA jitter) and their inverses. */
+static fk_sub_slice subs[FK_SUB_MAX];
+static int nsubs;
+static float slice_proj[FK_SUB_MAX][16], slice_inv[FK_SUB_MAX][16];
 
 /* What the shaders need to find a pixel's view-space position from its depth (see view_position in common.glsl). */
 static void slice_uniforms(GLuint program) {
-    gl.Uniform4fv(LOC("u_slice_lo"), 1, FK_SLICE_DEPTH);
-    gl.Uniform4fv(LOC("u_slice_hi"), 1, FK_SLICE_DEPTH + 1);
-    gl.UniformMatrix4fv(LOC("u_slice_inv_proj"), FK_SLICE_COUNT, GL_FALSE, &slice_inv[0][0]);
+    float lo[FK_SUB_MAX] = {0}, hi[FK_SUB_MAX] = {0};
+    int local_last = 0;
+    for (int i = 0; i < nsubs; i++) {
+        lo[i] = subs[i].lo, hi[i] = subs[i].hi;
+        if (subs[i].slice <= FK_SLICE_LOCAL) local_last = i;
+    }
+    gl.Uniform1fv(LOC("u_slice_lo"), FK_SUB_MAX, lo);
+    gl.Uniform1fv(LOC("u_slice_hi"), FK_SUB_MAX, hi);
+    gl.Uniform1i(LOC("u_slice_count"), nsubs);
+    gl.Uniform1i(LOC("u_slice_local"), local_last);
+    gl.UniformMatrix4fv(LOC("u_slice_inv_proj"), FK_SUB_MAX, GL_FALSE, &slice_inv[0][0]);
 }
 
-static void depth_range(int slice) { gl.DepthRange(FK_SLICE_DEPTH[slice], FK_SLICE_DEPTH[slice + 1]); }
+static void depth_range(int sub) { gl.DepthRange(subs[sub].lo, subs[sub].hi); }
 
 static float particle_depth[65536];
 static int by_depth(const void *a, const void *b) { /* far ones first */
@@ -499,21 +510,27 @@ static void draw_particles(const float view_proj[16], const fk_frame *f) {
     gl.UniformMatrix4fv(LOC("u_view_proj"), 1, GL_FALSE, view_proj);
     sampler(program, "u_depth", 0, GL_TEXTURE_2D, R.g_depth);
     slice_uniforms(program);
-    depth_range(FK_SLICE_LOCAL); /* particles are in the local slice: gl_FragCoord.z lands in its range */
     float sun_up = f->sun_dir[1] > 0 ? f->sun_dir[1] : 0, light[3];
     for (int k = 0; k < 3; k++) light[k] = 0.5f * (f->sky[k] + f->ground[k]) + 0.3f * sun_up * f->sun_color[k];
     gl.Uniform3fv(LOC("u_light"), 1, light);
     gl.BindVertexArray(R.particle_vao);
     gl.Enable(GL_BLEND);
-    if (dust) {
-        gl.BlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        gl.Uniform1f(LOC("u_glow"), 0.0f);
-        gl.DrawArrays(GL_TRIANGLES, 0, dust * 6);
-    }
-    if (glow < n) {
-        gl.BlendFunc(GL_ONE, GL_ONE);
-        gl.Uniform1f(LOC("u_glow"), 1.0f);
-        gl.DrawArrays(GL_TRIANGLES, glow * 6, (n - glow) * 6);
+    for (int sub = 0; sub < nsubs; sub++) { /* particles are in the local slice: drawn into each of its sub-slices */
+        if (subs[sub].slice != FK_SLICE_LOCAL) continue;
+        float vp[16];
+        fk_mat4_mul(vp, slice_proj[sub], fk_frame_get()->view);
+        gl.UniformMatrix4fv(LOC("u_view_proj"), 1, GL_FALSE, vp);
+        depth_range(sub); /* gl_FragCoord.z lands in its range */
+        if (dust) {
+            gl.BlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            gl.Uniform1f(LOC("u_glow"), 0.0f);
+            gl.DrawArrays(GL_TRIANGLES, 0, dust * 6);
+        }
+        if (glow < n) {
+            gl.BlendFunc(GL_ONE, GL_ONE);
+            gl.Uniform1f(LOC("u_glow"), 1.0f);
+            gl.DrawArrays(GL_TRIANGLES, glow * 6, (n - glow) * 6);
+        }
     }
     gl.Disable(GL_BLEND);
     gl.DepthRange(0, 1);
@@ -545,8 +562,9 @@ static void render_once(double dt, int window_w, int window_h, bool to_window) {
     if (!fk_mat4_inverse(inv_view, f->view)) fk_mat4_identity(inv_view);
     unsigned used = 0;
     for (int i = 0; i < f->ndraws; i++) used |= 1u << f->draws[i].slice;
-    for (int sl = 0; sl < FK_SLICE_COUNT; sl++) {
-        fk_frame_slice_projection(f, sl, slice_proj[sl]);
+    nsubs = fk_frame_sub_slices(f, subs);
+    for (int sl = 0; sl < nsubs; sl++) {
+        fk_frame_sub_projection(f, &subs[sl], slice_proj[sl]);
         slice_proj[sl][perspective ? 8 : 12] += proj[perspective ? 8 : 12] - p[perspective ? 8 : 12]; /* the jitter */
         slice_proj[sl][perspective ? 9 : 13] += proj[perspective ? 9 : 13] - p[perspective ? 9 : 13];
         if (!fk_mat4_inverse(slice_inv[sl], slice_proj[sl])) fk_mat4_identity(slice_inv[sl]);
@@ -579,7 +597,7 @@ static void render_once(double dt, int window_w, int window_h, bool to_window) {
             gl.FramebufferTextureLayer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, R.shadow, 0, c);
             gl.Clear(GL_DEPTH_BUFFER_BIT);
             gl.UniformMatrix4fv(LOC("u_view_proj"), 1, GL_FALSE, cascades[c].view_proj);
-            draw_meshes(program, false, 1u << FK_SLICE_NEAR | 1u << FK_SLICE_LOCAL); /* far slices cast no shadows here */
+            draw_meshes(program, false, 1u << FK_SLICE_NEAR | 1u << FK_SLICE_LOCAL, NULL); /* far slices cast no shadows here */
         }
         gl.Disable(GL_POLYGON_OFFSET_FILL);
     }
@@ -608,7 +626,7 @@ static void render_once(double dt, int window_w, int window_h, bool to_window) {
                 gl.FramebufferTextureLayer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, R.point_shadow, 0, np * 6 + face);
                 gl.Clear(GL_DEPTH_BUFFER_BIT);
                 gl.UniformMatrix4fv(LOC("u_view_proj"), 1, GL_FALSE, vp);
-                draw_meshes(program, false, 1u << FK_SLICE_NEAR | 1u << FK_SLICE_LOCAL);
+                draw_meshes(program, false, 1u << FK_SLICE_NEAR | 1u << FK_SLICE_LOCAL, NULL);
             }
             slot_of[i] = np++;
         }
@@ -622,8 +640,8 @@ static void render_once(double dt, int window_w, int window_h, bool to_window) {
     gl.ClearColor(0, 0, 0, 0);
     gl.Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     program = use(P_GBUFFER);
-    for (int sl = 0; sl < FK_SLICE_COUNT; sl++) { /* each slice in its own part of the depth buffer */
-        if (!(used & 1u << sl)) continue;
+    for (int sl = 0; sl < nsubs; sl++) { /* each sub-slice in its own part of the depth buffer */
+        if (!(used & 1u << subs[sl].slice)) continue;
         float vp[16], inv_vp[16];
         fk_mat4_mul(vp, slice_proj[sl], f->view);
         if (!fk_mat4_inverse(inv_vp, vp)) fk_mat4_identity(inv_vp);
@@ -631,9 +649,9 @@ static void render_once(double dt, int window_w, int window_h, bool to_window) {
         gl.UniformMatrix4fv(LOC("u_view_proj"), 1, GL_FALSE, vp);
         /* indoor patterns rebuild their position from the depth (giant triangles interpolate it too coarsely) */
         gl.UniformMatrix4fv(LOC("u_inv_view_proj"), 1, GL_FALSE, inv_vp);
-        float span[4] = {FK_SLICE_DEPTH[sl], FK_SLICE_DEPTH[sl + 1], 1.0f / (float)R.sw, 1.0f / (float)R.sh};
+        float span[4] = {subs[sl].lo, subs[sl].hi, 1.0f / (float)R.sw, 1.0f / (float)R.sh};
         gl.Uniform4fv(LOC("u_depth_span"), 1, span);
-        draw_meshes(program, true, 1u << sl);
+        draw_meshes(program, true, 1u << subs[sl].slice, &subs[sl]);
     }
     gl.DepthRange(0, 1);
     gl.Disable(GL_DEPTH_TEST);

@@ -18,7 +18,7 @@ local hull = {
   -- the keel: a spine and the cross of plates between the racks
   { "lathe", at = { 0, 0, 0 }, stations = { { -0.46, 0.012 }, { -0.42, 0.02 }, { 0.42, 0.02 }, { 0.45, 0.012 } }, sides = 12, color = HULL },
   { "box", at = { 0, 0, 0.06 }, size = { 0.003, 0.2, 0.76 }, color = PANEL },
-  { "box", at = { 0, 0, 0.06 }, size = { 0.2, 0.0008, 0.76 }, color = PANEL },
+  { "box", at = { 0, 0, 0.06 }, size = { 0.2, 0.0008, 0.761 }, color = PANEL }, -- (a little longer: its ends not in the upright plate's)
   -- the cradle frames between the bays, with a lit band each
   { "torus", at = { 0, 0, -0.315 }, axis = "z", r = 0.125, tube = 0.005, sides = 8, segments = 40, color = HULL, array = { 6, { 0, 0, 0.15 } } },
   { "torus", at = { 0, 0, -0.315 }, axis = "z", r = 0.13, tube = 0.0015, segments = 40, color = ENGINE, glow = true, array = { 6, { 0, 0, 0.15 } } },
@@ -36,12 +36,12 @@ local hull = {
   -- the bow: the Drop Ship's hangar, its doors ahead, and the bridge tower on top (it ends behind the seat)
   { "taper", at = { 0, -0.005, 0.47 }, size = { 0.16, 0.08, 0.08 }, top = { 0.12, 0.06 }, shift = { 0, 0 }, color = HULL },
   { "box", at = { 0, -0.005, 0.511 }, size = { 0.07, 0.05, 0.002 }, color = DARK },
-  { "box", at = { 0, -0.005, 0.5125 }, size = { 0.002, 0.048, 0.001 }, color = WINDOW, glow = true },
+  { "box", at = { 0, -0.005, 0.51245 }, size = { 0.002, 0.048, 0.001 }, color = WINDOW, glow = true }, -- (not in the doors' face)
   { "taper", at = { 0, 0.0645, 0.47 }, size = { 0.06, 0.059, 0.06 }, top = { 0.04, 0.045 }, shift = { 0, -0.005 }, color = HULL },
   { "box", at = { 0, 0.07, 0.497 }, size = { 0.03, 0.006, 0.002 }, color = WINDOW, glow = true },
   -- the Crown: a round hall 80 m across at the aft edge of the tower's top (20.7 km up), under a glass dome, its
   -- observation balcony out over the tower's back face (crews spec)
-  { "lathe", axis = "y", at = { 0, 0.094, 0.4425 }, stations = { { -0.00008, 0.00016 }, { 0, 0.000186 } }, sides = 32, color = HULL },
+  { "lathe", axis = "y", at = { 0, 0.094, 0.4425 }, stations = { { -0.00008, 0.00016 }, { -0.000001, 0.000186 } }, sides = 32, color = HULL }, -- (just under the Crown's floor)
   { "lathe", axis = "y", at = { 0, 0.094, 0.4425 }, stations = { { 0, 0.00018 }, { 0.000032, 0.00017 }, { 0.000053, 0.000133 }, { 0.000069, 0.00008 }, { 0.000075, 0.000027 } },
     sides = 32, color = WINDOW, glow = true },
   { "box", at = { 0.07, -0.005, 0.47 }, size = { 0.004, 0.004, 0.07 }, color = WINDOW, glow = true, mirror = true, array = { 3, { 0, -0.015, 0 } } },
@@ -63,7 +63,7 @@ local hull = {
 
 return {
   id = "jump_ship", name = "Jump Ship", size_m = 220000, place = "orbit", offset = { 0, 3.0e7, 0 },
-  carries = { space_station = 20, drop_ship = 1 }, seat = { 0, 0.094 + 2.7 / 220000, 0.4425 }, -- (in the Crown: the eye over its floor)
+  carries = { space_station = 20, drop_ship = 1 }, seat = { 0, 0.094 + (0.3 + 2.7) / 220000, 0.4425 }, -- (in the Crown: the eye over its floor)
   seat_within = true, -- (seated, its hull is drawn from within: chain.draw) roughness = 0.45, metalness = 0.55,
   bays = { space_station = { size = { 0.1, 0.1, 0.146 }, turn = "y_to_z", at = bays, shown = true }, -- (shown: the racks are open)
     drop_ship = { size = { 0.07, 0.05, 0.06 }, at = { { 0, -0.005, 0.47 } } } },

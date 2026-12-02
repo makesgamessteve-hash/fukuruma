@@ -22,6 +22,61 @@ void fk_frame_slice_projection(const fk_frame *f, int slice, float out[16]) {
     out[14] = -2.0f * far * n / (far - n);
 }
 
+int fk_frame_sub_slices(const fk_frame *f, fk_sub_slice out[FK_SUB_MAX]) {
+    const float *p = f->projection;
+    bool perspective = p[11] == -1.0f;
+    int n = 0;
+    float weight[FK_SUB_MAX];
+    out[n++] = (fk_sub_slice){FK_SLICE_NEAR, perspective ? f->slice_near[FK_SLICE_NEAR] : 0, perspective ? f->slice_far[FK_SLICE_NEAR] : 0, 0, 0};
+    if (perspective) {
+        float n0 = p[14] / (p[10] - 1.0f), f0 = p[14] / (p[10] + 1.0f), split = 20.0f;
+        if (n0 < split && split < f0 / 2) { /* close by, then the rest of the room */
+            weight[n] = 0.17f, out[n++] = (fk_sub_slice){FK_SLICE_LOCAL, n0, split, 0, 0};
+            weight[n] = 0.17f, out[n++] = (fk_sub_slice){FK_SLICE_LOCAL, split, f0, 0, 0};
+        } else {
+            weight[n] = 0.34f, out[n++] = (fk_sub_slice){FK_SLICE_LOCAL, n0, f0, 0, 0};
+        }
+        float a = f->slice_near[FK_SLICE_PLANETARY], b = f->slice_far[FK_SLICE_PLANETARY], ratio = b / a;
+        int k = ratio > 100 ? 4 : ratio > 10 ? 2 : 1;
+        for (int i = 0; i < k; i++) {
+            float lo = a * powf(ratio, (float)i / (float)k), hi = i == k - 1 ? b : a * powf(ratio, (float)(i + 1) / (float)k);
+            weight[n] = 0.4f / (float)k, out[n++] = (fk_sub_slice){FK_SLICE_PLANETARY, lo, hi, 0, 0};
+        }
+        weight[n] = 0.2f, out[n++] = (fk_sub_slice){FK_SLICE_CELESTIAL, f->slice_near[FK_SLICE_CELESTIAL], f->slice_far[FK_SLICE_CELESTIAL], 0, 0};
+    } else { /* an orthographic view: each slice whole, with the projection as it is */
+        for (int sl = FK_SLICE_LOCAL; sl < FK_SLICE_COUNT; sl++) weight[n] = 0.94f / 3, out[n++] = (fk_sub_slice){sl, 0, 0, 0, 0};
+    }
+    float total = 0, at = FK_SLICE_DEPTH[1];
+    for (int i = 1; i < n; i++) total += weight[i];
+    out[0].lo = FK_SLICE_DEPTH[0], out[0].hi = FK_SLICE_DEPTH[1];
+    for (int i = 1; i < n; i++) { /* the rest of the depth buffer shared out by weight, up to the sky */
+        out[i].lo = at;
+        at = i == n - 1 ? FK_SLICE_DEPTH[FK_SLICE_COUNT] : at + (FK_SLICE_DEPTH[FK_SLICE_COUNT] - FK_SLICE_DEPTH[1]) * weight[i] / total;
+        out[i].hi = at;
+    }
+    return n;
+}
+
+void fk_frame_sub_projection(const fk_frame *f, const fk_sub_slice *s, float out[16]) {
+    memcpy(out, f->projection, 16 * sizeof(float));
+    if (s->far <= s->near || f->projection[11] != -1.0f) return;
+    out[10] = -(s->far + s->near) / (s->far - s->near);
+    out[14] = -2.0f * s->far * s->near / (s->far - s->near);
+}
+
+bool fk_frame_draw_reaches(const fk_frame *f, const fk_draw *d, const fk_sub_slice *s) {
+    if (d->slice != s->slice) return false;
+    if (s->far <= s->near || d->material.instances || !d->mesh) return true;
+    const float *m = d->model, *c = d->mesh->centre, *v = f->view;
+    float w[3];
+    for (int k = 0; k < 3; k++) w[k] = m[k] * c[0] + m[4 + k] * c[1] + m[8 + k] * c[2] + m[12 + k];
+    float depth = -(v[2] * w[0] + v[6] * w[1] + v[10] * w[2] + v[14]); /* in front of the eye: positive */
+    float scale = 0;
+    for (int col = 0; col < 3; col++) scale = fmaxf(scale, sqrtf(m[col * 4] * m[col * 4] + m[col * 4 + 1] * m[col * 4 + 1] + m[col * 4 + 2] * m[col * 4 + 2]));
+    float r = d->mesh->radius * scale * (d->bone_offset >= 0 ? 1.5f : 1.0f) + 0.01f; /* (skinned: posed limbs reach further) */
+    return depth + r >= s->near && depth - r <= s->far;
+}
+
 float fk_srgb_to_linear(float c) { return powf(fmaxf(c, 0.0f), 2.2f); }
 
 void fk_frame_reset(void) {

@@ -81,13 +81,16 @@ vec3 instance_point(vec3 p) {
 #endif
 
 #ifdef FRAGMENT
-// Depth slices (gfx/frame.h): each slice writes its own part of the depth buffer, from u_slice_lo[i] to
-// u_slice_hi[i], with its own projection. These turn a depth value back into a view-space position.
-uniform vec4 u_slice_lo;
-uniform vec4 u_slice_hi;
-uniform mat4 u_slice_inv_proj[4];
+// Depth sub-slices (gfx/frame.h): each writes its own part of the depth buffer, from u_slice_lo[i] to u_slice_hi[i],
+// with its own projection, nearest first. These turn a depth value back into a view-space position.
+uniform float u_slice_lo[8];
+uniform float u_slice_hi[8];
+uniform mat4 u_slice_inv_proj[8];
+uniform int u_slice_count;
+uniform int u_slice_local; // the last sub-slice of the local slice (ambient occlusion stops after it)
 
-bool is_sky(float d) { return d >= u_slice_hi.w; } // nothing drawn: beyond the last slice
+float sky_depth() { return u_slice_hi[u_slice_count - 1]; }
+bool is_sky(float d) { return d >= sky_depth(); } // nothing drawn: beyond the last slice
 
 // Clouds (volumetric-clouds-and-fog spec): a layer of the world's air between two heights, whose density is value
 // noise shaped by the cover and by the height within the layer; it drifts with the wind (u_cloud_offset).
@@ -179,7 +182,12 @@ bool dug(vec3 world) {
     return false;
 }
 
-int depth_slice(float d) { return d < u_slice_hi.x ? 0 : d < u_slice_hi.y ? 1 : d < u_slice_hi.z ? 2 : 3; }
+int depth_slice(float d) {
+    for (int i = 0; i < 7; i++) {
+        if (i >= u_slice_count - 1 || d < u_slice_hi[i]) return i;
+    }
+    return 7;
+}
 
 vec3 view_position(vec2 uv, float d) {
     int i = depth_slice(d);

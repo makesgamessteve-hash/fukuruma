@@ -417,6 +417,7 @@ static int l_draw(lua_State *L) {
         mat.no_ink = lua_isboolean(L, -1) && !lua_toboolean(L, -1);
         lua_pop(L, 1);
         mat.clouds = field_number(L, 3, "clouds", 0, 0, 1, "draw");
+        field_vec3(L, 3, "origin", mat.terrain_origin, ZERO, -1e6f, 1e6f, "draw"); /* where the mesh's own space starts for its surfaces' patterns (a mesh built round its centre keeps its tiles) */
         if (lua_getfield(L, 3, "terrain") == LUA_TTABLE) { /* {origin, up, wet, snow, dust} */
             int t = lua_gettop(L);
             static const float UP[3] = {0, 1, 0};

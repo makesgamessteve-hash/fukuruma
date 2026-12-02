@@ -416,7 +416,8 @@ local function walls(mesh, r, closed, st)
     for z = r.z0 + W, r.z1 - W / 2, W do strip(r.x0, z - m, r.x1, z + m) end
   end
   if not r.wall_only then
-    if glass.floor then grid(0, FRAME, fl[1]) else quad({ r.x0, 0, r.z0 }, { r.x1, 0, r.z0 }, { r.x1, 0, r.z1 }, { r.x0, 0, r.z1 }, fl[2], fl[1]) end
+    -- (a glass floor's frames 2 cm down: never in the plane of a floor it meets)
+    if glass.floor then grid(-0.02, FRAME, fl[1]) else quad({ r.x0, 0, r.z0 }, { r.x1, 0, r.z0 }, { r.x1, 0, r.z1 }, { r.x0, 0, r.z1 }, fl[2], fl[1]) end
     if glass.ceiling then grid(h, FRAME, ce[1]) else quad({ r.x0, h, r.z1 }, { r.x1, h, r.z1 }, { r.x1, h, r.z0 }, { r.x0, h, r.z0 }, ce[2], ce[1]) end
   end
   -- a stretch of wall from y0 to y1: the shell, with the cladding on its lower part where the room has one
@@ -575,7 +576,8 @@ interior.LOAD = 40      -- metres: rooms nearer than this are built and drawn
 interior.UNLOAD = 70    -- metres: rooms farther than this are let go (their meshes freed)
 interior.PER_FRAME = 2  -- rooms built at most each frame, so walking never stutters
 
--- Streams the rooms of a layout around (x, z) (presentation): cache = {[i] = {mesh, glow, key}} for this doll;
+-- Streams the rooms of a layout around (x, z) (presentation): cache = {[i] = {mesh, glow, key, offset}} for this doll
+-- (each room's meshes round its own centre: draw them at offset = {x, 0, z} in the layout's frame);
 -- make(mesh_table) turns a mesh table into something to draw (fk.gfx.mesh). Builds the near rooms (a few a frame; a
 -- door's state is part of a room's key, so a door opening rebuilds its room), lets the far ones go, and returns the
 -- rooms to draw now {entry, ...}. Hangars are always kept: they are big and plain, and seen from afar.
@@ -592,7 +594,14 @@ function interior.stream(cache, layout, x, z, closed, make)
       for _, g in ipairs(r.open and r.open.x1 or {}) do if g.door and closed(g.door) then key = key .. "|" .. g.door end end
       if (not e or e.key ~= key) and built < interior.PER_FRAME then
         local m, g, bl = interior.room_mesh(layout, i, closed)
-        e = { mesh = make(m), glow = #g.indices > 0 and make(g) or nil, key = key,
+        -- (fix-jump-ship-scale: built round the room's own centre, so a room kilometres from the doll's origin keeps
+        -- millimetre precision; the draw puts the offset back in its matrix, in double)
+        local ox, oz = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2
+        for _, t in ipairs({ m, g, bl[1], bl[2] }) do
+          local pos = t.positions
+          for v = 1, #pos, 3 do pos[v], pos[v + 2] = pos[v] - ox, pos[v + 2] - oz end
+        end
+        e = { mesh = make(m), glow = #g.indices > 0 and make(g) or nil, key = key, offset = { ox, 0, oz },
           blink = { #bl[1].indices > 0 and make(bl[1]) or false, #bl[2].indices > 0 and make(bl[2]) or false } }
         cache[i] = e
         built = built + 1

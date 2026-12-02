@@ -43,6 +43,7 @@ typedef GLdouble fk_gl_depth;
     X(GLint, GetUniformLocation, (GLuint, const GLchar *))                                                     \
     X(void, Uniform1i, (GLint, GLint))                                                                         \
     X(void, Uniform1f, (GLint, GLfloat))                                                                       \
+    X(void, Uniform1fv, (GLint, GLsizei, const GLfloat *))                                                     \
     X(void, Uniform2f, (GLint, GLfloat, GLfloat))                                                              \
     X(void, Uniform3fv, (GLint, GLsizei, const GLfloat *))                                                     \
     X(void, Uniform4fv, (GLint, GLsizei, const GLfloat *))                                                     \

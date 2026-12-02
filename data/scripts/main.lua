@@ -824,11 +824,12 @@ function game.draw(alpha, dt)
       end
       for _, slice in ipairs(layout.length > 400 and { "local", "planetary" } or { "local" }) do
         for _, e in ipairs(near) do
-          fk.gfx.draw(e.mesh, m, { roughness = 0.7, metalness = 0.2, indoor = true, slice = slice })
-          if e.glow then fk.gfx.draw(e.glow, m, { emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, indoor = true, slice = slice }) end
+          local em = e.offset and mat4.multiply(m, mat4.translation(e.offset[1], e.offset[2], e.offset[3])) or m -- (rooms round their centres)
+          fk.gfx.draw(e.mesh, em, { roughness = 0.7, metalness = 0.2, indoor = true, slice = slice, origin = e.offset })
+          if e.glow then fk.gfx.draw(e.glow, em, { emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, indoor = true, slice = slice }) end
           for k, mesh in ipairs(e.blink or {}) do -- status lights and screens: two groups, each at its own pace
             local on = math.floor(feel.time * (k == 1 and 1.7 or 0.9) + k * 0.4) % 2 == 0 and 2.8 or 0.25
-            if mesh then fk.gfx.draw(mesh, m, { emission = { on, on, on }, emissive_colors = true, indoor = true, slice = slice }) end
+            if mesh then fk.gfx.draw(mesh, em, { emission = { on, on, on }, emissive_colors = true, indoor = true, slice = slice }) end
           end
         end
       end

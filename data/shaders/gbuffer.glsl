@@ -208,7 +208,7 @@ vec3 object_point() {
 float interior_surface(inout vec3 base, inout vec3 n, float rough) {
     float kind = floor(v_uv.x + 0.5);
     vec3 on = normalize(transpose(mat3(u_model)) * n); // the normal in the mesh's axes
-    vec3 p = u_instanced == 1 ? v_object : object_point(); // (instances: their own frame is not u_model's)
+    vec3 p = (u_instanced == 1 ? v_object : object_point()) + u_terrain_origin; // (instances: their own frame is not u_model's)
     vec2 q = abs(on.y) > 0.7 ? p.xz : abs(on.x) > abs(on.z) ? vec2(p.z, p.y) : vec2(p.x, p.y); // the surface's plane
     float h = 0.0, tint = 1.0;
     float mottle = value_noise(p * 2.3, 64.0) * 0.6 + value_noise(p * 9.0, 64.0) * 0.4; // 0..1

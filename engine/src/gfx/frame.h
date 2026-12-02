@@ -167,6 +167,23 @@ void fk_frame_rect(float x, float y, float w, float h, const float color[4]);
 /* The projection of a slice: the camera's perspective projection with the slice's near and far planes (an
    orthographic projection, and FK_SLICE_LOCAL, are used as they are). */
 void fk_frame_slice_projection(const fk_frame *f, int slice, float out[16]);
+
+/* Sub-slices (fix-jump-ship-scale): the engine draws the local slice in two and the planetary slice in up to four
+   geometric steps between their near and far planes, each with its own projection and its own part of the depth
+   buffer [lo, hi], nearer ones in front, so depth keeps its precision from centimetres to thousands of kilometres. */
+#define FK_SUB_MAX 8
+typedef struct {
+    int slice;       /* FK_SLICE_*: whose draws it takes */
+    float near, far; /* metres (0, 0: the slice's projection as it is) */
+    float lo, hi;    /* its part of the depth buffer */
+} fk_sub_slice;
+/* This frame's sub-slices, nearest first; returns how many. */
+int fk_frame_sub_slices(const fk_frame *f, fk_sub_slice out[FK_SUB_MAX]);
+/* A sub-slice's projection: the camera's, with the sub-slice's near and far planes. */
+void fk_frame_sub_projection(const fk_frame *f, const fk_sub_slice *s, float out[16]);
+/* Whether draw d belongs in sub-slice s: its slice, and its bounds (through its matrix) reach the sub-slice's depths.
+   Instanced draws reach all of their slice's sub-slices. */
+bool fk_frame_draw_reaches(const fk_frame *f, const fk_draw *d, const fk_sub_slice *s);
 /* Element index of the 2, 3 Halton sequences, centred on 0 (-0.5..0.5): sub-pixel jitter for TAA. */
 float fk_halton(int index, int base);
 float fk_srgb_to_linear(float c);
