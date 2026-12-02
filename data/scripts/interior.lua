@@ -72,6 +72,28 @@ interior.THEMES = {
   { "agriculture", { { "biotope", 2, 3, 30 }, { "galley", 1 }, { "cargo deck", 1 } } },
 }
 
+-- The places a crew lives in (crews spec, design §6b), after the rooms of the doll's second deck: {type, count, slots,
+-- width}. (The Walker's crew make do with its galley; the Jump Ship's districts have their own: jump_ship_interior.)
+interior.PLACES = {
+  land_explorer = { { "mess", 1 }, { "lounge", 1 }, { "gym", 1 } },
+  drop_ship = { { "mess", 1 }, { "bar", 1 }, { "gym", 1 }, { "rec room", 1 } },
+  continental_explorer = { { "mess", 2 }, { "bar", 1 }, { "gym", 1 }, { "court", 1, 2, 20 }, { "library", 1 }, { "quiet room", 1 } },
+  space_station = { { "mess", 3 }, { "café", 1 }, { "restaurant", 1 }, { "bar", 2 }, { "court", 1, 2, 20 }, { "pool", 1, 2, 20 },
+    { "gym", 1 }, { "park", 1, 3, 30 }, { "cinema", 1, 2, 12 }, { "school", 1 }, { "playground", 1, 2, 16 }, { "clinic", 1 },
+    { "market", 1, 2, 16 } },
+}
+
+-- Appends rooms {type, count, slots, width} to a deck plan.
+function interior.add_rooms(out, list)
+  for _, entry in ipairs(list) do
+    for i = 1, entry[2] do
+      out[#out + 1] = { name = entry[2] > 1 and (entry[1] .. " " .. i) or entry[1], type = entry[1], slots = entry[3] or 1,
+        width = entry[4] or ROOM.w }
+    end
+  end
+  return out
+end
+
 -- Deck n's rooms (n >= 2) in a doll kind, the same in every game (a class of doll is built the same: a hash of the
 -- kind and deck, not the world's seed): a lift, then the rooms of a theme (agriculture only in dolls big enough for
 -- biotopes). Returns the plan and the theme's name.
@@ -81,13 +103,8 @@ function interior.deck_plan(kind, n)
     if t[1] ~= "agriculture" or dolls.by_id[kind].size_m >= 6000 then themes[#themes + 1] = t end
   end
   local theme = themes[fk.hash("decks", kind, n) % #themes + 1]
-  local out = { { name = "lift", type = "lift", slots = 1, width = ROOM.w } }
-  for _, entry in ipairs(theme[2]) do
-    for i = 1, entry[2] do
-      out[#out + 1] = { name = entry[2] > 1 and (entry[1] .. " " .. i) or entry[1], type = entry[1], slots = entry[3] or 1,
-        width = entry[4] or ROOM.w }
-    end
-  end
+  local out = interior.add_rooms({ { name = "lift", type = "lift", slots = 1, width = ROOM.w } }, theme[2])
+  if n == 2 then interior.add_rooms(out, interior.PLACES[kind] or {}) end
   return out, theme[1]
 end
 

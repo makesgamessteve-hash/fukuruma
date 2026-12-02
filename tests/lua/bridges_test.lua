@@ -1,6 +1,6 @@
 -- crews spec, bridges (add-crews phase 3): a station for every officer in every cockpit, inside the cabin and clear of
 -- the seat; the Crown at the aft edge of the bow tower, 80 m across, with its observation balcony; the officers drawn at
--- their stations.
+-- their stations while on watch.
 local game = require("main")
 local sim = require("fk.sim")
 local actions = require("fk.actions")
@@ -48,7 +48,7 @@ return {
       assert(math.abs(r - 9.5) < 1e-9 and st[2] < 4, "round the dais, open ahead")
     end
   end,
-  ["the officers are drawn at their stations"] = function()
+  ["the officers on watch are drawn at their stations"] = function()
     sim.reset()
     actions.reset()
     game.init()
@@ -59,10 +59,17 @@ return {
     local c = cockpit.build({}, dolls.by_id.space_station)
     local cache = {}
     assert(aboard.bridge(cache, d, c, { 0, 0, 0 }, 0, 1, { 0, 0, 0 }) == aboard.BUILDS, "a few new figures a frame")
-    for _ = 1, 4 do aboard.bridge(cache, d, c, { 0, 0, 0 }, 0, 1, { 0, 0, 0 }) end
-    assert(aboard.bridge(cache, d, c, { 0, 0, 0 }, 0.3, 2, { 5, 0, 5 }) == 8, "all eight")
+    for _ = 1, 4 do aboard.frame(cache) aboard.bridge(cache, d, c, { 0, 0, 0 }, 0, 1, { 0, 0, 0 }) end
+    local on = 0
+    for _, w in ipairs(aboard.on_watch(d, crews.clock())) do if w then on = on + 1 end end
+    assert(on >= 4 and on < 8, "two watches in three: " .. on)
+    aboard.frame(cache)
+    assert(aboard.bridge(cache, d, c, { 0, 0, 0 }, 0.3, 2, { 5, 0, 5 }) == on, "those on watch")
     assert(aboard.bridge(cache, nil, c, { 0, 0, 0 }, 0, 1, { 0, 0, 0 }) == 0 and aboard.bridge(cache, d, nil) == 0)
-    local p = cache[crews.officers(d)[1].id]
+    local list, w = crews.officers(d), aboard.on_watch(d, crews.clock())
+    for k, o in ipairs(list) do assert((cache[o.id] ~= nil) == w[k], "drawn only on watch") end
+    local o = list[1]
+    local p = aboard.person(cache, d, o)
     assert(p.dress.trim == require("people.look").TRIM.command, "the station chief in command's colour")
   end,
 }

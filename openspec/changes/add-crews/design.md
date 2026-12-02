@@ -212,6 +212,21 @@ Owner's numbers (2026-12-01): the whole crew is people, each with a name, a job,
 - **Effects:** none of this changes the simulation, except where an officer is (on watch or not): a report needs an
   officer, and the talk is the officer's.
 
+- **Built (phase 4):**
+  - **Ship time** is the simulation's (`crews.clock()`: a game begins at 08:00), so it is the same in co-op and after a
+    load. Officers' meal breaks are staggered by half an hour, so a bridge always has most of its officers.
+  - **Who is where** (`people/aboard.lua`, presentation): an index of each roster's people by room, built 2,000 people a
+    frame for each quarter hour of ship time (16,000 aboard the Jump Ship take eight frames). Each place a day names
+    (work, mess, cabin, pastime, school) is a room type; a person takes one of the doll's rooms of that type by their
+    number (shortcut: spread over the whole doll, not kept to a home district).
+  - **Drawn:** the people in the rooms within 40 m, the nearest rooms first, 30 at most, at the room type's spots
+    (chairs, stools, bunks, desks; a grid of free floor otherwise); those on their way walk the corridor from the lift
+    to their room's door and step round the Commander; those on their way also ride in the keel car or the lift with
+    the Commander. At most two new figures a frame; the 120 figures seen last are kept.
+  - **Reactions:** heads turn to the Commander within 4 m; boarders aboard send all but the officers to their cabins
+    (children are not sent first: the index moves everyone at once); a docking, a landing or a jump makes everyone drawn
+    look up and out for six seconds, and the nearest says a line on the visor.
+
 ## 6b. Places aboard
 
 Every doll gives its crew what a crew needs; the bigger the doll, the more of a town it is. Each place is a room
@@ -229,6 +244,13 @@ type with its own fixtures and lamps; cabin and mess counts follow the crew size
 - **The Jump Ship's districts** (decks 4–24) are each laid out as a town: cabin streets, a square with the mess, the
   bar and the shops, a court and a school. Their names and the mix of places come from the district's seed.
 - **Rooms are only built when near**, like the districts today, so the counts cost nothing until walked.
+- **Built:** the places are room types in `interior/rooms.lua` (mess, café and restaurant, bar, lounge and rec room,
+  gym, court and arena, pool, park, cinema and theatre, school, playground, market, library and quiet room; clinic is
+  the med bay). Each doll's second deck ends with its places (`interior.PLACES`); every one of the Jump Ship's 21
+  district decks has a mess, a café and a bar, the first under each stop a school and a playground, the last a market,
+  and the middle one the stop's share of the courts, pools, gyms, the park, the arena, the theatre, the clinics and
+  the restaurants (`jsi.TOWN`, the stops' places). Cabins are the quarters rooms, several people's cabins to one
+  (shortcut: a cabin block, not a room each).
 
 ## 7. Talking
 

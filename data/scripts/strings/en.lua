@@ -14,6 +14,8 @@ return {
   ["ship.breach"] = "SUIT BREACH. INTEGRITY %d PERCENT.",
   ["ship.clone"] = "CLONE REVIVED IN THE JUMP SHIP'S CLONE BAY. YOUR SUIT IS LOST.",
   ["ship.collapse"] = "THE GROUND GAVE WAY UNDER THE %s.",
+  ["crew.says"] = "%s: %s", ["crew.react.dock"] = "DOCKED. HOME AGAIN.", ["crew.react.arrived"] = "AND WE'RE THERE. NICE AND SOFT.",
+  ["crew.react.jump"] = "THERE GO THE STARS. NEVER GETS OLD.",
   ["ship.noticed"] = "MOVEMENT. SOMETHING HAS SEEN YOU.",
   ["ship.theft"] = "ALERT: THE %s IS BEING STOLEN.",
   ["ship.recovered"] = "THE %s IS OURS AGAIN.",

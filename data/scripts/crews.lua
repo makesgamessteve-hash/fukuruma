@@ -184,8 +184,9 @@ function crews.change(key, i, field, value)
 end
 
 -- Where person p's day puts them at ship time t (seconds): {place = "work" | "mess" | "pastime" | "cabin" | "school"
--- | "playground", room, moving (in the first quarter hour: on the way there)}. The crew keep watches of eight hours
--- (officers two of them); partners work days; children go to school.
+-- | "playground", room, moving (in the first quarter hour: on the way there), since (hours there)}. The crew keep watches of eight hours
+-- (officers two of them, their breaks staggered so the bridge is never empty); partners work days; children go to
+-- school.
 function crews.where(p, t)
   local hours = t / crews.HOUR
   local h = hours % 24
@@ -195,7 +196,7 @@ function crews.where(p, t)
   elseif p.partner then
     start, plan = 0, { { 7, "cabin" }, { 8, "mess" }, { 12, "work" }, { 13, "mess" }, { 17, "work" }, { 18, "mess" }, { 21, "pastime" }, { 24, "cabin" } }
   elseif p.officer then
-    start, plan = (p.watch - 1) * 8, { { 7.5, "work" }, { 8, "mess" }, { 16, "work" }, { 17, "mess" }, { 19, "pastime" }, { 24, "cabin" } }
+    start, plan = (p.watch - 1) * 8 + (p.index % 4) * 0.5, { { 7.5, "work" }, { 8, "mess" }, { 16, "work" }, { 17, "mess" }, { 19, "pastime" }, { 24, "cabin" } }
   else
     start, plan = (p.watch - 1) * 8, { { 8, "work" }, { 9, "mess" }, { 13, "pastime" }, { 14, "mess" }, { 23, "cabin" }, { 24, "mess" } }
   end
@@ -209,10 +210,14 @@ function crews.where(p, t)
     began = seg[1]
   end
   local day = math.floor((hours - start) / 24)
-  local room = ({ work = p.workplace, mess = "mess " .. p.mess, cabin = "cabin " .. p.cabin, school = "school",
-    playground = "playground", pastime = p.pastimes[day % 2 + 1] })[place]
-  return { place = place, room = room, moving = d - began < 0.25 }
+  local room = ({ work = p.workplace, mess = "mess " .. (p.mess or 1), cabin = "cabin " .. (p.cabin or p.index), school = "school",
+    playground = "playground", pastime = p.pastimes and p.pastimes[day % 2 + 1] })[place]
+  return { place = place, room = room, moving = d - began < 0.25, since = d - began }
 end
+
+-- Ship time (seconds): the simulation's own, so the same in co-op and after a load; a game begins at 08:00.
+crews.START = 8 * crews.HOUR
+function crews.clock() return crews.START + sim.tick * sim.dt end
 
 -- What the crews give (bonus.lua): every officer of the matching dolls whose bonus has key. Asked many times a tick,
 -- so the officers' bonuses are indexed by key, again whenever a roster is given out or freed (or a game loaded).

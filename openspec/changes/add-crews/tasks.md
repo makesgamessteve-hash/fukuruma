@@ -26,11 +26,11 @@
 
 ## 4. Life aboard
 
-- [ ] 4.1 Watches and each officer's day
-- [ ] 4.2 Everyone's day: those whose day puts them in a loaded room, a keel car or a lift are drawn; budget of 30
-- [ ] 4.2b Places aboard: cabins and family cabins, messes, bars, gyms, courts, pools, parks, cinemas, schools,
+- [x] 4.1 Watches and each officer's day
+- [x] 4.2 Everyone's day: those whose day puts them in a loaded room, a keel car or a lift are drawn; budget of 30
+- [x] 4.2b Places aboard: cabins and family cabins, messes, bars, gyms, courts, pools, parks, cinemas, schools,
   playgrounds, markets, per doll (design §6b); the Jump Ship's districts as towns
-- [ ] 4.3 Reactions: looking at the Commander, boarders, docking, landing, jumps
+- [x] 4.3 Reactions: looking at the Commander, boarders, docking, landing, jumps
 
 ## 5. Talking
 

@@ -215,6 +215,12 @@ function game.init()
   feel.listen(sim, feedback, -- every bundle plays on its event (mods add bundles to feedback)
     function() return game.listener() end)
   sim.listen("jump", function() game.jump_fx = 0 end) -- the streaks and the flash (presentation)
+  for _, name in ipairs({ "dock", "arrived", "jump" }) do -- (crews spec: the crew about the Commander look out; one says a line)
+    sim.listen(name, function()
+      local who = game.officer_view and require("people.aboard").react(game.officer_view, feel.time)
+      if who then game.notice(S("crew.says", who, S("crew.react." .. name))) end
+    end)
+  end
   game.ai, game.sway = {}, {}
   ship_ai.listen(sim, game.ai, function() return feel.time end, function(id)
     local d = chain.find(id)
@@ -848,8 +854,20 @@ function game.draw(alpha, dt)
       game.cockpit_now = cockpit.draw(game.cockpits, dolls.by_id[kind], game.cockpit_eye, frame.yaw, true,
         inside.kind == kind and inside or nil, feel.time) -- (lit as a room: the cabin fill)
       game.officer_view = game.officer_view or {}
+      require("people.aboard").frame(game.officer_view)
       require("people.aboard").bridge(game.officer_view, inside.kind == kind and inside or nil, game.cockpit_now, game.cockpit_eye,
         frame.yaw, feel.time, game.eye) -- (crews spec: the officers at their stations)
+    end
+    if walk and inside.kind == kind then -- (crews spec: life aboard, everyone where their day puts them)
+      local people, boarded = require("people.aboard"), false
+      for _, party in ipairs(thieves.state().parties or {}) do boarded = boarded or party.doll == inside.id end
+      game.officer_view = game.officer_view or {}
+      if not layout.seat then people.frame(game.officer_view) end
+      people.update(game.officer_view, inside, require("crews").clock(), boarded)
+      people.draw(game.officer_view, inside, layout, walk.x, walk.z, frame, feel.time, game.eye)
+      if walk.ride or walk.lift then
+        people.draw_riders(game.officer_view, inside, game.eye, frame.yaw, walk.lift and people.LIFT or people.CAR, feel.time, game.eye)
+      end
     end
     if walk then -- the bridge's light over the seat, the lamps of the rooms near the Commander, the hangars' floodlights
       local lights = {}

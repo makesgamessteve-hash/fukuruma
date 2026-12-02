@@ -86,4 +86,5 @@ balcony aft from which the length of the ship is in view.
 
 #### Scenario: The officers at work
 - **WHEN** the Commander stands by the seat in the Crown
-- **THEN** the twelve officers sit at their desks round the dais, each a person of their own
+- **THEN** the officers on watch, most of the twelve at any hour, sit at their desks round the dais, each a person of
+  their own

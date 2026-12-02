@@ -24,6 +24,16 @@ jsi.STOPS = {                     -- along the keel line, stern to bow: z, and t
   { name = "Frame 5", z = 62700, frame = 5, themes = { "habitation", "research", "cargo" } },
   { name = "Bow", z = 95700, themes = { "crew", "crew quarters", "crew works" } },
 }
+-- What every district deck has for its people (crews spec, design §6b), by its place under the stop (the first deck
+-- the families' school), and what each stop's middle deck has for the whole ship (stops' places).
+jsi.TOWN = { { { "mess", 1 }, { "café", 1 }, { "bar", 1 }, { "school", 1 }, { "playground", 1, 2, 16 } },
+  { { "mess", 1 }, { "café", 1 }, { "bar", 1 } }, { { "mess", 1 }, { "café", 1 }, { "bar", 1 }, { "market", 1, 2, 16 } } }
+local PLACES = {
+  { { "gym", 1 }, { "court", 1, 2, 20 } }, { { "gym", 1 }, { "pool", 1, 2, 20 } }, { { "theatre", 1, 2, 12 }, { "clinic", 1 } },
+  { { "park", 1, 3, 30 }, { "arena", 1, 3, 30 } }, { { "pool", 1, 2, 20 }, { "court", 1, 2, 20 }, { "restaurant", 1 } },
+  { { "clinic", 1 }, { "gym", 1 } }, { { "restaurant", 1 }, { "court", 1, 2, 20 } },
+}
+for s, stop in ipairs(jsi.STOPS) do stop.places = PLACES[s] end
 jsi.CONCOURSE = { w = 120, d = 200, h = 12 }
 jsi.GALLERY = { w = 30, h = 8, reach = 22000, segment = 500, lounge = 100 }
 jsi.CROWN_AT = { z = 0.4425 * L, y = 0.14 * L + 0.3, r = 40 } -- (crews spec: at the tower top's aft edge; its floor 0.3 m
@@ -272,9 +282,9 @@ local function district(s, k)
   local plan = { { name = "lift", type = "lift", slots = 1, width = 9 } }
   local list = CREW[theme]
   if not list then for _, th in ipairs(interior.THEMES) do if th[1] == theme then list = th[2] end end end
-  for _, e in ipairs(list) do
-    for i = 1, e[2] do plan[#plan + 1] = { name = e[2] > 1 and (e[1] .. " " .. i) or e[1], type = e[1], slots = e[3] or 1, width = e[4] or 9 } end
-  end
+  interior.add_rooms(plan, list)
+  interior.add_rooms(plan, jsi.TOWN[k]) -- (crews spec: each district a town)
+  interior.add_rooms(plan, k == 2 and stop.places or {})
   local catalog = require("interior.rooms").types
   local free_, doors, fixtures, rooms, spine, corridor = interior.corridor_rooms(plan, catalog)
   corridor.open.z1 = nil
