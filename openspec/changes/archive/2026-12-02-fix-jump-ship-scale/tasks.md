@@ -26,4 +26,4 @@
 ## 5. Human-scale cockpits
 
 - [x] 5.1 Cockpits, seats and instruments sized for a person, in every doll
-- [ ] 5.2 Goldens, tests, QA, CI; archive
+- [x] 5.2 Goldens, tests, QA, CI; archive
