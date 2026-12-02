@@ -237,6 +237,7 @@ function survival.install_codex()
         for _, name in ipairs(unnamed()) do
           if #out < 3 then out[#out + 1] = { "Name the " .. name, go = "name", act = function(o) o.species = name end } end
         end
+        out[#out + 1] = { S("crew.page.open"), act = function() dialogue.menu("crew_page", "dolls", { page = 0 }) end } -- (crews: the journal's crew page)
         out[#out + 1] = { "Done" }
         return out
       end },

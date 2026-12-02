@@ -339,7 +339,7 @@ function interior.near(layout, x, z, docked)
     if f[1] ~= "exit" or docked then try(f, f[2], f[3]) end
   end
   for _, r in ipairs(layout.rooms) do
-    if r.door then try({ "door", name = r.name }, r.door.x, r.door.z) end
+    if r.door then try({ "door", r.door.x, r.door.z, name = r.name }, r.door.x, r.door.z) end
   end
   return found
 end

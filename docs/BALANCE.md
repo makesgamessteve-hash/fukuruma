@@ -20,6 +20,8 @@ changing one cannot quietly break the loop: go out, come back, eat, sleep, and k
 | Exchange fee | 10 % | `economy.FEE` |
 | Tyrant's tribute | 30 credits (100 at the start) | `story/tyrant.lua` |
 | Crew bonuses | a written officer's: 5 to 50 % on one factor (rivals: 10 points); a generated officer's: half that | `data/scripts/crews/<doll>.lua`, `bonus.lua` |
+| Officers' threads | a step after 1, 3 and 6 contracts done; the last gives the officer's bonus at 1.5 times | `crews.THREAD` |
+| Watches | three of eight hours; officers stand two, their meals staggered by half an hour; a game begins at 08:00 | `crews.where`, `crews.START` |
 
 Rules of thumb:
 - Several trips out between meals.

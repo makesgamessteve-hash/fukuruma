@@ -34,19 +34,19 @@
 
 ## 5. Talking
 
-- [ ] 5.1 `dialogue/crew.lua`: report, small talk, threads, carry on; anyone else's name, job and line
-- [ ] 5.2 Officers report events in the ship AI's place, with their portraits
-- [ ] 5.3 The journal's crew page
+- [x] 5.1 `dialogue/crew.lua`: report, small talk, threads, carry on; anyone else's name, job and line
+- [x] 5.2 Officers report events in the ship AI's place, with their portraits
+- [x] 5.3 The journal's crew page
 
 ## 6. Writing
 
-- [ ] 6.1 The 34 officers: greeting, reports, small talk, threads
-- [ ] 6.2 The twelve archetypes' lines and thread templates
+- [x] 6.1 The 34 officers: greeting, reports, small talk, threads
+- [x] 6.2 The twelve archetypes' lines and thread templates
 
 ## 7. Proving
 
-- [ ] 7.1 Lua tests: rosters, determinism, bonuses, watches, dialogue, reports, saves
-- [ ] 7.2 Scenarios: every bridge with its crew, the Crown looking down the ship, a mess at dinner, a bar at night, a
+- [x] 7.1 Lua tests: rosters, determinism, bonuses, watches, dialogue, reports, saves
+- [x] 7.2 Scenarios: every bridge with its crew, the Crown looking down the ship, a mess at dinner, a bar at night, a
   school morning, a crowded keel car, a talk; budgets; a walk of the whole Jump Ship at several hours
-- [ ] 7.3 CONCEPT decision 26 (amends 7 and 15), the implementation plan, BALANCE
+- [x] 7.3 CONCEPT decision 26 (amends 7 and 15), the implementation plan, BALANCE
 - [ ] 7.4 QA, push, CI green, archive

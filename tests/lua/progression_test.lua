@@ -201,6 +201,8 @@ return {
     choose(2)
     assert(survival.codex().names.ZORBA == names[2] and dialogue.text():find(names[2], 1, true))
     choose(1)
+    assert(dialogue.open().tree == "crew_page", "the crews' page, from the codex")
+    choose(#dialogue.options()) -- (done)
     assert(not dialogue.open())
     sensors.state().contacts.x = { id = 99, kind = "grazer", tick = 0, x = 0, z = 0, size = 1 }
     step(survival.CHECK)

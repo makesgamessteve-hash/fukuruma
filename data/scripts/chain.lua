@@ -126,7 +126,7 @@ end
 -- Sets up the component and the commands. suit(): the suit's state {x, y, z}; move_suit(x, y, z): puts the suit
 -- (feet) there; world (optional): the physics world the legged dolls stand in.
 function chain.install(suit, move_suit, world, story)
-  chain.world, chain.hands = world, {}
+  chain.world, chain.hands, chain.walk_hands = world, {}, {}
   chain.id = sim.create()
   local list, parent = {}, nil
   for i, s in ipairs(story and {} or chain.START) do
@@ -187,7 +187,7 @@ function chain.install(suit, move_suit, world, story)
     deploy(chain.current(), args.kind)
   end)
 
-  sim.on("use", function() chain.use() end) -- the Commander's hand: interior.lua's fixtures and doors
+  sim.on("use", function(args) chain.use(args) end) -- the Commander's hand: interior.lua's fixtures and doors
 
   sim.on("recall", function(args) -- a child of the Commander's doll back into its hold (nobody in it, nothing out)
     local c, s = chain.current(), chain.state()
@@ -754,6 +754,9 @@ end
 -- What else the hand can do on foot (other modules: talking, pylons, recovering a stolen doll): {hint = function()
 -- -> text or nil, act = function()}, asked in order before entering the doll.
 chain.hands = {}
+-- What the hand does aboard, before the rooms' fixtures (crews: talking): {hint = function(walk) -> text or nil,
+-- act = function(walk, args) -> true when it acted}. args: the use command's (the person the Commander faces).
+chain.walk_hands = {}
 -- What the rooms' fixtures do (living.lua): {[kind] = {hint = function(doll, fixture) -> text or nil, act = function(doll, fixture)}}.
 chain.fixtures = {}
 
@@ -784,6 +787,10 @@ function chain.use_hint()
     local up = chain.walk_eye(d, w)[2] - math.min(pts[1][2], pts[#pts][2]) -- (over the lower deck, both ways)
     return S("hint.on_express", up / 1000)
   end
+  for _, h in ipairs(chain.walk_hands) do
+    local text = h.hint(w)
+    if text then return text end
+  end
   local kind, layout = chain.walk_kind(w), chain.walk_layout(w)
   local f = interior.near(layout, w.x, w.z, w.docked ~= nil)
   if not f then return nil end
@@ -807,7 +814,7 @@ function chain.use_hint()
 end
 
 -- The use command: what the Commander's hand does where the Commander is.
-function chain.use()
+function chain.use(args)
   local s = chain.state()
   local w, c = s.walk, chain.current()
   local h = hand()
@@ -830,6 +837,9 @@ function chain.use()
     return
   end
   if w.lift then return end -- (in a lift: the hand rests until it stops)
+  for _, h in ipairs(chain.walk_hands) do
+    if h.act(w, args) then return end
+  end
   local kind = chain.walk_kind(w)
   local layout = chain.walk_layout(w)
   local f = interior.near(layout, w.x, w.z, w.docked ~= nil)

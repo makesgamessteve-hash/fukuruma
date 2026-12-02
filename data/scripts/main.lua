@@ -494,7 +494,8 @@ function game.input()
   game.touch_layout()
   if actions.pressed("use") and not busy then
     if survival.state().over then return game.new_run() end -- (Legacy mode: the run ended; a new Commander)
-    send("use", {})
+    local pointed = chain.walking() and require("dialogue.crew").pointed
+    send("use", { person = pointed and pointed.person }) -- (crews: the person faced, checked by the simulation)
   end
   if actions.pressed("stun") and not busy then send("stun", {}) end
   if actions.pressed("seal") and not busy then send("seal", {}) end
@@ -858,6 +859,7 @@ function game.draw(alpha, dt)
       require("people.aboard").bridge(game.officer_view, inside.kind == kind and inside or nil, game.cockpit_now, game.cockpit_eye,
         frame.yaw, feel.time, game.eye) -- (crews spec: the officers at their stations)
     end
+    require("dialogue.crew").pointed = nil
     if walk and inside.kind == kind then -- (crews spec: life aboard, everyone where their day puts them)
       local people, boarded = require("people.aboard"), false
       for _, party in ipairs(thieves.state().parties or {}) do boarded = boarded or party.doll == inside.id end
@@ -865,6 +867,7 @@ function game.draw(alpha, dt)
       if not layout.seat then people.frame(game.officer_view) end
       people.update(game.officer_view, inside, require("crews").clock(), boarded)
       people.draw(game.officer_view, inside, layout, walk.x, walk.z, frame, feel.time, game.eye)
+      require("dialogue.crew").pointed = people.pointed(game.officer_view, inside, layout, walk.x, walk.z) -- (talking: whom F reaches)
       if walk.ride or walk.lift then
         people.draw_riders(game.officer_view, inside, game.eye, frame.yaw, walk.lift and people.LIFT or people.CAR, feel.time, game.eye)
       end
@@ -1099,7 +1102,7 @@ function game.draw(alpha, dt)
       end
     end
   end
-  dialogue.draw(w, h)
+  if dialogue.draw(w, h) then require("dialogue.crew").draw_portraits(game.officer_view or {}, w, h) end
   local hint = game.view == "helmet" and not dialogue.open() and chain.use_hint() -- what F does here (not under a talk)
   if hint then
     local text = S("hint.prefix") .. hint

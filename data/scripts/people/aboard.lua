@@ -275,6 +275,23 @@ function aboard.draw(cache, d, layout, x, z, frame, now, viewer)
   return drawn
 end
 
+-- Draws person (or officer) p of doll d's 48 x 48 portrait at (x, y) on the HUD (its figure made at once if need be).
+function aboard.portrait(cache, d, p, x, y)
+  local e = aboard.person(cache, d, p)
+  e.fig = e.fig or figure.get(e.look, e.dress)
+  figure.draw_portrait(figure.portrait(e.fig), x, y)
+end
+
+-- Whom the Commander at (x, z) faces among those met: the nearest within reach, or nil ({doll, person, name}).
+function aboard.pointed(cache, d, layout, x, z)
+  local best, bd = nil, interior.REACH * interior.REACH
+  for _, s in ipairs(aboard.people(cache, d, layout, x, z)) do
+    local dd = (s[2] - x) ^ 2 + (s[3] - z) ^ 2
+    if dd < bd then best, bd = s[1], dd end
+  end
+  return best and { doll = d.id, person = best, name = crews.person(crews.state().of[d.id], best).name } or nil
+end
+
 -- Draws n riders standing round the Commander's eye (a keel car: along it; a lift: round the cabin), facing forward.
 aboard.CAR = { { -0.9, 1.6 }, { 0.9, 1.1 }, { -0.9, -1.5 }, { 0.9, -2.3 }, { 0, 2.7 }, { 0.8, 3.0 }, { -0.8, -3.0 }, { 0, -2.9 } }
 aboard.LIFT = { { -0.8, 0.7 }, { 0.8, 0.6 }, { 0.7, -0.7 } }

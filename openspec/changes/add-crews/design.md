@@ -279,6 +279,26 @@ type with its own fixtures and lamps; cabin and mess counts follow the crew size
 
 - **The journal's crew page** shows each doll's officers, with portraits, roles, bonuses and their threads' progress.
 
+- **Built (phases 5 and 6):**
+  - **The talk** (`dialogue/crew.lua`) is the dialogue's open talk, simulation state. The officers are found by the
+    simulation: those on watch at their stations within 2.2 m. Anyone else is found by the view (the nearest within
+    reach of those drawn) and sent with the use command; the simulation checks that their day puts them on the
+    Commander's deck. An officer met off watch, at a meal or in a cabin, gives the officer's talk.
+  - **Reports** are the officer's phrasing round the numbers of their part (by their first bonus key: the engines'
+    wear, the air plant, the stores, the racks, the speed, the contacts, the drive's reach, contracts, credits, research,
+    the suit, the keel line).
+  - **Threads** are three steps, ready after 1, 3 and 6 contracts done in all (shortcut: contracts only, not worlds or
+    finds); the last gives the officer's bonus at 1.5 times. Small talk changes once a ship day.
+  - **Anyone else** says a line about where their day puts them and where to find them next: the mess, its deck and
+    the hour.
+  - **Reports in flight:** the first of each event's roles aboard the Commander's doll speaks it (`ship_ai.ROLES`), as
+    "ROLE - SURNAME:", with the portrait beside the line. Jumps have no ship AI line, so the astrogator has none yet.
+  - **The crew page** is a menu from the codex (X): the dolls with crews, three a page, then a doll's officers four a
+    page with their portraits, bonuses (generated officers': half) and threads.
+  - **The writing:** the 34 written officers each have a greeting, a report phrasing, three lines of small talk and a
+    three-step thread (`crews/<doll>.lua`); the twelve archetypes a greeting, three report phrasings, small talk and
+    a thread template with the officer's name, the world and the doll filled in (`crews/archetypes.lua`).
+
 ## 8. Rendering and performance
 
 - People are drawn in the local slice like furniture. They are not instanced, because every person is unique, so

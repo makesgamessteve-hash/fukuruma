@@ -1,7 +1,14 @@
 -- crews spec, life aboard (add-crews phase 4): everyone where their day puts them at the ship's hour. The Drop Ship's
 -- mess at the evening meal; a Space Station's bar at night; a school morning on the Jump Ship; the station's corridor at
 -- a change of watch, people on their way; boarders aboard the Land Explorer: its lounge empty, the crew in their cabins.
+-- Talking (phases 5 and 6): the Jump Ship's chief engineer at her station, her greeting and report; a crew member in
+-- the mess; the journal's crew page; the Drop Ship's pilot reporting the autopilot with her portrait.
 local sim = require("fk.sim")
+
+local function press(t, key, frames)
+  t.key(key, true); t.frames(1)
+  t.key(key, false); t.frames(frames or 1)
+end
 
 return scenario {
   seed = 1,
@@ -32,8 +39,8 @@ return scenario {
       game.helmet.yaw, game.helmet.pitch = room.side * math.pi / 2, -0.12
       t.frames(40) -- (the index of who is where, then the figures, a few a frame)
       local met = aboard.people(game.officer_view, d, layout, room.door.x, room.door.z)
-      t.expect(#met <= aboard.BUDGET, shot .. ": within the budget")
-      t.screenshot(shot)
+      t.expect(#met <= aboard.BUDGET, type .. ": within the budget")
+      if shot then t.screenshot(shot) end
       return #met, room
     end
     local n = visit("drop_ship", "mess", 16.5, "aboard_mess_dinner")
@@ -63,6 +70,60 @@ return scenario {
     local at = aboard.places("land_explorer").lounge[1]
     t.expect(idx.ready and not idx.rooms[at[1] .. "/" .. at[2]] and next(idx.moving) == nil, "the lounge empty, nobody about")
     thieves.state().parties = {}
+    -- talking: the chief engineer at her station on the Crown
+    local dialogue, jsi = require("dialogue"), require("dolls.jump_ship_interior")
+    local js = doll("jump_ship")
+    at_hour(11)
+    local crown = interior.deck("jump_ship", jsi.CROWN)
+    local st8 = crews.stations("jump_ship")[8]
+    chain.state().at = js.id
+    chain.state().walk = { doll = js.id, deck = jsi.CROWN, x = crown.seat[1] + st8[1] * 0.85, z = crown.seat[2] + st8[2] * 0.85 }
+    game.helmet.yaw, game.helmet.pitch = math.atan(st8[1], st8[2]), -0.2
+    t.frames(30)
+    t.expect(chain.use_hint() == "TALK TO NGOZI ADEYEMI", "at her station: " .. tostring(chain.use_hint()))
+    press(t, "F", 3)
+    t.expect(dialogue.open() and dialogue.open().officer == 8, "a talk with the chief engineer")
+    t.screenshot("aboard_talk_officer")
+    press(t, "1", 3)
+    t.expect(dialogue.text():find("engines at", 1, true), "her report: " .. tostring(dialogue.text()))
+    t.screenshot("aboard_talk_report")
+    press(t, "2", 3)
+    t.expect(not dialogue.open(), "carry on")
+    -- a crew member in the Drop Ship's mess at dinner: F at the nearest
+    visit("drop_ship", "mess", 16.5)
+    local crew = require("dialogue.crew")
+    local ds = doll("drop_ship")
+    local at = aboard.places("drop_ship").mess[1]
+    local mess = interior.deck("drop_ship", at[1])
+    for _, r in ipairs(mess.rooms) do
+      if r.name == at[2] then
+        local w = chain.walking()
+        local seat = aboard.people(game.officer_view, ds, mess, w.x, w.z)
+        for _, s in ipairs(seat) do if s[5] == "sit" then w.x, w.z = s[2] - r.side * 0.9, s[3] break end end
+        game.helmet.yaw, game.helmet.pitch = r.side * math.pi / 2, -0.35
+      end
+    end
+    t.frames(5)
+    t.expect(crew.pointed ~= nil, "someone within reach")
+    press(t, "F", 3)
+    t.expect(dialogue.open() ~= nil, "a talk with " .. tostring(crew.pointed and crew.pointed.name))
+    t.screenshot("aboard_talk_person")
+    dialogue.state().open = nil
+    -- the journal's crew page, from the codex
+    press(t, "X", 2)
+    local options = dialogue.options()
+    press(t, tostring(#options - 1), 2) -- (the crews)
+    press(t, "1", 3)
+    t.expect(dialogue.open() and dialogue.open().node == "doll", "a doll's officers")
+    t.screenshot("aboard_crew_page")
+    dialogue.state().open = nil
+    -- the Drop Ship's pilot reports the autopilot, with her portrait
+    chain.state().at, chain.state().walk = ds.id, nil
+    t.frames(2)
+    sim.emit("autopilot", { position = { ds.x, ds.y, ds.z }, kind = "drop_ship", id = ds.id, strength = 0.5 })
+    t.frames(4)
+    t.expect(game.ai.who and game.ai.who.name == "Noor Vasquez-Lind", "the pilot reports it")
+    t.screenshot("aboard_officer_report")
     print("aboard state hash " .. sim.hash())
   end,
 }

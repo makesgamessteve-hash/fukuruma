@@ -32,6 +32,27 @@ return scenario {
     measure("the Jump Ship's gallery among the stations")
     chain.state().walk.deck, chain.state().walk.x, chain.state().walk.z = jsi.CROWN, 0, jsi.CROWN_AT.z - 60
     measure("the Jump Ship's Crown")
+    -- (crews spec: people drawn, the budget's 30 at most) a full mess at dinner, and a crowded keel car at a change of watch
+    local crews, aboard = require("crews"), require("people.aboard")
+    local function hour(h) -- (and no raid begun in the hours skipped)
+      sim.tick = math.floor((h * 3600 - crews.START) / sim.dt)
+      require("thieves").state().parties, require("thieves").state().raid_at = {}, sim.tick + 1e7
+    end
+    local ds = find("drop_ship")
+    hour(16.5)
+    local at = aboard.places("drop_ship").mess[1]
+    for _, r in ipairs(interior.deck("drop_ship", at[1]).rooms) do
+      if r.name == at[2] then chain.state().at, chain.state().walk = ds.id, { doll = ds.id, deck = at[1], x = r.door.x + r.side, z = r.door.z } end
+    end
+    t.frames(30) -- (the people's figures, a few a frame)
+    measure("the Drop Ship's mess at dinner")
+    hour(7.95)
+    chain.state().at, chain.state().walk = js.id, { doll = js.id, x = 0, z = jsi.STOPS[7].z + 1 }
+    sim.send("use", {})
+    for _ = 1, 60 * 30 do sim.step(game) end
+    t.expect(chain.state().walk.ride ~= nil, "riding the keel car")
+    t.frames(30)
+    measure("a crowded keel car")
     local ce = find("continental_explorer")
     chain.state().at, chain.state().walk = ce.id, { doll = ce.id, x = 0, z = 1 }
     for _, r in ipairs(interior.layout("continental_explorer").rooms) do

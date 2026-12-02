@@ -146,9 +146,10 @@ Hull (shape, zones)            e.g. Jump Ship: hangars, foundries, engineering, 
 - Changes (opened doors, damage, items, intruders) are stored as **deltas** per sector, so a
   144 km ship costs only what the player changed.
 - Trams, lifts and teleport pads connect zones. The bridge and other key rooms are hand-authored in Lua.
-- **Crew: one human, a ship AI and many drones.** The Commander is the only person aboard. The ship
-  AI speaks; maintenance, cargo, survey and security drones keep the dolls running. The interiors
-  feel vast and eerie.
+- **Crews (decision 26).** Every doll but the Exosuit has a crew of people: officers on its bridge, each with a
+  name, a face, a role, a bonus and a story thread, and everyone else with a job, a cabin, a mess and a day of their
+  own; families with children live aboard the Jump Ship and the Space Stations. The ship AI still speaks where no
+  officer has the job, and drones still keep the dolls running.
 - Interiors are not safe. Boarders, parasites carried up from planets and failing systems make
   the dolls places to explore and defend.
 
@@ -731,7 +732,7 @@ Voice acting beyond the ship AI and the sibling's logs (§3.2) · VR on native d
 | 4 | Failure | **Selectable** at game start: Clone mode or Legacy (permadeath) mode. |
 | 5 | Story | **Sandbox plus story threads** (an overarching mystery told through artefacts). |
 | 6 | Multiplayer | **Co-op later**: single-player first; deterministic, command-based simulation from day one. |
-| 7 | Crew | **The Commander, a ship AI and drones.** No human NPC crew. |
+| 7 | Crew | **The Commander, a ship AI and drones.** No human NPC crew. (Amended by #26: every doll has a crew.) |
 | 8 | Scope | **All of:** research and upgrades, trading and economy, outposts and crafting, terrain deformation. |
 | 9 | Retro look | **Only the resolution is retro** (follow-up, 2026-11-26; replaces the first answer, "late-90s PC"). Modern technology underneath: detailed models, realistic lighting and shadows, realistic fire, water, fog and clouds, good animation and a realistically juicy feel, all shown through a low-resolution filter that also saves rendering time. |
 | 10 | Art and audio | **Audio generated with the ElevenLabs API** (epic sound effects, ambient space music). Visual art was not specified; the default is procedural generators, CC0 material libraries and replaceable placeholder models. |
@@ -739,7 +740,7 @@ Voice acting beyond the ship AI and the sibling's logs (§3.2) · VR on native d
 | 12 | View | **First person from the Commander's perspective, always** (follow-up, 2026-11-26): from the Exosuit's helmet on foot, from the seat at the controls in every doll. All walking and steering happens from inside. An outside view exists only for orientation and allows no movement or actions (§2.6). |
 | 13 | Story | **The Eighth Doll** (2026-11-28; replaces the working proposal of #5): the search for the Commander's missing sibling, an alien archaeologist, down their abandoned chain; an **ending, then free play** (§3.2). |
 | 14 | The sibling | **Found alive, with a hard choice** at Harbour's bridge. The player **chooses brother or sister** at the start (Castor or Mira, fixed names, two voices). |
-| 15 | The hub | The game starts at **Harbour**, a **busy station**: suited crews with helmets (generated figures, no faces). This amends #7: no human crew aboard the Commander's own dolls. |
+| 15 | The hub | The game starts at **Harbour**, a **busy station**: suited crews with helmets (generated figures, no faces). This amends #7: no human crew aboard the Commander's own dolls. (Amended by #26: the dolls have crews.) |
 | 16 | Voices | **The sibling's logs and the ship AI's story lines** are spoken; everything else is text. |
 | 17 | Content after 1.0 | All four: **marvels on the ground**, **choosing the planet and the landing site**, **more danger and variety**, **secrets and deeper progression**. |
 | 18 | Order | **Story spine first** (Harbour, the board, a title and new-game screen, the first contract as the tutorial, a journal), then the rest (plan, "1.1"). |
@@ -750,3 +751,4 @@ Voice acting beyond the ship AI and the sibling's logs (§3.2) · VR on native d
 | 23 | Cockpits | **Real control rooms in every doll** (2026-11-30): a sloped main panel below the windows with the screens set into it (the view ahead clear), a glare shield, a centre pedestal, side consoles and an overhead panel, filled from an instrument kit (buttons, switches, knobs, gauges, bars, annunciators, lamps, breakers, keyboards, monitors, radar, attitude display, levers, sticks, yoke, pedals, telegraphs, the jump lever, a HUD) sized for the 3.6 m Exosuit. Each doll its own (`dolls/cockpits/*.lua`); levers, sticks, needles and lamps follow the steering and the doll's state, presentation only. |
 | 24 | Generation | **Worlds are generated in phases** (2026-11-30): from afar the plan (continents), from orbit the region (continents, mountain ranges, canyons), on the ground every layer, in detail zones that reach 80 km: one planned round the landing site, more added wherever the Commander comes down, kept. Coarser phases leave layers out at their mean, so nothing pops; the simulation always uses the ground. |
 | 25 | The Jump Ship's interior | **The Keel Line** (2026-12-01; chosen from three concepts: the keel line, a hangar cathedral, a revolver): the interior is laid out in the hull itself, its windows showing the real ship, its stations, the world and the stars. A keel deck runs bow to stern inside the keel plate with seven stops; at each frame, glass galleries cross the plate to the frame ring, with a collar and a glass platform beside each folded station (its status, a ramp into it); three themed decks under each stop; the Drop Ship's hangar under the bow tower. A seated maglev runs the keel at 1 g up to 1 km/s (about 2 min from frame to frame), trams run the galleries, lifts ride their shafts in glass cabins. The bridge is **the Crown**, a round glass hall 300 m across on the raised bow tower, its controls standing open on a dais. Only the Jump Ship for now; the other dolls keep their interiors. |
+| 26 | Crews | **Every doll has a crew of people** (2026-12-01, amends #7 and #15): bridge officers (34 written by hand for the first doll of each kind, generated ones of twelve archetypes for later stations), each with a name, a face, a role, a bonus and a three-step thread; and everyone else, each a person with a job, a cabin, a mess and a day (Walker 6, Land Explorer 48, Drop Ship 80, Continental Explorer 320, each Space Station 1,500, the Jump Ship 12,000, with families on the stations and the Jump Ship). Realistic people in a lived-in working-crew style, every adult the Commander's height, 48 × 48 portraits. Officers keep watches, report events in the ship AI's place and talk; the crew lives where its day puts it, in cabins, messes, bars, courts, pools, parks, schools and markets. No injuries, deaths or morale. |

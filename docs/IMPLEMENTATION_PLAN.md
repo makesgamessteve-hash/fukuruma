@@ -896,6 +896,18 @@ profile and lifts along their shafts. (5) The systems: the visor's way to the Cr
 old saves settled. (6) Tests (`tests/lua/jump_ship_interior_test.lua`, `tests/game/keel_line.lua`, the hangars
 scenario's route) and these notes.
 
+**Crews (2026-12-01, decision 26):** `add-crews`, in seven phases. (1) People: the MakeHuman CC0 figure
+(`data/people/human.bin`, `tools/people/build_human.py`), morphed in C (`assets/human.c`) from a look made from a seed
+(`people/look.lua`), uniforms, 48 × 48 software portraits, procedural poses. (2) Rosters in the simulation
+(`crews.lua`): written and generated officers, everyone else made from the seed, bonuses through `bonus.lua`.
+(3) Officer stations on every bridge (`dolls/bridges.lua`), the Crown reworked. (4) Life aboard: ship time from the
+simulation, watches, the places a crew lives in (room types in `interior/rooms.lua`, each doll's second deck and the
+Jump Ship's district towns), who is where each quarter hour and the nearest 30 drawn (`people/aboard.lua`), reactions.
+(5) Talking (`dialogue/crew.lua`): reports, small talk, threads, anyone else's line; officers report events in the ship
+AI's place with their portraits; the crew page from the codex. (6) The officers' and archetypes' lines
+(`crews/*.lua`). (7) Tests (`tests/lua/crews_test.lua`, `life_aboard_test.lua`, `crew_talk_test.lua`, `bridges_test.lua`;
+`tests/game/faces.lua`, `crews.lua`, `aboard.lua`, the budgets' mess and keel car) and these notes.
+
 ---
 
 ## 7. Risks and Mitigations

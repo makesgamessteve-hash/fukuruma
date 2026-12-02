@@ -41,7 +41,7 @@ crews.CIVIL = { { "Teacher", "school" }, { "Café owner", "café" }, { "Gardener
   { "Doctor", "clinic" }, { "Artist", "workshop" } }
 crews.HOUR = 3600
 
-crews.written, crews.names = {}, require("crews.names")
+crews.written, crews.names, crews.archetypes = {}, require("crews.names"), require("crews.archetypes")
 for kind in pairs(crews.SIZE) do crews.written[kind] = require("crews." .. kind) end
 
 -- (kept on the chain's entity, and made when missing: saves from before crews load and get theirs)
@@ -115,8 +115,9 @@ function crews.officer(r, j)
   local o, w = r.officers[j], crews.written[r.kind][r.officers[j].role]
   local p = { id = r.kind .. "#" .. r.n .. "/" .. j, index = j, role = w.role, dept = w.dept, bonus = w.bonus, written = o.written == true,
     thread = o.thread, watch = (j - 1) % 3 + 1, officer = true }
+  p.text = w.text
   if o.written then
-    p.name, p.line, p.text, p.look = w.name, w.line, w.text, { seed = fk.hash("written-officer", w.name), opts = w.look }
+    p.name, p.line, p.look = w.name, w.line, { seed = fk.hash("written-officer", w.name), opts = w.look }
   else
     p.name, p.archetype = o.name, crews.ARCHETYPES[o.archetype]
     p.look = { seed = o.seed, opts = { sex = o.sex } }
@@ -196,7 +197,7 @@ function crews.where(p, t)
   elseif p.partner then
     start, plan = 0, { { 7, "cabin" }, { 8, "mess" }, { 12, "work" }, { 13, "mess" }, { 17, "work" }, { 18, "mess" }, { 21, "pastime" }, { 24, "cabin" } }
   elseif p.officer then
-    start, plan = (p.watch - 1) * 8 + (p.index % 4) * 0.5, { { 7.5, "work" }, { 8, "mess" }, { 16, "work" }, { 17, "mess" }, { 19, "pastime" }, { 24, "cabin" } }
+    start, plan = (p.watch - 1) * 8 + ((p.index - 1) % 4) * 0.5, { { 7.5, "work" }, { 8, "mess" }, { 16, "work" }, { 17, "mess" }, { 19, "pastime" }, { 24, "cabin" } }
   else
     start, plan = (p.watch - 1) * 8, { { 8, "work" }, { 9, "mess" }, { 13, "pastime" }, { 14, "mess" }, { 23, "cabin" }, { 24, "mess" } }
   end
@@ -219,6 +220,37 @@ end
 crews.START = 8 * crews.HOUR
 function crews.clock() return crews.START + sim.tick * sim.dt end
 
+-- Officers' threads (crews spec, talking): three steps each, the next ready once the Commander has done that many
+-- contracts in all; the last gives the officer's bonus at 1.5 times.
+crews.THREAD_STEPS = 3
+crews.THREAD = { 1, 3, 6 } -- contracts done before each step
+function crews.thread_ready(r, j)
+  local o = r.officers[j]
+  return o.thread < crews.THREAD_STEPS and require("contracts").state().done >= crews.THREAD[o.thread + 1]
+end
+-- A roster changed in what the bonuses read (a thread's payoff): the index is made again.
+function crews.changed() index_state = nil end
+
+-- Where each officer of a doll kind sits on its bridge: {x, z, yaw} round the seat (dolls/bridges.lua), kept.
+local stations = {}
+function crews.stations(kind)
+  if not stations[kind] then
+    local c = require("dolls").by_id[kind].cockpit
+    stations[kind] = c and select(3, require("dolls.cockpit").parts(c, kind)) or {}
+  end
+  return stations[kind]
+end
+
+-- What anyone else says about where they are (dialogue/crew.lua), by the place their day puts them in; {room}: its name.
+crews.LINES = {
+  work = { "Busy shift in the {room}. Busy is good.", "Don't mind me, I'm halfway through a job.", "The {room} runs itself. Mostly." },
+  mess = { "Today's stew is yesterday's stew, improved.", "Grab a tray, the queue moves fast.", "Best part of the watch, this." },
+  cabin = { "Off watch. Trying to sleep, honestly.", "Just writing home.", "Small cabin, good bunk. Can't complain." },
+  pastime = { "Off watch at last. Join us?", "Don't tell my chief where I am.", "Needed this after the week we've had." },
+  school = { "We're doing the stars today!", "Is it true you've been to other worlds?", "My teacher says the ship is older than my grandma." },
+  playground = { "Watch this!", "Are you the Commander? Really?", "Tag! You're it." },
+}
+
 -- What the crews give (bonus.lua): every officer of the matching dolls whose bonus has key. Asked many times a tick,
 -- so the officers' bonuses are indexed by key, again whenever a roster is given out or freed (or a game loaded).
 local function indexed(s)
@@ -228,9 +260,11 @@ local function indexed(s)
     local slot = s.of[d.id] -- (only rosters the simulation gave out: asking changes nothing)
     local r = slot and s.rosters[slot]
     for _, o in ipairs(r and r.officers or {}) do
+      local done = o.thread >= crews.THREAD_STEPS -- (a thread's payoff: the bonus at 1.5 times)
       for key, v in pairs(crews.written[r.kind][o.role].bonus) do
         index[key] = index[key] or {}
         local list = index[key]
+        if done then v = key == "rivals" and v * 1.5 or 1 + (v - 1) * 1.5 end
         list[#list + 1] = { d.id, d.kind, v, o.written == true }
       end
     end
@@ -245,6 +279,7 @@ end
 
 function crews.install()
   bonus.source = source
+  require("dialogue.crew").install()
 end
 
 return crews

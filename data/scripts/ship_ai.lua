@@ -34,6 +34,27 @@ function ship_ai.line(event, data, target)
   return S(key)
 end
 
+-- Who reports each event in the ship AI's place (crews spec): the first of these roles aboard the doll the Commander is
+-- in, else the ship AI.
+local FLIGHT, LOOKOUT = { "Pilot", "Helm", "Driver", "Traffic control", "Co-pilot" }, { "Sensors", "Navigator", "Co-pilot" }
+local ENGINES, WATCH = { "Chief engineer", "Engineer", "Flight engineer", "Engineering" }, { "First officer", "Operations", "Station chief", "Loadmaster" }
+local BAYS, LOG = { "Rack master", "Loadmaster", "Flight control", "Traffic control" }, { "First officer", "Station chief" }
+ship_ai.ROLES = { autopilot = FLIGHT, arrived = FLIGHT, hazard_stop = LOOKOUT, alerted = LOOKOUT, noticed = LOOKOUT, breach = ENGINES,
+  collapse = ENGINES, boarders = WATCH, theft = WATCH, sealed = WATCH, repelled = WATCH, ransacked = WATCH, looted = WATCH,
+  deploy = BAYS, recall = BAYS, dock = BAYS, story = LOG }
+
+-- The officer who reports event, and their doll (nil: the ship AI speaks).
+function ship_ai.reporter(event)
+  local roles, chain = ship_ai.ROLES[event], require("chain")
+  local walk = chain.walking()
+  local d = walk and chain.find(walk.doll) or chain.current()
+  if not (roles and d) then return nil end
+  local list = require("crews").officers(d)
+  for _, role in ipairs(roles) do
+    for _, o in ipairs(list) do if o.role == role then return o, d end end
+  end
+end
+
 -- Listens to the chain's events. state: {text, until}; now(): presentation time; target(id): a doll's kind.
 function ship_ai.listen(sim, state, now, target)
   for _, event in ipairs({ "deploy", "recall", "board", "teleport", "autopilot", "arrived", "hazard_stop", "too_steep", "alerted", "breach", "clone", "collapse", "noticed", "theft",
@@ -41,6 +62,7 @@ function ship_ai.listen(sim, state, now, target)
     "repaired", "story", "rival", "hail", "rival_gift", "ransacked", "dock" }) do
     sim.listen(event, function(data)
       state.text, state["until"] = ship_ai.line(event, data or {}, target), now() + ship_ai.SHOW
+      state.who, state.doll = ship_ai.reporter(event)
     end)
   end
 end
@@ -49,12 +71,18 @@ end
 function ship_ai.draw(state, now, w, h)
   if not state.text or now > state["until"] then return false end
   local lines, fit = {}, math.max(20, math.floor(w / 8) - 2) -- words wrapped to the width (8 pixels a letter)
-  for word in (S("ship.prefix") .. state.text):gmatch("%S+") do
+  local o = state.who
+  local prefix = o and S("crew.report_prefix", o.role:upper(), require("dialogue.crew").surname(o.name)) or S("ship.prefix")
+  for word in (prefix .. state.text):gmatch("%S+") do
     if #lines == 0 or #lines[#lines] + 1 + #word > fit then lines[#lines + 1] = word
     else lines[#lines] = lines[#lines] .. " " .. word end
   end
   for i, line in ipairs(lines) do
     fk.gfx.text(math.floor(w / 2 - #line * 4), h - 34 + (i - 1) * 10, line, require("fk.ui").COLORS.accent) -- (down: the hint is above)
+  end
+  if o then -- (their portrait, beside the line)
+    state.cache = state.cache or {}
+    require("people.aboard").portrait(state.cache, state.doll, o, math.max(4, math.floor(w / 2 - #lines[1] * 4) - 52), h - 34 - 50)
   end
   return true
 end
