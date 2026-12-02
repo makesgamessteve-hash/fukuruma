@@ -19,9 +19,9 @@
 
 ## 4. Structure
 
-- [ ] 4.1 Ribs, lamps and stripes along the keel line; frame colours; signs with distances
-- [ ] 4.2 Galleries and concourses: columns, lamps, landmarks
-- [ ] 4.3 The ride readout
+- [x] 4.1 Ribs, lamps and stripes along the keel line; frame colours; signs with distances
+- [x] 4.2 Galleries and concourses: columns, lamps, landmarks
+- [x] 4.3 The ride readout
 
 ## 5. Human-scale cockpits
 

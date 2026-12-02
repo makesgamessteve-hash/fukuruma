@@ -540,6 +540,8 @@ function interior.room_mesh(layout, i, closed)
   end
   local fx = interior.fixture_parts(layout, i)
   if #fx > 0 then put(fx, 0, 0, 1) end
+  local more = layout.structure and layout.structure(r) -- (a hull-true doll's own: ribs, columns, signs)
+  if more and #more > 0 then put(more, 0, 0, 1) end
   return mesh, glow, blink
 end
 

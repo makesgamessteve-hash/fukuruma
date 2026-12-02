@@ -738,6 +738,18 @@ function chain.frame_matrix(f)
   return { c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, f.x, f.y, f.z, 1 }
 end
 
+-- The visor's readout while riding (fix-jump-ship-scale: a sense of speed): the speed and how far there is to go, or
+-- nil on foot. Walk w.
+function chain.ride_readout(w)
+  local function dist(m) return m >= 1000 and string.format("%.1f KM", m / 1000) or string.format("%.0f M", m) end
+  if w and w.ride and w.ride.v then
+    local r = w.ride
+    return S("hint.ride", r.v, dist(math.sqrt((r[1] - w.x) ^ 2 + (r[2] - w.z) ^ 2)), (r.stop or ""):upper())
+  elseif w and w.lift then
+    return S("hint.ride_lift", w.lift.v, dist(w.lift.D - w.lift.d))
+  end
+end
+
 -- What the use command would do now (presentation: the hint on the visor), or nil.
 -- What else the hand can do on foot (other modules: talking, pylons, recovering a stolen doll): {hint = function()
 -- -> text or nil, act = function()}, asked in order before entering the doll.
@@ -877,7 +889,7 @@ function chain.use()
   elseif f[1] == "tram" and not w.ride then -- on to the next stop (interior-transit: the hangars are kilometres long)
     local to = interior.next_stop(layout, f)
     w.ride = { to[2], to[3], math.sqrt((to[2] - w.x) * (to[2] - w.x) + (to[3] - w.z) * (to[3] - w.z)), accel = f.accel, top = f.top,
-      v = f.accel and 0 or nil, line = f.line } -- (a line with a profile: up to speed and down again; else the old pace)
+      v = f.accel and 0 or nil, line = f.line, stop = to.stop } -- (a line with a profile: up to speed and down again; else the old pace)
     sim.emit("tram", { position = { d.x, d.y, d.z }, strength = 0.4 })
   elseif f[1] == "status" then -- a station's status read at its platform: the console answers
     sim.emit("inspect", { position = { d.x, d.y, d.z }, bay = f.bay, strength = 0.2 })

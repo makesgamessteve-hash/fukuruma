@@ -56,6 +56,83 @@ function jsi.decks()
   return out
 end
 
+-- Each stop's own colour (fix-jump-ship-scale: where am I at a glance), stern to bow: on its ribs, columns and signs.
+jsi.COLOURS = { { 1, 0.35, 0.25 }, { 1, 0.62, 0.2 }, { 0.95, 0.9, 0.3 }, { 0.35, 0.95, 0.45 }, { 0.3, 0.8, 1 },
+  { 0.55, 0.45, 1 }, { 0.95, 0.95, 1 } }
+local STEEL, DARK = { 0.68, 0.7, 0.73 }, { 0.3, 0.32, 0.36 }
+
+-- The colour at z along the keel: its nearest stop's.
+function jsi.colour_at(z)
+  local best, near = 1, math.huge
+  for i, st in ipairs(jsi.STOPS) do
+    if math.abs(st.z - z) < near then best, near = i, math.abs(st.z - z) end
+  end
+  return jsi.COLOURS[best], best
+end
+
+-- What gives a room its scale and speed (fix-jump-ship-scale, interior.room_mesh draws it): the keel line's tube a rib
+-- and a lamp every 50 m with stripes on its floor every 5 m; the galleries a column pair every 25 m; the concourses
+-- columns, two fountains and a sign board over each way out to the keel line. Parts in the hull's frame.
+function jsi.structure(r)
+  local out = {}
+  local function add(p) out[#out + 1] = p end
+  if r.name == "keel line" then
+    for z = math.ceil(r.z0 / 5) * 5, r.z1 - 0.01, 5 do
+      local rib, col = z % 50 == 0, jsi.colour_at(z)
+      add({ "box", at = { 3.1, 0.012, z }, size = { 0.9, 0.02, 0.3 }, color = rib and col or STEEL, mirror = true })
+      if rib then
+        add({ "box", at = { 3.85, 3, z }, size = { 0.25, 6, 0.4 }, color = STEEL, mirror = true })
+        add({ "box", at = { 0, 5.85, z }, size = { 8, 0.3, 0.4 }, color = STEEL })
+        add({ "box", at = { 0, 5.68, z }, size = { 3, 0.05, 0.25 }, color = { 0.95, 0.95, 0.9 }, glow = true })
+        add({ "box", at = { 3.71, 2.5, z }, size = { 0.04, 1.4, 0.3 }, color = col, glow = true, mirror = true })
+      end
+    end
+  elseif r.name == "gallery" then
+    local zc, col = (r.z0 + r.z1) / 2, jsi.colour_at((r.z0 + r.z1) / 2)
+    for x = math.ceil(r.x0 / 25) * 25, r.x1 - 0.01, 25 do
+      add({ "box", at = { x, 4, zc + 14.6 }, size = { 0.4, 8, 0.4 }, color = STEEL })
+      add({ "box", at = { x, 4, zc - 14.6 }, size = { 0.4, 8, 0.4 }, color = STEEL })
+      add({ "box", at = { x, 7.8, zc }, size = { 0.4, 0.4, 29.2 }, color = STEEL })
+      add({ "box", at = { x, 7.55, zc }, size = { 0.2, 0.05, 6 }, color = col, glow = true })
+    end
+    add({ "box", at = { (r.x0 + r.x1) / 2, 0.012, zc }, size = { r.x1 - r.x0, 0.02, 3 }, color = DARK }) -- (the walkway over the glass)
+  elseif r.name:find(" concourse$") then
+    local zc = (r.z0 + r.z1) / 2
+    local col = jsi.colour_at(zc)
+    local h = r.height
+    for _, x in ipairs({ -45, -22.5, 22.5, 45 }) do
+      for z = -87.5, 87.5, 25 do
+        add({ "box", at = { x, h / 2, zc + z }, size = { 0.8, h, 0.8 }, color = STEEL })
+        add({ "box", at = { x, 3, zc + z }, size = { 0.84, 0.3, 0.84 }, color = col, glow = true })
+      end
+    end
+    for _, x in ipairs({ -20, 20 }) do -- the fountains: a basin, its water lit in the stop's colour, a jet
+      add({ "lathe", axis = "y", at = { x, 0, zc + 30 }, stations = { { 0, 6 }, { 0.6, 6 }, { 0.6, 5.6 } }, sides = 24, cap = true, color = STEEL })
+      add({ "lathe", axis = "y", at = { x, 0.61, zc + 30 }, stations = { { 0, 5.6 }, { 0.02, 5.6 } }, sides = 24, cap = true, color = col, glow = true })
+      add({ "lathe", axis = "y", at = { x, 0.6, zc + 30 }, stations = { { 0, 0.3 }, { 3, 0.1 } }, sides = 8, color = { 0.8, 0.95, 1 }, glow = true })
+    end
+    for _, sign in ipairs(jsi.signs(r)) do -- the boards: dark, framed in the stop's colour
+      add({ "box", at = { sign[1], sign[2], sign[3] }, size = { 16, 3.2, 0.2 }, color = DARK })
+      add({ "box", at = { sign[1], sign[2] + 1.65, sign[3] }, size = { 16.2, 0.12, 0.26 }, color = col, glow = true })
+      add({ "box", at = { sign[1], sign[2] - 1.65, sign[3] }, size = { 16.2, 0.12, 0.26 }, color = col, glow = true })
+    end
+  end
+  return out
+end
+
+-- The sign boards in a concourse r: {x, y, z, lines} over each way out to the keel line, the stop's name and how far
+-- the ends are along the keel.
+function jsi.signs(r)
+  local zc = (r.z0 + r.z1) / 2
+  local _, i = jsi.colour_at(zc)
+  local st = jsi.STOPS[i]
+  local function km(d) return string.format("%.1f KM", math.abs(d) / 1000) end
+  local lines = { st.name:upper(), "BOW " .. km(jsi.STOPS[#jsi.STOPS].z - st.z) .. "   STERN " .. km(st.z - jsi.STOPS[1].z) }
+  local out = {}
+  for _, z in ipairs({ r.z0 + 0.3, r.z1 - 0.3 }) do out[#out + 1] = { 0, 8.5, z, lines } end
+  return out
+end
+
 local function room(t, r)
   t.rooms[#t.rooms + 1] = r
   return r
@@ -66,7 +143,7 @@ end
 local function fixture(t, f) t.fixtures[#t.fixtures + 1] = f return f end
 local function lamp(x, y, z, power, radius) return { x, y, z, { 0.92, 0.95, 1 }, power or 4, radius or 14 } end
 local function new(n, level, name) return { free = {}, doors = {}, fixtures = {}, rooms = {}, solid = {}, spawn = { 0, 0 },
-  deck = n, kind = "jump_ship", hull_true = true, level = level, name = name, length = 2 * L } end
+  deck = n, kind = "jump_ship", hull_true = true, level = level, name = name, length = 2 * L, structure = jsi.structure } end
 
 local function keel()
   local t = new(jsi.KEEL, jsi.LEVEL[1], "the keel deck")
@@ -89,6 +166,10 @@ local function keel()
       height = C.h, open = open, glass = { ceiling = true }, reach = 400,
       lamps = { lamp(-30, C.h - 1, z - 50, 8, 40), lamp(30, C.h - 1, z - 50, 8, 40), lamp(-30, C.h - 1, z + 50, 8, 40), lamp(30, C.h - 1, z + 50, 8, 40) } })
     free(t, -C.w / 2 + 0.3, z - C.d / 2 + 0.3, C.w / 2 - 0.3, z + C.d / 2 - 0.3)
+    for _, x in ipairs({ -45, -22.5, 22.5, 45 }) do -- (jsi.structure's columns and fountains are walked round)
+      for dz = -87.5, 87.5, 25 do t.solid[#t.solid + 1] = { x0 = x - 0.7, z0 = z + dz - 0.7, x1 = x + 0.7, z1 = z + dz + 0.7 } end
+    end
+    for _, x in ipairs({ -20, 20 }) do t.solid[#t.solid + 1] = { x0 = x - 6.3, z0 = z + 23.7, x1 = x + 6.3, z1 = z + 36.3 } end
     fixture(t, { "lift", -40, z - 60, to = jsi.district(s, 1) })
     if s == #jsi.STOPS then
       -- the express lift to the Crown: level through the front wall to under the Crown's own lift, then straight up its

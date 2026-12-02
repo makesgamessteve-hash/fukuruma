@@ -173,6 +173,32 @@ return {
     assert(count(interior.layout("walker"), function() return true end) == 0, "a doll's own lift rooms keep their catalog's car")
     assert(count(interior.deck("jump_ship", jsi.district(7, 1)), function() return true end) == 0, "as do the districts' lift rooms")
   end,
+  ["structure at human steps: ribs and stripes along the keel line, columns, fountains and signs, a colour per stop"] = function()
+    local keel = interior.deck("jump_ship", jsi.KEEL)
+    local tube, gallery, hall
+    for _, r in ipairs(keel.rooms) do
+      if r.name == "keel line" and not tube then tube = r
+      elseif r.name == "gallery" and not gallery then gallery = r
+      elseif r.name == "frame 3 concourse" then hall = r end
+    end
+    local function n(parts, test) local c = 0 for _, p in ipairs(parts) do if test(p) then c = c + 1 end end return c end
+    local parts = jsi.structure(tube)
+    local len = tube.z1 - tube.z0
+    assert(math.abs(n(parts, function(p) return p.glow and p.size[2] == 0.05 end) - len / 50) <= 1, "a lamp every 50 m")
+    assert(math.abs(n(parts, function(p) return p.at[2] == 0.012 end) - len / 5) <= 1, "a stripe every 5 m")
+    assert(n(jsi.structure(gallery), function(p) return p.size[2] == 8 end) >= 2 * math.floor((gallery.x1 - gallery.x0) / 25), "columns every 25 m")
+    local hp = jsi.structure(hall)
+    assert(n(hp, function(p) return p[1] == "lathe" end) == 6 and n(hp, function(p) return p.size and p.size[1] == 16 end) == 2, "two fountains, two boards")
+    local signs = jsi.signs(hall)
+    assert(#signs == 2 and signs[1][4][1] == "FRAME 3" and signs[1][4][2] == "BOW 99.0 KM   STERN 84.7 KM", signs[1][4][2])
+    assert(jsi.colour_at(jsi.STOPS[4].z + 10000) == jsi.COLOURS[4] and jsi.colour_at(1e9) == jsi.COLOURS[7], "each stop its colour")
+    assert(#jsi.structure({ name = "the Crown" }) == 0, "the other rooms as they were")
+    assert(not interior.free(keel, 22.5, jsi.STOPS[4].z + 12.5, function() return true end) and not interior.free(keel, 20, jsi.STOPS[4].z + 30, function() return true end),
+      "the columns and fountains are walked round")
+    assert(chain.ride_readout(nil) == nil and chain.ride_readout({ x = 0, z = 0 }) == nil, "on foot: no readout")
+    assert(chain.ride_readout({ x = 0, z = 0, ride = { 0, 2500, v = 412.4, stop = "Frame 4" } }) == "412 M/S   2.5 KM TO FRAME 4")
+    assert(chain.ride_readout({ x = 0, z = 0, lift = { v = 3, D = 800, d = 200 } }) == "3 M/S   600 M TO GO")
+  end,
   ["rides and lifts take their time: 1 g up to speed and down again, the hand resting until they stop"] = function()
     local jsi = require("dolls.jump_ship_interior")
     -- the keel line's profile: about five minutes from the Stern to the Bow (the longest ride), never above 1 km/s

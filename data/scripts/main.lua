@@ -1066,6 +1066,21 @@ function game.draw(alpha, dt)
       fk.gfx.text(right and w - 8 - #text * 8 or 8, math.floor(h / 2), text, UI.accent)
     end
   end
+  local readout = game.view == "helmet" and chain.ride_readout(afoot) -- (riding: how fast, how far to go)
+  if readout then fk.gfx.text(math.floor(w / 2 - #readout * 4), 40, readout, UI.accent) end
+  if game.view == "helmet" and afoot and game.walk_frame and chain.walk_kind() == "jump_ship" and not afoot.deck then
+    local jsi = require("dolls.jump_ship_interior") -- the concourses' signs, their words on their boards
+    for _, r in ipairs(chain.walk_layout().rooms) do
+      if r.name:find(" concourse$") and interior.distance(r, afoot.x, afoot.z) < 150 then
+        for _, sign in ipairs(jsi.signs(r)) do
+          local x, y = cockpit.project(chain.frame_point(game.walk_frame, sign[1], sign[2], sign[3]), view, projection, w, h)
+          if x and x > 0 and x < w and y > 0 and y < h - 60 then
+            for k, line in ipairs(sign[4]) do fk.gfx.text(math.floor(x - #line * 4), math.floor(y - 10 + (k - 1) * 12), line, UI.text) end
+          end
+        end
+      end
+    end
+  end
   dialogue.draw(w, h)
   local hint = game.view == "helmet" and not dialogue.open() and chain.use_hint() -- what F does here (not under a talk)
   if hint then

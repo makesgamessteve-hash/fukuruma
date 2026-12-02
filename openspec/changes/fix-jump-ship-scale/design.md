@@ -66,6 +66,11 @@
   (fountains, the stop's name in the floor).
 - **Riding:** a speed and distance readout on the visor while riding the keel line or the express lift.
 
+- **Built:** `jsi.structure(room)` adds the parts (the layout's `structure` hook in `interior.room_mesh`); each stop
+  has a colour (`jsi.COLOURS`, the nearest stop's along the keel); the signs' words are drawn on the visor over their
+  boards within 150 m (text in the world is screen text, as the scan labels are: it is not hidden behind walls); the
+  readout is `chain.ride_readout`. The columns and fountains are walked round (`layout.solid`).
+
 ## 5. Human-scale cockpits (phase 5)
 
 - The Commander walks the dolls as a person (1.77 m, eye at 1.65 m). The cockpits are sized for the 3.6 m Exosuit

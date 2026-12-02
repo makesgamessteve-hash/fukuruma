@@ -41,8 +41,12 @@ return scenario {
     t.frames(6)
     local ride = s.walk.ride
     t.expect(ride and ride.v > 200 and ride.v <= jsi.KEEL_LINE.top, "riding at speed: " .. tostring(ride and ride.v))
+    t.expect(chain.ride_readout(s.walk):find("KM TO FRAME 5", 1, true), "the readout: " .. tostring(chain.ride_readout(s.walk)))
     t.screenshot("keel_ride")
     s.walk.ride = nil
+    -- Frame 3's concourse: its columns and fountains in its colour, the sign over the way out to the keel line
+    at(nil, 10, jsi.STOPS[4].z + 5, -0.1, 0.08)
+    t.screenshot("keel_concourse")
     -- an end lounge at Frame 4's ring, looking back down the ship
     local f4 = jsi.STOPS[5].z
     at(nil, jsi.GALLERY.reach + 60, f4, -math.pi / 2, 0.1)
