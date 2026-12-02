@@ -49,4 +49,4 @@
 - [x] 7.2 Scenarios: every bridge with its crew, the Crown looking down the ship, a mess at dinner, a bar at night, a
   school morning, a crowded keel car, a talk; budgets; a walk of the whole Jump Ship at several hours
 - [x] 7.3 CONCEPT decision 26 (amends 7 and 15), the implementation plan, BALANCE
-- [ ] 7.4 QA, push, CI green, archive
+- [x] 7.4 QA, push, CI green, archive
