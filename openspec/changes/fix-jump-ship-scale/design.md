@@ -81,3 +81,9 @@
   - the cabins keep their room;
   - `cockpit.EYE` and `interior.EYE` agree on the seat.
 - The screens' text keeps its size on the visor (it is projected).
+- **Built:** `cockpit.EYE` is 1.2 m; the dolls' seat points stay where they were, now `cockpit.FLOOR` (2.7 m) over
+  the cabin's floor, and `chain.seat` puts the seated eye 1.5 m under them, so every floor stays put. The seat,
+  consoles, panels and instruments are the suit's layout scaled by `cockpit.G` = 1.2 / 2.7 round the eye: the layout
+  checks hold as they were, the keys 3 to 4 cm apart. The main console still reaches the windows (on an open bridge it
+  ends behind its panel); the sill comes down under the seated eye. From the seat the view is nearly the same; standing
+  beside it, the seat and consoles are a person's.

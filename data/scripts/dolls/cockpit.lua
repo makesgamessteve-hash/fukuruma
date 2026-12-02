@@ -1,5 +1,6 @@
--- Cockpits and bridges (cockpits spec, add-detailed-cockpits design): the cabin around a doll's seat, sized for the
--- 3.6 m Exosuit the Commander sits in, from the Walker's cab to the Jump Ship's bridge. A doll's definition gives
+-- Cockpits and bridges (cockpits spec, add-detailed-cockpits design): the cabin around a doll's seat, its seat, consoles
+-- and instruments sized for the Commander as a person (fix-jump-ship-scale), from the Walker's cab to the Jump Ship's
+-- bridge. A doll's definition gives
 -- cockpit = {width, height, depth (metres), posts (window posts), screens (text monitors on the main panel), color,
 -- open (no cabin round it: the consoles, the seat and the bridge's furniture stand in a hall of the doll's own),
 -- trim, instruments}; instruments lists what sits on the cabin's surfaces ({kind, on = surface, at = {u, v} metres
@@ -11,32 +12,37 @@ local mat4 = require("mat4")
 
 local cockpit = {}
 
-cockpit.EYE = 2.7 -- metres above the floor: the seated Exosuit's eye
+cockpit.FLOOR = 2.7 -- metres from a doll's seat point (its definition's seat) down to its cabin's floor
+cockpit.EYE = 1.2 -- metres above the floor: a seated person's eye (chain.seat puts it there)
+cockpit.G = cockpit.EYE / cockpit.FLOOR -- the seat, consoles and instruments: a person's, from the 3.6 m suit's
 cockpit.LOOK = math.rad(110) -- how far the head turns left or right of the doll's front in the seat
 
 cockpit.SLOPE = math.rad(55) -- how steeply the main panel leans back from the window sill
 cockpit.PANEL = 1.2 -- metres from the main panel's top edge to its lower one
 cockpit.OVERHEAD = 1.9 -- the overhead panel hangs at most this far over the eye (on struts under a high ceiling)
+-- (these three, and the consoles' places below, as laid out for the suit: scaled by cockpit.G round the eye)
 
 -- The cabin's surfaces that hold instruments (add-detailed-cockpits design): each {origin, right, up, normal} in
 -- metres around the eye; right is to the Commander's right (-x), up runs along the surface, normal comes out of it.
 function cockpit.anchors(c)
+  local G = cockpit.G
   local w, h, d, y0 = c.width, c.height, c.depth, -cockpit.EYE
-  local front = math.max(d * 0.35, 3.6)
-  local span = math.min(w * 0.8, math.max(5.5, c.screens * 2)) -- the main panel: about 2 m for each screen
-  local L, sa, ca = cockpit.PANEL, math.sin(cockpit.SLOPE), math.cos(cockpit.SLOPE)
-  local k, big = c.scale or 1.25, 1.4 -- (instruments sized for the 3.6 m Exosuit: larger than a human's)
-  local top = { 0, -0.55, front - 0.3 }
+  local front = math.max(d * 0.35, 3.6) -- (the window wall: the cabin keeps its room)
+  local reach = front * G -- (where the main panel's top edge comes: in a seated person's reach, the console out to the wall)
+  local span = math.min(w * 0.8, math.max(5.5, c.screens * 2)) * G -- the main panel: about 0.9 m for each screen
+  local L, sa, ca = cockpit.PANEL * G, math.sin(cockpit.SLOPE), math.cos(cockpit.SLOPE)
+  local k, big = (c.scale or 1.25) * G, 1.4 * G -- (the instrument kit's metres times these: a person's keys and dials)
+  local top = { 0, -0.55 * G, reach - 0.3 * G }
   local R = { -1, 0, 0 }
   local t = math.rad(20)
   return {
     panel = { origin = { 0, top[2] - L / 2 * sa, top[3] - L / 2 * ca }, right = R, up = { 0, sa, ca }, normal = { 0, ca, -sa }, w = span, h = L, k = k },
-    shield = { origin = { 0, -0.43, front - 0.21 }, right = R, up = { 0, 0, 1 }, normal = { 0, 1, 0 }, w = span, h = 0.3, k = k },
-    pedestal = { origin = { 0, -1.5, (0.5 + top[3] - L * ca) / 2 }, right = R, up = { 0, 0, 1 }, normal = { 0, 1, 0 }, w = 1.0, h = top[3] - L * ca - 0.5, k = 1.25 },
-    left = { origin = { 1.6, -1.25, 0.7 }, right = R, up = { 0, 0, 1 }, normal = { 0, 1, 0 }, w = 1.1, h = 3.4, k = big },
-    right = { origin = { -1.6, -1.25, 0.7 }, right = R, up = { 0, 0, 1 }, normal = { 0, 1, 0 }, w = 1.1, h = 3.4, k = big },
-    overhead = { origin = { 0, math.min(y0 + h - 0.4, cockpit.OVERHEAD), 0.6 }, right = R, up = { 0, math.sin(t), -math.cos(t) }, normal = { 0, -math.cos(t), -math.sin(t) }, w = 2.8, h = 2.0, k = big },
-    floor = { origin = { 0, y0 + 0.02, 1.7 }, right = R, up = { 0, 0, 1 }, normal = { 0, 1, 0 }, w = 1.6, h = 1.0, k = big },
+    shield = { origin = { 0, -0.43 * G, reach - 0.21 * G }, right = R, up = { 0, 0, 1 }, normal = { 0, 1, 0 }, w = span, h = 0.3 * G, k = k },
+    pedestal = { origin = { 0, -1.5 * G, (0.5 * G + top[3] - L * ca) / 2 }, right = R, up = { 0, 0, 1 }, normal = { 0, 1, 0 }, w = 1.0 * G, h = top[3] - L * ca - 0.5 * G, k = 1.25 * G },
+    left = { origin = { 1.6 * G, -1.25 * G, 0.7 * G }, right = R, up = { 0, 0, 1 }, normal = { 0, 1, 0 }, w = 1.1 * G, h = 3.4 * G, k = big },
+    right = { origin = { -1.6 * G, -1.25 * G, 0.7 * G }, right = R, up = { 0, 0, 1 }, normal = { 0, 1, 0 }, w = 1.1 * G, h = 3.4 * G, k = big },
+    overhead = { origin = { 0, math.min(y0 + h - 0.4, cockpit.OVERHEAD * G), 0.6 * G }, right = R, up = { 0, math.sin(t), -math.cos(t) }, normal = { 0, -math.cos(t), -math.sin(t) }, w = 2.8 * G, h = 2.0 * G, k = big },
+    floor = { origin = { 0, y0 + 0.02, 1.7 * G }, right = R, up = { 0, 0, 1 }, normal = { 0, 1, 0 }, w = 1.6 * G, h = 1.0 * G, k = big },
     front = front, span = span, top = top,
   }
 end
@@ -46,7 +52,9 @@ function cockpit.parts(c, id)
   local w, h, d, y0 = c.width, c.height, c.depth, -cockpit.EYE
   local col, trim = c.color or { 0.8, 0.82, 0.85 }, c.trim or { 0.56, 0.58, 0.62 } -- (visual-style: pale consoles)
   local a = cockpit.anchors(c)
-  local front, sill, head, span = a.front, 2.2, 0.6, a.span
+  local G = cockpit.G
+  local front, sill, head, span = a.front, 2.2 * G, 0.6, a.span -- (the sill under a seated person's eye)
+  local wall = c.open and a.top[3] + 0.3 * G or front -- (the console out to the windows; on an open bridge it ends behind its panel)
   local def = id and require("dolls").by_id[id]
   local st = def and def.style and d > 8 and def.style -- (interior/style.lua: the big bridges in the Makers' shell)
   if st then col = { 0.72, 0.74, 0.77 } end
@@ -63,22 +71,22 @@ function cockpit.parts(c, id)
     { "box", at = { 0, y0 + sill / 2, front }, size = { w, sill, 0.15 }, color = col, shell = true }, -- below the windows
     { "box", at = { 0, y0 + h - head / 2, front }, size = { w, head, 0.15 }, color = col, shell = true }, -- above them
     -- the main panel's body under its sloped face, and the glare shield over its top edge
-    { "box", at = { 0, (y0 + low) / 2, (lowz + front) / 2 }, size = { span, low - y0, front - lowz }, color = col },
-    { "box", at = { 0, a.top[2] + 0.06, (a.top[3] - 0.12 + front) / 2 }, size = { span + 0.2, 0.1, front - a.top[3] + 0.12 }, color = trim },
+    { "box", at = { 0, (y0 + low) / 2, (lowz + wall) / 2 }, size = { span, low - y0, wall - lowz }, color = col },
+    { "box", at = { 0, a.top[2] + 0.06 * G, (a.top[3] - 0.12 * G + wall) / 2 }, size = { span + 0.2 * G, 0.1 * G, wall - a.top[3] + 0.12 * G }, color = trim },
     -- the centre pedestal, the side consoles at the armrests, the overhead panel's housing
-    { "box", at = { 0, (y0 - 1.52) / 2, (0.5 + lowz) / 2 }, size = { 1.0, -1.52 - y0, lowz - 0.5 }, color = trim },
-    { "box", at = { 1.6, (y0 - 1.27) / 2, 0.7 }, size = { 1.1, -1.27 - y0, 3.4 }, color = trim, mirror = true },
-    { "box", at = { 0, oy + 0.25, 0.6 }, size = { 3.0, 0.3, 2.2 }, color = trim },
-    -- the seat: a pedestal, a cushion, a back with a headrest, and armrests
-    { "lathe", at = { 0, y0, -0.5 }, axis = "y", stations = { { 0, 0.45 }, { 0.15, 0.4 }, { 0.75, 0.2 } }, sides = 10, cap = true, color = trim },
-    { "taper", at = { 0, y0 + 0.9, -0.5 }, size = { 1.6, 0.25, 1.5 }, top = { 1.5, 1.4 }, color = { 0.38, 0.42, 0.48 } },
-    { "taper", at = { 0, y0 + 2.1, -1.25 }, size = { 1.6, 2.0, 0.25 }, top = { 1.3, 0.25 }, color = { 0.38, 0.42, 0.48 } },
-    { "box", at = { 0, y0 + 3.25, -1.3 }, size = { 0.8, 0.5, 0.3 }, color = { 0.38, 0.42, 0.48 } }, -- (the headrest)
-    { "box", at = { 0.9, y0 + 1.25, -0.5 }, size = { 0.2, 0.15, 1.3 }, color = trim, mirror = true },
-    { "box", at = { 0.9, y0 + 1.05, -1.0 }, size = { 0.1, 0.3, 0.1 }, color = trim, mirror = true },
+    { "box", at = { 0, (y0 - 1.52 * G) / 2, (0.5 * G + lowz) / 2 }, size = { 1.0 * G, -1.52 * G - y0, lowz - 0.5 * G }, color = trim },
+    { "box", at = { 1.6 * G, (y0 - 1.27 * G) / 2, 0.7 * G }, size = { 1.1 * G, -1.27 * G - y0, 3.4 * G }, color = trim, mirror = true },
+    { "box", at = { 0, oy + 0.25 * G, 0.6 * G }, size = { 3.0 * G, 0.3 * G, 2.2 * G }, color = trim },
+    -- the seat: a pedestal, a cushion, a back with a headrest, and armrests (a person's)
+    { "lathe", at = { 0, y0, -0.5 * G }, axis = "y", stations = { { 0, 0.45 * G }, { 0.15 * G, 0.4 * G }, { 0.75 * G, 0.2 * G } }, sides = 10, cap = true, color = trim },
+    { "taper", at = { 0, y0 + 0.9 * G, -0.5 * G }, size = { 1.6 * G, 0.25 * G, 1.5 * G }, top = { 1.5 * G, 1.4 * G }, color = { 0.38, 0.42, 0.48 } },
+    { "taper", at = { 0, y0 + 2.1 * G, -1.25 * G }, size = { 1.6 * G, 2.0 * G, 0.25 * G }, top = { 1.3 * G, 0.25 * G }, color = { 0.38, 0.42, 0.48 } },
+    { "box", at = { 0, y0 + 3.25 * G, -1.3 * G }, size = { 0.8 * G, 0.5 * G, 0.3 * G }, color = { 0.38, 0.42, 0.48 } }, -- (the headrest)
+    { "box", at = { 0.9 * G, y0 + 1.25 * G, -0.5 * G }, size = { 0.2 * G, 0.15 * G, 1.3 * G }, color = trim, mirror = true },
+    { "box", at = { 0.9 * G, y0 + 1.05 * G, -1.0 * G }, size = { 0.1 * G, 0.3 * G, 0.1 * G }, color = trim, mirror = true },
   }
-  if oy + 0.4 < y0 + h then -- (under a high ceiling: the overhead panel hangs on struts)
-    parts[#parts + 1] = { "box", at = { 1.2, (oy + 0.4 + y0 + h) / 2, 0.6 }, size = { 0.12, y0 + h - oy - 0.4, 0.12 }, color = trim, mirror = true }
+  if oy + 0.4 * G < y0 + h then -- (under a high ceiling: the overhead panel hangs on struts)
+    parts[#parts + 1] = { "box", at = { 1.2 * G, (oy + 0.4 * G + y0 + h) / 2, 0.6 * G }, size = { 0.12, y0 + h - oy - 0.4 * G, 0.12 }, color = trim, mirror = true }
   end
   for i = 0, 3 do -- ribs up the walls and over the ceiling
     local z = front - 0.6 - (d - 1) * i / 3
@@ -159,7 +167,7 @@ function cockpit.layout(c)
   local k = a.panel.k
   for i = 1, c.screens do -- the text monitors, side by side along the top of the main panel (in its scaled units)
     local each = a.span / c.screens
-    list[#list + 1] = { "monitor", on = "panel", at = { (-a.span / 2 + each * (i - 0.5)) / k, 0.3 / k }, w = each * 0.86 / k, h = 0.44 / k, text = i }
+    list[#list + 1] = { "monitor", on = "panel", at = { (-a.span / 2 + each * (i - 0.5)) / k, 0.3 * cockpit.G / k }, w = each * 0.86 / k, h = 0.44 * cockpit.G / k, text = i }
   end
   for _, spec in ipairs(c.instruments or cockpit.DEFAULT) do list[#list + 1] = spec end
   for i, spec in ipairs(list) do
@@ -203,7 +211,7 @@ function cockpit.footprints(c)
   local list = {}
   for i = 1, c.screens do
     local each = a.span / c.screens
-    list[#list + 1] = { "monitor", on = "panel", at = { (-a.span / 2 + each * (i - 0.5)) / a.panel.k, 0.3 / a.panel.k }, w = each * 0.86 / a.panel.k, h = 0.44 / a.panel.k }
+    list[#list + 1] = { "monitor", on = "panel", at = { (-a.span / 2 + each * (i - 0.5)) / a.panel.k, 0.3 * cockpit.G / a.panel.k }, w = each * 0.86 / a.panel.k, h = 0.44 * cockpit.G / a.panel.k }
   end
   for _, spec in ipairs(c.instruments or cockpit.DEFAULT) do list[#list + 1] = spec end
   for i, spec in ipairs(list) do

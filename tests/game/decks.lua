@@ -71,6 +71,15 @@ return scenario {
       t.frames(12)
       t.screenshot("decks_bridge_" .. kind)
     end
+    -- the Continental Explorer's seat, consoles and instruments from where a person stands behind them (fix-jump-ship-scale:
+    -- a person's size, the panel within a seated arm's reach)
+    local d
+    for _, o in ipairs(chain.state().dolls) do if o.kind == "continental_explorer" then d = o end end
+    local seat = interior.layout("continental_explorer").seat
+    chain.state().at, chain.state().walk = d.id, { doll = d.id, x = seat[1] + 1.0, z = seat[2] - 2.2 }
+    game.helmet.yaw, game.helmet.pitch = -0.25, -0.35
+    t.frames(12)
+    t.screenshot("decks_seat_person")
     print("decks state hash " .. sim.hash())
   end,
 }

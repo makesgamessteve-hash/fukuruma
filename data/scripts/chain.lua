@@ -960,7 +960,8 @@ end
 function chain.seat(d)
   local def = dolls.by_id[d.kind]
   local sx, sz, c, s = def.seat[1] * def.size_m, def.seat[3] * def.size_m, fk.math.cos(d.yaw or 0), fk.math.sin(d.yaw or 0)
-  return { d.x + sx * c + sz * s, d.y + def.seat[2] * def.size_m, d.z - sx * s + sz * c }
+  local low = def.cockpit and require("dolls.cockpit").FLOOR - require("dolls.cockpit").EYE or 0 -- (a seated person's eye, under the seat point)
+  return { d.x + sx * c + sz * s, d.y + def.seat[2] * def.size_m - low, d.z - sx * s + sz * c }
 end
 
 -- The doll's turn about the vertical (radians; 0 faces +z) as a column-major matrix at its place.
