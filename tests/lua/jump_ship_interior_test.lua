@@ -16,8 +16,9 @@ return {
     local function inside(r, l)
       local o = l.origin or { 0, 0 }
       local x0, x1, z0, z1, y = r.x0 + o[1], r.x1 + o[1], r.z0 + o[2], r.z1 + o[2], l.level
-      if l.deck == jsi.CROWN then -- the Crown on the tower's top
-        return math.abs(x0) <= 0.02 * L and math.abs(x1) <= 0.02 * L and z0 >= 0.4425 * L and z1 <= 0.4875 * L and math.abs(y - 0.094 * L) < 1
+      if l.deck == jsi.CROWN then -- the Crown at the tower top's aft edge: its aft half and the balcony out over the back face
+        local over = jsi.CROWN_AT.r + jsi.BALCONY.d
+        return math.abs(x0) <= 0.02 * L and math.abs(x1) <= 0.02 * L and z0 >= 0.4425 * L - over and z1 <= 0.4875 * L and math.abs(y - 0.094 * L) < 1
       end
       if l.deck == jsi.HANGAR then -- the Drop Ship's bay under the tower
         return x0 >= -0.035 * L and x1 <= 0.035 * L and z0 >= 0.44 * L and z1 <= 0.5 * L

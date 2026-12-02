@@ -94,9 +94,11 @@ function cockpit.parts(c, id)
     parts[#parts + 1] = { "box", at = { -w / 2 + w * i / (c.posts + 1), y0 + (sill + h - head) / 2, front },
       size = { 0.25, h - sill - head, 0.25 }, color = trim, shell = true }
   end
-  local bridge = id and require("dolls.bridges")[id] -- (the big dolls' bridges, made by hand, behind the seat)
+  local bridge = id and require("dolls.bridges")[id] -- (the bridges, made by hand, round the seat)
+  local stations = {}
   if bridge then
-    local more, glow = bridge(w, y0, front - d)
+    local more, glow
+    more, glow, stations = bridge(w, y0, front - d)
     for _, p in ipairs(more) do parts[#parts + 1] = p end
     for _, p in ipairs(glow) do lights[#lights + 1] = p end
   end
@@ -113,7 +115,7 @@ function cockpit.parts(c, id)
     end
     parts, lights = keep(parts), keep(lights)
   end
-  return parts, lights
+  return parts, lights, stations or {}
 end
 
 -- What a cockpit without its own list gets (a mod's doll): a few of everything.
@@ -257,12 +259,12 @@ end
 function cockpit.build(state, def)
   if not def.cockpit then return nil end
   if not state[def.id] then
-    local parts, lights = cockpit.parts(def.cockpit, def.id)
+    local parts, lights, stations = cockpit.parts(def.cockpit, def.id)
     local l = cockpit.layout(def.cockpit)
     bake(l.glow, lights, mat4.identity()) -- (the bridges' lights glow with the screens)
     local function mesh(t) return #t.indices > 0 and fk.gfx.mesh(t) or false end
     local c = { shell = fk.gfx.mesh(hull.build(parts, 1)), panel = mesh(l.static), glow = mesh(l.glow),
-      blink = { mesh(l.blink[1]), mesh(l.blink[2]) }, states = {}, moving = {}, spots = l.spots }
+      blink = { mesh(l.blink[1]), mesh(l.blink[2]) }, states = {}, moving = {}, spots = l.spots, stations = stations }
     for _, st in ipairs(l.states) do
       local items = {}
       for k, item in ipairs(st.items) do items[k] = item end

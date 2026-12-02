@@ -4,7 +4,8 @@
 --   1 the keel deck (y +70 m): seven stops (Stern, Frames 1-5, Bow) along the keel line, each with a concourse; at
 --     Frames 1-5 a glass gallery each way across the keel plate to an end lounge at the frame ring, with a tram, and a
 --     collar for each of the four stations of that frame's rack: clamp lifts up (or down) to their platforms;
---   2 the Crown, the bridge: a round glass hall 300 m across on top of the bow tower (20.7 km up);
+--   2 the Crown, the bridge: a round glass hall 80 m across at the aft edge of the bow tower's top (20.7 km up), the
+--     length of the ship below it, with a glass-floored observation balcony out over the tower's back face;
 --   3 the Drop Ship hangar under the tower;
 --   4-24 three decks under each stop (its district), corridors of rooms by theme;
 --   25-44 the twenty clamp platforms: glass rooms just under (or over) each folded station, where it comes nearest the
@@ -25,7 +26,8 @@ jsi.STOPS = {                     -- along the keel line, stern to bow: z, and t
 }
 jsi.CONCOURSE = { w = 120, d = 200, h = 12 }
 jsi.GALLERY = { w = 30, h = 8, reach = 22000, segment = 500, lounge = 100 }
-jsi.CROWN_AT = { z = 0.4675 * L, y = 0.094 * L, r = 150 }
+jsi.CROWN_AT = { z = 0.4425 * L, y = 0.094 * L, r = 40 } -- (crews spec: at the tower top's aft edge)
+jsi.BALCONY = { w = 20, d = 14 } -- the observation balcony aft of the Crown
 jsi.KEEL_LINE = { accel = 9.81, top = 1000 }   -- the keel line: 1 g up to 1 km/s (about 2 min from frame to frame)
 jsi.GALLERY_LINE = { accel = 4.9, top = 200 }  -- the galleries' trams: half a g up to 200 m/s
 jsi.BOARDING = 4 + 3 -- (boarders come aboard into Frame 1's cargo deck: its first district deck)
@@ -139,22 +141,29 @@ local function keel()
 end
 
 local function crown()
-  local c = jsi.CROWN_AT
+  local c, B = jsi.CROWN_AT, jsi.BALCONY
   local t = new(jsi.CROWN, c.y, "the Crown")
   local R = c.r
+  local gap = math.asin(B.w / 2 / R) -- (the ring open aft into the balcony)
   room(t, { name = "the Crown", x0 = -R, z0 = c.z - R, x1 = R, z1 = c.z + R, round = R, height = 9, reach = 1000,
-    lamps = { lamp(0, 8, c.z, 10, 120), lamp(-80, 8, c.z, 6, 60), lamp(80, 8, c.z, 6, 60) } })
+    gap = { 1.5 * math.pi - gap, 1.5 * math.pi + gap }, glints = true,
+    lamps = { lamp(0, 8, c.z, 8, 60), lamp(-22, 8, c.z, 4, 30), lamp(22, 8, c.z, 4, 30) } })
+  -- the observation balcony: glass underfoot, overhead and round three sides (its sill the rail), the ship below
+  local bz1 = c.z - R + 1.5
+  room(t, { name = "observation balcony", x0 = -B.w / 2, z0 = bz1 - B.d, x1 = B.w / 2, z1 = bz1, height = 6, reach = 1000,
+    glass = { floor = true, ceiling = true, x0 = true, x1 = true, z0 = true }, open = { z1 = { { -B.w / 2, B.w / 2 } } },
+    lamps = { lamp(0, 5, bz1 - B.d / 2, 2, 16) } })
+  free(t, -B.w / 2 + 0.6, bz1 - B.d + 0.6, B.w / 2 - 0.6, c.z - R + 4)
   for j = 0, 9 do -- the round floor as strips (each as wide as its narrower end allows)
     local a, b = c.z - R + j * 2 * R / 10, c.z - R + (j + 1) * 2 * R / 10
     local far = math.max(math.abs(a - c.z), math.abs(b - c.z))
     local half = math.sqrt(math.max(0, R * R - far * far)) - 0.6
     if half > 1 then free(t, -half, a - 0.01, half, b + 0.01) end
   end
-  free(t, -1.5, c.z - R + 1, 1.5, c.z + R - 1) -- (the middle strip reaches the walls: the lift at the back)
   t.seat = { 0, c.z }
-  t.spawn = { 0, c.z - R + 30 }
+  t.spawn = { 0, c.z - R + 12 }
   fixture(t, { "seat", 1.2, c.z - 0.5 })
-  fixture(t, { "lift", 0, c.z - R + 6, to = jsi.KEEL })
+  fixture(t, { "lift", -20, c.z - 26, to = jsi.KEEL })
   return t
 end
 

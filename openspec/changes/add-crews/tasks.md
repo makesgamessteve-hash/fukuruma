@@ -19,8 +19,9 @@
 
 ## 3. Bridges
 
-- [ ] 3.1 Officer stations in every cockpit (`crew` lists); cabins enlarged where needed
-- [ ] 3.2 The Crown: moved to the tower's aft edge, 80 m across, the dais, the horseshoe of stations, the star map,
+- [x] 3.1 Officer stations in every cockpit (`dolls/bridges.lua` returns them; `people/aboard.lua` draws the officers);
+  the Drop Ship's cabin enlarged
+- [x] 3.2 The Crown: moved to the tower's aft edge, 80 m across, the dais, the horseshoe of stations, the star map,
   the observation floor, the dome's glints; the seat, the lift and the tests that follow
 
 ## 4. Life aboard

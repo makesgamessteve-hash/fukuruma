@@ -165,29 +165,35 @@ Owner's numbers (2026-12-01): the whole crew is people, each with a name, a job,
 
 ## 5. Bridges
 
-- **Stations:** every cockpit gets a station for each officer: a desk with a lit screen and a chair, as in
-  `bridges.lua`, placed by a `crew` list in each cockpit's definition.
-  - **Walker:** a second seat beside the Commander's.
-  - **Land Explorer:** three stations behind the seat.
-  - **Drop Ship:** a flight deck with the pilot and co-pilot forward, the loadmaster and engineer behind.
-  - **Continental Explorer:** six stations in two rows.
-  - **Space Station:** eight around its operations table.
-  - The Land Explorer's, the Drop Ship's and the Continental Explorer's cabins grow where they need the room.
-- **Officers on watch** sit at their stations, typing and looking at their screens, and turn to the Commander when
-  spoken to.
+- **Stations:** every bridge in `dolls/bridges.lua` returns, beside its parts and lights, a station for each officer.
+  A station is `{x, z, yaw}` round the eye, in the order of `crews/<doll>.lua`.
+  - **The two kinds of station:** a desk facing sideways along a wall, or a desk facing any way. The desk's screen lies
+    in its top, so the officer shows over it.
+  - **Walker:** the co-pilot's chair beside the seat.
+  - **Land Explorer:** three side stations behind the seat.
+  - **Drop Ship:** the pilot and co-pilot at desks beside the seat, the loadmaster and the engineer at side stations
+    behind. Its cabin grows from 6 × 5 m to 10 × 7 m.
+  - **Continental Explorer:** six side stations in two rows.
+  - **Space Station:** eight desks round its operations table, facing it.
+- **Officers at their stations** (`people/aboard.lua`, presentation): seated and typing, each a figure of their own,
+  in the doll's working colours with their department's trim.
+  - At most two new figures are made a frame, so a bridge fills in over a few frames, not in one hitch.
+  - Until the watches (phase 4), every officer is at their station.
 - **The Crown, reworked:**
-  - **The view:** the Crown moves to the aft edge of the bow tower's top, its aft half over the tower's back face. The
-    whole length of the ship, its racks and stations lie below it.
-  - **The hall:** 80 m across instead of 300.
-  - **The dais:** the Commander's seat on a dais 1.2 m high in the middle, with steps. On the floor it is solid: the
-    walk stays on one level.
-  - **The stations:** a horseshoe of twelve officer stations round the dais, open to the front, where the round star
-    map table (6 m) stands before the forward glass.
-  - **The observation floor:** aft, a third of the floor is glass with a rail, looking straight down the tower's back
-    face at the keel and the racks.
-  - **The dome:** every pane gets a thin glint across it and the lintel a lit ring, so the glass reads where there is
-    nothing behind it.
-  - **The seat moves with the Crown:** `def.seat`, `jsi.CROWN_AT` and the lift's shaft.
+  - **The view:** the Crown stands at the aft edge of the bow tower's top. Its aft half and the observation balcony
+    reach out over the tower's back face.
+  - **The hall:** 80 m across instead of 300. Its ring of glass is open aft into the balcony, and every pane has a thin
+    glint so the glass reads.
+  - **The dais:** the command seat stands on a low round dais with a lit edge. It is 0.3 m high, not 1.2: the walk
+    stays on one level and the seat's eye does not move.
+  - **The stations:** a horseshoe of twelve desks, 9.5 m round the seat and open to the front. Each officer faces the
+    dais over their desk.
+  - **The star map:** on its 6 m table 16 m ahead, before the forward glass. The jump drive's glowing column stands
+    behind the seat.
+  - **The observation balcony:** 20 × 14 m, glass underfoot, overhead and round three sides (its sill is the rail).
+    It looks aft down the ship's length: the dorsal plates, the racks and the jump ring.
+  - **The seat moves with the Crown:** `def.seat`, `jsi.CROWN_AT` and the hull's dome. The lift to the keel deck
+    stands to the side, out of the balcony's way.
 
 ## 6. Life aboard
 
@@ -263,8 +269,8 @@ type with its own fixtures and lamps; cabin and mess counts follow the crew size
 | Phase | What |
 |---|---|
 | 1 · People | the figure, face, uniform, portrait and animation generators; a showcase scenario of faces (done) |
-| 2 · Rosters | crews in the simulation, written officers' data, generated officers, bonuses wired to their factors, saves |
-| 3 · Bridges | officer stations in every cockpit; the Crown reworked |
+| 2 · Rosters | crews in the simulation, written officers' data, generated officers, bonuses wired to their factors, saves (done) |
+| 3 · Bridges | officer stations in every cockpit; the Crown reworked (done) |
 | 4 · Life aboard | everyone's day, families, the places aboard (cabins, messes, bars, courts, pools, schools), reactions |
 | 5 · Talking | the crew dialogue, reports by officers with portraits, the journal's crew page |
 | 6 · Writing | the 34 officers' lines and threads, the twelve archetypes |

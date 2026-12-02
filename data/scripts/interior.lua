@@ -376,15 +376,29 @@ local function walls(mesh, r, closed, st)
   if r.round then -- a round hall: a floor disc, a ring of glass between a sill and a lintel, ribs up to a glass dome
     local cx, cz, R, n = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, r.round, 48
     local apex = h + R * 0.35
+    local function open(a) -- (r.gap = {a0, a1}: an arc open into a room beyond, no sill or mullions)
+      return r.gap and a > r.gap[1] - 1e-9 and a < r.gap[2] + 1e-9
+    end
     for i = 0, n - 1 do
       local a0, a1 = i / n * 2 * math.pi, (i + 1) / n * 2 * math.pi
       local p0, p1 = { cx + R * math.cos(a0), cz + R * math.sin(a0) }, { cx + R * math.cos(a1), cz + R * math.sin(a1) }
       quad({ cx, 0, cz }, { p1[1], 0, p1[2] }, { p0[1], 0, p0[2] }, { p0[1], 0, p0[2] }, fl[2], fl[1])
-      quad({ p0[1], 0, p0[2] }, { p1[1], 0, p1[2] }, { p1[1], 0.9, p1[2] }, { p0[1], 0.9, p0[2] }, shell[2], shell[1]) -- (the sill)
+      local gap = open((a0 + a1) / 2)
+      if not gap then quad({ p0[1], 0, p0[2] }, { p1[1], 0, p1[2] }, { p1[1], 0.9, p1[2] }, { p0[1], 0.9, p0[2] }, shell[2], shell[1]) end -- (the sill)
       quad({ p0[1], h - 1.5, p0[2] }, { p1[1], h - 1.5, p1[2] }, { p1[1], h, p1[2] }, { p0[1], h, p0[2] }, FRAME, 2) -- (the lintel)
       local t0 = { -math.sin(a0) * 0.45, math.cos(a0) * 0.45 } -- (frames thick enough to see across the hall)
-      quad({ p0[1] - t0[1], 0.9, p0[2] - t0[2] }, { p0[1] + t0[1], 0.9, p0[2] + t0[2] }, { p0[1] + t0[1], h - 1.5, p0[2] + t0[2] },
-        { p0[1] - t0[1], h - 1.5, p0[2] - t0[2] }, FRAME, 2) -- (a mullion)
+      if not (gap and open(a0)) then
+        quad({ p0[1] - t0[1], 0.9, p0[2] - t0[2] }, { p0[1] + t0[1], 0.9, p0[2] + t0[2] }, { p0[1] + t0[1], h - 1.5, p0[2] + t0[2] },
+          { p0[1] - t0[1], h - 1.5, p0[2] - t0[2] }, FRAME, 2) -- (a mullion)
+      end
+      if r.glints and not gap then -- a thin glint across each pane, just inside the glass, so the glass reads
+        local k, c0 = 0.04, { 0.93, 0.96, 1 }
+        local q0 = { p0[1] + (cx - p0[1]) / R * 0.3, p0[2] + (cz - p0[2]) / R * 0.3 }
+        local q1 = { p1[1] + (cx - p1[1]) / R * 0.3, p1[2] + (cz - p1[2]) / R * 0.3 }
+        local y0, y1 = 1.4, h - 2.2
+        quad({ q0[1] + (q1[1] - q0[1]) * 0.2, y0, q0[2] + (q1[2] - q0[2]) * 0.2 }, { q0[1] + (q1[1] - q0[1]) * (0.2 + k), y0, q0[2] + (q1[2] - q0[2]) * (0.2 + k) },
+          { q0[1] + (q1[1] - q0[1]) * (0.75 + k), y1, q0[2] + (q1[2] - q0[2]) * (0.75 + k) }, { q0[1] + (q1[1] - q0[1]) * 0.75, y1, q0[2] + (q1[2] - q0[2]) * 0.75 }, c0, 2)
+      end
       if i % 4 == 0 then -- a rib of the dome, from the lintel to the apex
         quad({ p0[1] - t0[1] * 2, h, p0[2] - t0[2] * 2 }, { p0[1] + t0[1] * 2, h, p0[2] + t0[2] * 2 }, { cx + t0[1] * 0.5, apex, cz + t0[2] * 0.5 },
           { cx - t0[1] * 0.5, apex, cz - t0[2] * 0.5 }, FRAME, 2)

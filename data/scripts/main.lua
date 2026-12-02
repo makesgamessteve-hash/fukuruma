@@ -838,6 +838,9 @@ function game.draw(alpha, dt)
       game.cockpit_yaw = frame.yaw
       game.cockpit_now = cockpit.draw(game.cockpits, dolls.by_id[kind], game.cockpit_eye, frame.yaw, true,
         inside.kind == kind and inside or nil, feel.time) -- (lit as a room: the cabin fill)
+      game.officer_view = game.officer_view or {}
+      require("people.aboard").bridge(game.officer_view, inside.kind == kind and inside or nil, game.cockpit_now, game.cockpit_eye,
+        frame.yaw, feel.time, game.eye) -- (crews spec: the officers at their stations)
     end
     if walk then -- the bridge's light over the seat, the lamps of the rooms near the Commander, the hangars' floodlights
       local lights = {}

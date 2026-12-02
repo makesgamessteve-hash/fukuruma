@@ -77,9 +77,13 @@ Commander's height. Each person's HUD portrait SHALL be rendered from their own 
 
 ### Requirement: The Crown overlooks the ship
 The Jump Ship's bridge SHALL stand at the aft edge of the bow tower's top, 80 m across, with the Commander's seat on a
-dais, twelve officer stations round it, the star map before the forward glass and a glass observation floor aft from
-which the length of the ship is in view.
+dais, twelve officer stations round it, the star map before the forward glass and a glass-floored observation
+balcony aft from which the length of the ship is in view.
 
 #### Scenario: Looking down the ship
-- **WHEN** the Commander stands on the Crown's observation floor and looks aft
-- **THEN** the keel, the racks and the folded stations are in view below
+- **WHEN** the Commander stands on the Crown's observation balcony and looks aft
+- **THEN** the ship's length, its plates and its jump ring are in view
+
+#### Scenario: The officers at work
+- **WHEN** the Commander stands by the seat in the Crown
+- **THEN** the twelve officers sit at their desks round the dais, each a person of their own

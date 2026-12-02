@@ -39,9 +39,10 @@ local hull = {
   { "box", at = { 0, -0.005, 0.5125 }, size = { 0.002, 0.048, 0.001 }, color = WINDOW, glow = true },
   { "taper", at = { 0, 0.0645, 0.47 }, size = { 0.06, 0.059, 0.06 }, top = { 0.04, 0.045 }, shift = { 0, -0.005 }, color = HULL },
   { "box", at = { 0, 0.07, 0.497 }, size = { 0.03, 0.006, 0.002 }, color = WINDOW, glow = true },
-  -- the Crown: a round hall 300 m across on the tower's top (20.7 km up), under a glass dome
-  { "lathe", axis = "y", at = { 0, 0.094, 0.4675 }, stations = { { -0.0003, 0.0009 }, { 0, 0.00075 } }, sides = 32, color = HULL },
-  { "lathe", axis = "y", at = { 0, 0.094, 0.4675 }, stations = { { 0, 0.00068 }, { 0.00012, 0.00064 }, { 0.0002, 0.0005 }, { 0.00026, 0.0003 }, { 0.00028, 0.0001 } },
+  -- the Crown: a round hall 80 m across at the aft edge of the tower's top (20.7 km up), under a glass dome, its
+  -- observation balcony out over the tower's back face (crews spec)
+  { "lathe", axis = "y", at = { 0, 0.094, 0.4425 }, stations = { { -0.00008, 0.00016 }, { 0, 0.000186 } }, sides = 32, color = HULL },
+  { "lathe", axis = "y", at = { 0, 0.094, 0.4425 }, stations = { { 0, 0.00018 }, { 0.000032, 0.00017 }, { 0.000053, 0.000133 }, { 0.000069, 0.00008 }, { 0.000075, 0.000027 } },
     sides = 32, color = WINDOW, glow = true },
   { "box", at = { 0.07, -0.005, 0.47 }, size = { 0.004, 0.004, 0.07 }, color = WINDOW, glow = true, mirror = true, array = { 3, { 0, -0.015, 0 } } },
   -- the stern: the jump ring on four struts, radiator wings, the engine block and its nozzles
@@ -55,14 +56,14 @@ local hull = {
   { "lathe", at = { 0.035, 0.035, -0.47 }, stations = { { -0.02, 0.022 }, { 0.02, 0.028 } }, sides = 12, color = DARK, mirror = true, array = { 2, { 0, -0.07, 0 } } },
   { "lathe", at = { 0.035, 0.035, -0.491 }, stations = { { 0, 0.02 }, { 0.002, 0.017 } }, sides = 12, color = ENGINE, glow = true, mirror = true, array = { 2, { 0, -0.07, 0 } } },
   -- sensor spires and beacons
-  { "strut", from = { 0, 0.09, 0.452 }, to = { 0, 0.125, 0.452 }, size = { 0.003, 0.003 }, color = DARK }, -- (behind the Crown)
-  { "ball", at = { 0, 0.125, 0.452 }, r = 0.004, color = BEACON, glow = true },
+  { "strut", from = { 0.012, 0.09, 0.47 }, to = { 0.012, 0.125, 0.47 }, size = { 0.003, 0.003 }, color = DARK }, -- (ahead of the Crown)
+  { "ball", at = { 0.012, 0.125, 0.47 }, r = 0.004, color = BEACON, glow = true },
   { "ball", at = { 0, -0.131, -0.315 }, r = 0.004, color = BEACON, glow = true },
 }
 
 return {
   id = "jump_ship", name = "Jump Ship", size_m = 220000, place = "orbit", offset = { 0, 3.0e7, 0 },
-  carries = { space_station = 20, drop_ship = 1 }, seat = { 0, 0.094 + 2.7 / 220000, 0.4675 }, -- (in the Crown: the eye over its floor)
+  carries = { space_station = 20, drop_ship = 1 }, seat = { 0, 0.094 + 2.7 / 220000, 0.4425 }, -- (in the Crown: the eye over its floor)
   seat_within = true, -- (seated, its hull is drawn from within: chain.draw) roughness = 0.45, metalness = 0.55,
   bays = { space_station = { size = { 0.1, 0.1, 0.146 }, turn = "y_to_z", at = bays, shown = true }, -- (shown: the racks are open)
     drop_ship = { size = { 0.07, 0.05, 0.06 }, at = { { 0, -0.005, 0.47 } } } },

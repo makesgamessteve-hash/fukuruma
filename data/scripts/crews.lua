@@ -124,8 +124,11 @@ function crews.officer(r, j)
   return p
 end
 
+-- Doll d's officers, resolved (read only: rosters are given out by crews.tick, so drawing may ask).
 function crews.officers(d)
-  local r, out = crews.roster(d), {}
+  local s, out = sim.get(chain.id, "crews"), {}
+  local slot = s and s.of[d.id]
+  local r = slot and s.rosters[slot]
   for j in ipairs(r and r.officers or {}) do out[j] = crews.officer(r, j) end
   return out
 end
