@@ -63,7 +63,7 @@ return {
   ["hint.lift_to"] = "LIFT TO %s", ["hint.on_lift"] = "IN THE LIFT", ["hint.on_express"] = "IN THE LIFT: %.1f KM", ["hint.ride"] = "%.0f M/S   %s TO %s", ["hint.ride_lift"] = "%.0f M/S   %s TO GO", ["hint.station_ready"] = "STATION %d: FOLDED, READY TO DEPLOY",
   ["hint.station_out"] = "STATION %d: DEPLOYED, ITS CRADLE EMPTY",
   ["hint.ramp"] = "DOWN THE RAMP", ["hint.suit"] = "SUIT UP AND GO OUT", ["hint.on_tram"] = "ON THE TRAM",
-  ["hint.tram"] = "TRAM TO THE %s", ["hint.eat"] = "EAT", ["hint.galley_empty"] = "THE GALLEY IS EMPTY",
+  ["hint.tram"] = "TRAM TO THE %s", ["hint.tram_choose"] = "TAKE THE TRAM", ["tram.where"] = "THE TRAM. WHERE TO?", ["tram.more"] = "More stops", ["tram.stay"] = "Stay here", ["hint.eat"] = "EAT", ["hint.galley_empty"] = "THE GALLEY IS EMPTY",
   ["hint.sleep"] = "SLEEP", ["hint.wash"] = "WASH", ["hint.treatment"] = "TREATMENT",
   ["hint.service"] = "SERVICE LIFE SUPPORT %s", ["hint.overhaul"] = "OVERHAUL THE ENGINES %s", ["hint.harvest"] = "HARVEST",
   ["hint.crop"] = "CROP %s", ["hint.workshop"] = "WORKSHOP", ["hint.lab"] = "LAB",

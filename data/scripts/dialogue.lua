@@ -13,6 +13,7 @@ local dialogue = { trees = {} }
 
 function dialogue.register(name, tree) dialogue.trees[name] = tree end
 dialogue.register("natives", require("dialogue.natives"))
+dialogue.register("tram", require("dialogue.tram"))
 
 local function contact(kind, x, z, size)
   local s = sensors.state()

@@ -60,6 +60,7 @@ return scenario {
     t.expect(w.deck == nil, "down at the Bow")
     local function ride() -- the use command at a stop, and the ride without drawing it
       press(t, "F", 1)
+      press(t, "1", 1) -- (more than two stops: where to; the next)
       t.expect(chain.walking().ride, "riding")
       carried()
     end
@@ -67,12 +68,12 @@ return scenario {
     game.helmet.yaw, game.helmet.pitch = math.pi, 0.05
     t.frames(10)
     t.screenshot("hangars_bow")
-    t.expect(chain.use_hint() == "TRAM TO THE FRAME 5", "the keel line: " .. tostring(chain.use_hint()))
+    t.expect(chain.use_hint() == "TAKE THE TRAM", "the keel line: " .. tostring(chain.use_hint()))
     for _ = 1, 3 do ride() end
     t.expect(math.abs(w.z - jsi.STOPS[4].z) < 5, "at Frame 3")
     t.expect(points() == "KEEL LINE", "the visor: the keel line, back to the Bow")
     stand(find("tram", function(f) return f.line == "Frame 3 starboard" and f.stop == "Frame 3 concourse" end))
-    t.expect(chain.use_hint() == "TRAM TO THE STATION COLLAR", "the gallery's tram: " .. tostring(chain.use_hint()))
+    t.expect(chain.use_hint() == "TAKE THE TRAM", "the gallery's tram: " .. tostring(chain.use_hint()))
     ride()
     t.expect(points() == "TRAM", "the visor out at the collar: the gallery's tram")
     game.helmet.yaw, game.helmet.pitch = 0, 0.6 -- the folded stations over the gallery's glass

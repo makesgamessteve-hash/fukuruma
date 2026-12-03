@@ -689,6 +689,7 @@ function Bot:answer()
       end
       self.board_done = true
     end
+  elseif o.tree == "tram" then pick = 1 -- (the next stop)
   elseif o.tree == "sites" then
     if #opts > 1 then pick = self.cfg.site == "random" and self.rng:range(1, #opts - 1) or 1 end
   elseif o.tree == "ending" then

@@ -64,6 +64,8 @@ return {
       for _, f in ipairs(interior.layout("jump_ship").fixtures) do if f[1] == "tram" and f.stop == "Bow" then bow = f end end
       s.walk = { doll = ship.id, x = bow[2], z = bow[3] + 1 }
       sim.send("use", {})
+      sim.step(game)
+      sim.send("choose", { option = 1 }) -- (seven stops: where to; the first, the next stop)
       local ticks = 0
       repeat sim.step(game) ticks = ticks + 1 until not s.walk.ride or ticks > 60 * 300
       local out = { ticks, s.walk.x, s.walk.z, sim.hash() }

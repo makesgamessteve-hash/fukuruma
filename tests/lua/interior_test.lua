@@ -147,9 +147,13 @@ return {
     assert(#gallery == 3 and interior.next_stop(l, gallery[1]) == gallery[2] and interior.next_stop(l, gallery[3]) == gallery[1])
     chain.state().walk = { doll = ship.id, x = keel[1][2], z = keel[1][3] + 1 }
     local w = chain.walking()
-    assert(keel[1].stop == "Bow" and chain.use_hint() == "TRAM TO THE FRAME 5", tostring(chain.use_hint()))
-    local function ride(to)
+    assert(keel[1].stop == "Bow" and chain.use_hint() == "TAKE THE TRAM", tostring(chain.use_hint()))
+    local function ride(to, option)
       use()
+      local o = require("dialogue").open()
+      assert(o and o.tree == "tram" and not chain.walking().ride, "where to: a stop chosen first")
+      sim.send("choose", { option = option or 1 })
+      step()
       w = chain.walking()
       assert(w.ride and (chain.use_hint() == nil or chain.use_hint() == "ON THE TRAM"), "riding")
       local ticks = 0
@@ -160,8 +164,19 @@ return {
     local t = ride(keel[2])
     assert(t > 100 and t < 130, "about two minutes from the Bow to Frame 5 at 1 g: " .. t)
     w.x, w.z = gallery[1][2], gallery[1][3] + 1
-    assert(chain.use_hint() == "TRAM TO THE STATION COLLAR", tostring(chain.use_hint()))
-    ride(gallery[2])
+    assert(chain.use_hint() == "TAKE THE TRAM", tostring(chain.use_hint()))
+    ride(gallery[3], 2) -- straight to the end lounge at the frame ring, past the collar
+    ride(gallery[1]) -- and back to the concourse
+    local dialogue = require("dialogue")
+    w.x, w.z = keel[1][2], keel[1][3] + 1
+    use()
+    assert(#dialogue.options() == 4 and dialogue.options()[4][1] == "More stops")
+    sim.send("choose", { option = 4 })
+    step()
+    assert(dialogue.options()[3][1] == "Stern" and dialogue.options()[4][1] == "Stay here")
+    sim.send("choose", { option = 4 })
+    step()
+    assert(not dialogue.open() and not w.ride, "stayed")
     local r = { 0, 0, 0 }
     w.ride = r
     use()

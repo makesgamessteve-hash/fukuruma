@@ -169,6 +169,7 @@ function game.init()
   living.install()
   research.install()
   require("crews").install()
+  require("teleport").install()
   survival.install_codex()
   story.install()
   if story_start then story.state().sibling = story_start.sibling end -- (whom the Commander is looking for: saved)
@@ -259,6 +260,8 @@ function game.init()
   for i, pad in ipairs({ "a", "x", "y", "b" }) do -- a talk's (or a menu's) options
     actions.define("choice" .. i, { kind = "button", keys = { tostring(i) }, gamepad = { pad }, touch = "choice" .. i })
   end
+  for i = 5, 9 do actions.define("choice" .. i, { kind = "button", keys = { tostring(i) } }) end -- (long menus: the teleport menu)
+  actions.define("teleport", { kind = "button", keys = { "F2" } }) -- the teleport menu, for testing (teleport.lua)
   actions.define("lift_up", { kind = "button", touch = "lift_up" }) -- touch: a flying doll's climb and dive
   actions.define("lift_down", { kind = "button", touch = "lift_down" })
   actions.define("recall", { kind = "button", keys = { "R" }, gamepad = { "dpleft" }, touch = "recall" })
@@ -474,7 +477,7 @@ function game.input()
     fk.input.capture(capture)
     game.captured = capture
   end
-  local busy = menu.open or navmap.open or dialogue.open() -- (in a talk or menu the suit holds still; its options are keys 1 to 4)
+  local busy = menu.open or navmap.open or dialogue.open() -- (in a talk or menu the suit holds still; its options are keys 1 to 4, and to 9 in long menus)
   if not busy then look() end
   local x, y = actions.value("move_x"), actions.value("move_y")
   local len = math.sqrt(x * x + y * y)
@@ -499,11 +502,11 @@ function game.input()
   end
   if actions.pressed("stun") and not busy then send("stun", {}) end
   if actions.pressed("seal") and not busy then send("seal", {}) end
-  for _, name in ipairs({ "workshop", "outpost", "codex" }) do
+  for _, name in ipairs({ "workshop", "outpost", "codex", "teleport" }) do
     if actions.pressed(name) and not busy then send(name, {}) end
   end
   if dialogue.open() then
-    for i = 1, 4 do
+    for i = 1, 9 do
       if actions.pressed("choice" .. i) then send("choose", { option = i }) end
     end
   end

@@ -5,6 +5,7 @@
 local sim = require("fk.sim")
 local dolls = require("dolls")
 local hull = require("dolls.hull")
+local mat4 = require("mat4")
 local bonus = require("bonus")
 local S = require("strings").t -- (text from the string tables)
 
@@ -808,12 +809,23 @@ function chain.use_hint()
     return S((d.hold.space_station or 0) >= f.bay and "hint.station_ready" or "hint.station_out", f.bay)
   elseif f[1] == "exit" then return S("hint.ramp")
   elseif f[1] == "suit" then return (d.hold.exosuit or 0) > 0 and S("hint.suit") or nil
-  elseif f[1] == "tram" then return w.ride and S("hint.on_tram") or S("hint.tram", interior.next_stop(layout, f).stop:upper())
+  elseif f[1] == "tram" then
+    if w.ride then return S("hint.on_tram") end
+    return #interior.line_stops(layout, f) > 2 and S("hint.tram_choose") or S("hint.tram", interior.next_stop(layout, f).stop:upper())
   elseif chain.fixtures[f[1]] and not w.docked then return chain.fixtures[f[1]].hint(d, f) -- (living.lua: the rooms' fixtures)
   end
 end
 
 -- The use command: what the Commander's hand does where the Commander is.
+-- On the tram from stop f to stop to, on foot at f (a line with a profile: up to speed and down again; else the old pace).
+function chain.ride(f, to)
+  local w = chain.state().walk
+  local d = chain.find(w.doll)
+  w.ride = { to[2], to[3], math.sqrt((to[2] - w.x) * (to[2] - w.x) + (to[3] - w.z) * (to[3] - w.z)), accel = f.accel, top = f.top,
+    v = f.accel and 0 or nil, line = f.line, stop = to.stop }
+  sim.emit("tram", { position = { d.x, d.y, d.z }, strength = 0.4 })
+end
+
 function chain.use(args)
   local s = chain.state()
   local w, c = s.walk, chain.current()
@@ -896,11 +908,9 @@ function chain.use(args)
     local at = not own_decks(w) and w.deck or nil -- (the parent's deck its ramp is on)
     local ramp = fixture(interior.deck(d.kind, at), "ramp", w.docked)
     s.walk = { doll = d.id, x = ramp[2], z = ramp[3] + 1.5, deck = at }
-  elseif f[1] == "tram" and not w.ride then -- on to the next stop (interior-transit: the hangars are kilometres long)
-    local to = interior.next_stop(layout, f)
-    w.ride = { to[2], to[3], math.sqrt((to[2] - w.x) * (to[2] - w.x) + (to[3] - w.z) * (to[3] - w.z)), accel = f.accel, top = f.top,
-      v = f.accel and 0 or nil, line = f.line, stop = to.stop } -- (a line with a profile: up to speed and down again; else the old pace)
-    sim.emit("tram", { position = { d.x, d.y, d.z }, strength = 0.4 })
+  elseif f[1] == "tram" and not w.ride then -- (interior-transit: the hangars are kilometres long)
+    if #interior.line_stops(layout, f) > 2 then require("dialogue").menu("tram", "stops", { line = f.line, from = f.stop })
+    else chain.ride(f, interior.next_stop(layout, f)) end
   elseif f[1] == "status" then -- a station's status read at its platform: the console answers
     sim.emit("inspect", { position = { d.x, d.y, d.z }, bay = f.bay, strength = 0.2 })
   elseif f[1] == "suit" and not w.docked then -- the Exosuit goes on: out beside the doll, on foot
@@ -1032,7 +1042,8 @@ function chain.draw_hull(state, def, m, hold, cull, slice)
     if ms.body then fk.gfx.draw(ms.body, m, { roughness = def.roughness or 0.6, metalness = def.metalness or 0, slice = sl, cull = cull }) end
     if ms.lights then fk.gfx.draw(ms.lights, m, { roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = sl, cull = cull }) end
   end
-  for kind, bay in pairs(def.bays or {}) do -- what rides in open bays: one draw for all of a kind (instances)
+  for kind, bay in pairs(def.bays or {}) do -- what rides in open bays: a draw for each (instanced meshes do not show
+    -- in the planetary slice, so the racks looked empty from outside and from the Crown)
     local count = math.min(hold[kind] or 0, #bay.at)
     if bay.shown and count > 0 then
       local key = def.id .. "/" .. kind
@@ -1044,17 +1055,13 @@ function chain.draw_hull(state, def, m, hold, cull, slice)
         st.lights = fk.gfx.mesh(hull.stowed(inner, "glow", bay.turn))
         st.solid = { roughness = inner.roughness or 0.6, metalness = inner.metalness or 0 }
       end
-      if st.count ~= count then
-        local list = {}
-        for i = 1, count do
-          local at = bay.at[i]
-          for _, v in ipairs({ at[1] * def.size_m, at[2] * def.size_m, at[3] * def.size_m, 1, 0, 1, 0, 0 }) do list[#list + 1] = v end
+      for i = 1, count do
+        local at = bay.at[i]
+        local mi = mat4.multiply(m, mat4.translation(at[1] * def.size_m, at[2] * def.size_m, at[3] * def.size_m))
+        for _, sl in ipairs(slices) do -- (from within: the stations next to a platform are near)
+          fk.gfx.draw(st.body, mi, { roughness = st.solid.roughness, metalness = st.solid.metalness, slice = sl })
+          fk.gfx.draw(st.lights, mi, { roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = sl })
         end
-        st.count, st.instances = count, fk.gfx.instances(list)
-      end
-      for _, sl in ipairs(slices) do -- (from within: the stations next to a platform are near)
-        fk.gfx.draw(st.body, m, { instances = st.instances, roughness = st.solid.roughness, metalness = st.solid.metalness, slice = sl })
-        fk.gfx.draw(st.lights, m, { instances = st.instances, roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = sl })
       end
     end
   end
@@ -1077,7 +1084,7 @@ function chain.draw(state, eye, now)
       local far = math.sqrt(dx * dx + dy * dy + dz * dz)
       -- the local slice reaches 400 m: a doll goes there only if all of it is nearer
       local slice = far + def.size_m * 0.75 < 400 and "local" or far < 2e7 and "planetary" or "celestial"
-      if slice == "planetary" and not seen then nearest = math.min(nearest, far - def.size_m * 0.75) end
+      if slice == "planetary" then nearest = math.min(nearest, far - def.size_m * 0.75) end
       local m = chain.matrix(d, -0.05)
       chain.draw_hull(state, def, m, real.hold, seen, slice)
       if ms.fold then

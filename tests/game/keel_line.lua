@@ -1,7 +1,8 @@
 -- jump-ship-interior spec (add-keel-line): the Jump Ship's interior where the hangars scenario does not go. Riding
 -- the keel car between frames with the folded stations passing over the glass; an end lounge at a frame ring; a
 -- collar's lamp, amber once its station is out; the Crown looking ahead, and aft from its balcony; the Drop Ship's
--- hangar and its ramp; the Crown's express lift at the Bow; the Bow's crew deck.
+-- hangar and its ramp; the Crown's express lift at the Bow; the Bow's crew deck; the teleport menu (testing); the
+-- ship from the survey drone, its racks full.
 local sim = require("fk.sim")
 
 local function press(t, key, frames)
@@ -35,8 +36,9 @@ return scenario {
     -- the keel car, out of the Bow towards Frame 5: a minute in, at speed under the racks
     local bow = jsi.STOPS[7]
     at(nil, 0, bow.z + 1, math.pi, 0.25)
-    t.expect(chain.use_hint() == "TRAM TO THE FRAME 5", "the keel line: " .. tostring(chain.use_hint()))
+    t.expect(chain.use_hint() == "TAKE THE TRAM", "the keel line: " .. tostring(chain.use_hint()))
     press(t, "F", 1)
+    press(t, "1", 1) -- (where to: Frame 5)
     for _ = 1, 60 * 60 do sim.step(game) end
     t.frames(6)
     local ride = s.walk.ride
@@ -82,7 +84,19 @@ return scenario {
     at(jsi.district(7, 1), 0, 3, 0, 0)
     t.expect(chain.walk_layout().theme == "crew" and find("clone"), "the crew deck, its clone bay")
     t.screenshot("keel_crew_deck")
+    -- the teleport menu (testing, F2): the dolls, then the Jump Ship's decks
+    press(t, "F2", 2)
+    press(t, "1", 2)
+    t.expect(require("dialogue").open() and require("dialogue").open().node == "decks", "the Jump Ship's decks")
+    t.screenshot("keel_teleport_menu")
+    require("dialogue").state().open = nil
+    -- seated at the controls, the survey drone off the beam: the twenty folded stations in their racks
     s.walk = nil
+    game.view = "drone"
+    game.drone.yaw, game.drone.pitch = math.pi * 0.8, 0.3
+    t.frames(10)
+    t.screenshot("keel_drone_racks")
+    game.view = "helmet"
     print("keel_line state hash " .. sim.hash())
   end,
 }

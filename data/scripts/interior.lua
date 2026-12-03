@@ -318,6 +318,12 @@ end
 
 -- The tram stop after stop f on its line (fixtures in order, wrapping round).
 function interior.next_stop(layout, f)
+  local stops, at = interior.line_stops(layout, f)
+  return stops[at % #stops + 1]
+end
+
+-- The stops of tram stop f's line in order, and f's place among them.
+function interior.line_stops(layout, f)
   local stops, at = {}, 1
   for _, s in ipairs(layout.fixtures) do
     if s[1] == "tram" and s.line == f.line then
@@ -325,7 +331,7 @@ function interior.next_stop(layout, f)
       if s == f then at = #stops end
     end
   end
-  return stops[at % #stops + 1]
+  return stops, at
 end
 
 -- The fixture or door within reach of (x, z), the nearest: {kind, ...} or {"door", name = ...}, or nil.
