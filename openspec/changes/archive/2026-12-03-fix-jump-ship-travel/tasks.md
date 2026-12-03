@@ -16,4 +16,4 @@
 
 ## 4. Tests, CI and deployment
 
-- [ ] 4.1 `tools/qa.sh keel_line hangars`, push, CI green on every target and the Pages deployment, archive
+- [x] 4.1 `tools/qa.sh keel_line hangars`, push, CI green on every target and the Pages deployment, archive
