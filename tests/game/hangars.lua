@@ -58,9 +58,17 @@ return scenario {
     t.screenshot("hangars_lift")
     carried()
     t.expect(w.deck == nil, "down at the Bow")
-    local function ride() -- the use command at a stop, and the ride without drawing it
+    local function ride(to) -- the use command at a stop, where to (more than two stops), and the ride undrawn
       press(t, "F", 1)
-      press(t, "1", 1) -- (more than two stops: where to; the next)
+      for _ = 1, 3 do -- (paging on with "More stops" until it is offered)
+        local key, more
+        for i, o in ipairs(require("dialogue").options()) do
+          if o[1] == to then key = i elseif o[1] == "More stops" then more = i end
+        end
+        t.expect(key or more, "the tram offers " .. to)
+        press(t, tostring(key or more), 1)
+        if key then break end
+      end
       t.expect(chain.walking().ride, "riding")
       carried()
     end
@@ -69,12 +77,12 @@ return scenario {
     t.frames(10)
     t.screenshot("hangars_bow")
     t.expect(chain.use_hint() == "TAKE THE TRAM", "the keel line: " .. tostring(chain.use_hint()))
-    for _ = 1, 3 do ride() end
+    ride("Frame 3")
     t.expect(math.abs(w.z - jsi.STOPS[4].z) < 5, "at Frame 3")
     t.expect(points() == "KEEL LINE", "the visor: the keel line, back to the Bow")
     stand(find("tram", function(f) return f.line == "Frame 3 starboard" and f.stop == "Frame 3 concourse" end))
     t.expect(chain.use_hint() == "TAKE THE TRAM", "the gallery's tram: " .. tostring(chain.use_hint()))
-    ride()
+    ride("Station collar")
     t.expect(points() == "TRAM", "the visor out at the collar: the gallery's tram")
     game.helmet.yaw, game.helmet.pitch = 0, 0.6 -- the folded stations over the gallery's glass
     t.frames(10)
