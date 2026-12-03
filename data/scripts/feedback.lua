@@ -167,14 +167,11 @@ return {
   researched = { trauma = 0.05, rumble = { 0.2, 0.3, 0.2 }, sound = "chime" },
   repaired = { trauma = 0.05, rumble = { 0.2, 0.2, 0.2 }, sound = "ui_confirm" },
   named = { trauma = 0, rumble = { 0.05, 0.05, 0.05 }, sound = "chime" },
-  -- Living aboard (living.lua): a meal, a night's sleep, a wash, a treatment, an overhaul, a harvest.
+  -- Living aboard (living.lua): a meal, a night's sleep, a treatment, an overhaul, a harvest.
   eat = { trauma = 0, rumble = { 0.1, 0.05, 0.1 }, sound = "eat",
     light = { color = { 1, 0.8, 0.5 }, intensity = 6, radius = 4, duration = 0.4 } },
   sleep = { trauma = 0, rumble = { 0.05, 0.05, 0.3 }, sound = "sleep",
     light = { color = { 0.4, 0.5, 1 }, intensity = 10, radius = 6, duration = 2 } },
-  wash = { trauma = 0, rumble = { 0.1, 0.1, 0.4 }, sound = "wash",
-    particles = { { count = 80, radius = 0.6, direction = { 0, -1, 0 }, spread = 0.3, speed_min = 2, speed_max = 4, life_min = 0.4,
-      life_max = 0.8, size = 0.05, size_end = 0.03, drag = 0.2, color = { 0.7, 0.85, 1 }, alpha = 0.7, alpha_end = 0 } } },
   heal = { trauma = 0, rumble = { 0.1, 0.2, 0.3 }, sound = "heal",
     light = { color = { 0.4, 1, 0.7 }, intensity = 20, radius = 6, duration = 1 } },
   maintain = { trauma = 0.08, rumble = { 0.4, 0.3, 0.5 }, sound = "maintain",

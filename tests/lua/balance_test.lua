@@ -34,7 +34,6 @@ return {
     assert(thieves.PATIENCE >= 30, "sealing the doors is worth it")
   end,
   ["money"] = function()
-    assert(economy.FEE <= 0.15, "exchanging is not a trap")
     assert(require("story.tyrant").TRIBUTE <= 50, "the tribute can be paid from the start")
     for _, g in ipairs(economy.GOODS) do assert(g[2] < 100, g[1] .. ": affordable with the starting credits") end
   end,

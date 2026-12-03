@@ -186,15 +186,21 @@ return {
       assert(made > before)
     end
   end,
-  ["fixtures: eat, sleep, wash, heal, maintain, harvest"] = function()
+  ["fixtures: eat, sleep, heal, maintain, harvest; the bath and life support have none"] = function()
     local d = aboard("continental_explorer")
     local s = living.state()
-    s.hunger, s.fatigue, s.grime = 0.9, 0.9, 0.9
+    s.hunger, s.fatigue = 0.9, 0.9
     survival.state().dose, survival.state().integrity = 5, 0.5
-    d.wear, d.air, d.crop = 0.8, 0.7, 0.5
+    d.wear, d.crop = 0.8, 0.5
     assert(use_at("eat") == "EAT" and s.hunger < 0.01 and d.stores == living.STORES - 1)
     assert(use_at("sleep") == "SLEEP" and s.fatigue < 0.01)
-    assert(use_at("wash") == "WASH" and s.grime < 0.01)
+    local l, engines, maintains = interior.layout("continental_explorer"), 0, 0
+    for _, r in ipairs(l.rooms) do if r.type == "engine room" then engines = engines + 1 end end
+    for _, f in ipairs(l.fixtures) do
+      assert(f[1] ~= "wash", "no bath to wash in")
+      if f[1] == "maintain" then maintains = maintains + 1 end
+    end
+    assert(maintains == engines and engines > 0, "maintained only in the engine room")
     use_at("heal")
     assert(survival.state().dose == 0 and survival.state().integrity == 1)
     local hints = {}
@@ -206,7 +212,7 @@ return {
         step()
       end
     end
-    assert(#hints == 2 and d.wear < 0.01 and d.air < 0.01, "the engine room and life support")
+    assert(#hints >= 1 and hints[1]:find("OVERHAUL 80%", 1, true) and d.wear < 0.01, "the engine room: " .. tostring(hints[1]))
     assert(use_at("harvest"):find("CROP", 1, true) and (economy.state().items.food or 0) == 0, "not ripe yet")
     d.crop = 1
     assert(use_at("harvest") == "HARVEST" and economy.state().items.food == living.HARVEST and d.crop < 0.01)
@@ -222,9 +228,9 @@ return {
     step(math.floor(60 / sim.dt))
     assert(s.hunger > 0 and s.fatigue > 0 and s.hunger > s.fatigue, "hunger first")
     assert(#living.warnings() == 0)
-    s.hunger, s.fatigue, s.grime = 1, 0.85, 0.9
+    s.hunger, s.fatigue = 1, 0.85
     local w = living.warnings()
-    assert(#w == 3 and w[1]:find("STARVING", 1, true) and w[2] == "TIRED")
+    assert(#w == 2 and w[1]:find("STARVING", 1, true) and w[2] == "TIRED")
     survival.state().integrity = 0.5
     step()
     assert(survival.state().integrity == 0.5, "no mending when starving")
@@ -232,6 +238,26 @@ return {
     d.speed = 1
     step()
     assert(d.wear > 0, "moving wears the engines")
-    assert(chain.wear_screen(d)[2]:find("ENGINES", 1, true))
+    assert(chain.wear_screen(d)[2]:find("UPKEEP", 1, true))
+  end,
+  ["one upkeep meter: life support wears it too; worn out, the doll restores nothing"] = function()
+    local d = aboard("continental_explorer") -- (it has life support)
+    d.speed, d.wear = 0, 0
+    step(60)
+    local still = d.wear
+    assert(still > 0, "standing still, the Commander aboard wears it")
+    d.wear, d.modules = 0, { scrubbers = true }
+    step(60)
+    assert(math.abs(d.wear - still / 2) < 1e-9, "the scrubbers halve it")
+    d.wear, d.air = 0.2, 0.9 -- a save from before: the air plant's own wear
+    step()
+    assert(d.air == nil and d.wear >= 0.9, "merged into the wear")
+    d.wear = 1
+    survival.state().oxygen = 0.5
+    step(60)
+    assert(survival.state().oxygen <= 0.5, "worn out: no fresh air")
+    d.wear = 0
+    step(60)
+    assert(survival.state().oxygen > 0.5, "overhauled: the suit restored")
   end,
 }

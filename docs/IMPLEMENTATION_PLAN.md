@@ -789,7 +789,9 @@ and the showcase scenes are reviewed on desktop, phone and VR.
   - currencies per native people, with an exchange;
   - four doll modules.
 
-  Nothing of M12 is open.
+  Nothing of M12 is open. `simplify-economy-and-needs` (2026-12, after the design review) cut the currencies and
+  their exchange, grime and the bath's use, and the air plant's own meter, and merged recipes, outpost modules and
+  doll modules into one workshop list (`docs/IMPROVEMENT_PLAN.md`, phase D).
 
 - **OpenSpec:** `add-research`, `add-trading`, `add-crafting`, `add-outposts`, `add-codex`.
 - **Work:** samples and the research tree, upgrades and doll modules, markets with supply, demand and

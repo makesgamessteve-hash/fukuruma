@@ -45,7 +45,7 @@ the same sandbox as the game's scripts: no file or OS access, and randomness onl
 | A research project | `require("research").register(node)` | `data/scripts/research/tree.lua` |
 | A story thread | `require("story").register(thread)` | `data/scripts/story/signal.lua` |
 | A dialogue tree or menu | `require("dialogue").register(name, tree)` | `data/scripts/dialogue/natives.lua` |
-| A recipe, good or outpost module | append to `require("economy").RECIPES`, `.GOODS` or `.MODULES` | `data/scripts/economy.lua` |
+| Something the workshop makes, or a good | append to `require("economy").WORKSHOP` (`goes`: `"suit"`, `"doll"` or `"outpost"`) or `.GOODS` | `data/scripts/economy.lua` |
 | A feedback bundle | `require("feedback").<event> = {...}` | `data/scripts/feedback.lua` |
 | A language | a file `scripts/strings/<language>.lua` | `data/scripts/strings/en.lua` |
 

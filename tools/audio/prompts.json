@@ -235,13 +235,6 @@
     "prompt": "Eating a meal in a spaceship galley: a tray set down on a metal table, cutlery clink, a food dispenser beep"
   },
   {
-    "id": "wash",
-    "kind": "sfx",
-    "seconds": 2.0,
-    "path": "sounds/wash.ogg",
-    "prompt": "Short shower in a spaceship bath: water spray hiss on tiles then a warm air dryer whoosh"
-  },
-  {
     "id": "maintain",
     "kind": "sfx",
     "seconds": 2.0,

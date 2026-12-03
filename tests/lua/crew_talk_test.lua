@@ -55,7 +55,7 @@ return {
     assert(dialogue.text():find("CHIEF ENGINEER Ngozi Adeyemi: 'Commander. Hear that creak?", 1, true), dialogue.text())
     js.wear = 0.25
     choose(1)
-    assert(dialogue.text():find("ADEYEMI: 'Engineering: engines at 75 %.'", 1, true), dialogue.text())
+    assert(dialogue.text():find("ADEYEMI: 'Engineering: upkeep at 75 %.'", 1, true), dialogue.text())
     choose(1) -- how are you: no thread step yet, small talk
     assert(crews.officers(js)[8].thread == 0 and dialogue.text():find("ADEYEMI: '", 1, true))
     choose(2)

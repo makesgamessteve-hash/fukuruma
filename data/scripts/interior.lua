@@ -201,7 +201,7 @@ end
 -- The layout of a doll kind: {free = {rects}, doors = {rects}, fixtures = {{kind, x, z, ...}}, rooms = {{name, x0,
 -- z0, x1, z1, type}}, spawn = {x, z}}. Fixtures: seat (the controls), ramp (into a docked doll of kind), exit (out of a
 -- docked doll), tram (a stop of the tram along the hangars: from the corridor to each hangar's ramp in turn and back),
--- and each room's own (interior/rooms.lua: suit, clone, eat, sleep, wash, heal, maintain, workbench, lab, harvest).
+-- and each room's own (interior/rooms.lua: suit, clone, eat, sleep, heal, maintain, workbench, lab, harvest).
 function interior.layout(kind)
   if layouts[kind] then return layouts[kind] end
   local def = dolls.by_id[kind]

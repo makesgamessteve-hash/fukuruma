@@ -1,10 +1,11 @@
 -- Economy (trading, crafting and outposts specs). What the Commander carries: credits, samples (taken on foot from
--- creatures and hazards: F within reach), goods and crafted items. Each settlement is a market (natives curious or
--- friendlier trade): its prices come from the world's seed (a named stream) per good, rise as it is bought from and
--- fall as it is sold to, and its people's reputation gives a discount. The workshop (K, inside a doll or at an
--- outpost) crafts from recipes; an outpost kit builds an outpost on foot (H), and modules make it more: power
--- (it restores the suit nearby), storage, a landing pad and a scanner (it scans around itself like a Walker).
--- All of it is simulation state; recipes, goods and modules are data open to mods.
+-- creatures and hazards: F within reach), goods and crafted items. Each settlement is a market in credits (natives
+-- curious or friendlier trade): its prices come from the world's seed (a named stream) per good, rise as it is bought
+-- from and fall as it is sold to, and its people's reputation gives a discount. The workshop (K, inside a doll or at
+-- an outpost) makes everything from one list: the suit's items, the modules of the doll the Commander is in, and an
+-- outpost's modules. An outpost kit builds an outpost on foot (H), and its modules make it more: power (it restores
+-- the suit nearby), storage, a landing pad and a scanner (it scans around itself like a Walker).
+-- All of it is simulation state; the workshop's list and the goods are data open to mods.
 local sim = require("fk.sim")
 local chain = require("chain")
 local sensors = require("sensors")
@@ -21,28 +22,48 @@ economy.REACH = 4             -- metres to take a sample
 economy.STEP = 0.06           -- price change for each one bought or sold
 economy.SPREAD = 0.85         -- what a market pays of its price
 economy.OUTPOST_REACH = 20    -- metres to work on an outpost
-economy.RECIPES = { -- {id, name, needs = {goods and samples}, makes}
-  { "filter", "FILTER CARTRIDGE", needs = { spice = 1, gas_pocket = 1 } },
-  { "repair", "REPAIR KIT", needs = { ore = 2 } },
-  { "outpost", "OUTPOST KIT", needs = { ore = 3, tools = 1 } },
-  { "cell", "POWER CELL", needs = { crystal = 1, ore = 1 } }, -- (survival.lua: used when the suit's power runs out)
-  { "air", "AIR CANISTER", needs = { spice = 1, ore = 1 } },  -- (used when its oxygen runs out)
+-- The workshop's list: {id, name, needs = {goods and samples}, goes = where it goes}. "suit": one more of the item;
+-- "doll": fitted to the doll the Commander is in (beyond the sensor suites, research.lua), its effect read where it
+-- matters (living.lua: speed and upkeep; survival.lua and dangers.lua: damage); "outpost": built at the outpost at hand.
+economy.WORKSHOP = {
+  { "filter", "FILTER CARTRIDGE", needs = { spice = 1, gas_pocket = 1 }, goes = "suit" },
+  { "repair", "REPAIR KIT", needs = { ore = 2 }, goes = "suit" },
+  { "outpost", "OUTPOST KIT", needs = { ore = 3, tools = 1 }, goes = "suit" },
+  { "cell", "POWER CELL", needs = { crystal = 1, ore = 1 }, goes = "suit" }, -- (survival.lua: used when the suit's power runs out)
+  { "air", "AIR CANISTER", needs = { spice = 1, ore = 1 }, goes = "suit" },  -- (used when its oxygen runs out)
+  { "booster", "BOOSTER ENGINES", needs = { ore = 2, crystal = 1 }, goes = "doll" },   -- a quarter more top speed
+  { "plating", "ARMOUR PLATING", needs = { ore = 3 }, goes = "doll" },                 -- half the damage from below
+  { "pantry", "PANTRY", needs = { tools = 1, spice = 1 }, goes = "doll" },             -- a second galley's worth of meals
+  { "scrubbers", "AIR SCRUBBERS", needs = { tools = 1, crystal = 1 }, goes = "doll" }, -- half the upkeep from life support
+  { "power", "POWER MODULE", needs = { ore = 1 }, goes = "outpost" },
+  { "storage", "STORAGE MODULE", needs = { tools = 1 }, goes = "outpost" },
+  { "pad", "LANDING PAD", needs = { ore = 2 }, goes = "outpost" },
+  { "scanner", "SCANNER MAST", needs = { crystal = 1 }, goes = "outpost" },
 }
-economy.MODULES = { { "power", { ore = 1 } }, { "storage", { tools = 1 } }, { "pad", { ore = 2 } }, { "scanner", { crystal = 1 } } }
--- Doll modules, fitted in the workshop to the doll the Commander is in (beyond the sensor suites, research.lua): their
--- effects are read where they matter (living.lua: speed and air; survival.lua: damage). {id, name, needs}.
-economy.DOLL_MODULES = {
-  { "booster", "BOOSTER ENGINES", needs = { ore = 2, crystal = 1 } },   -- a quarter more top speed
-  { "plating", "ARMOUR PLATING", needs = { ore = 3 } },                 -- half the damage from below
-  { "pantry", "PANTRY", needs = { tools = 1, spice = 1 } },             -- a second galley's worth of meals
-  { "scrubbers", "AIR SCRUBBERS", needs = { tools = 1, crystal = 1 } }, -- life support wears half as fast
-}
+economy.PAGE = 7 -- (keys 1 to 9: seven entries, "more" and "back")
 
 -- Whether doll d has module id fitted.
 function economy.fitted(d, id) return d.modules ~= nil and d.modules[id] == true end
 
 
-function economy.state() return sim.get(economy.id, "economy") end
+-- Credits for one of a people's former currency (faction id), as its seed made it: for saves that hold some.
+local function old_rate(id)
+  local rng = fk.rng("currency", id)
+  rng:range(1, 6) -- (the money's name, drawn first)
+  return 0.5 + math.floor(rng:float() * 25) / 10
+end
+
+function economy.state()
+  local s = sim.get(economy.id, "economy")
+  if s.wallet then -- a save from before markets traded in credits: its peoples' money turned into credits
+    local ids = {}
+    for id in pairs(s.wallet) do ids[#ids + 1] = id end
+    table.sort(ids)
+    for _, id in ipairs(ids) do s.credits = s.credits + math.floor(s.wallet[id] * old_rate(id)) end
+    s.wallet = nil
+  end
+  return s
+end
 
 -- How many of a good or sample the Commander has.
 function economy.has(name)
@@ -61,8 +82,11 @@ local function take(needs)
   return true
 end
 
+-- The doll the Commander is in (walking its decks or at its controls): where "doll" entries go.
+local function in_doll() return chain.walking() and chain.find(chain.walking().doll) or chain.current() end
+
 local function fit(m) -- to the doll the Commander is in
-  local d = chain.walking() and chain.find(chain.walking().doll) or chain.current()
+  local d = in_doll()
   if d.kind == "exosuit" or economy.fitted(d, m[1]) or not take(m.needs) then return end
   d.modules = d.modules or {}
   d.modules[m[1]] = true
@@ -92,71 +116,18 @@ function economy.price(market, g, selling)
   return math.max(1, math.floor(p + 0.5))
 end
 
--- Currencies: credits are the spacefarers' money; each native people has its own, with a name and a value in credits
--- from its seed. Their markets price in it; an exchange at the market turns credits into it and back, for a fee.
-economy.FEE = 0.1 -- the exchange's share
-local MONEY = { "shells", "beads", "scales", "rings", "tallies", "seeds" }
-
--- The currency of world key's natives: {id, name, rate (credits for one)}.
-function economy.currency(key)
-  local f = factions.of(key).natives
-  local rng = fk.rng("currency", f.id)
-  local name = f.name:sub(1, 1) .. f.name:sub(2):lower() .. " " .. MONEY[rng:range(1, #MONEY)]
-  return { id = f.id, name = name, rate = 0.5 + math.floor(rng:float() * 25) / 10 }
-end
-
--- How much of a currency the Commander holds (credits when id is nil).
-function economy.money(id)
-  local s = economy.state()
-  if not id then return s.credits end
-  s.wallet = s.wallet or {} -- (saves from before the currencies have none)
-  return s.wallet[id] or 0
-end
-
-local function pay(id, amount) -- adds (or, negative, takes) money
-  local s = economy.state()
-  if not id then s.credits = s.credits + amount return end
-  s.wallet = s.wallet or {}
-  s.wallet[id] = (s.wallet[id] or 0) + amount
-end
-
--- A market's price in its people's currency.
-function economy.local_price(market, g, selling)
-  local key = market:match("^(.*)#%d+$")
-  return math.max(1, math.floor(economy.price(market, g, selling) / economy.currency(key).rate + 0.5))
-end
-
--- Exchanges at a market: credits into its currency (to = true) or back, amount in what is given.
-function economy.exchange(market, amount, to)
-  local c = economy.currency(market:match("^(.*)#%d+$"))
-  if to then
-    if economy.money() < amount then return false end
-    pay(nil, -amount)
-    pay(c.id, math.floor(amount / c.rate * (1 - economy.FEE)))
-  else
-    if economy.money(c.id) < amount then return false end
-    pay(c.id, -amount)
-    pay(nil, math.floor(amount * c.rate * (1 - economy.FEE)))
-  end
-  sim.emit("trade", { position = { chain.suit().x, chain.suit().y + 1, chain.suit().z }, strength = 0.2 })
-  return true
-end
-
 local function trade(o, buying)
   local s, g = economy.state(), o.good
   local name = economy.GOODS[g][1]
-  local c = economy.currency(o.market:match("^(.*)#%d+$"))
   s.deltas[o.market] = s.deltas[o.market] or {}
   local d = s.deltas[o.market]
   if buying then
-    local p = economy.local_price(o.market, g, false)
-    if economy.money(c.id) < p then return end
-    pay(c.id, -p)
-    s.goods[name], d[g] = s.goods[name] + 1, (d[g] or 0) + 1
+    local p = economy.price(o.market, g, false)
+    if s.credits < p then return end
+    s.credits, s.goods[name], d[g] = s.credits - p, s.goods[name] + 1, (d[g] or 0) + 1
   else
     if s.goods[name] < 1 then return end
-    pay(c.id, economy.local_price(o.market, g, true))
-    s.goods[name], d[g] = s.goods[name] - 1, (d[g] or 0) - 1
+    s.credits, s.goods[name], d[g] = s.credits + economy.price(o.market, g, true), s.goods[name] - 1, (d[g] or 0) - 1
   end
   sim.emit("trade", { position = { chain.suit().x, chain.suit().y + 1, chain.suit().z }, strength = 0.2 })
 end
@@ -164,27 +135,16 @@ end
 dialogue.register("market", { start = {}, nodes = {
   market = {
     text = function(o)
-      local g, c = economy.GOODS[o.good], economy.currency(o.market:match("^(.*)#%d+$"))
-      return string.format("MARKET. %d %s. %s: BUY %d, SELL %d, YOU HAVE %d.", economy.money(c.id), c.name:upper(), g[1]:upper(),
-        economy.local_price(o.market, o.good, false), economy.local_price(o.market, o.good, true), economy.has(g[1]))
+      local g = economy.GOODS[o.good]
+      return string.format("MARKET. CREDITS %d. %s: BUY %d, SELL %d, YOU HAVE %d.", economy.state().credits, g[1]:upper(),
+        economy.price(o.market, o.good, false), economy.price(o.market, o.good, true), economy.has(g[1]))
     end,
     options = function(o)
       local nxt = economy.GOODS[o.good % #economy.GOODS + 1][1]
       return { { "Next: " .. nxt, go = "market", act = function(open) open.good = open.good % #economy.GOODS + 1 end },
         { "Buy one", go = "market", act = function(open) trade(open, true) end },
         { "Sell one", go = "market", act = function(open) trade(open, false) end },
-        { "Exchange", go = "exchange" } }
-    end },
-  exchange = {
-    text = function(o)
-      local c = economy.currency(o.market:match("^(.*)#%d+$"))
-      return string.format("EXCHANGE. ONE OF THE %s IS WORTH %.1f CREDITS; THE EXCHANGE KEEPS %d%%. CREDITS %d, %s %d.",
-        c.name:upper(), c.rate, math.floor(economy.FEE * 100 + 0.5), economy.money(), c.name:upper(), economy.money(c.id))
-    end,
-    options = function()
-      return { { "10 credits into theirs", go = "exchange", act = function(open) economy.exchange(open.market, 10, true) end },
-        { "10 of theirs into credits", go = "exchange", act = function(open) economy.exchange(open.market, 10, false) end },
-        { "Back to the market", go = "market" }, { "Done" } }
+        { "Done" } }
     end },
 } })
 
@@ -206,20 +166,40 @@ function economy.outpost_near()
   return dx * dx + dz * dz < economy.OUTPOST_REACH * economy.OUTPOST_REACH and o or nil
 end
 
-local function craft(r)
-  if take(r.needs) then
+-- Makes entry e of the workshop's list, if the goods are there: one more of a suit item, a module fitted or built.
+local function make(e)
+  local o = e.goes == "outpost" and economy.outpost_near()
+  if e.goes == "doll" then return fit(e) end
+  if e.goes == "outpost" and (not o or o.modules[e[1]]) then return end
+  if not take(e.needs) then return end
+  local p = chain.suit()
+  if o then
+    o.modules[e[1]] = true
+    p = { x = o.x, y = chain.ground(o.x, o.z), z = o.z }
+  else
     local items = economy.state().items
-    items[r[1]] = (items[r[1]] or 0) + 1
-    sim.emit("crafted", { position = { chain.suit().x, chain.suit().y + 1, chain.suit().z }, strength = 0.4 })
+    items[e[1]] = (items[e[1]] or 0) + 1
   end
+  sim.emit("crafted", { position = { p.x, p.y + 1, p.z }, strength = 0.4 })
 end
 
-local function add_module(m)
-  local o = economy.outpost_near()
-  if o and not o.modules[m[1]] and take(m[2]) then
-    o.modules[m[1]] = true
-    sim.emit("crafted", { position = { o.x, chain.ground(o.x, o.z) + 1, o.z }, strength = 0.4 })
+-- What the workshop offers here: the suit's items; aboard, the modules this doll lacks; at an outpost, its unbuilt
+-- modules.
+function economy.offered()
+  local out, o, d = {}, economy.outpost_near(), not chain.on_foot() and in_doll()
+  for _, e in ipairs(economy.WORKSHOP) do
+    if e.goes == "suit" or (e.goes == "doll" and d and not economy.fitted(d, e[1]))
+      or (e.goes == "outpost" and o and not o.modules[e[1]]) then out[#out + 1] = e end
   end
+  return out
+end
+
+local WHERE = { suit = "", doll = " (this doll)", outpost = " (outpost)" }
+
+-- An entry's line in the list: its name, where it goes or how many the Commander has, and what it takes.
+local function entry_label(e)
+  local n = e.goes == "suit" and " (" .. (economy.state().items[e[1]] or 0) .. ")" or WHERE[e.goes]
+  return (e[2]:lower():gsub("^%l", string.upper)) .. n .. ": " .. cost_text(e.needs):lower()
 end
 
 dialogue.register("workshop", { start = {}, nodes = {
@@ -229,61 +209,24 @@ dialogue.register("workshop", { start = {}, nodes = {
       return string.format("WORKSHOP. CREDITS %d. ORE %d SPICE %d CRYSTAL %d TOOLS %d.", s.credits, s.goods.ore, s.goods.spice,
         s.goods.crystal, s.goods.tools)
     end,
-    options = function()
-      local out = { { "Craft", go = "craft" }, { "Research", go = "lab" } }
-      if economy.outpost_near() then out[#out + 1] = { "Outpost modules", go = "modules" }
-      elseif not chain.on_foot() then out[#out + 1] = { "Doll modules", go = "dollmods" } end
-      out[#out + 1] = { "Done" }
-      return out
-    end },
-  craft = {
+    options = function() return { { "Make", go = "make" }, { "Research", go = "lab" }, { "Done" } } end },
+  make = {
     text = function()
-      local lines = {}
-      for _, r in ipairs(economy.RECIPES) do lines[#lines + 1] = r[2] .. " (" .. (economy.state().items[r[1]] or 0) .. "): " .. cost_text(r.needs) .. "." end
-      return table.concat(lines, " ")
+      local s = economy.state()
+      return string.format("MAKE. YOU HAVE ORE %d, SPICE %d, CRYSTAL %d, TOOLS %d.", s.goods.ore, s.goods.spice, s.goods.crystal,
+        s.goods.tools)
     end,
-    options = function(o) -- (two recipes a page: the menu has four keys)
-      local out, page = {}, o.page or 0
-      for i = page * 2 + 1, math.min(#economy.RECIPES, page * 2 + 2) do
-        local r = economy.RECIPES[i]
-        out[#out + 1] = { "Make a " .. r[2]:lower(), go = "craft", act = function() craft(r) end }
+    options = function(o)
+      local list, out, first = economy.offered(), {}, (o.page or 0) * economy.PAGE + 1
+      if first > #list then first, o.page = 1, 0 end -- (the last page emptied by fitting or building)
+      for i = first, math.min(#list, first + economy.PAGE - 1) do
+        local e = list[i]
+        out[#out + 1] = { entry_label(e), go = "make", act = function() make(e) end }
       end
-      out[#out + 1] = { "More", go = "craft", act = function(open) open.page = (page + 1) % math.ceil(#economy.RECIPES / 2) end }
+      if #list > economy.PAGE then
+        out[#out + 1] = { "More", go = "make", act = function(open) open.page = first + economy.PAGE <= #list and (open.page or 0) + 1 or 0 end }
+      end
       out[#out + 1] = { "Back", go = "workshop", act = function(open) open.page = nil end }
-      return out
-    end },
-  modules = {
-    text = function()
-      local o, lines = economy.outpost_near(), {}
-      for _, m in ipairs(economy.MODULES) do
-        lines[#lines + 1] = m[1]:upper() .. (o and o.modules[m[1]] and " (BUILT)" or ": " .. cost_text(m[2])) .. "."
-      end
-      return "OUTPOST. " .. table.concat(lines, " ")
-    end,
-    options = function()
-      local out, o = {}, economy.outpost_near()
-      for _, m in ipairs(economy.MODULES) do
-        if #out < 3 and o and not o.modules[m[1]] then out[#out + 1] = { "Build the " .. m[1], go = "modules", act = function() add_module(m) end } end
-      end
-      out[#out + 1] = { "Back", go = "workshop" }
-      return out
-    end },
-  dollmods = {
-    text = function()
-      local d = chain.walking() and chain.find(chain.walking().doll) or chain.current()
-      local lines = {}
-      for _, m in ipairs(economy.DOLL_MODULES) do
-        lines[#lines + 1] = m[2] .. (economy.fitted(d, m[1]) and " (FITTED)" or ": " .. cost_text(m.needs)) .. "."
-      end
-      return "MODULES FOR THIS DOLL. " .. table.concat(lines, " ")
-    end,
-    options = function()
-      local d = chain.walking() and chain.find(chain.walking().doll) or chain.current()
-      local out = {}
-      for _, m in ipairs(economy.DOLL_MODULES) do
-        if #out < 3 and not economy.fitted(d, m[1]) then out[#out + 1] = { "Fit " .. m[2]:lower(), go = "dollmods", act = function() fit(m) end } end
-      end
-      out[#out + 1] = { "Back", go = "workshop" }
       return out
     end },
 } })
@@ -357,7 +300,7 @@ function economy.draw(state, eye)
   if not o then return 0 end
   local hull, mat4 = require("dolls.hull"), require("mat4")
   local sig = "h"
-  for _, m in ipairs(economy.MODULES) do sig = sig .. (o.modules[m[1]] and m[1]:sub(1, 2) or "") end
+  for _, m in ipairs(economy.WORKSHOP) do sig = sig .. (m.goes == "outpost" and o.modules[m[1]] and m[1]:sub(1, 2) or "") end
   if state.sig ~= sig then
     local c, d = { 0.8, 0.8, 0.78 }, require("look").TRIM
     local parts = { { "box", at = { 0, 1.5, 0 }, size = { 6, 3, 6 }, color = c }, { "box", at = { 0, 3.2, 0 }, size = { 6.4, 0.4, 6.4 }, color = d } }

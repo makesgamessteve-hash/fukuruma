@@ -132,8 +132,8 @@ Do this before Phase C ships, so the sinks land in the simpler economy.
 - **One workshop list.**
   - Recipes, outpost modules and doll modules become one list in the workshop menu, grouped by where the result goes:
     suit, doll, outpost.
-  - Registries and mods keep working: the three registries become one with a `goes_to` field, and old mod entries are
-    mapped on load.
+  - The three registries become one, `economy.WORKSHOP`, whose entries say where they go (`goes`). No mod used the old
+    ones, so they are not mapped.
 - **One upkeep meter.**
   - Engine wear and life-support wear become one "upkeep" per doll, fixed at its engine room.
   - Sealing (Phase B) and long trips drain it.

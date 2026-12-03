@@ -66,7 +66,7 @@ end, spots = function(w, d) -- (crews spec: on a bunk, at the desk)
 end })
 
 rooms.register("bath", { lights = function(w, d) return { -- bright and cool, the mirror's strip
-  { 0, 3.0, 0, { 0.9, 0.95, 1 }, 6, 9, true }, { 0.4, 2.0, d / 2 - 0.4, { 1, 0.95, 0.85 }, 2.5, 4 } } end, fixture = "wash", parts = function(w, d)
+  { 0, 3.0, 0, { 0.9, 0.95, 1 }, 6, 9, true }, { 0.4, 2.0, d / 2 - 0.4, { 1, 0.95, 0.85 }, 2.5, 4 } } end, parts = function(w, d)
   local p = {}
   for i = 0, 2 do -- shower stalls along the far wall, glass fronts
     local z = -d / 2 + 1.2 + i * 1.4
@@ -115,7 +115,7 @@ rooms.register("engine room", { lights = function(w, d) return { -- the reactor'
 end })
 
 rooms.register("life support", { lights = function(w, d) return {
-  { 0, 3.0, 0, { 0.8, 1, 0.9 }, 5, 9, true }, { w / 2 - 1.2, 1.3, 0, { 0.3, 0.75, 1 }, 1, 4 } } end, fixture = "maintain", parts = function(w, d)
+  { 0, 3.0, 0, { 0.8, 1, 0.9 }, 5, 9, true }, { w / 2 - 1.2, 1.3, 0, { 0.3, 0.75, 1 }, 1, 4 } } end, parts = function(w, d)
   local p = {}
   for i = -1, 1 do
     add(p, { "lathe", axis = "y", at = { w / 2 - 1.0, 0, i * 2.4 }, stations = { { 0, 0.8 }, { 2.4, 0.8 }, { 2.8, 0.4 } }, sides = 12, color = WHITE },

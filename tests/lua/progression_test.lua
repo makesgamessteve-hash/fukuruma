@@ -27,6 +27,26 @@ local function choose(i)
   step()
 end
 
+local function labels()
+  local out = {}
+  for _, o in ipairs(dialogue.options()) do out[#out + 1] = o[1] end
+  return table.concat(out, ",")
+end
+
+-- Chooses the option labelled text, paging on with "More" until it is there.
+local function pick(text)
+  for _ = 1, 4 do
+    local more
+    for i, o in ipairs(dialogue.options()) do
+      if o[1]:sub(1, #text) == text then return choose(i) end
+      if o[1] == "More" then more = i end
+    end
+    assert(more, "no " .. text .. " in " .. labels())
+    choose(more)
+  end
+  error("no " .. text)
+end
+
 return {
   ["samples: what can be sampled, once"] = function()
     start()
@@ -61,32 +81,35 @@ return {
     dialogue.EFFECTS.market()
     local o = dialogue.open()
     assert(o and o.tree == "market" and dialogue.text():find("MARKET", 1, true))
+    assert(dialogue.text():find("CREDITS 100", 1, true), "in credits")
     choose(1)
     assert(dialogue.open().good == 2)
-    local c = economy.currency(key)
-    assert(c.name and c.rate >= 0.5 and economy.currency(key).name == c.name, "their own money, from the seed")
+    local e = economy.state()
+    e.credits = 0
     choose(2)
-    assert(economy.has("spice") == 0, "no money of theirs, no goods")
-    choose(4) -- the exchange
-    assert(dialogue.open().node == "exchange" and dialogue.text():find("EXCHANGE", 1, true))
-    for _ = 1, 6 do choose(1) end -- 60 credits into theirs
-    assert(economy.money() == 40 and economy.money(c.id) > 0, "credits exchanged, less the fee")
-    choose(3) -- back to the market
-    local theirs = economy.money(c.id)
+    assert(economy.has("spice") == 0, "no credits, no goods")
+    e.credits = 100
+    local price = economy.price(m, 2, false)
     choose(2)
-    assert(economy.has("spice") == 1 and economy.money(c.id) < theirs, "bought, in their money")
+    assert(economy.has("spice") == 1 and e.credits == 100 - price, "bought, in credits")
+    local paid = economy.price(m, 2, true)
     choose(3)
-    assert(economy.has("spice") == 0, "sold")
+    assert(economy.has("spice") == 0 and e.credits == 100 - price + paid, "sold")
     choose(3)
     assert(economy.has("spice") == 0, "nothing left to sell")
     choose(4)
-    local credits = economy.money()
-    choose(2) -- 10 of theirs back into credits
-    assert(economy.money() > credits or economy.money(c.id) < 10, "and back")
-    choose(4)
     assert(not dialogue.open())
   end,
-  ["doll modules: fitted in the workshop, felt where they matter"] = function()
+  ["an old save's peoples' money becomes credits"] = function()
+    start()
+    local e = economy.state()
+    e.wallet = { [3] = 20, [1] = 10 }
+    local credits = e.credits
+    assert(economy.state().wallet == nil and e.credits > credits + 10, "turned into credits: " .. e.credits)
+    local twice = e.credits
+    assert(economy.state().credits == twice, "once")
+  end,
+  ["doll modules: fitted from the workshop's list, felt where they matter"] = function()
     start()
     local living = require("living")
     local walker
@@ -96,20 +119,20 @@ return {
     g.ore, g.crystal, g.tools, g.spice = 10, 4, 4, 4
     sim.send("workshop", {})
     step()
-    local names = {}
-    for _, o in ipairs(dialogue.options()) do names[#names + 1] = o[1] end
-    assert(table.concat(names, ","):find("Doll modules", 1, true), "inside a doll: its modules")
-    choose(3)
-    assert(dialogue.open().node == "dollmods" and dialogue.text():find("BOOSTER", 1, true))
+    assert(labels() == "Make,Research,Done")
+    choose(1)
+    assert(dialogue.open().node == "make" and labels():find("Booster engines (this doll): 1 crystal, 2 ore", 1, true), labels())
+    assert(#dialogue.options() == economy.PAGE + 2 and labels():find("More,Back", 1, true), "a page of seven: " .. labels())
     local stores = walker.stores or living.STORES
-    for _ = 1, 4 do choose(1) end -- fit what is offered first, four times
-    for _, m in ipairs(economy.DOLL_MODULES) do assert(economy.fitted(walker, m[1]), m[1]) end
+    for _, name in ipairs({ "Booster engines", "Armour plating", "Pantry", "Air scrubbers" }) do pick(name) end
+    for _, m in ipairs(economy.WORKSHOP) do
+      if m.goes == "doll" then assert(economy.fitted(walker, m[1]), m[1]) end
+    end
     assert(walker.stores == stores + living.STORES, "the pantry's meals")
     assert(living.speed_factor(walker) == 1.25, "the boosters")
-    walker.air = 0
-    assert(#dialogue.options() == 1, "all fitted: only Back")
+    assert(not labels():find("Booster", 1, true) and not labels():find("More", 1, true), "all fitted: the suit's items only")
   end,
-  ["the workshop: crafting, outposts and their modules"] = function()
+  ["the workshop's one list: the suit's items aboard, an outpost's modules at it"] = function()
     start()
     sim.send("workshop", {})
     step()
@@ -122,12 +145,12 @@ return {
     step()
     assert(dialogue.open().tree == "workshop" and dialogue.text():find("WORKSHOP", 1, true))
     choose(1)
-    assert(dialogue.text():find("FILTER CARTRIDGE", 1, true))
-    choose(1) choose(1) choose(2) choose(3) choose(1) -- (two recipes a page: More, then the outpost kit)
+    assert(dialogue.text():find("ORE 8", 1, true) and labels():find("Filter cartridge (0): 1 gas pocket, 1 spice", 1, true), labels())
+    pick("Filter cartridge") pick("Filter cartridge") pick("Repair kit") pick("Outpost kit")
     assert(s.items.filter == 1 and s.items.repair == 1 and s.items.outpost == 1, "made; the second cartridge could not be")
-    assert(dialogue.options()[2][1]:find("power cell", 1, true), "the second page: the kit and the power cell")
-    choose(4) -- back
-    choose(#dialogue.options())
+    assert(not labels():find("Power module", 1, true), "no outpost here")
+    pick("Back")
+    pick("Done")
     assert(not dialogue.open())
     sim.send("outpost", {})
     step()
@@ -140,13 +163,13 @@ return {
     assert(o and s.items.outpost == 0)
     sim.send("workshop", {})
     step()
-    choose(3) -- modules
-    assert(dialogue.text():find("OUTPOST", 1, true))
-    choose(1) choose(1) choose(1) choose(1) -- power, storage, pad, scanner (as far as the goods go)
-    assert(o.modules.power and o.modules.storage and o.modules.pad and o.modules.scanner)
     choose(1)
-    assert(dialogue.open().node == "workshop", "all built: only back")
-    choose(#dialogue.options())
+    assert(labels():find("(outpost)", 1, true) and not labels():find("Booster", 1, true), "on foot: no doll's modules")
+    for _, name in ipairs({ "Power module", "Storage module", "Landing pad", "Scanner mast" }) do pick(name) end
+    assert(o.modules.power and o.modules.storage and o.modules.pad and o.modules.scanner)
+    assert(not labels():find("module", 1, true), "all built: " .. labels())
+    pick("Back")
+    pick("Done")
     survival.state().oxygen = 0.5
     step(60)
     assert(survival.state().oxygen > 0.5, "the outpost's power restores the suit")

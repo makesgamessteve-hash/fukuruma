@@ -158,7 +158,7 @@ function survival.tick()
     s.dose = s.dose + e.radiation * dt
     if e.radiation > 0 then hurt(s, dt * e.radiation * 0.01) end
   else -- inside a doll: air, a fresh filter, charge and repairs (if its life support works; living.lua)
-    if not survival.air or survival.air(chain.walking() and chain.find(chain.walking().doll) or chain.current()) then survival.restore() end
+    if not survival.serviced or survival.serviced(chain.walking() and chain.find(chain.walking().doll) or chain.current()) then survival.restore() end
   end
   if survival.weary and survival.weary() and chain.on_foot() then hurt(s, dt * 0.002) end -- (living.lua: starving or exhausted)
   local items = require("economy").state().items

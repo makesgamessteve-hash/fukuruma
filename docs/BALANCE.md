@@ -12,12 +12,11 @@ changing one cannot quietly break the loop: go out, come back, eat, sleep, and k
 | Galley stores | 12 meals (8 hours); a pantry module doubles them | `living.STORES` |
 | Biotope crop | ripe after 20 min, 6 rations | `living.CROP`, `living.HARVEST` |
 | Engine wear | half after 1 hour of driving (then slower) | `living.WEAR` |
-| Life support | spent after 90 min aboard | `living.AIR` |
+| Life support | adds to the wear: full after 90 min aboard on its own | `living.AIR` |
 | Sidearm | 3 hits kill; 2 % power a shot | `ecology.SIDEARM` |
 | Shield | takes 70 % of harm; empties the suit in 2 min | `survival.SHIELD` |
 | Thieves' raids | every 7 to 15 min (first after 4 to 10) | `thieves.EVERY`, `thieves.FIRST` |
 | Rival ships | every 15 to 25 min (first after 5 to 10) | `rivals.EVERY`, `rivals.FIRST` |
-| Exchange fee | 10 % | `economy.FEE` |
 | Tyrant's tribute | 30 credits (100 at the start) | `story/tyrant.lua` |
 | Crew bonuses | a written officer's: 5 to 50 % on one factor (rivals: 10 points); a generated officer's: half that | `data/scripts/crews/<doll>.lua`, `bonus.lua` |
 | Officers' threads | a step after 1, 3 and 6 contracts done; the last gives the officer's bonus at 1.5 times | `crews.THREAD` |

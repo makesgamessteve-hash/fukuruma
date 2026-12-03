@@ -41,7 +41,6 @@ local function pct(x) return math.floor(math.max(0, math.min(1, x)) * 100 + 0.5)
 -- What each part of a doll reports, by the first of the officer's bonus keys (the numbers on their screens).
 crew.REPORTS = {
   wear = function(d) return S("crew.report.wear", pct(1 - (d.wear or 0))) end,
-  air = function(d) return S("crew.report.air", pct(1 - (d.air or 0))) end,
   stores = function(d) return S("crew.report.stores", math.floor(d.stores or 0)) end,
   station_stores = function(d) return S("crew.report.racks", d.hold.space_station or 0) end,
   speed = function(d) return S("crew.report.speed", math.abs(d.speed or 0)) end,
@@ -55,7 +54,7 @@ crew.REPORTS = {
 }
 for _, k in ipairs({ "low_speed", "autopilot", "drop_autopilot", "catch", "grade" }) do crew.REPORTS[k] = crew.REPORTS.speed end
 for _, k in ipairs({ "contacts", "hazard_reach" }) do crew.REPORTS[k] = crew.REPORTS.sensor_range end
-for k, v in pairs({ prices = "stores", rivals = "reputation", clone_rested = "mend" }) do crew.REPORTS[k] = crew.REPORTS[v] end
+for k, v in pairs({ prices = "stores", rivals = "reputation", clone_rested = "mend", air = "wear" }) do crew.REPORTS[k] = crew.REPORTS[v] end
 
 -- Officer o's report on doll d: their phrasing round the numbers.
 function crew.report(o, d)

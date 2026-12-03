@@ -70,7 +70,7 @@ return scenario {
     for i = 1, #economy.GOODS do
       for a = 1, 2 do
         local b = 3 - a
-        local d = economy.local_price(key .. "#" .. b, i, true) - economy.local_price(key .. "#" .. a, i, false) -- (in their money)
+        local d = economy.price(key .. "#" .. b, i, true) - economy.price(key .. "#" .. a, i, false)
         if d > gain then best, gain = { good = i, from = a, to = b }, d end
       end
     end
@@ -89,16 +89,15 @@ return scenario {
       while dialogue.open().good ~= best.good do press(t, "1", 1) end
       press(t, choice, 2)
       if choice == "2" then t.screenshot("progress_market") end
-      while dialogue.open() do press(t, tostring(#dialogue.options()), 1) end -- (out through the exchange's Done)
+      while dialogue.open() do press(t, tostring(#dialogue.options()), 1) end -- (out through Done)
     end
-    local money = economy.currency(key).id
-    economy.exchange(key .. "#" .. best.from, 60, true) -- shortcut: credits changed into their money at the exchange
-    local before = economy.money(money)
+    local e = economy.state()
+    local before = e.credits
     trade_at(best.from, "2")
-    t.expect(economy.has(economy.GOODS[best.good][1]) == 1 and economy.money(money) < before, "bought, in their money")
-    local spent = economy.money(money)
+    t.expect(economy.has(economy.GOODS[best.good][1]) == 1 and e.credits < before, "bought, in credits")
+    local spent = e.credits
     trade_at(best.to, "3")
-    t.expect(economy.has(economy.GOODS[best.good][1]) == 0 and economy.money(money) > spent, "sold again (the natives wander: which village's price it fetched varies)")
+    t.expect(economy.has(economy.GOODS[best.good][1]) == 0 and e.credits > spent, "sold again (the natives wander: which village's price it fetched varies)")
 
     -- an outpost, the same after a jump away and back
     local goods = economy.state().goods
@@ -108,9 +107,9 @@ return scenario {
     sim.send("board", { id = walker.id })
     t.frames(2)
     press(t, "K", 2)
-    press(t, "1", 2) -- craft
-    press(t, "3", 2) -- more recipes (two a page)
-    press(t, "1", 2) -- an outpost kit
+    press(t, "1", 2) -- make: the one list (the suit's items, then the Walker's modules)
+    t.screenshot("progress_workshop_list")
+    press(t, "3", 2) -- an outpost kit
     t.expect(economy.state().items.outpost == 1, "an outpost kit")
     while dialogue.open() do press(t, tostring(#dialogue.options()), 1) end
     sim.send("board", { id = chain.down() })
@@ -119,8 +118,8 @@ return scenario {
     local outpost = economy.state().outposts[key]
     t.expect(outpost ~= nil, "an outpost")
     press(t, "K", 2)
-    press(t, "3", 2) -- outpost modules
-    press(t, "1", 2) -- power
+    press(t, "1", 2) -- make: the suit's five items, then the outpost's modules
+    press(t, "6", 2) -- power
     t.expect(outpost.modules.power, "a power module")
     while dialogue.open() do press(t, tostring(#dialogue.options()), 1) end
     local p = sim.get(game.suit, "suit")

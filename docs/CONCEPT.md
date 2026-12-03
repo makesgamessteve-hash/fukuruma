@@ -163,10 +163,10 @@ live. The bigger the doll, the more it holds:
 |------|----|----------------|
 | Galley | every doll but the Exosuit | Eat: hunger to zero. Meals come from the doll's stores, then from rations grown in a biotope. |
 | Quarters | every doll (more the bigger it is) | Sleep: fatigue to zero. |
-| Bath | every doll | Wash: the grime gathered outside (faster in toxins) to zero. |
+| Bath | every doll | No use of its own: a room for the crew (grime was cut after the 2026-12 design review). |
 | Med bay | every doll | Treatment: the radiation dose cleared and the suit mended. |
-| Engine room | every doll | Maintain: engine wear to zero. Wear grows while the doll moves; above half it costs top speed. |
-| Life support | from 1 km | Service: the air plant wears while the Commander is aboard; when it is spent, the doll no longer restores the suit. |
+| Engine room | every doll | Maintain: the doll's one upkeep meter (its wear) to zero. Wear grows while the doll moves, and while the Commander is aboard a doll with life support; above half it costs top speed, and full, the doll no longer restores the suit. |
+| Life support | from 1 km | No use of its own: it adds to the doll's wear while the Commander is aboard (air scrubbers halve that). |
 | Workshop, lab | from 1 km | The workshop and research menus at a bench. |
 | Drone bay, cargo deck | from 1 km / every doll | Drones; what boarders come for. |
 | Biotope | from 6 km (Drop Ship, Continental Explorer, station, Jump Ship) | A tall hall of soil beds, grow lights, fruit trees and a water channel. Its crop ripens and is harvested into rations. |
@@ -175,8 +175,8 @@ live. The bigger the doll, the more it holds:
 - **Needs.** Hunger fills in about 40 minutes and fatigue in about an hour. The visor warns when they near full. A
   starving or exhausted Commander stops mending aboard and slowly wears down outside. Long expeditions therefore come
   back to a doll, and a doll far from home needs its galley stocked and its biotope tended.
-- **Upkeep.** The cockpit screens show each doll's engine and air state. A worn doll is slow, and a doll with spent
-  life support is no refuge. Walking down to the engine room is part of travelling.
+- **Upkeep.** The cockpit screens show each doll's one upkeep meter. A worn doll is slow, and a worn-out doll is no
+  refuge. Walking down to the engine room is part of travelling.
 - **Decks and lifts.** Dolls from about 1.4 km have decks below the main deck, 16 in the Jump Ship. Each deck is
   themed: habitation, engineering, cargo, research or agriculture. Lift lobbies join them, and only the deck the
   Commander is on is built.
@@ -245,9 +245,9 @@ smell: the further down you are, the longer the way back up.
 - **Research and upgrades:** samples, scans and artefacts unlock better sensors, armour, range,
   jump distance and new doll modules.
 - **Trading and economy:** markets at native settlements, spacefaring traders and stations, with
-  goods, currencies and prices that follow supply, demand and reputation.
+  goods priced in credits that follow supply, demand and reputation.
 - **Outposts and crafting:** build outposts on planets (power, storage, scanners, landing pads);
-  craft repairs, consumables and modules from gathered resources.
+  make repairs, consumables and modules from gathered resources, all from one workshop list.
 - **Terrain deformation:** dig, blast and tunnel at Exosuit and Walker scale. The changes persist.
 - **Codex (xenopedia):** every discovery is catalogued; you may name planets, species and marvels.
 
