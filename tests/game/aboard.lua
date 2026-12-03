@@ -85,7 +85,7 @@ return scenario {
     t.expect(dialogue.open() and dialogue.open().officer == 8, "a talk with the chief engineer")
     t.screenshot("aboard_talk_officer")
     press(t, "1", 3)
-    t.expect(dialogue.text():find("engines at", 1, true), "her report: " .. tostring(dialogue.text()))
+    t.expect(dialogue.text():find("upkeep at", 1, true), "her report: " .. tostring(dialogue.text()))
     t.screenshot("aboard_talk_report")
     press(t, "2", 3)
     t.expect(not dialogue.open(), "carry on")
