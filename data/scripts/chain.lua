@@ -1048,7 +1048,7 @@ function chain.draw_hull(state, def, m, hold, cull, slice)
     if bay.shown and count > 0 then
       local key = def.id .. "/" .. kind
       local st = state.stowed[key] or {}
-      state.stowed[key] = st
+      state.stowed[key], st.count = st, count
       if not st.body then
         local inner = dolls.by_id[kind]
         st.body = fk.gfx.mesh(hull.stowed(inner, nil, bay.turn))
@@ -1084,7 +1084,8 @@ function chain.draw(state, eye, now)
       local far = math.sqrt(dx * dx + dy * dy + dz * dz)
       -- the local slice reaches 400 m: a doll goes there only if all of it is nearer
       local slice = far + def.size_m * 0.75 < 400 and "local" or far < 2e7 and "planetary" or "celestial"
-      if slice == "planetary" then nearest = math.min(nearest, far - def.size_m * 0.75) end
+      -- (a doll the eye is in, from its seat, leaves the slice alone; the drone, out at 1.8 sizes, pulls it in)
+      if slice == "planetary" and (not seen or far > def.size_m * 0.75) then nearest = math.min(nearest, far - def.size_m * 0.75) end
       local m = chain.matrix(d, -0.05)
       chain.draw_hull(state, def, m, real.hold, seen, slice)
       if ms.fold then

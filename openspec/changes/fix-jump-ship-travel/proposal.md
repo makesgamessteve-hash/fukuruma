@@ -26,7 +26,7 @@ The owner played the Jump Ship (2026-12-03) and found three problems:
   - F2 lists the dolls out in this system, then a doll's decks (numbered, and every deck its lifts reach), then the
     places on a deck: its seat, tram stops, lifts, ramps and rooms;
   - a choice puts the Commander there on foot, at the controls, or out in the Exosuit;
-  - long menus take keys 5 to 9 as well, so a page shows eight entries.
+  - long menus take keys 5 to 9 as well, so a page shows seven entries, "more" and "back"; decks carry their number, since some share a name.
 
 ## Out of scope
 

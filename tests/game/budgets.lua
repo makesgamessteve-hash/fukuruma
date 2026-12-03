@@ -49,6 +49,8 @@ return scenario {
     hour(7.95)
     chain.state().at, chain.state().walk = js.id, { doll = js.id, x = 0, z = jsi.STOPS[7].z + 1 }
     sim.send("use", {})
+    sim.step(game)
+    sim.send("choose", { option = 1 }) -- (where to: the first stop offered)
     for _ = 1, 60 * 30 do sim.step(game) end
     t.expect(chain.state().walk.ride ~= nil, "riding the keel car")
     t.frames(30)

@@ -8,7 +8,7 @@ local interior = require("interior")
 local dolls = require("dolls")
 
 local teleport = {}
-teleport.PAGE = 8 -- (keys 1 to 9: eight entries and "more")
+teleport.PAGE = 7 -- (keys 1 to 9: seven entries, "more" and "back")
 
 local function label(kind) return dolls.by_id[kind].name or kind end
 
@@ -101,7 +101,7 @@ teleport.tree = { nodes = {
       for _, n in ipairs(teleport.decks(d.kind)) do list[#list + 1] = n end
       return page(open, list, function(n)
         if n == "controls" then return { "Controls", act = function() teleport.go(d) end } end
-        return { interior.deck(d.kind, n).name or "Deck " .. n, go = "places", act = function(o) o.deck, o.page = n, 0 end }
+        return { (interior.deck(d.kind, n).name or "deck") .. " (" .. n .. ")", go = "places", act = function(o) o.deck, o.page = n, 0 end }
       end, "dolls")
     end },
   places = {
@@ -116,7 +116,7 @@ teleport.tree = { nodes = {
 
 function teleport.install()
   require("dialogue").register("teleport", teleport.tree)
-  sim.on("teleport", function() if not require("dialogue").open() then require("dialogue").menu("teleport", "dolls") end end)
+  sim.on("teleport_menu", function() if not require("dialogue").open() then require("dialogue").menu("teleport", "dolls") end end)
 end
 
 return teleport

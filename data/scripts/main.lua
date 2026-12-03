@@ -261,7 +261,7 @@ function game.init()
     actions.define("choice" .. i, { kind = "button", keys = { tostring(i) }, gamepad = { pad }, touch = "choice" .. i })
   end
   for i = 5, 9 do actions.define("choice" .. i, { kind = "button", keys = { tostring(i) } }) end -- (long menus: the teleport menu)
-  actions.define("teleport", { kind = "button", keys = { "F2" } }) -- the teleport menu, for testing (teleport.lua)
+  actions.define("teleport_menu", { kind = "button", keys = { "F2" } }) -- the teleport menu, for testing (teleport.lua)
   actions.define("lift_up", { kind = "button", touch = "lift_up" }) -- touch: a flying doll's climb and dive
   actions.define("lift_down", { kind = "button", touch = "lift_down" })
   actions.define("recall", { kind = "button", keys = { "R" }, gamepad = { "dpleft" }, touch = "recall" })
@@ -502,7 +502,7 @@ function game.input()
   end
   if actions.pressed("stun") and not busy then send("stun", {}) end
   if actions.pressed("seal") and not busy then send("seal", {}) end
-  for _, name in ipairs({ "workshop", "outpost", "codex", "teleport" }) do
+  for _, name in ipairs({ "workshop", "outpost", "codex", "teleport_menu" }) do
     if actions.pressed(name) and not busy then send(name, {}) end
   end
   if dialogue.open() then
