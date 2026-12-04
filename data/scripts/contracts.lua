@@ -2,6 +2,7 @@
 -- board). Three are offered at a time, each a star within the drive's reach and a task there:
 --   chart: set foot on a world of that star (the Exosuit on the ground there);
 --   sample: take a sample there (economy.lua: F at a creature or a hazard).
+-- Each has its star's tier (universe.tier: farther from Harbour, harsher worlds), and pays more the higher it is.
 -- One is taken at a time. When its task is done the ship AI says so; back at the board it is handed in and paid in
 -- credits, and new contracts are posted. The first one is the tutorial: the nearest star, to be charted, and the
 -- journal (contracts.objective) leads the Commander through it step by step. Simulation state, kept in the story's.
@@ -11,6 +12,7 @@ local S = require("strings").t
 local bonus = require("bonus") -- (crews spec: the officers' bonuses)
 
 local contracts = { OFFERS = 3, PAY = { chart = 150, sample = 240, marvel = 320 } }
+contracts.TIER_PAY = 0.6 -- each tier above the first adds this share of the base pay
 contracts.LOW = 9000 -- metres: a flying doll this low can send its dolls down to the ground and board them
 
 local function state()
@@ -65,8 +67,10 @@ function contracts.offers()
     local pick = c.done == 0 and i == 1 and list[1] or list[rng:range(1, #list)]
     local kind = (c.done == 0 and i == 1 or rng:chance(0.5)) and "chart" or "sample"
     if i == 3 and c.done > 0 and #marvel_stars > 0 then pick, kind = marvel_stars[rng:range(1, #marvel_stars)], "marvel" end
-    out[i] = { kind = kind, seed = pick.s.seed, sector = { pick.s.sector[1], pick.s.sector[2], pick.s.sector[3] },
-      name = require("gen.systems").generate(pick.s).name:upper(), pay = math.floor(contracts.PAY[kind] * (contracts.pay_bonus and contracts.pay_bonus() or 1) * bonus.factor("pay")),
+    local tier = require("universe").tier(pick.s)
+    out[i] = { kind = kind, seed = pick.s.seed, sector = { pick.s.sector[1], pick.s.sector[2], pick.s.sector[3] }, tier = tier,
+      name = require("gen.systems").generate(pick.s).name:upper(), pay = math.floor(contracts.PAY[kind] * (1 + contracts.TIER_PAY * (tier - 1))
+        * (contracts.pay_bonus and contracts.pay_bonus() or 1) * bonus.factor("pay")),
       marvel = kind == "marvel" and pick.marvel or nil, tutorial = c.done == 0 and i == 1 or nil }
   end
   c.offers = out
@@ -222,7 +226,8 @@ function contracts.install()
           if a.complete then out[#out + 1] = { S("board.hand_in", a.pay), act = function() contracts.hand_in() end } end
         else
           for i, o in ipairs(contracts.offers()) do
-            out[#out + 1] = { S("contract." .. o.kind, o.name) .. ": " .. o.pay .. (o.tutorial and S("board.first") or ""), act = function() contracts.take(i) end }
+            local tier = o.tier and S("board.tier", o.tier, S("risk." .. o.tier)) or "" -- (offers saved before tiers have none)
+            out[#out + 1] = { S("contract." .. o.kind, o.name) .. ": " .. o.pay .. tier .. (o.tutorial and S("board.first") or ""), act = function() contracts.take(i) end }
           end
         end
         out[#out + 1] = { S("board.leave") }

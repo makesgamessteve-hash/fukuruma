@@ -4,7 +4,7 @@
 --   snappers: carnivorous plants, still and half hidden, that bite whatever walks into reach;
 --   behemoths: megafauna the size of a Walker, roaming far; they trample the dolls on the ground and anyone on foot.
 -- Each world's swarms, snappers and behemoths are its hazards (a sensors.world_hooks entry), out beyond the landing
--- site; their effects are checked every second (simulation). Drawing them is presentation.
+-- site, more of them the farther its star from Harbour's (universe.tier); their effects are checked every second (simulation). Drawing them is presentation.
 local sim = require("fk.sim")
 local chain = require("chain")
 local sensors = require("sensors")
@@ -15,13 +15,16 @@ dangers.SWARM = { reach = 6, harm = 0.02, filter = 0.03 }
 dangers.SNAPPER = { reach = 2.6, harm = 0.08 }
 dangers.BEHEMOTH = { harm = 0.3, damage = 0.08, every = 5 }
 dangers.BOLT = { odds = 30, near = 25, deadly = 10, harm = 0.25 }
+-- How many of each a world has by its star's tier (universe.tier): swarms, snapper beds of three, behemoths.
+dangers.DENSITY = { swarms = { 1, 2, 3, 4, 6 }, beds = { 2, 3, 4, 5, 6 }, behemoths = { 0, 0, 1, 1, 2 } }
 
 sensors.HAZARDS.swarm = { signature = "bio", size = { 0.01, 0.05 }, stealth = 0.3, hostile = true, roam = 90, name = "MICRO-SWARM" }
 sensors.HAZARDS.snapper = { signature = "bio", size = { 2, 4 }, stealth = 0.7, name = "SNAPPER" }
 sensors.HAZARDS.behemoth = { signature = "seismic", size = { 30, 60 }, stealth = 0.1, hostile = true, roam = 700, name = "BEHEMOTH" }
 
--- Adds world key's swarms, snappers and behemoths (beyond 300 m of the landing site).
-function dangers.populate(key, list, next_id)
+-- Adds world key's swarms, snappers and behemoths (beyond 300 m of the landing site), as many as its tier says.
+function dangers.populate(key, list, next_id, tier)
+  tier = tier or require("universe").tier_here()
   local rng = fk.rng("dangers", key)
   local function add(kind, r0, r1)
     local def = sensors.HAZARDS[kind]
@@ -30,8 +33,8 @@ function dangers.populate(key, list, next_id)
     list[#list + 1] = { id = next_id(), kind = kind, x = x, z = z, hx = x, hz = z, phase = rng:float() * 2 * math.pi,
       size = def.size[1] + rng:float() * (def.size[2] - def.size[1]) }
   end
-  for _ = 1, 3 do add("swarm", 300, 2500) end
-  for _ = 1, 4 do -- snappers grow in beds of three
+  for _ = 1, dangers.DENSITY.swarms[tier] do add("swarm", 300, 2500) end
+  for _ = 1, dangers.DENSITY.beds[tier] do -- snappers grow in beds of three
     local before = #list
     add("snapper", 300, 2500)
     local bed = list[before + 1]
@@ -42,7 +45,7 @@ function dangers.populate(key, list, next_id)
       p.hx, p.hz = p.x, p.z
     end
   end
-  add("behemoth", 2500, 6000)
+  for _ = 1, dangers.DENSITY.behemoths[tier] do add("behemoth", 2500, 6000) end
 end
 
 local function suit() local s = require("survival").state() return s end

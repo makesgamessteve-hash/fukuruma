@@ -13,6 +13,9 @@ changing one cannot quietly break the loop: go out, come back, eat, sleep, and k
 | Biotope crop | ripe after 20 min, 6 rations | `living.CROP`, `living.HARVEST` |
 | Engine wear | half after 1 hour of driving (then slower) | `living.WEAR` |
 | Life support | adds to the wear: full after 90 min aboard on its own | `living.AIR` |
+| A star's tier | 1 to 5 by distance to Harbour's star: under 8, 16, 28, 42 ly, then beyond; the first reach (20 ly) shows tiers 1 to 3 | `universe.TIERS` |
+| Dangers by tier | swarms 1/2/3/4/6, snapper beds 2/3/4/5/6, behemoths 0/0/1/1/2, predator packs 1/2/2/3/4; harm per hit the same | `dangers.DENSITY`, `ecology.PACKS` |
+| Contract pay | chart 150, sample 240, marvel 320, times 1 + 0.6 per tier above 1 (tier 5: 3.4 times) | `contracts.PAY`, `contracts.TIER_PAY` |
 | Sidearm | 3 hits kill; 2 % power a shot | `ecology.SIDEARM` |
 | Shield | takes 70 % of harm; empties the suit in 2 min | `survival.SHIELD` |
 | Thieves' raids | every 7 to 15 min (first after 4 to 10) | `thieves.EVERY`, `thieves.FIRST` |

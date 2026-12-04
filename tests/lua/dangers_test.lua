@@ -16,18 +16,28 @@ local function fresh()
 end
 
 return {
-  ["every world has swarms, snapper beds and a behemoth, beyond the landing site"] = function()
+  ["every world has swarms and snapper beds, beyond the landing site, more the higher its tier"] = function()
     local list, n = {}, 0
-    dangers.populate("7/2", list, function() n = n + 1 return n end)
+    dangers.populate("7/2", list, function() n = n + 1 return n end, 3)
     local count = {}
     for _, h in ipairs(list) do
       count[h.kind] = (count[h.kind] or 0) + 1
       assert(h.x * h.x + h.z * h.z > 250 * 250, "out beyond the site")
     end
-    assert(count.swarm == 3 and count.snapper == 12 and count.behemoth == 1)
+    assert(count.swarm == 3 and count.snapper == 12 and count.behemoth == 1, "tier 3: a behemoth")
     local again = {}
-    dangers.populate("7/2", again, function() return 0 end)
+    dangers.populate("7/2", again, function() return 0 end, 3)
     assert(again[1].x == list[1].x, "the same every time")
+    local last = 0
+    for tier = 1, 5 do
+      local l = {}
+      dangers.populate("7/2", l, function() return 0 end, tier)
+      assert(#l > last, "tier " .. tier .. " has more than the one before")
+      last = #l
+    end
+    local calm = {}
+    dangers.populate("7/2", calm, function() return 0 end, 1)
+    for _, h in ipairs(calm) do assert(h.kind ~= "behemoth", "no behemoth near Harbour") end
   end,
   ["swarms, snappers, behemoths and the weather each bite"] = function()
     local weather = dangers.weather
@@ -43,8 +53,9 @@ return {
         dangers.tick(function(a) hurt = hurt + a end)
       end
       local function of(kind) for _, h in ipairs(hazards) do if h.kind == kind then return h end end end
-      local swarm, snapper, behemoth = of("swarm"), of("snapper"), of("behemoth")
-      assert(swarm and snapper and behemoth, "the home world has them")
+      local swarm, snapper = of("swarm"), of("snapper")
+      assert(swarm and snapper and not of("behemoth"), "the home world (tier 1) has swarms and snappers, no behemoth")
+      local behemoth = sensors.place("behemoth", p.x + 3000, p.z, 40) -- (as on a world farther out)
       dangers.weather = function() return "clear", 0 end
       local f = s.filter
       bite(swarm, swarm.x, swarm.z)

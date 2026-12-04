@@ -1,5 +1,5 @@
 -- danger-and-variety spec: a world's new dangers seen and felt: a bed of snappers (one bites), a micro-swarm drifting,
--- and a behemoth as big as a Walker; and a ruin whose pillars show their order by height.
+-- and a behemoth as big as a Walker (placed: Harbour's own world is tier 1, too calm for one); and a ruin whose pillars show their order by height.
 return scenario {
   seed = 1,
   timeout_s = 240,
@@ -26,7 +26,11 @@ return scenario {
     t.frames(130)
     t.expect(s.integrity < before, "the snapper bites")
     look(of("swarm"), 14, -0.1, "danger_swarm")
-    look(of("behemoth"), 160, 0.15, "danger_behemoth")
+    t.expect(of("behemoth") == nil, "Harbour's own world (tier 1): no behemoth")
+    local p = chain.suit()
+    local behemoth = sensors.place("behemoth", p.x + 3000, p.z, 45) -- (as on a world farther out)
+    t.frames(1) -- (it takes up its roaming place)
+    look(behemoth, 160, 0.15, "danger_behemoth")
     local artifacts = require("artifacts")
     local of_site = artifacts.of
     artifacts.of = function(key) local site = of_site(key) site.kind = "heights" return site end

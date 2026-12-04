@@ -66,6 +66,25 @@ function universe.home()
   return star, sys, universe.place_for(sys)
 end
 
+-- Tiers (distance-difficulty spec): the farther a star from Harbour's, the harsher its worlds and the better its pay.
+-- The bands are light-years; the drive reaches 20 at first, so tiers 4 and 5 wait on its research.
+universe.TIERS = { 8, 16, 28, 42 }
+local home_position -- (Harbour's star never moves: found once)
+
+-- Star s's tier, 1 to 5, from its distance to Harbour's star.
+function universe.tier(s)
+  home_position = home_position or universe.home().position
+  local d, tier = galaxy.distance(home_position, s.position), 1
+  for _, band in ipairs(universe.TIERS) do if d >= band then tier = tier + 1 end end
+  return tier
+end
+
+-- The tier of the star the range is at; 3 (the middle) where there is no universe yet (a bare test).
+function universe.tier_here()
+  local ok, v = pcall(universe.view)
+  return ok and v and v.star and universe.tier(v.star) or 3
+end
+
 -- Simulation ------------------------------------------------------------------------------------------------------
 
 -- Sets up the universe component at the home star and the jump command. on_gravity(g) is told the surface gravity.

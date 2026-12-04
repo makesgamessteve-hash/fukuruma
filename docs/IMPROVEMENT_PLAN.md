@@ -28,6 +28,11 @@ has no teeth:
 
 ## Phase A: distance and risk (`add-distance-difficulty`)
 
+**As built (2026-12):** the owner chose fixed bands (under 8, 16, 28, 42 ly, then beyond; tiers 4 and 5 need the
+drive upgrades), more dangers rather than harsher ones (counts in `docs/BALANCE.md`), and pay by tier only, with a
+risk word on the board (calm, rough, deadly). Risk factors per world, weather by tier and pips were left out. The
+outline below is the first proposal.
+
 The spine of the plan: it gives the sinks a reason and the stakes a gradient.
 
 - **Tier from distance.**

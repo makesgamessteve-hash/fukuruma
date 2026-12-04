@@ -54,6 +54,7 @@ return scenario {
     t.expect(chain.use_hint():find("MISSION BOARD", 1, true), "the board: " .. tostring(chain.use_hint()))
     press(t, "F", 3)
     t.screenshot("story_board")
+    t.expect(require("dialogue").options()[1][1]:find("(tier 1, calm)", 1, true), "each offer shows its tier and risk")
     press(t, "1", 3)
     local contracts = require("contracts")
     t.expect(contracts.active() and contracts.active().tutorial, "the first contract is taken")

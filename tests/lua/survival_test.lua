@@ -8,6 +8,7 @@ local sensors = require("sensors")
 local environment = require("environment")
 local survival = require("survival")
 local ecology = require("ecology")
+local universe = require("universe")
 local fire = require("fire")
 
 local function start()
@@ -115,7 +116,8 @@ return {
       if h.kind == "grazer" then grazers = grazers + 1 end
       if h.member and h.kind == "predator" then predators = predators + 1 end
     end
-    assert(grazers == 15 and predators == 6)
+    assert(grazers == 15 and predators == 3 * ecology.PACKS[universe.tier_here()] and universe.tier_here() == 1,
+      "Harbour's own world: tier 1, one pack")
     local p = suit()
     local g = sensors.place("grazer", p.x + 200, p.z, 1.5)
     local threat = sensors.place("predator", p.x + 210, p.z, 2)

@@ -58,8 +58,11 @@ function ecology.species(key, class)
   return out
 end
 
+ecology.PACKS = { 1, 2, 2, 3, 4 } -- predator packs on a world by its star's tier (universe.tier)
+
 -- Adds world key's herds and packs to its hazards (a sensors.world_hooks entry).
-function ecology.populate(key, list, next_id)
+function ecology.populate(key, list, next_id, tier)
+  tier = tier or require("universe").tier_here()
   local rng, species = fk.rng("herds", key), ecology.species(key)
   local function add(role, hx, hz, i)
     local sp = species[role]
@@ -68,7 +71,7 @@ function ecology.populate(key, list, next_id)
       size = sp.length, phase = rng:float() * 2 * math.pi, stride = 0, member = i }
     list[#list + 1] = h
   end
-  for _, group in ipairs({ { "grazer", 3, 5 }, { "predator", 2, 3 } }) do
+  for _, group in ipairs({ { "grazer", 3, 5 }, { "predator", ecology.PACKS[tier], 3 } }) do
     for _ = 1, group[2] do
       local r, a = 300 + rng:float() * 2200, rng:float() * 2 * math.pi
       local hx, hz = r * fk.math.cos(a), r * fk.math.sin(a)
