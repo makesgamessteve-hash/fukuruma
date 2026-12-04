@@ -195,6 +195,14 @@ scenario and the choice in `aboard`, not a new `landing_scan`; the scan does not
 
 ## Phase F: specs and playtest
 
+**As built (2026-12):** the `experience` spec and the `ending` spec's free-play requirement are written
+(`add-playtest-checks`); `tools/bots` print three checks per run, `docs/PLAYTEST.md` is the owner's playtest sheet. The
+bots had been stuck since the Crown bridge was added (the seat is up a lift); that is fixed. A first contract takes 7.5
+minutes of game time (21 to 24 for the slower strategies); no trip on foot ended by the air running out; the contracts
+bots buy a licence and a drive step within 5 to 7 contracts (15 do not fit the three-hour budget, so the check passes on
+two kinds at any count and fails only after 15 without). Still open: runs 4, 5 and 9 end "stuck" (a land explorer that
+circles on a random site, a sample or a recovery the bot cannot finish), and the owner's playtest.
+
 - **Spec gaps closed**, partly in the phases above:
   - the target feeling of each stage (board, descent, on foot, return) in `story-start` or a new `experience` spec;
   - difficulty (A);

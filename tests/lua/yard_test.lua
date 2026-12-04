@@ -22,6 +22,23 @@ end
 local function find(kind) for _, d in ipairs(chain.state().dolls) do if d.kind == kind then return d end end end
 
 return {
+  ["free play after the ending: the licences and the drive carry on, and are still for sale"] = function()
+    local ok, err = pcall(function()
+      game.new_game({ sibling = "mira" })
+      step()
+      local e, s = economy.state(), yard.state()
+      e.credits = 100000
+      assert(yard.buy_licence() and yard.buy_drive(), "bought before the ending")
+      local reach = universe.reach()
+      require("story").state().ending = "take" -- (the choice is made: the epilogue, then free play)
+      step(120)
+      assert(s.licence == 2 and s.drive == 1 and universe.reach() == reach, "held after the ending")
+      for _, o in ipairs(contracts.offers()) do assert(o.tier <= 2, "offers up to the licence") end
+      assert(yard.buy_licence() and s.licence == 3 and yard.buy_drive() and s.drive == 2, "still for sale")
+    end)
+    game.story_start = nil
+    assert(ok, err)
+  end,
   ["the yard's desk in the concourse: the drive's steps and licences, bought with credits"] = function()
     local ok, err = pcall(function()
       game.new_game({ sibling = "mira" })

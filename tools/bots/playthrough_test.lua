@@ -75,6 +75,8 @@ function Bot.new(cfg)
   b.needs = cfg.strategy == "careful" or cfg.strategy == "contracts"
   b.tidy = cfg.strategy == "careful" or cfg.strategy == "contracts"
   b.more_contracts = cfg.strategy == "contracts"
+  b.shop = cfg.strategy == "contracts" -- (spends at the yard: licences, the drive, repairs)
+  b.sinks = {}
   return b
 end
 
@@ -118,7 +120,16 @@ end
 
 function Bot:listen()
   local function on(name, fn) sim.listen(name, fn) end
+  on("bought", function() -- (the yard: which kind of sink; the state has already changed)
+    local y = require("yard").state()
+    local kind = y.licence ~= (self.seen_licence or 1) and "licence" or y.drive ~= (self.seen_drive or 0) and "drive" or "repair"
+    self.seen_licence, self.seen_drive = y.licence, y.drive
+    self.sinks[kind] = (self.sinks[kind] or 0) + 1
+    print(string.format("BOT run=%d t=%s BOUGHT %s", self.cfg.run, clock(sim.tick), kind))
+  end)
   on("death", function()
+    self:count("forced_returns") -- (a death ends a trip on foot: not by choice)
+    self.trip = nil
     self:count("deaths")
     local l = self.last_surv or {}
     print(string.format("BOT run=%d t=%s DEATH #%d while %s | last seen: oxygen=%.2f filter=%.2f power=%.2f integrity=%.2f dose=%.2f toxin=%.2f temp=%.0f breathable=%s hunger=%.2f fatigue=%.2f",
@@ -171,6 +182,13 @@ function Bot:observe()
     local e = require("environment").at(p.x, p.z)
     self.last_surv = { oxygen = surv.oxygen, filter = surv.filter, power = surv.power, integrity = surv.integrity, dose = surv.dose,
       toxin = e.toxin, temperature = e.temperature, breathable = e.breathable, hunger = liv.hunger, fatigue = liv.fatigue }
+  end
+  if chain.on_foot() then -- (a trip on foot: it ends by choice unless the air ran out first)
+    if not self.trip then self.trip = { min_oxygen = 1 } self:count("trips") end
+    self.trip.min_oxygen = math.min(self.trip.min_oxygen, surv.oxygen)
+  elseif self.trip then
+    if self.trip.min_oxygen <= 0.02 then self:count("forced_returns") end
+    self.trip = nil
   end
   self.min_integrity = math.min(self.min_integrity, surv.integrity)
   self.max_hunger = math.max(self.max_hunger, liv.hunger)
@@ -294,6 +312,11 @@ end
 
 -- Walks (as a human inside a doll) to fixture f (or door) and presses use there once. Returns true when used.
 function Bot:walk_to(f, label, door, use)
+  if not f then -- (no such fixture on this deck: nothing to walk to, and never "arrived" at nothing)
+    self.why = "no " .. label .. " on this deck"
+    self:stop_moving()
+    return false
+  end
   local s = chain.state()
   local w = s.walk
   local layout, kind = chain.walk_layout(w), chain.walk_kind(w)
@@ -335,6 +358,26 @@ function Bot:walk_to(f, label, door, use)
   self.path_stuck = moved < 1e-6 and (self.path_stuck or 0) + 1 or 0
   self.last_pos = { w.x, w.z }
   return false
+end
+
+-- The cheapest thing the yard sells that the credits can buy now (a repair, a drive step, a licence), or nil.
+function Bot:sink_price()
+  local yard, e = require("yard"), economy.state()
+  local y, best = yard.state(), nil
+  local function offer(p) if p and p <= e.credits and (not best or p < best) then best = p end end
+  for _, d in ipairs(yard.damaged()) do offer(yard.repair_price(d)) end
+  offer(yard.DRIVE[y.drive + 1] and yard.cost(yard.DRIVE[y.drive + 1][1]))
+  offer(yard.LICENCE[y.licence + 1] and yard.cost(yard.LICENCE[y.licence + 1]))
+  return best
+end
+
+-- Walks to fixture name on deck n of the doll the Commander walks in: by the lift to that deck when on another.
+function Bot:on_deck(w, name, n, label)
+  local layout = chain.walk_layout(w)
+  if (w.deck or 1) == n then return self:walk_to(find_fixture(layout, name), label) end
+  local lift
+  for _, f in ipairs(layout.fixtures) do if f[1] == "lift" and f.to == n then lift = f end end
+  return self:walk_to(lift or find_fixture(layout, "lift"), "the lift to deck " .. n)
 end
 
 -- Strategy: where to go -----------------------------------------------------------------------------------------------
@@ -691,6 +734,10 @@ function Bot:answer()
       end
       self.board_done = true
     end
+  elseif o.tree == "yard" then -- (the first option that can be bought; the last leaves)
+    for i = 1, #opts - 1 do
+      if not opts[i][1]:find("too few", 1, true) then pick = i break end
+    end
   elseif o.tree == "tram" then pick = 1 -- (the next stop)
   elseif o.tree == "sites" then
     if #opts > 1 then pick = self.cfg.site == "random" and self.rng:range(1, #opts - 1) or 1 end
@@ -708,6 +755,7 @@ function Bot:need_fixture()
   local layout = chain.walk_layout(w)
   local want = liv.hunger > 0.6 and "eat" or liv.fatigue > 0.7 and "sleep" or (surv.integrity < 0.7 or surv.dose > 0.3) and "heal" or nil
   if not want or w.docked then return nil end
+  if chain.current().kind == "harbour" then return nil end -- (passing through the concourse: no meals or beds there, and a plan across it takes minutes)
   local hint
   for _, f in ipairs(layout.fixtures) do
     if f[1] == want then return f, want end
@@ -749,6 +797,16 @@ function Bot:think()
         end
         return self:walk_to(find_fixture(layout, "throne"), "throne")
       end
+      if self.shop and self:sink_price() and sim.tick - (self.shopped or -1e9) > 600 then
+        local f = find_fixture(layout, "yard")
+        if w.z < -100 then
+          local stops = {}
+          for _, g in ipairs(layout.fixtures) do if g[1] == "tram" then stops[#stops + 1] = g end end
+          return self:walk_to(stops[2], "tram (hangar stop)")
+        end
+        if self:walk_to(f, "the yard desk") then self.shopped = sim.tick end
+        return
+      end
       if want_board then
         if w.z < -100 then
           local stops = {}
@@ -763,9 +821,9 @@ function Bot:think()
     if c.kind == "harbour" and w.docked == "jump_ship" then
       local leave = (contracts.active() and contracts.active().complete) or (ending.ready() and not ending.chosen())
         or (not contracts.active() and (contracts.state().done == 0 or self.more_contracts) and not self.board_done)
-      if leave then return self:walk_to(find_fixture(interior.layout("jump_ship"), "exit"), "the ramp down (exit)") end
       self.board_done = nil
-      return self:walk_to(find_fixture(interior.layout("jump_ship"), "seat"), "the seat (launch)")
+      -- the exit is on the keel deck (1), the seat in the Crown (2): by the lift between them
+      return self:on_deck(w, leave and "exit" or "seat", leave and 1 or 2, leave and "the ramp down (exit)" or "the seat (launch)")
     end
     -- any other doll: back to the seat (deck 1)
     if w.deck and w.deck > 1 then
@@ -915,7 +973,22 @@ local function run(index, budget)
     print(string.format("BOT run=%d END survival deaths=%d min_oxygen=%.2f min_integrity=%.2f max_hunger=%.2f max_fatigue=%.2f credits=%d counts=%s",
       index, s.deaths, bot.min_oxygen, bot.min_integrity, bot.max_hunger, bot.max_fatigue, economy.state().credits, table.concat(counts, ",")))
   end
+  local function checks() -- (docs/IMPROVEMENT_PLAN.md, phase F: what the loop promises)
+    local m = bot.milestones
+    local first = m.contract_1_taken and m.contract_1_handed_in and (m.contract_1_handed_in - m.contract_1_taken) / HZ / 60
+    print(string.format("BOT run=%d CHECK first_contract minutes=%s limit=25 %s", index, first and string.format("%.1f", first) or "n/a",
+      first and (first <= 25 and "ok" or "FAIL") or "n/a"))
+    local trips, forced = bot.counts.trips or 0, bot.counts.forced_returns or 0
+    print(string.format("BOT run=%d CHECK foot_trips trips=%d forced=%d %s", index, trips, forced,
+      bot.needs and (forced == 0 and "ok" or "FAIL") or "n/a (this strategy does not manage its needs)"))
+    local kinds, done = 0, contracts.state().done or 0
+    for _ in pairs(bot.sinks) do kinds = kinds + 1 end
+    -- two kinds bought by any contract count is two kinds by contract 15; only 15 contracts without them fail
+    local verdict = not bot.shop and "n/a" or kinds >= 2 and "ok" or done >= 15 and "FAIL" or "n/a (fewer than 15 contracts)"
+    print(string.format("BOT run=%d CHECK sinks kinds=%d contracts=%d %s", index, kinds, done, verdict))
+  end
   summary()
+  checks()
   if outcome == "lua error" then sim.step(game) end -- (again, unprotected: the runner prints the traceback if it fails the same way)
   game.story_start = nil
   return outcome
