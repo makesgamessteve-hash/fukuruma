@@ -22,5 +22,5 @@
 ## 5. Docs, tests, CI and deployment
 
 - [x] 5.1 `docs/CONCEPT.md`, `docs/BALANCE.md`, `docs/IMPLEMENTATION_PLAN.md` (a note where it named the cut systems)
-- [ ] 5.2 Goldens regenerated on purpose (cockpit screens, menus); `tools/qa.sh progression living cockpits` (the cockpit and living shots did not change: the upkeep screen and the bath have no text in view)
-- [ ] 5.3 Push, CI green on every target and the Pages deployment, archive
+- [x] 5.2 Goldens regenerated on purpose (cockpit screens, menus); `tools/qa.sh progression living cockpits` (the cockpit and living shots did not change: the upkeep screen and the bath have no text in view)
+- [x] 5.3 Push, CI green on every target and the Pages deployment, archive
