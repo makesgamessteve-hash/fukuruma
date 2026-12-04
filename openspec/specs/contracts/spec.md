@@ -29,3 +29,32 @@ A story game SHALL show one line saying what to do next for the contract held, o
 #### Scenario: Leaving Harbour
 - **WHEN** the Commander has taken a contract and stands in Harbour
 - **THEN** the journal says to take the tram to the Jump Ship
+
+### Requirement: Contracts priced by distance
+A contract's pay SHALL be its kind's base pay times 1 + 0.6 × (tier − 1), where tier is its star's tier, times the
+pay bonuses already held.
+
+#### Scenario: Farther pays more
+- **WHEN** two chart contracts are offered, to a tier 1 and a tier 3 star
+- **THEN** the tier 3 one pays 2.2 times as much
+
+### Requirement: The board shows the tier and risk
+Each offer on the mission board SHALL show its star's tier and a risk word: calm for tiers 1 and 2, rough for tier 3,
+deadly for tiers 4 and 5.
+
+#### Scenario: The first contract
+- **WHEN** a new game's Commander opens the board
+- **THEN** the first offer reads "(tier 1, calm)"
+
+### Requirement: Licences
+The mission board SHALL offer contracts only to stars whose tier is at most the highest tier licensed. A new game
+SHALL hold tier 1. Licences for tiers 2, 3, 4 and 5 SHALL cost 500, 1 500, 3 500 and 7 000 credits at the Harbour
+yard, each only after the one before. Buying a licence while no contract is held SHALL post new offers.
+
+#### Scenario: A new game's board
+- **WHEN** a new game's Commander opens the board
+- **THEN** every offer is to a tier 1 star
+
+#### Scenario: The tier 2 licence
+- **WHEN** the Commander buys the tier 2 licence
+- **THEN** the board's new offers include a tier 2 star

@@ -16,4 +16,4 @@
 - [x] 3.2 Game scenario `landing_scan` and goldens
 - [x] 3.3 Docs: `docs/IMPROVEMENT_PLAN.md` as built
 - [x] 3.4 `tools/qa.sh` and the slow scenarios
-- [ ] 3.5 Push, CI green, archive
+- [x] 3.5 Push, CI green, archive

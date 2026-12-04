@@ -18,4 +18,4 @@
 
 - [x] 4.1 `docs/BALANCE.md` and `docs/IMPROVEMENT_PLAN.md` (phase A as decided)
 - [x] 4.2 `tools/qa.sh dangers story_start`; the simulation, physics and navigation hashes and the `aboard_officer_report` golden (no behemoth contact at Harbour's world) updated on purpose
-- [ ] 4.3 Push, CI green on every target and the Pages deployment, archive
+- [x] 4.3 Push, CI green on every target and the Pages deployment, archive

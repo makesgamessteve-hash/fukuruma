@@ -20,4 +20,4 @@
 - [x] 4.1 `tools/bots`: back to a doll on a raid warning; counts of warnings and raids turned away
 - [x] 4.2 `docs/BALANCE.md`, `docs/IMPROVEMENT_PLAN.md` (phase B as built)
 - [x] 4.3 `tools/qa.sh civilisations aboard style` and every slow scenario locally; goldens (civ_*, aboard, survival_sidearm) and the three state hashes changed on purpose
-- [ ] 4.4 Push, CI green on every target and the Pages deployment, archive
+- [x] 4.4 Push, CI green on every target and the Pages deployment, archive

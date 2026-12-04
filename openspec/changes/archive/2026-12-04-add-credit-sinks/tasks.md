@@ -24,4 +24,4 @@
 - [x] 5.1 `balance_test`: the 20-contract model; `docs/BALANCE.md` table
 - [x] 5.2 `docs/IMPROVEMENT_PLAN.md` (phase C as built), `docs/BALANCE.md` rows
 - [x] 5.3 `tools/qa.sh yard story_start` and the slow scenarios; goldens changed on purpose
-- [ ] 5.4 Push, CI green on every target and the Pages deployment, archive
+- [x] 5.4 Push, CI green on every target and the Pages deployment, archive
