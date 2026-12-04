@@ -69,6 +69,10 @@ local function distance(a, b)
 end
 
 -- Is doll d in the star system the range is in? Only the Jump Ship leaves a system; what it deployed stays there.
+-- How much of its speed and sensor range a damaged doll keeps: 1 whole, 1 - DAMAGED wrecked.
+chain.DAMAGED = 0.5
+function chain.damaged(d) return 1 - chain.DAMAGED * (d.damage or 0) end
+
 -- Whether a doll of kind has its sectors sealed (thieves.seal): its doors stay shut until it is unsealed.
 function chain.sealed(kind)
   for _, d in ipairs(chain.state().dolls) do if d.kind == kind and d.sealed then return true end end
@@ -180,8 +184,9 @@ function chain.install(suit, move_suit, world, story)
       d.x, d.y, d.z, d.yaw, d.speed, d.system = x, y, z, c.yaw or 0, 0, c.system
     else
       d = { id = s.next, kind = kind, parent = c.id, x = x, y = y, z = z, yaw = c.yaw or 0, speed = 0, stride = 0,
-        hold = holds(kind), system = c.system }
+        hold = holds(kind), system = c.system, damage = c.damaged and c.damaged[kind] }
       s.next = s.next + 1
+      if c.damaged then c.damaged[kind] = nil end
     end
     s.dolls[#s.dolls + 1] = d
     if kind == "exosuit" then move_suit(x, y, z) end
@@ -209,6 +214,10 @@ function chain.install(suit, move_suit, world, story)
     end
     unsolid(d)
     c.hold[d.kind] = (c.hold[d.kind] or 0) + 1
+    if d.damage then -- (its damage goes into the hold with it, until the Harbour yard repairs it: yard.lua)
+      c.damaged = c.damaged or {}
+      c.damaged[d.kind] = math.max(c.damaged[d.kind] or 0, d.damage)
+    end
     sim.emit("recall", { position = { d.x, d.y, d.z }, kind = d.kind, id = d.id, strength = 0.8 })
   end)
 
@@ -425,6 +434,7 @@ end
 -- Worn engines go slower (living.lua: chain.speed_factor).
 local function top_speed(d, ctl)
   local worn = (chain.speed_factor and chain.speed_factor(d) or 1) * bonus.factor("speed", d) -- (crews: drivers, pilots)
+    * chain.damaged(d) -- (a damaged doll is slower)
   if d.auto then worn = worn * bonus.factor("autopilot", d) * (d.kind == "drop_ship" and bonus.factor("drop_autopilot") or 1) end
   if ctl.kind ~= "flight" then return ctl.speed * worn end
   local r, ground = radial(d)

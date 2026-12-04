@@ -19,7 +19,7 @@ local ARGS = {
   breach = function(d) return math.floor((d.integrity or 0) * 100 + 0.5) end,
   collapse = function(d) return name(d.kind) end, theft = function(d) return name(d.kind), d.share or 0 end,
   raid = function(d) return name(d.kind) end, raid_off = function(d) return name(d.kind) end,
-  looted = function(d) return d.share or 0 end,
+  looted = function(d) return d.share or 0 end, bought = function(d) return d.what or "" end,
   recovered = function(d) return name(d.kind) end, boarders = function(d) return name(d.kind) end,
   researched = function(d) return d.name or S("ship.project") end,
   hail = function(d) return (d.attitude or "neutral"):upper() end,
@@ -59,7 +59,7 @@ end
 
 -- Listens to the chain's events. state: {text, until}; now(): presentation time; target(id): a doll's kind.
 function ship_ai.listen(sim, state, now, target)
-  for _, event in ipairs({ "deploy", "recall", "board", "teleport", "autopilot", "arrived", "hazard_stop", "too_steep", "alerted", "breach", "clone", "collapse", "noticed", "theft", "raid", "raid_off", "unsealed",
+  for _, event in ipairs({ "deploy", "recall", "board", "teleport", "autopilot", "arrived", "hazard_stop", "too_steep", "alerted", "breach", "clone", "collapse", "noticed", "theft", "bought", "raid", "raid_off", "unsealed",
     "recovered", "boarders", "sealed", "repelled", "looted", "artifact", "guardian", "researched", "outpost",
     "repaired", "story", "rival", "hail", "rival_gift", "ransacked", "dock" }) do
     sim.listen(event, function(data)

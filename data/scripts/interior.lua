@@ -224,6 +224,7 @@ function interior.layout(kind)
     rooms[#rooms + 1] = { name = "concourse", type = "concourse", x0 = -hall.width / 2, z0 = spine, x1 = hall.width / 2,
       z1 = z1, height = hall.height, open = { z0 = { { -1.5, 1.5 } }, z1 = { { bridge.door - 1, bridge.door + 1, door = bridge.name } } } }
     fixtures[#fixtures + 1] = { "board", 0, spine + hall.depth - 3.4 } -- (the mission board, in front of its desk: contracts.lua)
+    fixtures[#fixtures + 1] = { "yard", hall.width / 2 - 3.2, spine + hall.depth - 9 } -- (the yard's desk, at the stall to its right: yard.lua)
     -- the Makers' bridge, behind the carving (story/ending.lua: sealed until the search is over)
     local bx = bridge.door
     rect(doors, bx - 0.9, z1 - 0.8, bx + 0.9, z1 + 0.9, bridge.name, true)

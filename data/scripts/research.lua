@@ -1,6 +1,6 @@
 -- Research (research spec): samples go into projects from the research tree (research/tree.lua), one at a time, each
 -- taking its time; done projects upgrade the dolls: better sensor suites (sensors.upgrade), a longer-lasting filter
--- and tougher armour (survival.lua), a longer jump (universe.reach). Started from the workshop's lab (K). Simulation
+-- and tougher armour (survival.lua). (The drive's range is bought at the Harbour yard: yard.lua.) Started from the workshop's lab (K). Simulation
 -- state: what is done and what runs.
 local sim = require("fk.sim")
 local chain = require("chain")
@@ -82,7 +82,6 @@ function research.install()
   research.id = sim.create()
   sim.set(research.id, "research", { done = {}, current = nil })
   sensors.upgrade = research.suite
-  require("universe").range_factor = function() return research.id and sim.alive(research.id) and factor("jump") or 1 end
   local survival = require("survival")
   survival.filter_factor = function() return factor("filter") end
   survival.armour = function() return factor("armour") end

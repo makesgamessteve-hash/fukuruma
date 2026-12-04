@@ -69,9 +69,9 @@ return {
     fresh(nil)
     assert(ok, err)
   end,
-  ["the research tree: twenty projects and more, tiers after tiers; cells and tanks last longer"] = function()
+  ["the research tree: eighteen projects and more, tiers after tiers; cells and tanks last longer"] = function()
     fresh(nil)
-    assert(#research.tree >= 20)
+    assert(#research.tree >= 18) -- (the drive's three went to the Harbour yard: yard.lua)
     local ids = {}
     for _, n in ipairs(research.tree) do ids[n[1]] = true end
     for _, n in ipairs(research.tree) do

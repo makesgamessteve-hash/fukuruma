@@ -231,7 +231,8 @@ rooms.register("makers bridge", { lights = function(w, d) return {
 end })
 
 -- Harbour's concourse (story-start spec): the hall where Commanders wait between contracts. The mission board stands
--- at its far wall behind a desk; benches, planters, stalls and the Makers' columns to the sides. The middle stays clear.
+-- at its far wall behind a desk; benches, planters, stalls and the Makers' columns to the sides (the front stall on the
+-- right is the yard's desk: yard.lua). The middle stays clear.
 rooms.register("concourse", { lights = function(w, d) return {
   { 0, 7.5, d / 2 - 6, { 1, 0.9, 0.75 }, 60, 34, true }, { -w / 4, 7.5, -d / 6, { 1, 0.85, 0.7 }, 50, 32 },
   { w / 4, 7.5, -d / 6, { 1, 0.85, 0.7 }, 50, 32 }, { 0, 7.5, -d / 2 + 5, { 1, 0.9, 0.8 }, 40, 28 },
@@ -262,6 +263,10 @@ rooms.register("concourse", { lights = function(w, d) return {
       add(p, { "box", at = { sx * (w / 2 - 1.2), 0.5, z }, size = { 1.6, 1.0, 4 }, color = STEEL },
         { "taper", at = { sx * (w / 2 - 1.6), 2.6, z }, size = { 2.6, 0.3, 4.4 }, top = { 2.6, 4.4 }, shift = { sx * 0.4, 0 }, color = c },
         { "box", at = { sx * (w / 2 - 0.2), 3.4, z }, size = { 0.06, 0.5, 2.4 }, color = LAMP, glow = true })
+    end
+    if sx > 0 then -- the yard's desk: a screen on its counter, an amber sign (yard.lua)
+      add(p, { "box", at = { w / 2 - 2.05, 1.05, d / 2 - 9 }, size = { 0.04, 0.5, 1.6 }, color = SCREEN, glow = true },
+        { "box", at = { w / 2 - 0.25, 3.4, d / 2 - 9 }, size = { 0.06, 0.4, 2.6 }, color = WARN, glow = true })
     end
   end
   return p

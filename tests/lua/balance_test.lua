@@ -38,6 +38,31 @@ return {
     assert(require("story.tyrant").TRIBUTE <= 50, "the tribute can be paid from the start")
     for _, g in ipairs(economy.GOODS) do assert(g[2] < 100, g[1] .. ": affordable with the starting credits") end
   end,
+  ["credits always have a use: the yard's sinks last past contract 15 (docs/BALANCE.md's table)"] = function()
+    local yard, contracts, universe = require("yard"), require("contracts"), require("universe")
+    local pay = (contracts.PAY.chart + contracts.PAY.sample + contracts.PAY.marvel) / 3
+    local credits, drive, licence, at = 100, 0, 1, {}
+    local function top() -- the farthest tier the drive reaches
+      local reach, t = universe.RANGE, 1
+      for i = 1, drive do reach = reach * yard.DRIVE[i][2] end
+      for i, band in ipairs(universe.TIERS) do if reach >= band then t = i + 1 end end
+      return t
+    end
+    for n = 1, 20 do -- a careful player: the farthest tier held, then the next licence the drive reaches, else the drive
+      credits = credits + math.floor(pay * (1 + contracts.TIER_PAY * (math.min(licence, top()) - 1)))
+      while true do
+        local want = licence < top() and yard.LICENCE[licence + 1] or yard.DRIVE[drive + 1] and yard.DRIVE[drive + 1][1]
+        if not want or credits < want then break end
+        credits = credits - want
+        if licence < top() then licence = licence + 1 else drive = drive + 1 end
+        at[#at + 1] = n
+      end
+      if n == 15 then assert(licence < 5 or drive < 3, "something left to buy at contract 15") end
+    end
+    assert(at[1] <= 3, "the first licence within three contracts")
+    assert(licence >= 4, "tier 4 within twenty contracts")
+    assert(licence < 5 or drive < 3, "and still something to save for")
+  end,
   ["the dolls keep going"] = function()
     assert(living.WEAR / 2 > 1800, "half an hour of driving before worn engines slow a doll")
     assert(living.AIR > living.HUNGER, "life support needs less care than the crew")

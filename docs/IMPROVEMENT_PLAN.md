@@ -100,6 +100,12 @@ numbers are in `docs/BALANCE.md`. The outline below is the first proposal.
 
 ## Phase C: credit sinks (`add-credit-sinks`)
 
+**As built (2026-12):** the owner chose the drive bought with credits instead of research (three steps: 600, 2 000,
+5 000), licences at the planned prices, damage that slows a doll and halves its sensors when wrecked (it still
+deploys), and a yard desk of its own in the concourse. Jump charge time, hold size and a sensor ladder were left out
+(the game has no charge time or hold size); so were fewer bays and refits. The model and its table are in
+`docs/BALANCE.md`. The outline below is the first proposal.
+
 All three sinks are bought at Harbour.
 
 - **Rebuilding dolls.**

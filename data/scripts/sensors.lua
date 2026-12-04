@@ -90,7 +90,7 @@ function sensors.scan(d, active)
   local suite = dolls.by_id[d.kind].sensors
   if suite and sensors.upgrade then suite = sensors.upgrade(d.kind, suite) end -- (research.lua)
   if not suite then return 0 end
-  local f = bonus.factor("sensor_range", d) -- (crews: sensors officers)
+  local f = bonus.factor("sensor_range", d) * chain.damaged(d) -- (crews: sensors officers; a damaged doll sees less far)
   if f ~= 1 then suite = { range = suite.range * f, resolution = suite.resolution, kinds = suite.kinds } end
   local n = 0
   for _, h in ipairs(sensors.hazards()) do

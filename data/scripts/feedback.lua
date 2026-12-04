@@ -123,6 +123,8 @@ return {
   bite = { trauma = 0.45, rumble = { 0.8, 0.6, 0.3 }, sound = "bite" },
   -- Thieves: raiders coming (and turning away), a doll taken, a doll recovered, boarders aboard, sectors sealed, boarders repelled, the cargo looted.
   theft = { trauma = 0.1, rumble = { 0.3, 0.2, 0.3 }, sound = "alarm" },
+  bought = { trauma = 0.03, rumble = { 0.15, 0.2, 0.15 }, sound = "ui_confirm",
+    light = { color = { 1, 0.75, 0.3 }, intensity = 6, radius = 6, duration = 0.4, offset = { 0, 2, 0 } } }, -- (the yard: credits spent)
   raid = { trauma = 0.08, rumble = { 0.3, 0.2, 0.4 }, sound = "alarm" },
   raid_off = { trauma = 0, rumble = { 0.1, 0.1, 0.1 }, sound = "ui_confirm" },
   unsealed = { trauma = 0.05, rumble = { 0.2, 0.2, 0.2 }, sound = "ui_move" },

@@ -35,7 +35,9 @@ local function stars()
   local home = universe.star(u.sector, u.seed)
   local out = {}
   for _, s in ipairs(galaxy.near(home.position, universe.reach())) do
-    if s.seed ~= home.seed then out[#out + 1] = { s = s, d = galaxy.distance(home.position, s.position) } end
+    if s.seed ~= home.seed and universe.tier(s) <= (contracts.licence and contracts.licence() or 5) then -- (yard.lua: the licences held)
+      out[#out + 1] = { s = s, d = galaxy.distance(home.position, s.position) }
+    end
   end
   local ground = {} -- (only stars with a world to come down on, unless none in reach has one)
   for _, e in ipairs(out) do if universe.welcoming(e.s) then ground[#ground + 1] = e end end

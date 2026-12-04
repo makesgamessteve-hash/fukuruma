@@ -199,6 +199,7 @@ add_test(NAME game_hull_inside COMMAND fukuruma --headless --scenario ${FK_SRC}/
 add_test(NAME game_keel_line COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/keel_line.lua)
 add_test(NAME game_faces COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/faces.lua)
 add_test(NAME game_aboard COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/aboard.lua)
+add_test(NAME game_yard COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/yard.lua)
 add_test(NAME game_crews_norender COMMAND fukuruma --no-render --scenario ${FK_SRC}/tests/game/crews.lua)
 add_test(NAME game_touch_layout COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/touch_layout.lua)
 add_test(NAME game_stereo COMMAND fukuruma --headless --scenario ${FK_SRC}/tests/game/stereo.lua)
@@ -217,7 +218,7 @@ set_tests_properties(unit_c unit_lua game_boot_norender data_missing data_other_
   game_systems_norender game_navigation_norender game_crews_norender PROPERTIES LABELS unit)
 set_tests_properties(game_tick_error_headless game_bad_shader game_boot game_boot_reproducible game_input
   game_showcase_lighting game_showcase_materials game_showcase_skinning game_showcase_shafts game_feel game_graphics_menu game_first_person
-  game_scale_ladder game_physics game_navigation game_planets game_stars game_descent game_terrain_materials game_dig game_clouds game_water game_weather game_rivers game_chain game_drive game_travel game_fukuruma game_chain_views game_touch_layout game_stereo game_interiors game_hangars game_sensors game_survival game_civilisations game_progression game_living game_decks game_budgets game_coop game_style game_story_start game_sites game_marvels game_search game_ending game_dangers game_secrets game_cockpits game_hull_inside game_keel_line game_faces game_aboard PROPERTIES LABELS game)
+  game_scale_ladder game_physics game_navigation game_planets game_stars game_descent game_terrain_materials game_dig game_clouds game_water game_weather game_rivers game_chain game_drive game_travel game_fukuruma game_chain_views game_touch_layout game_stereo game_interiors game_hangars game_sensors game_survival game_civilisations game_progression game_living game_decks game_budgets game_coop game_style game_story_start game_sites game_marvels game_search game_ending game_dangers game_secrets game_cockpits game_hull_inside game_keel_line game_faces game_aboard game_yard PROPERTIES LABELS game)
 find_package(Python3 COMPONENTS Interpreter) # the co-op relay's self-test (docs/COOP.md)
 if(Python3_FOUND)
   add_test(NAME relay_selftest COMMAND ${Python3_EXECUTABLE} ${FK_SRC}/tools/relay.py --selftest)
@@ -225,7 +226,7 @@ if(Python3_FOUND)
 endif()
 get_property(FK_ALL_TESTS DIRECTORY PROPERTY TESTS)
 set_tests_properties(${FK_ALL_TESTS} PROPERTIES TIMEOUT 60) # a hanging test fails fast instead of blocking CI
-set_tests_properties(unit_c unit_lua game_showcase_shafts game_planets game_descent game_navigation game_terrain_materials game_dig game_clouds game_water game_weather game_rivers game_chain game_drive game_travel game_fukuruma game_chain_views game_touch_layout game_stereo game_interiors game_hangars game_sensors game_survival game_civilisations game_progression game_living game_decks game_budgets game_coop game_style game_story_start game_sites game_marvels game_search game_ending game_dangers game_secrets game_cockpits game_hull_inside game_keel_line game_faces game_aboard PROPERTIES TIMEOUT 300)
+set_tests_properties(unit_c unit_lua game_showcase_shafts game_planets game_descent game_navigation game_terrain_materials game_dig game_clouds game_water game_weather game_rivers game_chain game_drive game_travel game_fukuruma game_chain_views game_touch_layout game_stereo game_interiors game_hangars game_sensors game_survival game_civilisations game_progression game_living game_decks game_budgets game_coop game_style game_story_start game_sites game_marvels game_search game_ending game_dangers game_secrets game_cockpits game_hull_inside game_keel_line game_faces game_aboard game_yard PROPERTIES TIMEOUT 300)
 set_tests_properties(unit_lua PROPERTIES TIMEOUT 600) # (the whole Lua suite: about 215 s in the coverage build, more on a busy runner)
 # The sandbox scenes draw the world's ground (software rendering, instrumented builds): slower than the rest.
 set_tests_properties(game_boot game_boot_reproducible game_input game_feel game_first_person game_showcase_lighting

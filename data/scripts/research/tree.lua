@@ -1,6 +1,6 @@
 -- The research tree (research spec): {id, name, needs = {samples}, after = {ids done first}, time (seconds),
 -- upgrade = what it changes}. Upgrades: sensors = {kind, range, resolution (factors), kinds (added)}; filter (how much
--- longer the filter lasts), armour (what the suit's integrity takes), jump (the drive's range), power and oxygen (how
+-- longer the filter lasts), armour (what the suit's integrity takes), power and oxygen (how
 -- much longer the suit's cells and tanks last). Mods add nodes with research.register.
 return {
   { "bio_sensors", "BIO-SENSORS", needs = { grazer = 1 }, time = 20,
@@ -10,7 +10,6 @@ return {
   { "filter_chemistry", "FILTER CHEMISTRY", needs = { gas_pocket = 2 }, after = { "chemical_mapping" }, time = 40,
     upgrade = { filter = 2 } },
   { "armour_weave", "ARMOUR WEAVE", needs = { predator = 1, radiation = 1 }, time = 45, upgrade = { armour = 0.7 } },
-  { "drive_tuning", "DRIVE TUNING", needs = { exotic = 1 }, time = 60, upgrade = { jump = 1.5 } },
   -- (M21: the deeper tree: second and third tiers, every doll's sensors, the suit's cells and tanks)
   { "cell_chemistry", "CELL CHEMISTRY", needs = { vent = 2 }, time = 40, upgrade = { power = 1.5 } },
   { "cell_lattice", "CRYSTAL CELLS", needs = { vent = 2, exotic = 1 }, after = { "cell_chemistry" }, time = 80, upgrade = { power = 1.6 } },
@@ -19,8 +18,6 @@ return {
   { "filter_membranes", "FILTER MEMBRANES", needs = { gas_pocket = 3 }, after = { "filter_chemistry" }, time = 80, upgrade = { filter = 1.6 } },
   { "armour_plates", "ARMOUR PLATES", needs = { predator = 2 }, after = { "armour_weave" }, time = 80, upgrade = { armour = 0.75 } },
   { "armour_maker", "MAKERS' WEAVE", needs = { exotic = 2, predator = 1 }, after = { "armour_plates" }, time = 140, upgrade = { armour = 0.8 } },
-  { "drive_harmonics", "DRIVE HARMONICS", needs = { exotic = 2 }, after = { "drive_tuning" }, time = 120, upgrade = { jump = 1.4 } },
-  { "drive_resonance", "DRIVE RESONANCE", needs = { exotic = 3 }, after = { "drive_harmonics" }, time = 200, upgrade = { jump = 1.3 } },
   { "suit_radar", "SUIT RADAR", needs = { radiation = 2 }, after = { "bio_sensors" }, time = 60,
     upgrade = { sensors = { kind = "exosuit", range = 1.6, kinds = { "seismic" } } } },
   { "walker_eyes", "WALKER OPTICS", needs = { grazer = 1, vent = 1 }, after = { "chemical_mapping" }, time = 60,
