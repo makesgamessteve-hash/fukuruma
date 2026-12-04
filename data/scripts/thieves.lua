@@ -156,6 +156,7 @@ function thieves.install()
       local d = stolen_near()
       if not d then return end
       d.stolen = nil -- the thieves run; the doll is the Commander's again
+      require("crews").deed("recovered")
       sim.emit("recovered", { position = { d.x, d.y, d.z }, kind = d.kind, id = d.id, strength = 0.8 })
     end,
   }
@@ -194,6 +195,7 @@ local function approach(key, s)
   local d = chain.find(r.doll)
   if not (d and thieves.unattended(d)) then
     s.raid, contacts.raiders, s.raids = nil, nil, s.raids + 1
+    if d then require("crews").deed("raid_off") end
     if d then sim.emit("raid_off", { position = { d.x, d.y, d.z }, kind = d.kind, id = d.id, strength = 0.4 }) end
     return
   end

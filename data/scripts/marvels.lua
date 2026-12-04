@@ -127,6 +127,7 @@ local function reward(site, def)
   found.marvels[def.id] = true
   if r.codex then found.artifacts[site.key .. "#" .. def.id] = true end
   taken()[site.key .. "#" .. site.id] = true
+  require("crews").deed("marvel")
   sim.emit("story", { text = S("marvel.found", def.name) })
   sim.emit("marvel", { position = { site.x, chain.ground(site.x, site.z), site.z }, id = def.id, strength = 0.8 })
 end

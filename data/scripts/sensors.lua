@@ -44,20 +44,49 @@ function sensors.hazards()
   return s.world and s.worlds[s.world] or {}
 end
 
-local function make(key)
-  local rng, list, s = fk.rng("hazards", key), {}, sensors.state()
+local function make(key, next_id)
+  local rng, list = fk.rng("hazards", key), {}
   for _ = 1, sensors.COUNT do
     local kind = sensors.ORDER[rng:range(1, #sensors.ORDER)]
     local def = sensors.HAZARDS[kind]
     local r = sensors.CLEAR + rng:float() * (sensors.HAZARD_RANGE - sensors.CLEAR)
     local a = rng:float() * 2 * math.pi
     local size = def.size[1] + rng:float() * (def.size[2] - def.size[1])
-    list[#list + 1] = { id = s.next, kind = kind, x = r * fk.math.cos(a), z = r * fk.math.sin(a), size = size,
+    list[#list + 1] = { id = next_id(), kind = kind, x = r * fk.math.cos(a), z = r * fk.math.sin(a), size = size,
       phase = rng:float() * 2 * math.pi }
     list[#list].hx, list[#list].hz = list[#list].x, list[#list].z
-    s.next = s.next + 1
   end
   return list
+end
+
+-- World key's hazards, as a new list (the world hooks' too: creatures, natives, dangers, ...).
+local function generate(key, next_id)
+  local list = make(key, next_id)
+  for _, populate in ipairs(sensors.world_hooks) do populate(key, list, next_id) end -- (ecology.lua's creatures, settlements.lua's natives, ...)
+  return list
+end
+
+-- The Space Station's survey of landing site key from orbit (landing-sites spec), changing nothing: within
+-- SURVEY_REACH of the site, the hazards it resolves by kind ({{kind, n}}, the most first) and how many stay faint. A
+-- hazard is resolved when its size reaches SURVEY, more with each kilometre from the site and with its stealth.
+-- (Harmless ones, natives, ruins and marvels are left out: the sites menu names settlements and ruins itself.)
+sensors.SURVEY = 0.5 -- metres resolved at the site's centre
+sensors.SURVEY_REACH = 2500
+local QUIET = { grazer = true, native = true, ruin = true }
+function sensors.survey(key)
+  local n, counts, faint = 0, {}, 0
+  for _, h in ipairs(generate(key, function() n = n + 1 return n end)) do
+    local def = sensors.HAZARDS[h.kind]
+    local d = math.sqrt(h.x * h.x + h.z * h.z)
+    if def and d <= sensors.SURVEY_REACH and not QUIET[h.kind] and not h.kind:find("^marvel_") then
+      if h.size >= sensors.SURVEY * (1 + d / 1000) * (1 + def.stealth) then counts[h.kind] = (counts[h.kind] or 0) + 1
+      else faint = faint + 1 end
+    end
+  end
+  local out = {}
+  for kind, c in pairs(counts) do out[#out + 1] = { kind, c } end
+  table.sort(out, function(a, b) return a[2] > b[2] or a[2] == b[2] and a[1] < b[1] end)
+  return out, faint
 end
 
 -- A hazard added by hand (tests, mods, scripted events): kind, x, z, size; returns it.
@@ -148,13 +177,10 @@ function sensors.tick(world_key)
   if s.world ~= world_key then
     s.world = world_key
     if not s.worlds[world_key] then
-      s.worlds[world_key] = make(world_key)
-      for _, populate in ipairs(sensors.world_hooks) do -- (ecology.lua's creatures, settlements.lua's natives, ...)
-        populate(world_key, s.worlds[world_key], function()
-          s.next = s.next + 1
-          return s.next - 1
-        end)
-      end
+      s.worlds[world_key] = generate(world_key, function()
+        s.next = s.next + 1
+        return s.next - 1
+      end)
     end
     s.contacts = {} -- scan data is of a world
   end

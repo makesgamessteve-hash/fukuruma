@@ -89,6 +89,17 @@ return scenario {
     t.screenshot("aboard_talk_report")
     press(t, "2", 3)
     t.expect(not dialogue.open(), "carry on")
+    -- her thread's last step: a choice (crews spec)
+    crews.roster(js).officers[8].thread = 2
+    require("contracts").state().done = crews.THREAD[3]
+    press(t, "F", 3)
+    press(t, "2", 3)
+    t.expect(dialogue.options()[2] and dialogue.options()[2][1] == "Send it to Harbour.", "the closing choice: " .. tostring(dialogue.text()))
+    t.screenshot("aboard_talk_choice")
+    press(t, "2", 3)
+    t.expect(crews.officers(js)[8].choice == 2 and crews.officers(js)[8].thread == 3, "chosen: research faster")
+    press(t, "2", 3)
+    t.expect(not dialogue.open(), "carry on")
     -- a crew member in the Drop Ship's mess at dinner: F at the nearest
     visit("drop_ship", "mess", 16.5)
     local crew = require("dialogue.crew")

@@ -177,11 +177,46 @@ function game.init()
   require("yard").install()
   require("story.search").install()
   require("story.ending").install()
+  -- The station's survey of site i (landing-sites spec): its dangers, faint signatures, nearest settlement, ruin.
+  local function scan(i)
+    local u = universe.state()
+    local key = u.seed .. "/" .. u.place .. (i > 1 and ("/" .. i) or "")
+    local found, faint = sensors.survey(key)
+    local out = {}
+    for k = 1, math.min(3, #found) do out[k] = S("sites.danger", sensors.HAZARDS[found[k][1]].name, found[k][2]) end
+    if #out == 0 then out[1] = S("sites.no_danger") end
+    out[#out + 1] = S("sites.faint", faint)
+    local line = table.concat(out, ", ")
+    local near
+    for _, s in ipairs(settlements.habitable() and settlements.of(key) or {}) do
+      local d = math.sqrt(s.x * s.x + s.z * s.z)
+      near = near and math.min(near, d) or d
+    end
+    if near then line = line .. S("sites.natives", near / 1000, factions.attitude(factions.of(key).natives):upper()) end
+    local r = artifacts.of(key)
+    return S("sites.scan", i, line .. S("sites.ruin", math.sqrt(r.x * r.x + r.z * r.z) / 1000))
+  end
+  local WORST = { storm = 5, sandstorm = 4, snow = 3, rain = 2, clear = 1 } -- (the weather the scan names)
   dialogue.register("sites", { start = {}, nodes = { sites = { -- (landing-sites spec: where on the world to set down)
     text = function()
       local g = universe.view()
       local b = g.sys.bodies[g.place]
-      return #universe.sites() > 0 and S("sites.text", b.name:upper()) or S("sites.none", b.name:upper())
+      if #universe.sites() == 0 then return S("sites.none", b.name:upper()) end
+      local worst = "clear"
+      local ground = universe.ground()
+      if ground then
+        for _, k in ipairs(require("weather").kinds(ground.desc, g.air, (b.temperature or 288) < 268)) do
+          if WORST[k] > WORST[worst] then worst = k end
+        end
+      end
+      local about = S("weather." .. worst)
+      for _, id in ipairs(b.marvels or {}) do
+        local m = require("marvels").by_id[id]
+        if m then about = about .. S("sites.marvel", m.name:upper()) end
+      end
+      local lines = {}
+      for i = 1, math.min(3, #universe.sites()) do lines[i] = scan(i) end
+      return S("sites.text", b.name:upper(), about) .. "\n" .. table.concat(lines, "\n")
     end,
     options = function()
       local out = {}

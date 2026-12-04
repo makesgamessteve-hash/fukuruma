@@ -66,15 +66,85 @@ return {
       sim.send("use", {})
       sim.step(game)
       choose(2)
-      assert(crews.officers(js)[8].thread == step, "thread step " .. step)
       assert(dialogue.text():find(require("crews.jump_ship")[8].thread[step], 1, true))
-      choose(2)
+      if step < 3 then
+        assert(crews.officers(js)[8].thread == step, "thread step " .. step)
+        choose(2)
+      end
     end
-    assert(math.abs(bonus.factor("wear", js) - (1 + (factor - 1) * 1.5)) < 1e-9, "the payoff: the bonus at 1.5 times")
+    local close = require("crews.jump_ship")[8].close
+    assert(crews.officers(js)[8].thread == 2 and dialogue.text():find(close.ask, 1, true), "the last step asks: " .. dialogue.text())
+    assert(dialogue.options()[1][1] == close.keep and dialogue.options()[2][1] == close.other and #dialogue.options() == 2)
+    choose(1)
+    assert(crews.officers(js)[8].thread == 3 and crews.officers(js)[8].choice == 1, "settled by the choice")
+    assert(dialogue.text():find("Done, Commander", 1, true))
+    assert(math.abs(bonus.factor("wear", js) - (1 + (factor - 1) * 1.5)) < 1e-9, "the first choice: the bonus at 1.5 times")
     sim.send("use", {})
     sim.step(game)
     choose(2)
     assert(crews.officers(js)[8].thread == 3, "a thread ends")
+  end,
+  ["every closing choice has two distinct outcomes, of payoffs the game knows"] = function()
+    local keys = { yard = true }
+    for _, list in pairs(crews.written) do for _, o in ipairs(list) do for k in pairs(o.bonus) do keys[k] = true end end end
+    local function check(c, who)
+      assert(c and c.ask and c.keep and c.other and c.says and c.keep ~= c.other, who .. ": a closing choice")
+      local n = 0
+      for k, v in pairs(c.give) do
+        n = n + 1
+        if k == "bonus" then for b in pairs(v) do assert(keys[b], who .. ": a known bonus " .. b) end
+        else assert(k == "credits" or k == "repairs", who .. ": " .. k) end
+      end
+      assert(n == 1, who .. ": one payoff")
+    end
+    local n = 0
+    for kind, list in pairs(crews.written) do for _, o in ipairs(list) do check(o.close, kind .. " " .. o.name) n = n + 1 end end
+    assert(n == 34, "every written officer: " .. n)
+    for _, name in ipairs(crews.ARCHETYPES) do check(crews.archetypes[name].close, name) end
+  end,
+  ["the other payoffs: a bonus instead of the raise, credits, a free repair, the yard's discount"] = function()
+    start()
+    local js = doll("jump_ship")
+    local r = crews.roster(js)
+    local wear, research = bonus.factor("wear", js), bonus.factor("research")
+    crews.choose(r, 8, 2) -- (the chief engineer: research 10 % faster)
+    assert(bonus.factor("wear", js) == wear and math.abs(bonus.factor("research") - research * 1.1) < 1e-9, "the other bonus; the own one as it was")
+    local e = require("economy").state()
+    local credits = e.credits
+    crews.choose(r, 3, 2) -- (the astrogator: 400 credits)
+    assert(e.credits == credits + 400 and crews.officers(js)[3].choice == 2)
+    local yard = require("yard")
+    assert(yard.cost(1000) == 1000)
+    local page = crew.page.nodes.doll.text({ doll = js.id, at = 0 })
+    assert(page:find("CHOSE: 400 CREDITS, ONCE", 1, true), "the page shows the choice: " .. page)
+    crews.choose(r, 4, 2) -- (the drive engineer: the yard 10 % cheaper)
+    assert(yard.cost(1000) == 900, "the yard's discount " .. yard.cost(1000))
+    local station = doll("space_station")
+    crews.choose(crews.roster(station), 6, 2) -- (the station's engineer: the next repair free)
+    js.damage = 0.5
+    local d = yard.damaged()[1]
+    assert(yard.repair_price(d) == 0 and yard.repair(d) and not js.damage and yard.state().free == 0, "a free repair, once")
+    crews.choose(crews.roster(station), 7, 1) -- (the doctor's first choice: the suit mends faster, not a raise of nothing)
+    assert(bonus.factor("mend", station) > 1)
+    local second = chain.deploy_from(js, "space_station")
+    sim.step(game)
+    local r2 = crews.roster(second)
+    local c = crews.close(r2, 1)
+    assert(c == crews.archetypes[crews.ARCHETYPES[r2.officers[1].archetype]].close, "a generated officer's: their archetype's")
+    credits = e.credits
+    crews.choose(r2, 1, 2)
+    if c.give.credits then assert(e.credits == credits + c.give.credits // 2, "half for a generated officer") end
+  end,
+  ["threads move on by deeds: contracts, new tiers, recoveries, marvels, raids turned away"] = function()
+    start()
+    local js = doll("jump_ship")
+    local r = crews.roster(js)
+    assert(crews.deeds() == 0 and not crews.thread_ready(r, 8))
+    crews.deed("recovered")
+    assert(crews.deeds() == 1 and crews.thread_ready(r, 8), "a deed")
+    crews.deed("marvel") crews.deed("raid_off") crews.deed("tier", 3) crews.deed("tier", 2)
+    require("contracts").state().done = 2
+    assert(crews.deeds() == 7, "contracts, two tiers, a recovery, a marvel, a raid turned away: " .. crews.deeds())
   end,
   ["an officer off watch is not at their station; nobody near, no talk"] = function()
     start()

@@ -113,13 +113,18 @@ function dialogue.draw(w, h)
   local text = dialogue.text()
   if not text then return false end
   local y, lines = math.floor(h * 0.55), {}
-  for chunk in text:gmatch("[^ ]+") do -- wrapped at 52 letters
-    if #lines == 0 or #lines[#lines] + #chunk + 1 > 52 then lines[#lines + 1] = chunk
-    else lines[#lines] = lines[#lines] .. " " .. chunk end
+  for para in (text .. "\n"):gmatch("(.-)\n") do -- wrapped at 52 letters; a new line starts a new one
+    local first = true
+    for chunk in para:gmatch("[^ ]+") do
+      if first or #lines[#lines] + #chunk + 1 > 52 then lines[#lines + 1] = chunk
+      else lines[#lines] = lines[#lines] .. " " .. chunk end
+      first = false
+    end
   end
   local said = #lines
   for i, opt in ipairs(dialogue.options()) do lines[#lines + 1] = i .. ": " .. opt[1] end
   local ui = require("fk.ui")
+  y = math.min(y, h - #lines * 11 - 18) -- (a long text lifts the panel: its last option stays on screen)
   ui.panel(math.floor(w / 2 - 27 * 8), y - 6, 54 * 8, #lines * 11 + 18)
   for i, line in ipairs(lines) do
     fk.gfx.text(math.floor(w / 2 - 26 * 8), y + (i - 1) * 11 + (i > said and 6 or 0), line, i > said and ui.COLORS.accent or ui.COLORS.text)

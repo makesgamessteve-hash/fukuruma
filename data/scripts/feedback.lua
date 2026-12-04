@@ -160,6 +160,9 @@ return {
   -- A native's spear hits; a talk begins.
   spear = { trauma = 0.25, rumble = { 0.5, 0.3, 0.2 }, sound = "spear" },
   talk = { trauma = 0, rumble = { 0.05, 0.05, 0.05 }, sound = "ui_confirm" },
+  -- An officer's thread settled by the Commander's choice: a warm glow on the bridge.
+  crew_choice = { trauma = 0.03, rumble = { 0.15, 0.15, 0.15 }, sound = "ui_confirm",
+    light = { color = { 1, 0.85, 0.55 }, intensity = 5, radius = 5, duration = 0.5, offset = { 0, 1.5, 0 } } },
   -- The economy: a sale, a thing made, a sample taken, an outpost unpacked, research begun and done, a repair, a name.
   trade = { trauma = 0, rumble = { 0.05, 0.05, 0.05 }, sound = "ui_confirm" },
   crafted = { trauma = 0.05, rumble = { 0.2, 0.2, 0.2 }, sound = "dig" },

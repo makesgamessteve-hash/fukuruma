@@ -164,6 +164,14 @@ Do this before Phase C ships, so the sinks land in the simpler economy.
 
 ## Phase E: informed decisions (`add-informed-choices`)
 
+**As built (2026-12):** the sites menu shows the Space Station's survey of each site (the dangers it resolves within
+2.5 km by kind, faint signatures, the nearest settlement and its attitude, the ruin) and the world's worst weather and
+marvel; a hazard resolves when its size reaches 0.5 m, more with distance and stealth. The owner chose a mix of
+payoffs per officer (the own bonus raised by half, or a second bonus, credits, a free yard repair or a yard discount),
+closing choices for the 12 archetypes too, and all four deeds (a new tier, a recovery, a marvel, a raid turned away)
+alongside contracts; and to review the 46 choices on `main` after the push. The scan is tested in the existing `sites`
+scenario and the choice in `aboard`, not a new `landing_scan`; the scan does not age (it is taken when the menu opens).
+
 - **Landing sites show the station scan.**
   - Before the choice, each candidate site lists what the Space Station's sensors resolve:
     - danger signatures by size;

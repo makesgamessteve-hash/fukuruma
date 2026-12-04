@@ -97,7 +97,13 @@ crew.tree = {
     },
     report = { text = function(o) local p, d = who(o) return S("crew.says_quote", surname(p.name), crew.report(p, d)) end,
       options = { { S("crew.ask_how"), go = "chat", act = function(open) crew.chat(open) end }, { S("crew.carry_on") } } },
-    chat = { text = function(o) return o.line end, options = { { S("crew.ask_report"), go = "report" }, { S("crew.carry_on") } } },
+    chat = { text = function(o) return o.line end, options = function(o)
+      if not o.closing then return { { S("crew.ask_report"), go = "report" }, { S("crew.carry_on") } } end
+      local _, d = who(o)
+      local close = crew.closing(o.officer, d)
+      local function settle(k) return function(open) crew.settle(open, k) end end
+      return { { close.keep, go = "chat", act = settle(1) }, { close.other, go = "chat", act = settle(2) } }
+    end },
     person = {
       text = function(o)
         local p, d = who(o)
@@ -119,14 +125,44 @@ function crew.chat(open)
   local o = crews.officers(d)[open.officer]
   local lines = crew.lines(o, d)
   if crews.thread_ready(r, open.officer) then
-    r.officers[open.officer].thread = o.thread + 1
-    crews.changed()
     open.line = S("crew.says_quote", surname(o.name), lines.thread[o.thread + 1])
+    if o.thread + 1 == crews.THREAD_STEPS then -- the last step: a choice (crews.choose), the thread done only once made
+      local close = crew.closing(open.officer, d)
+      open.closing = true
+      open.line = open.line .. "\n" .. S("crew.says_quote", surname(o.name), close.ask) .. "\n"
+        .. S("crew.close.options", close.first_says or S("crew.close.raise", o.text), close.says)
+    else
+      r.officers[open.officer].thread = o.thread + 1
+      crews.changed()
+    end
     sim.emit("crew_thread", { position = { d.x, d.y, d.z }, strength = 0.4, step = o.thread + 1, officer = o.id })
   else
     local small = lines.small or { "" }
     open.line = S("crew.says_quote", surname(o.name), small[math.floor(crews.clock() / 86400) % #small + 1])
   end
+end
+
+-- Officer j of doll d's closing choice, its {doll} and {world} filled in (an archetype's).
+function crew.closing(j, d)
+  local r = crews.roster(d)
+  local c, o = crews.close(r, j), crews.officers(d)[j]
+  local world = require("sensors").state().world or "here"
+  local function fill(s) return (s:gsub("{name}", o.name):gsub("{world}", tostring(world)):gsub("{doll}", dolls.by_id[d.kind].name)) end
+  local out = {}
+  for k, v in pairs(c) do out[k] = type(v) == "string" and fill(v) or v end
+  return out
+end
+
+-- The Commander's choice k at the last step of a thread (simulation state: crews.choose).
+function crew.settle(open, k)
+  local d = chain.find(open.doll)
+  local o = crews.officers(d)[open.officer]
+  local close = crew.closing(open.officer, d)
+  crews.choose(crews.roster(d), open.officer, k)
+  open.closing = nil
+  local what = k == 2 and close.says or close.first_says or S("crew.close.raise", o.text)
+  open.line = S("crew.close.chosen", surname(o.name), what)
+  sim.emit("crew_choice", { position = { d.x, d.y, d.z }, strength = 0.6, officer = o.id, choice = k })
 end
 
 -- The journal's crew page: the dolls with crews (three a page), then a doll's officers (four a page).
@@ -159,7 +195,8 @@ crew.page = {
         for k, p in ipairs(crews.officers(d)) do
           if k > o.at and k <= o.at + 4 then
             lines[#lines + 1] = S("crew.page.officer", surname(p.name), p.role:upper(), p.text:upper() .. (p.written and "" or S("crew.page.half")),
-              p.thread, #(crew.lines(p, d).thread or {}))
+              p.thread, #(crew.lines(p, d).thread or {})) .. (p.choice and S("crew.page.chose", p.choice == 2 and crew.closing(k, d).says
+              or crew.closing(k, d).first_says or S("crew.close.raise", p.text)):upper() or "")
           end
         end
         return dolls.by_id[d.kind].name:upper() .. ". " .. table.concat(lines, " ")

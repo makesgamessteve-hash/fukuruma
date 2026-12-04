@@ -18,6 +18,20 @@ local function step(n)
 end
 
 return {
+  ["the station's survey of a site: dangers it resolves by kind, far and small ones faint, nothing changed"] = function()
+    start()
+    local s = sensors.state()
+    local key, next, hazards = s.world, s.next, #sensors.hazards()
+    local found, faint = sensors.survey(key)
+    assert(#found > 0 and faint > 0, "some resolved, some faint")
+    for k = 2, #found do assert(found[k - 1][2] >= found[k][2], "the most first") end
+    for _, f in ipairs(found) do assert(f[1] ~= "grazer" and f[1] ~= "native" and f[1] ~= "ruin", "harmless ones left out") end
+    assert(s.next == next and #sensors.hazards() == hazards, "nothing changed")
+    local other = sensors.survey(key .. "/2")
+    assert(#other > 0)
+    local def = sensors.HAZARDS.gas_pocket -- (2 km off: the resolution there is 1.5 m, before its stealth)
+    assert(def.size[2] < sensors.SURVEY * (1 + 2) * (1 + def.stealth), "a far gas pocket stays faint")
+  end,
   ["every doll has a suite, and each world its own hazards from its seed"] = function()
     for _, def in ipairs(dolls.list) do
       assert(def.sensors and def.sensors.range > 0 and def.sensors.resolution > 0, def.id)

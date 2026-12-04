@@ -1,5 +1,5 @@
 -- landing-sites spec: from the Jump Ship's bridge, the system map (M, Tab) surveys another world (Enter), whose sites
--- are offered; one is chosen (2). The world below the bridge is the new one.
+-- are offered with the station's scan of each (dangers, faint signatures, natives, the ruin); one is chosen (2). The world below the bridge is the new one.
 local function press(t, key, frames)
   t.key(key, true); t.frames(1)
   t.key(key, false); t.frames(frames or 1)
@@ -32,6 +32,9 @@ return scenario {
     t.screenshot("sites_map")
     press(t, "Return", 4)
     t.expect(u.place == target and dialogue.open() and dialogue.open().tree == "sites", "surveyed: its sites offered")
+    local text = dialogue.text()
+    t.expect(text:find("STATION'S SURVEY", 1, true) and text:find("SITE 1: ", 1, true) and text:find("FAINT", 1, true)
+      and text:find("RUIN", 1, true), "the station's scan of each site: " .. text)
     t.frames(4)
     t.screenshot("sites_menu")
     if #universe.sites() >= 2 then

@@ -105,6 +105,7 @@ function universe.install(on_gravity)
     u.seed, u.sector, u.place, u.jumps = to.seed, { args.sector[1], args.sector[2], args.sector[3] }, p or 0, u.jumps + 1
     universe.on_gravity(universe.gravity(target.bodies[p]))
     u.site = nil
+    require("crews").deed("tier", universe.tier(to)) -- (a new tier reached: a deed for the officers' threads)
     sim.emit("jump", { seed = to.seed })
   end)
   sim.on("survey", function(args) -- another world of this system (landing-sites spec); then its sites are offered

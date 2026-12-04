@@ -114,7 +114,7 @@ end
 function crews.officer(r, j)
   local o, w = r.officers[j], crews.written[r.kind][r.officers[j].role]
   local p = { id = r.kind .. "#" .. r.n .. "/" .. j, index = j, role = w.role, dept = w.dept, bonus = w.bonus, written = o.written == true,
-    thread = o.thread, watch = (j - 1) % 3 + 1, officer = true }
+    thread = o.thread, choice = o.choice, watch = (j - 1) % 3 + 1, officer = true }
   p.text = w.text
   if o.written then
     p.name, p.line, p.look = w.name, w.line, { seed = fk.hash("written-officer", w.name), opts = w.look }
@@ -220,13 +220,45 @@ end
 crews.START = 8 * crews.HOUR
 function crews.clock() return crews.START + sim.tick * sim.dt end
 
--- Officers' threads (crews spec, talking): three steps each, the next ready once the Commander has done that many
--- contracts in all; the last gives the officer's bonus at 1.5 times.
+-- Officers' threads (crews spec): three steps each, the next ready once the Commander's deeds reach its count; the
+-- last asks a choice (crews.choose): the officer's own bonus at 1.5 times, or their other payoff (close.give).
 crews.THREAD_STEPS = 3
-crews.THREAD = { 1, 3, 6 } -- contracts done before each step
+crews.THREAD = { 1, 3, 6 } -- deeds before each step
+-- Deeds (simulation state, with the crews'): a recovery, a marvel, a raid turned away, the farthest tier reached.
+function crews.deed(what, tier)
+  if not (chain.id and sim.alive(chain.id)) then return end
+  local s = crews.state()
+  s.deeds = s.deeds or { tier = 1 }
+  if what == "tier" then s.deeds.tier = math.max(s.deeds.tier, tier) else s.deeds[what] = (s.deeds[what] or 0) + 1 end
+end
+-- Contracts done, each new tier, each recovery, marvel and raid turned away.
+function crews.deeds()
+  local d = crews.state().deeds or { tier = 1 }
+  return require("contracts").state().done + (d.tier - 1) + (d.recovered or 0) + (d.marvel or 0) + (d.raid_off or 0)
+end
 function crews.thread_ready(r, j)
   local o = r.officers[j]
-  return o.thread < crews.THREAD_STEPS and require("contracts").state().done >= crews.THREAD[o.thread + 1]
+  return o.thread < crews.THREAD_STEPS and crews.deeds() >= crews.THREAD[o.thread + 1]
+end
+-- Officer j of roster r's closing choice: {ask, keep, other, give, says, first?, first_says?} (theirs, or their
+-- archetype's).
+function crews.close(r, j)
+  local o = r.officers[j]
+  if o.written then return crews.written[r.kind][o.role].close end
+  return crews.archetypes[crews.ARCHETYPES[o.archetype]].close
+end
+-- Settles the last step of the thread of officer j of roster r with choice k (1: their own bonus raised; 2: the other
+-- payoff): one-offs paid now (a generated officer's credits halved).
+function crews.choose(r, j, k)
+  local o = r.officers[j]
+  o.thread, o.choice = crews.THREAD_STEPS, k
+  local give = k == 2 and crews.close(r, j).give or {}
+  if give.credits then
+    local e = require("economy").state()
+    e.credits = e.credits + (o.written and give.credits or give.credits // 2)
+  end
+  if give.repairs then local y = require("yard").state() y.free = (y.free or 0) + give.repairs end
+  crews.changed()
 end
 -- A roster changed in what the bonuses read (a thread's payoff): the index is made again.
 function crews.changed() index_state = nil end
@@ -259,14 +291,20 @@ local function indexed(s)
   for _, d in ipairs(chain.state().dolls) do
     local slot = s.of[d.id] -- (only rosters the simulation gave out: asking changes nothing)
     local r = slot and s.rosters[slot]
-    for _, o in ipairs(r and r.officers or {}) do
-      local done = o.thread >= crews.THREAD_STEPS -- (a thread's payoff: the bonus at 1.5 times)
-      for key, v in pairs(crews.written[r.kind][o.role].bonus) do
+    for j, o in ipairs(r and r.officers or {}) do
+      local done = o.thread >= crews.THREAD_STEPS
+      local close = done and crews.close(r, j)
+      -- (a thread's payoff: the officer's own bonus at 1.5 times, its first choice in place of that, or the other's)
+      local own = crews.written[r.kind][o.role].bonus
+      local raise = done and o.choice ~= 2 and not (close and close.first)
+      local function add(key, v)
         index[key] = index[key] or {}
         local list = index[key]
-        if done then v = key == "rivals" and v * 1.5 or 1 + (v - 1) * 1.5 end
         list[#list + 1] = { d.id, d.kind, v, o.written == true }
       end
+      for key, v in pairs(own) do add(key, raise and (key == "rivals" and v * 1.5 or 1 + (v - 1) * 1.5) or v) end
+      local extra = done and (o.choice == 2 and close.give.bonus or o.choice ~= 2 and close.first and close.first.bonus)
+      for key, v in pairs(extra or {}) do add(key, v) end
     end
   end
   return index

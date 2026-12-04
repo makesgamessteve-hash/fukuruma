@@ -57,7 +57,15 @@ function yard.damaged()
   return out
 end
 
-function yard.repair_price(e) return math.max(1, math.floor(yard.REPAIR[e.kind] * e.damage + 0.5)) end
+-- A price at the yard, less the crews' discounts (an officer's closing choice: bonus key "yard").
+local function cost(p) return math.max(1, math.floor(p * require("bonus").factor("yard") + 0.5)) end
+yard.cost = cost
+
+-- A repair's price: free while a free repair is owed (an officer's closing choice), else its size times its damage.
+function yard.repair_price(e)
+  if (yard.state().free or 0) > 0 then return 0 end
+  return cost(yard.REPAIR[e.kind] * e.damage)
+end
 
 local function pay(price, what)
   local e = economy.state()
@@ -68,12 +76,18 @@ local function pay(price, what)
 end
 
 -- Buys the repair of damaged doll e, the drive's next step, or the next licence; returns whether it did.
-function yard.repair(e) if pay(yard.repair_price(e), dolls.by_id[e.kind].name:upper()) then e.fix() return true end return false end
+function yard.repair(e)
+  local price = yard.repair_price(e)
+  if not pay(price, dolls.by_id[e.kind].name:upper()) then return false end
+  if price == 0 then yard.state().free = yard.state().free - 1 end
+  e.fix()
+  return true
+end
 
 function yard.buy_drive()
   local s = yard.state()
   local step = yard.DRIVE[s.drive + 1]
-  if not step or not pay(step[1], S("yard.drive_bought", s.drive + 1)) then return false end
+  if not step or not pay(cost(step[1]), S("yard.drive_bought", s.drive + 1)) then return false end
   s.drive = s.drive + 1
   return true
 end
@@ -81,7 +95,7 @@ end
 function yard.buy_licence()
   local s = yard.state()
   local price = yard.LICENCE[s.licence + 1]
-  if not price or not pay(price, S("yard.licence_bought", s.licence + 1)) then return false end
+  if not price or not pay(cost(price), S("yard.licence_bought", s.licence + 1)) then return false end
   s.licence = s.licence + 1
   local c = require("contracts").state()
   if not c.active then c.offers = nil end -- (the board posts again, from the wider list)
@@ -112,12 +126,12 @@ function yard.install()
         end
         local step = yard.DRIVE[s.drive + 1]
         if step then
-          out[#out + 1] = { priced(S("yard.drive", s.drive + 1, math.floor(universe.reach() * step[2] + 0.5)), step[1]), go = "yard",
+          out[#out + 1] = { priced(S("yard.drive", s.drive + 1, math.floor(universe.reach() * step[2] + 0.5)), cost(step[1])), go = "yard",
             act = function() yard.buy_drive() end }
         end
         local price = yard.LICENCE[s.licence + 1]
         if price then
-          out[#out + 1] = { priced(S("yard.licence", s.licence + 1, S("risk." .. (s.licence + 1))), price), go = "yard",
+          out[#out + 1] = { priced(S("yard.licence", s.licence + 1, S("risk." .. (s.licence + 1))), cost(price)), go = "yard",
             act = function() yard.buy_licence() end }
         end
         out[#out + 1] = { S("board.leave") }
