@@ -4,7 +4,7 @@
 local sim = require("fk.sim")
 local universe = require("universe")
 
-local RECORDED_HASH = "51fbe93288a42ec4"
+local RECORDED_HASH = "864175ef5486a2d1"
 
 local function press(t, key, frames)
   t.key(key, true); t.frames(1)

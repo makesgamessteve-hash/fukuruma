@@ -16,6 +16,6 @@
 
 ## 4. Docs, QA, CI and deployment
 
-- [ ] 4.1 `docs/BALANCE.md` and `docs/IMPROVEMENT_PLAN.md` (phase A as decided)
-- [ ] 4.2 `tools/qa.sh dangers story_start` and the hash scenarios; recorded hashes updated on purpose if they move
+- [x] 4.1 `docs/BALANCE.md` and `docs/IMPROVEMENT_PLAN.md` (phase A as decided)
+- [x] 4.2 `tools/qa.sh dangers story_start`; the simulation, physics and navigation hashes and the `aboard_officer_report` golden (no behemoth contact at Harbour's world) updated on purpose
 - [ ] 4.3 Push, CI green on every target and the Pages deployment, archive
