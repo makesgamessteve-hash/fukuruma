@@ -21,7 +21,7 @@ ecology.DECOY = { range = 160, life = 20 } -- metres a decoy draws predators fro
 ecology.STUN = { range = 15, cone = 0.5, time = 6, cooldown = 5 }
 -- The suit's sidearm: a bolt along the look, hitting the nearest creature within reach and width of it; three hits
 -- kill. Each shot costs suit power. (Survival first: it is the last answer, and the herds scatter at the sound.)
-ecology.SIDEARM = { range = 40, width = 0.8, damage = 0.34, cooldown = 0.4, power = 0.02 }
+ecology.SIDEARM = { range = 40, width = 0.8, damage = 0.34, cooldown = 0.4, power = 0.15, heard = 80 } -- heard: metres
 local SYLLABLES = { "ka", "ro", "vi", "tum", "esh", "or", "ba", "lin", "qua", "zet", "mo", "ur", "dra", "fen" }
 
 sensors.HAZARDS.grazer = { signature = "bio", size = { 1, 3 }, stealth = 0.2, name = "GRAZERS" }
@@ -130,7 +130,14 @@ function ecology.install()
         if along > 0 and along < best and across < (h.size or 2) * 0.5 + ecology.SIDEARM.width then best, target = along, h end
       end
     end
-    sim.emit("shot", { position = { p.x + fx, p.y + 1.6, p.z + fz }, direction = { fx, 0, fz }, reach = best, strength = 0.5 })
+    sim.emit("shot", { position = { p.x + fx, p.y + 1.6, p.z + fz }, direction = { fx, 0, fz }, reach = best, strength = 1 }) -- (a loud report)
+    for _, h in ipairs(sensors.hazards()) do -- the report carries: hostiles near are alerted, predators hunt
+      local dx, dz = h.x - p.x, h.z - p.z
+      if dx * dx + dz * dz <= ecology.SIDEARM.heard * ecology.SIDEARM.heard then
+        if h.kind == "predator" and not h.dead then h.hunting = true end
+        sensors.alert(h)
+      end
+    end
     if not target then return end
     target.health = (target.health or 1) - ecology.SIDEARM.damage
     local at = { target.x, chain.ground(target.x, target.z) + 1, target.z }

@@ -23,13 +23,14 @@ return {
   end,
   ["fighting is the last answer, but it works"] = function()
     local kill = 3 * ecology.SIDEARM.power
-    assert(kill < 0.1, "a kill costs less than a tenth of the suit's power")
+    assert(kill < 0.5 and kill > 0.3, "a kill costs a third to a half of the suit's power: fighting is the last answer")
     assert(survival.SHIELD.drain < survival.POWER / 5, "the shield is for emergencies")
     assert(ecology.STUN.cooldown < ecology.STUN.time + 1, "a stunned predator can be stunned again before it wakes for long")
   end,
   ["visitors come, but not all the time"] = function()
     assert(rivals.EVERY[1] >= 600, "rival ships at most every ten minutes")
-    assert(thieves.EVERY[1] >= 300, "raids at most every five minutes: there is time to go out between them")
+    assert(thieves.RATE[5] <= 0.25 and thieves.ALONE >= 120, "a doll can be left alone for a while, even far out")
+    assert(thieves.WARNING >= 55, "a minute to get back to a doll on the warning")
     assert(rivals.FIRST[1] >= 120, "nobody comes in the first two minutes")
     assert(thieves.PATIENCE >= 30, "sealing the doors is worth it")
   end,

@@ -90,7 +90,7 @@ return {
       alpha_end = 0, glow = true } },
     light = { color = { 1, 0.3, 0.1 }, intensity = 40, radius = 30, duration = 0.8, offset = { 0, 1, 0 } } },
   -- The sidearm: a bolt of light, a muzzle flash, a kick; a hit sparks on the creature, a kill drops it.
-  shot = { trauma = 0.12, rumble = { 0.5, 0.3, 0.15 }, sound = "shot",
+  shot = { trauma = 0.2, rumble = { 0.8, 0.5, 0.2 }, sound = "shot", -- (heavy: a shot costs, and is heard)
     particles = { { count = 30, radius = 0.05, direction = { 0, 0, 1 }, spread = 0.05, speed_min = 60, speed_max = 70, life_min = 0.15,
       life_max = 0.25, size = 0.12, size_end = 0.05, color = { 1, 0.6, 0.3 }, intensity = 20, alpha = 1, alpha_end = 0, glow = true, aim = true } },
     light = { color = { 1, 0.6, 0.3 }, intensity = 20, radius = 8, duration = 0.08 } },
@@ -121,8 +121,11 @@ return {
   -- A predator notices the Commander, or bites: a jolt.
   noticed = { trauma = 0.08, rumble = { 0.2, 0.1, 0.2 }, sound = "ui_move" },
   bite = { trauma = 0.45, rumble = { 0.8, 0.6, 0.3 }, sound = "bite" },
-  -- Thieves: a doll taken, a doll recovered, boarders aboard, sectors sealed, boarders repelled, the cargo looted.
+  -- Thieves: raiders coming (and turning away), a doll taken, a doll recovered, boarders aboard, sectors sealed, boarders repelled, the cargo looted.
   theft = { trauma = 0.1, rumble = { 0.3, 0.2, 0.3 }, sound = "alarm" },
+  raid = { trauma = 0.08, rumble = { 0.3, 0.2, 0.4 }, sound = "alarm" },
+  raid_off = { trauma = 0, rumble = { 0.1, 0.1, 0.1 }, sound = "ui_confirm" },
+  unsealed = { trauma = 0.05, rumble = { 0.2, 0.2, 0.2 }, sound = "ui_move" },
   recovered = { trauma = 0.15, rumble = { 0.3, 0.3, 0.3 }, sound = "ui_confirm" },
   boarders = { trauma = 0.25, rumble = { 0.5, 0.4, 0.5 }, sound = "alarm",
     light = { color = { 1, 0.15, 0.1 }, intensity = 15, radius = 12, duration = 1.2 } },

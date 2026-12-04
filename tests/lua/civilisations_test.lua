@@ -208,6 +208,63 @@ return {
     assert(pr.outcome == "challenged" and tyrant.deposed and pr.step == 3, "behind the shield, the tyrant backs down")
     assert(settlements.draw({}, { tyrant.x, 0, tyrant.z }) >= 1)
   end,
+  ["raids: only on dolls left alone, a minute on the sensors first, turned away by coming back; sealed: boarded"] = function()
+    start()
+    local le, walker, rate = find("land_explorer"), find("walker"), thieves.RATE
+    local s, e = thieves.state(), require("economy").state()
+    assert(not thieves.unattended(find("jump_ship")) and not thieves.unattended(chain.current()), "only dolls on the ground")
+    chain.state().at, chain.state().walk = find("exosuit").id, nil -- (on foot, a kilometre off)
+    chain.move_suit(le.x + 1000, chain.ground(le.x + 1000, le.z), le.z)
+    step() -- (the Exosuit follows the suit)
+    walker.x, walker.z = le.x + 990, le.z -- (the Walker beside the Commander: attended)
+    assert(thieves.unattended(le) and not thieves.unattended(walker))
+    local ok, err = pcall(function()
+      thieves.RATE = { 0, 0, 0, 0, 0 }
+      step(thieves.CHECK * 2)
+      assert(not s.raid and s.alone["d" .. le.id] and not s.alone["d" .. walker.id], "left alone: counted, but no raid at rate 0")
+      thieves.RATE = { 1e6, 1e6, 1e6, 1e6, 1e6 }
+      step(thieves.CHECK)
+      local r, c = s.raid, sensors.state().contacts.raiders
+      assert(r and r.doll == le.id and c and c.kind == "raiders", "raiders set out, on the sensors")
+      thieves.RATE = rate
+      local dist = function() return math.sqrt((c.x - le.x) ^ 2 + (c.z - le.z) ^ 2) end
+      assert(math.abs(dist() - thieves.APPROACH) < 50, "seen far out")
+      e.samples.grazer = 10
+      step(math.floor((thieves.WARNING - 5) / sim.dt))
+      c = sensors.state().contacts.raiders
+      assert(c and dist() < 100 and not le.stolen and #s.parties == 0, "closing, not there yet, at 55 s")
+      step(math.floor(6 / sim.dt))
+      assert(not s.raid and not sensors.state().contacts.raiders, "arrived")
+      if le.stolen then
+        local to = le.stolen.to
+        local go = math.sqrt((to.x - le.x) ^ 2 + (to.z - le.z) ^ 2)
+        assert(go >= thieves.DRIVE[1] - 50 and go <= thieves.DRIVE[2] + 50, "driven a few kilometres: " .. go)
+        assert(e.samples.grazer >= 4 and e.samples.grazer <= 7, "a share of the stock taken: " .. e.samples.grazer)
+        le.stolen = nil
+      else
+        assert(#s.parties == 1 and s.parties[1].doll == le.id, "or boarded")
+        s.parties = {}
+      end
+      thieves.raid(le) -- turned away: the Commander comes back
+      chain.move_suit(le.x + 20, chain.ground(le.x + 20, le.z), le.z)
+      step()
+      assert(not s.raid and not le.stolen, "the raiders turned away")
+      chain.state().at = le.id -- sealed before leaving: boarded, never driven off, and the upkeep runs
+      sim.send("seal", {})
+      step()
+      assert(le.sealed and chain.sealed("land_explorer"))
+      chain.state().at = find("exosuit").id
+      chain.move_suit(le.x + 1000, chain.ground(le.x + 1000, le.z), le.z)
+    step() -- (the Exosuit follows the suit)
+      local wear = le.wear
+      thieves.raid(le)
+      step(math.floor(thieves.WARNING / sim.dt) + 2)
+      assert(#s.parties == 1 and not le.stolen, "sealed: boarded, not stolen")
+      assert(le.wear - wear > thieves.WARNING * 2 / require("living").AIR, "sealing works the life support hard")
+    end)
+    thieves.RATE = rate
+    assert(ok, err)
+  end,
   ["thefts, recovery, boarding, sealing"] = function()
     start()
     local le = find("land_explorer")
@@ -233,10 +290,9 @@ return {
     assert(not chain.door_open("jump_ship", deck)("cargo deck"))
     step(math.floor((thieves.PATIENCE + 120) / sim.dt)) -- (the walk to the cargo deck, then the wait)
     assert(#thieves.state().parties == 0 and not ship.looted and p.waited >= thieves.PATIENCE)
-    chain.state().at = find("walker").id
-    thieves.state().raid_at = sim.tick
-    step(thieves.CHECK)
-    assert(thieves.state().raids >= 1, "a raid came")
+    sim.send("seal", {}) -- (again: unsealed)
+    step()
+    assert(not ship.sealed and chain.door_open("jump_ship", deck)("cargo deck"), "unsealed: the doors open")
     chain.state().walk = { doll = ship.id, x = 0, z = 2, deck = deck }
     thieves.board(ship)
     assert(thieves.draw({}, chain.interior_frame) == 3)

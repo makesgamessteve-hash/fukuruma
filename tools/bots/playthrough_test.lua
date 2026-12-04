@@ -141,6 +141,8 @@ function Bot:listen()
   on("too_steep", function() self:count("too_steep") self.too_steep = sim.tick end)
   on("theft", function() self:count("thefts") self:note("a doll was stolen") end)
   on("boarders", function() self:count("boarders") end)
+  on("raid", function(e) self:count("raid_warnings") self.guarding = e.id end)
+  on("raid_off", function() self:count("raids_turned_away") end)
   on("breach", function() self:count("breaches") end)
   on("sample", function() self:count("samples") end)
   on("marvel", function() self:count("marvels") end)
@@ -775,6 +777,12 @@ function Bot:think()
   local r = self.recovering and chain.find(self.recovering)
   if r and r.stolen and chain.here(r) then return self:recover(c, r) end
   self.recovering = nil
+  local raid, g = require("thieves").state().raid, self.guarding and chain.find(self.guarding)
+  if raid and g and raid.doll == g.id and c.kind == "exosuit" and not chain.state().walk then -- (a warning: back to it on foot)
+    self.intent = "back to the " .. g.kind .. ": raiders coming"
+    return self:walk_outside(g.x, g.z)
+  end
+  self.guarding = nil
   local ctl = dolls.by_id[c.kind].controller
   -- careful: stand up to eat or sleep in a doll that can feed the Commander (not while it flies itself)
   if self.needs and c.kind ~= "exosuit" and c.kind ~= "harbour" and not c.auto and (living.state().hunger > 0.6 or living.state().fatigue > 0.7)

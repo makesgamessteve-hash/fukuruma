@@ -17,7 +17,9 @@ local ARGS = {
   hazard_stop = function(d) return ((d.hazard or S("ship.hazard")):upper():gsub("_", " ")) end,
   too_steep = function(d) return name(d.kind) end,
   breach = function(d) return math.floor((d.integrity or 0) * 100 + 0.5) end,
-  collapse = function(d) return name(d.kind) end, theft = function(d) return name(d.kind) end,
+  collapse = function(d) return name(d.kind) end, theft = function(d) return name(d.kind), d.share or 0 end,
+  raid = function(d) return name(d.kind) end, raid_off = function(d) return name(d.kind) end,
+  looted = function(d) return d.share or 0 end,
   recovered = function(d) return name(d.kind) end, boarders = function(d) return name(d.kind) end,
   researched = function(d) return d.name or S("ship.project") end,
   hail = function(d) return (d.attitude or "neutral"):upper() end,
@@ -40,7 +42,7 @@ local FLIGHT, LOOKOUT = { "Pilot", "Helm", "Driver", "Traffic control", "Co-pilo
 local ENGINES, WATCH = { "Chief engineer", "Engineer", "Flight engineer", "Engineering" }, { "First officer", "Operations", "Station chief", "Loadmaster" }
 local BAYS, LOG = { "Rack master", "Loadmaster", "Flight control", "Traffic control" }, { "First officer", "Station chief" }
 ship_ai.ROLES = { autopilot = FLIGHT, arrived = FLIGHT, hazard_stop = LOOKOUT, alerted = LOOKOUT, noticed = LOOKOUT, breach = ENGINES,
-  collapse = ENGINES, boarders = WATCH, theft = WATCH, sealed = WATCH, repelled = WATCH, ransacked = WATCH, looted = WATCH,
+  collapse = ENGINES, boarders = WATCH, theft = WATCH, raid = WATCH, raid_off = WATCH, sealed = WATCH, unsealed = WATCH, repelled = WATCH, ransacked = WATCH, looted = WATCH,
   deploy = BAYS, recall = BAYS, dock = BAYS, story = LOG }
 
 -- The officer who reports event, and their doll (nil: the ship AI speaks).
@@ -57,7 +59,7 @@ end
 
 -- Listens to the chain's events. state: {text, until}; now(): presentation time; target(id): a doll's kind.
 function ship_ai.listen(sim, state, now, target)
-  for _, event in ipairs({ "deploy", "recall", "board", "teleport", "autopilot", "arrived", "hazard_stop", "too_steep", "alerted", "breach", "clone", "collapse", "noticed", "theft",
+  for _, event in ipairs({ "deploy", "recall", "board", "teleport", "autopilot", "arrived", "hazard_stop", "too_steep", "alerted", "breach", "clone", "collapse", "noticed", "theft", "raid", "raid_off", "unsealed",
     "recovered", "boarders", "sealed", "repelled", "looted", "artifact", "guardian", "researched", "outpost",
     "repaired", "story", "rival", "hail", "rival_gift", "ransacked", "dock" }) do
     sim.listen(event, function(data)

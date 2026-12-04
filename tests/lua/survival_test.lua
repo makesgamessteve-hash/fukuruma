@@ -159,10 +159,16 @@ return {
     start()
     local p = suit()
     local h = sensors.place("predator", p.x, p.z + 12, 2.5)
+    local near, far = sensors.place("predator", p.x - 60, p.z, 2), sensors.place("predator", p.x - 200, p.z, 2)
     sim.send("move", { x = 0, z = 0, fx = 0, fz = 1 })
     step()
     local power = survival.state().power
-    for _ = 1, 3 do
+    sim.send("fire", {})
+    step()
+    assert(near.alerted and near.hunting and not far.alerted, "the report carries 80 m: the pack near comes")
+    assert(math.abs(power - survival.state().power - ecology.SIDEARM.power) < 0.005, "a shot costs 15 % of the power")
+    step(math.ceil(ecology.SIDEARM.cooldown / sim.dt))
+    for _ = 1, 2 do
       sim.send("fire", {})
       step(math.ceil(ecology.SIDEARM.cooldown / sim.dt) + 1)
     end

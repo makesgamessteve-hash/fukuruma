@@ -1,11 +1,13 @@
--- Thieves and boarding parties (thieves-and-boarding spec). Each world's thieves (factions.lua) raid now and then, at
--- times drawn from the world's seed (a named stream):
---   a theft: a doll left on the ground unattended (nobody in it, the suit far away) is driven off to their hideout. A
---   stolen doll cannot be boarded; its beacon still shows where it is (a marker and a screen line), and the Commander
---   recovers it by reaching it on foot (F);
---   a boarding party: thieves come aboard the doll the Commander is in through its hangar (or its door) and walk its
---   corridor to the cargo deck. Sealed sectors (all doors shut: the seal command) stop them, and after a while they
---   give up; if they reach the cargo deck they loot it and leave.
+-- Thieves and boarding parties (thieves-and-boarding spec). Each world's thieves (factions.lua) go only for a doll left
+-- unattended on the ground (nobody aboard, the Commander far away). The longer it is left and the farther out the star
+-- (its tier), the likelier a raid; the raiders show on the sensors a minute before they reach it, with a warning, and
+-- turn away if the Commander gets back to it or recalls it first. When they reach it:
+--   a theft: the doll is driven a few kilometres towards their hideout and parked there, and a share of the stock
+--   (goods and samples) goes with them. A stolen doll cannot be boarded; its beacon still shows where it is (a marker
+--   and a screen line), and the Commander recovers it by reaching it on foot (F);
+--   a boarding party: thieves come aboard through its hangar (or its door) and walk its corridor to the cargo deck,
+--   where they loot that same share. Sealed sectors (all doors shut: the seal command, before leaving) stop them, and
+--   after a while they give up; a sealed doll is always boarded, never driven off. Sealing costs upkeep (living.lua).
 local sim = require("fk.sim")
 local dolls = require("dolls")
 local chain = require("chain")
@@ -15,9 +17,13 @@ local interior = require("interior")
 local thieves = {}
 
 thieves.CHECK = 600            -- ticks between raid checks
-thieves.FIRST = { 240, 600 }   -- seconds before the first raid on a world
-thieves.EVERY = { 420, 900 }   -- seconds between raids (balance: boarders search every room)
-thieves.UNATTENDED = 300       -- metres between the suit and a doll left alone
+thieves.RATE = { 0.05, 0.08, 0.12, 0.16, 0.22 } -- chance of a raid a minute on a doll left alone, by the star's tier
+thieves.ALONE = 300            -- seconds left alone before that chance is full (it grows to it)
+thieves.WARNING = 60           -- seconds the raiders are on the sensors before they reach the doll
+thieves.APPROACH = 600         -- metres out they are first seen
+thieves.UNATTENDED = 200       -- metres between the Commander and a doll left alone
+thieves.DRIVE = { 2000, 6000 } -- metres a stolen doll is driven before it is parked
+thieves.TAKE = { 0.3, 0.6 }    -- share of each good and sample a theft or a looting takes
 thieves.SPEED = 14             -- m/s a stolen doll is driven at
 thieves.RECOVER = 40           -- metres to reach a stolen doll on foot
 thieves.WALK = 1.4             -- m/s boarders walk
@@ -32,18 +38,40 @@ function thieves.hideout(key)
   return { x = r * fk.math.cos(a), z = r * fk.math.sin(a) }
 end
 
-local function next_raid(key, n, range)
-  local rng = fk.rng("raids", key, n)
-  return sim.tick + math.floor((range[1] + rng:float() * (range[2] - range[1])) / sim.dt)
+sensors.HAZARDS.raiders = { signature = "thermal", size = { 6, 6 }, stealth = 1, name = "RAIDERS" } -- (only as a contact)
+
+-- Takes a share (thieves.TAKE, from rng) of every good and sample; returns the share in per cent.
+local function take(rng)
+  local share, e = thieves.TAKE[1] + rng:float() * (thieves.TAKE[2] - thieves.TAKE[1]), require("economy").state()
+  for _, stock in ipairs({ e.goods, e.samples }) do
+    for name, n in pairs(stock) do stock[name] = n - math.floor(n * share) end -- (each on its own: order does not matter)
+  end
+  return math.floor(share * 100 + 0.5)
 end
 
--- Steals doll d now (it must be on the ground and here); returns whether it did.
+-- Steals doll d now (it must be on the ground and here); returns whether it did. It is driven towards the hideout and
+-- parked after thieves.DRIVE metres; a share of the stock goes with it.
 function thieves.steal(d)
   if d.stolen or dolls.by_id[d.kind].place ~= "ground" or d.kind == "exosuit" or not chain.here(d) then return false end
-  local key = sensors.state().world
-  d.stolen, d.auto, d.drive = { to = thieves.hideout(key) }, nil, nil
-  sim.emit("theft", { position = { d.x, d.y, d.z }, kind = d.kind, id = d.id, strength = 0.8 })
+  local key, s = sensors.state().world, thieves.state()
+  local rng = fk.rng("theft", key, s.raids)
+  local h = thieves.hideout(key)
+  local dx, dz = h.x - d.x, h.z - d.z
+  local far = math.max(1, math.sqrt(dx * dx + dz * dz))
+  local go = math.min(far, thieves.DRIVE[1] + rng:float() * (thieves.DRIVE[2] - thieves.DRIVE[1]))
+  d.stolen, d.auto, d.drive = { to = { x = d.x + dx / far * go, z = d.z + dz / far * go } }, nil, nil
+  sim.emit("theft", { position = { d.x, d.y, d.z }, kind = d.kind, id = d.id, share = take(rng), strength = 0.8 })
   return true
+end
+
+-- Whether doll d is left unattended: on the ground here, not stolen, nobody aboard, the Commander farther than
+-- thieves.UNATTENDED (and not in a hold: a stowed doll is not in the chain's list).
+function thieves.unattended(d)
+  if d.kind == "exosuit" or d.stolen or dolls.by_id[d.kind].place ~= "ground" or not chain.here(d) then return false end
+  local c, w = chain.current(), chain.walking()
+  if c == d or (w and w.doll == d.id) then return false end
+  local dx, dz = d.x - c.x, d.z - c.z
+  return dx * dx + dz * dz > thieves.UNATTENDED * thieves.UNATTENDED
 end
 
 -- A boarding party's way through doll kind's main deck: up the corridor room by room, through each door into the
@@ -91,17 +119,19 @@ function thieves.board(d)
   return party
 end
 
--- Seals the sectors of the doll the Commander is in: every door shut.
+-- Seals the sectors of the doll the Commander is in (every door shut, and kept shut), or unseals them (every door open).
 function thieves.seal()
-  local s, d = chain.state(), chain.current()
-  if d.kind == "exosuit" then return end
+  local s, w = chain.state(), chain.walking()
+  local d = w and chain.find(w.doll) or chain.current()
+  if not d or d.kind == "exosuit" then return end
   s.doors = s.doors or {}
+  d.sealed = not d.sealed or nil
   for _, n in ipairs(interior.layout(d.kind).decks or { 1 }) do -- (every deck's doors)
     for _, r in ipairs(interior.deck(d.kind, n).rooms) do
-      if r.door then s.doors[(n > 1 and (d.kind .. "#" .. n) or d.kind) .. "/" .. r.name] = true end
+      if r.door then s.doors[(n > 1 and (d.kind .. "#" .. n) or d.kind) .. "/" .. r.name] = d.sealed end
     end
   end
-  sim.emit("sealed", { position = { d.x, d.y, d.z }, kind = d.kind, strength = 0.5 })
+  sim.emit(d.sealed and "sealed" or "unsealed", { position = { d.x, d.y, d.z }, kind = d.kind, strength = 0.5 })
 end
 
 local function stolen_near()
@@ -115,7 +145,7 @@ end
 
 function thieves.install()
   thieves.id = sim.create()
-  sim.set(thieves.id, "thieves", { parties = {}, raid_at = nil, raids = 0, world = nil })
+  sim.set(thieves.id, "thieves", { parties = {}, raids = 0, world = nil, alone = {} })
   sim.on("seal", function() thieves.seal() end)
   chain.hands[#chain.hands + 1] = {
     hint = function()
@@ -131,27 +161,58 @@ function thieves.install()
   }
 end
 
--- A raid now: boarders if the Commander is aboard a doll with hangars, else a theft of a doll left alone.
-local function raid(key, s)
-  local current, p = chain.current(), chain.suit()
-  local rng = fk.rng("raid-kind", key, s.raids)
-  local big = current.kind ~= "exosuit" and interior.layout(current.kind).length > 60
-  if big and rng:chance(0.5) then return thieves.board(current) end
+-- Raiders set out for doll d: seen thieves.APPROACH metres out, in a direction from the world's stream, a minute away.
+function thieves.raid(d)
+  local s = thieves.state()
+  local a = fk.rng("raid-from", s.world, s.raids):float() * 2 * math.pi
+  s.raid = { doll = d.id, x = d.x + thieves.APPROACH * fk.math.cos(a), z = d.z + thieves.APPROACH * fk.math.sin(a),
+    from = sim.tick, at = sim.tick + math.floor(thieves.WARNING / sim.dt) }
+  sim.emit("raid", { position = { d.x, d.y, d.z }, kind = d.kind, id = d.id, strength = 0.7 })
+  return s.raid
+end
+
+-- Every check: how long each doll has been left alone, and whether raiders set out for one.
+local function roll(key, s)
+  local tier = require("universe").tier_here()
   for _, d in ipairs(chain.state().dolls) do
-    local dx, dz = d.x - p.x, d.z - p.z
-    if d ~= current and dx * dx + dz * dz > thieves.UNATTENDED * thieves.UNATTENDED and thieves.steal(d) then return d end
+    local id = "d" .. d.id
+    if thieves.unattended(d) then
+      s.alone[id] = s.alone[id] or sim.tick
+      local alone = (sim.tick - s.alone[id]) * sim.dt
+      local chance = thieves.RATE[tier] * thieves.CHECK * sim.dt / 60 * math.min(1, alone / thieves.ALONE)
+      if not s.raid and fk.rng("raid", key, s.raids, sim.tick):float() < chance then thieves.raid(d) end
+    else
+      s.alone[id] = nil
+    end
   end
 end
 
--- Each tick: raids when they are due; stolen dolls are driven off; boarders walk.
+-- Each tick of a raid under way: the raiders' contact closes on the doll; they turn away if it is no longer left
+-- alone; on arrival they board it (sealed: always) or drive it off.
+local function approach(key, s)
+  local r, contacts = s.raid, sensors.state().contacts
+  local d = chain.find(r.doll)
+  if not (d and thieves.unattended(d)) then
+    s.raid, contacts.raiders, s.raids = nil, nil, s.raids + 1
+    if d then sim.emit("raid_off", { position = { d.x, d.y, d.z }, kind = d.kind, id = d.id, strength = 0.4 }) end
+    return
+  end
+  local f = (sim.tick - r.from) / (r.at - r.from)
+  contacts.raiders = { id = -1, tick = sim.tick, x = r.x + (d.x - r.x) * f, z = r.z + (d.z - r.z) * f, size = 6,
+    kind = "raiders", by = d.kind }
+  if sim.tick < r.at then return end
+  s.raid, contacts.raiders = nil, nil
+  if d.sealed or fk.rng("raid-kind", key, s.raids):chance(0.5) then thieves.board(d) else thieves.steal(d) end
+  s.raids = s.raids + 1
+end
+
+-- Each tick: raids; stolen dolls are driven off; boarders walk.
 function thieves.tick(world_key)
   local s = thieves.state()
-  if s.world ~= world_key then s.world, s.raid_at = world_key, next_raid(world_key, s.raids, thieves.FIRST) end
-  if sim.tick % thieves.CHECK == 0 and sim.tick >= s.raid_at then
-    raid(world_key, s)
-    s.raids = s.raids + 1
-    s.raid_at = next_raid(world_key, s.raids, thieves.EVERY)
-  end
+  s.alone = s.alone or {} -- (a save from before raids were earned)
+  if s.world ~= world_key then s.world, s.alone, s.raid = world_key, {}, nil end
+  if s.raid then approach(world_key, s) end
+  if sim.tick % thieves.CHECK == 0 then roll(world_key, s) end
   local dt = sim.dt
   for _, d in ipairs(chain.state().dolls) do
     if d.stolen and chain.here(d) then
@@ -194,7 +255,8 @@ function thieves.tick(world_key)
       party.step = party.step + 1
       if party.step > #party.path then
         d.looted = (d.looted or 0) + 1
-        sim.emit("looted", { position = { d.x, d.y, d.z }, kind = d.kind, strength = 0.8 })
+        sim.emit("looted", { position = { d.x, d.y, d.z }, kind = d.kind, strength = 0.8,
+          share = take(fk.rng("loot", s.world, d.looted, d.id)) })
         party = nil
       end
     else

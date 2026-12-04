@@ -1045,7 +1045,7 @@ function game.draw(alpha, dt)
     if game.cockpit_now then for _, l in ipairs(game.screen_lines or {}) do below = math.min(below, l[2] - 4) end end
     for _, c in ipairs(sensors.contacts(at.x, at.z)) do -- the nearest within the doll's own range, none overlapping
       if #shown >= 8 then break end
-      if c.dist > reach and c.by ~= "natives" then goto next end -- (what the natives told of shows however far)
+      if c.dist > reach and c.by ~= "natives" and c.kind ~= "raiders" then goto next end -- (what the natives told of, and raiders a doll sees coming, show however far)
       local x, y = cockpit.project({ c.x, chain.ground(c.x, c.z) + c.size * 0.5 + 1, c.z }, view, projection, w, h)
       local text = "[" .. sensors.label(c) .. "]"
       local free = x and x > 0 and x < w and y > 0 and y < below

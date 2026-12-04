@@ -1,5 +1,5 @@
--- factions, native-settlements, dialogue, artifact-sites and thieves-and-boarding specs: thieves take the unattended
--- Land Explorer, whose beacon shows where it goes, and the Commander recovers it on foot; a boarding party loots the
+-- factions, native-settlements, dialogue, artifact-sites and thieves-and-boarding specs: raiders show on the sensors a
+-- minute before they take the unattended Land Explorer, whose beacon shows where it goes, and the Commander recovers it on foot; a boarding party loots the
 -- Jump Ship's cargo deck, and a second one is stopped by sealed sectors; a native tells of the ruin; at the ruin a
 -- wrong pylon wakes the guardian and the right order yields the artifact.
 local sim = require("fk.sim")
@@ -30,16 +30,29 @@ return scenario {
       end
     end
 
-    -- a theft: the next raid is due now; the Land Explorer is left alone
+    -- a raid: the Land Explorer left alone; the raiders on the sensors a minute ahead, with a warning; then a theft
     local le = find("land_explorer")
-    thieves.state().raid_at = sim.tick
-    steps(game, thieves.CHECK - sim.tick % thieves.CHECK + 1)
-    t.expect(le.stolen ~= nil, "thieves took the unattended Land Explorer")
+    local suit = chain.current()
+    t.expect(suit.kind == "exosuit" and thieves.unattended(le), "the Land Explorer is left alone")
+    local stock = require("economy").state().samples
+    stock.grazer = 10
+    while fk.rng("raid-kind", sensors.state().world, thieves.state().raids):chance(0.5) do -- (a raid that drives it off)
+      thieves.state().raids = thieves.state().raids + 1
+    end
+    thieves.raid(le)
+    steps(game, math.floor(20 / sim.dt))
+    local c = sensors.state().contacts.raiders
+    t.expect(c and not le.stolen, "raiders on the sensors, closing")
+    game.helmet.yaw = math.atan(c.x - suit.x, c.z - suit.z)
+    game.helmet.pitch = -0.05
+    t.frames(3)
+    t.screenshot("civ_raid_warning")
+    steps(game, math.floor((thieves.WARNING - 20) / sim.dt) + 2)
+    t.expect(le.stolen ~= nil and stock.grazer < 10, "thieves took the unattended Land Explorer, and a share of the stock")
     local x0, z0 = le.x, le.z
     steps(game, 60 * 20)
     t.expect((le.x - x0) ^ 2 + (le.z - z0) ^ 2 > 200 * 200, "driven off towards the hideout")
     t.expect(require("contracts").objective():find("THIEVES TOOK THE LAND EXPLORER", 1, true), "the journal says so")
-    local suit = chain.current()
     game.helmet.yaw = math.atan(le.x - suit.x, le.z - suit.z)
     game.helmet.pitch = -0.05
     t.frames(3)

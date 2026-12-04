@@ -101,12 +101,17 @@ function sensors.scan(d, active)
       seen(h, d.kind)
       n = n + 1
     end
-    if active and sensors.HAZARDS[h.kind].hostile and dist <= suite.range * 2 and not h.alerted then
-      h.alerted = true -- it heard the ping
-      sim.emit("alerted", { position = { h.x, chain.ground(h.x, h.z), h.z }, id = h.id, strength = 0.6 })
-    end
+    if active and dist <= suite.range * 2 then sensors.alert(h) end -- it heard the ping
   end
   return n
+end
+
+-- Hazard h heard something (a ping, a shot): a hostile one is alerted. Returns whether it was new.
+function sensors.alert(h)
+  if not sensors.HAZARDS[h.kind].hostile or h.alerted or h.dead then return false end
+  h.alerted = true
+  sim.emit("alerted", { position = { h.x, chain.ground(h.x, h.z), h.z }, id = h.id, strength = 0.6 })
+  return true
 end
 
 -- The contacts (ageing scan data), each with age (seconds) and stale, nearest to (x, z) first.

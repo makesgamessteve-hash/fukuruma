@@ -21,6 +21,7 @@ local living = {}
 living.HUNGER = 2400   -- seconds from fed to starving
 living.FATIGUE = 3600  -- seconds from rested to exhausted
 living.WEAR = 7200     -- seconds of moving from overhauled to worn out
+living.SEALED = 3      -- times the air plant's share while the doll's sectors are sealed (thieves.seal)
 living.AIR = 5400      -- seconds aboard a doll with life support from overhauled to worn out (the air plant's share)
 living.CROP = 1200     -- seconds for a biotope's crop to ripen
 living.HARVEST = 6     -- rations from a ripe crop
@@ -141,9 +142,8 @@ function living.tick()
     if d.kind ~= "exosuit" then
       upkeep(d)
       local rate = math.abs(d.speed or 0) > 0.01 and 1 / living.WEAR or 0
-      if d == aboard and has(d.kind, "life support") then -- (air scrubbers: half the air plant's share)
-        rate = rate + (d.modules and d.modules.scrubbers and 0.5 or 1) / living.AIR
-      end
+      local air = d.sealed and living.SEALED or (d == aboard and has(d.kind, "life support") and 1 or 0) -- (sealed: aboard or not)
+      rate = rate + air * (d.modules and d.modules.scrubbers and 0.5 or 1) / living.AIR -- (air scrubbers: half the air plant's share)
       d.wear = math.min(1, d.wear + dt * rate * bonus.factor("wear", d))
       if has(d.kind, "biotope") then d.crop = math.min(1, d.crop + dt / living.CROP * (s.vault and 1.5 or 1)) end -- (story/vault.lua)
     end

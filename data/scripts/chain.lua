@@ -69,6 +69,12 @@ local function distance(a, b)
 end
 
 -- Is doll d in the star system the range is in? Only the Jump Ship leaves a system; what it deployed stays there.
+-- Whether a doll of kind has its sectors sealed (thieves.seal): its doors stay shut until it is unsealed.
+function chain.sealed(kind)
+  for _, d in ipairs(chain.state().dolls) do if d.kind == kind and d.sealed then return true end end
+  return false
+end
+
 local function here(d)
   if d == nil then return false end -- (docked away, at Harbour)
   local u = require("universe").state()
@@ -796,7 +802,7 @@ function chain.use_hint()
   local f = interior.near(layout, w.x, w.z, w.docked ~= nil)
   if not f then return nil end
   local d = chain.find(w.doll)
-  if f[1] == "door" and chain.locked and chain.locked(kind, f.name) then return S("hint.sealed", f.name:upper())
+  if f[1] == "door" and (chain.sealed(kind) or chain.locked and chain.locked(kind, f.name)) then return S("hint.sealed", f.name:upper())
   elseif f[1] == "door" then return S(door_open(kind, w.deck)(f.name) and "hint.close_door" or "hint.open_door", f.name:upper())
   elseif f[1] == "lift" and f.to then return S("hint.lift_to", interior.deck(kind, f.to).name:upper())
   elseif f[1] == "lift" then
@@ -885,7 +891,7 @@ function chain.use(args)
     end
     sim.emit("lift", { position = { d.x, d.y, d.z }, deck = to, strength = 0.4 })
   elseif f[1] == "door" then
-    if chain.locked and chain.locked(kind, f.name) then return end -- (story/ending.lua: the carving, sealed)
+    if chain.sealed(kind) or chain.locked and chain.locked(kind, f.name) then return end -- (story/ending.lua: the carving, sealed)
     s.doors = s.doors or {}
     local key = door_key(kind, w.deck, f.name)
     for _, r in ipairs(layout.doors) do -- a door does not shut on the Commander standing in it

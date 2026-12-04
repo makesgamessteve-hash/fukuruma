@@ -63,6 +63,10 @@ The spine of the plan: it gives the sinks a reason and the stakes a gradient.
 
 ## Phase B: stakes with teeth (`add-firm-stakes`)
 
+**As built (2026-12):** the owner chose boarders only for unattended dolls (sealing is done before leaving), the
+stolen doll's beacon kept, and the theft taking a share of the shared stock (dolls carry no goods of their own). The
+numbers are in `docs/BALANCE.md`. The outline below is the first proposal.
+
 - **Shots.**
   - `ecology.SIDEARM.power` goes from 0.02 to 0.15.
   - Each shot calls the same alert as an active ping (`sensors` ping alert), at the sidearm's range × 2.
