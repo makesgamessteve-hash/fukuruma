@@ -4,11 +4,11 @@ local ship_ai = require("ship_ai")
 
 return {
   ["keys, arguments and fallbacks"] = function()
-    assert(strings.t("ship.sealed") == "SECTORS SEALED.")
+    assert(strings.t("ship.unsealed") == "SECTORS OPEN.")
     assert(strings.t("ship.breach", 75) == "SUIT BREACH. INTEGRITY 75 PERCENT.")
     assert(strings.t("no.such.key") == "no.such.key")
     strings.language = "xx" -- no such table: English
-    assert(strings.t("ship.sealed") == "SECTORS SEALED.")
+    assert(strings.t("ship.unsealed") == "SECTORS OPEN.")
     strings.language = "en"
     assert(ship_ai.line("nothing", {}, function() end) == nil)
     assert(ship_ai.line("autopilot", { id = 1 }, function() return nil end) == "AUTOPILOT ENGAGED: TARGET.")
