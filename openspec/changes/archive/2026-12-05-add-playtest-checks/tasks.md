@@ -9,4 +9,4 @@
 
 - [x] 2.1 The ten bots run and the checks read
 - [x] 2.2 `tools/qa.sh`
-- [ ] 2.3 Push, CI green, archive
+- [x] 2.3 Push, CI green, archive
