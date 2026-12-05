@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-playtest-checks. Update Purpose after archive.
+What a player should feel and be promised at each stage of a contract: how long the first contract takes, how a trip on foot may end, and what credits are for. It also names the bot playthrough checks that hold those promises.
 
 ## Requirements
 
