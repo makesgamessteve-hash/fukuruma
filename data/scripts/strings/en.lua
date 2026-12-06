@@ -7,6 +7,8 @@ return {
   ["ship.board"] = "WELCOME ABOARD THE %s, COMMANDER.",
   ["ship.teleport"] = "TELEPORT COMPLETE. %s.",
   ["ship.autopilot"] = "AUTOPILOT ENGAGED: %s.",
+  ["warp.speed"] = "FAST-FORWARD %dX   U: FASTER   J: SKIP",
+  ["warp.skip"] = "SKIPPING TO THE %s   J: STOP",
   ["ship.arrived"] = "AUTOPILOT: ARRIVED AT THE %s.",
   ["ship.hazard_stop"] = "AUTOPILOT HALTED: %s AHEAD. YOU HAVE CONTROL.",
   ["ship.too_steep"] = "TOO STEEP FOR THE %s. FIND A GENTLER WAY UP.",

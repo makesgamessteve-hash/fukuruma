@@ -38,6 +38,7 @@ local terrain = require("terrain")
 local scatter = require("scatter")
 local dig = require("dig")
 local chain = require("chain")
+local warp = require("warp")
 local cockpit = require("dolls.cockpit")
 local interior = require("interior")
 local sensors = require("sensors")
@@ -263,6 +264,7 @@ function game.init()
     local d = chain.find(id)
     return d and d.kind
   end)
+  warp.install() -- (fast-forward: back to 1x when something needs the Commander)
   sim.listen("scan", function() -- a scan swells the discovery theme for a while
     music.play("discovery", 2)
     game.discovery_until = feel.time + 25
@@ -284,6 +286,8 @@ function game.init()
   actions.define("lift", { kind = "axis", negative = { "C" }, positive = { "Space" } }) -- flying dolls up and down
   actions.define("teleport", { kind = "button", keys = { "P" }, touch = "teleport" }) -- Jump Ship <-> stations
   actions.define("autopilot", { kind = "button", keys = { "O" }, touch = "autopilot" })
+  actions.define("warp", { kind = "button", keys = { "U" }, touch = "warp" }) -- fast-forward on autopilot (warp.lua)
+  actions.define("skip", { kind = "button", keys = { "J" }, touch = "skip" }) -- skip to the autopilot's arrival
   actions.define("use", { kind = "button", keys = { "F" }, gamepad = { "b" }, touch = "use" }) -- sit, doors, ramps, suit
   actions.define("stun", { kind = "button", keys = { "Q" }, gamepad = { "leftshoulder" }, touch = "stun" }) -- defensive tools
   actions.define("flare", { kind = "button", keys = { "C" }, gamepad = { "leftstick" }, touch = "flare" })
@@ -327,6 +331,8 @@ function game.init()
   actions.touch_button("deploy", 0.72, 0.88, 0.06)
   actions.touch_button("recall", 0.6, 0.92, 0.05)
   actions.touch_button("autopilot", 0.86, 0.6, 0.06)
+  actions.touch_button("warp", 0.74, 0.42, 0.05)
+  actions.touch_button("skip", 0.86, 0.42, 0.05)
   actions.touch_button("teleport", 0.6, 0.74, 0.05)
   actions.touch_button("use", 0.6, 0.6, 0.05)
   actions.touch_button("lift_up", 0.52, 0.72, 0.05)
@@ -467,6 +473,7 @@ function game.touch_layout()
     add("deploy", chain.next_kind() ~= nil)
     add("recall", chain.down() ~= nil)
     add("autopilot", chain.autopilot_target() ~= nil and ctl and ctl.kind ~= "orbit" and ctl.kind ~= "fixed")
+    add("warp", warp.allowed()) add("skip", warp.allowed())
     add("teleport", chain.teleport_target() ~= nil)
     add("lift_up", ctl and ctl.kind == "flight") add("lift_down", ctl and ctl.kind == "flight")
   end
@@ -568,6 +575,11 @@ function game.input()
     local node, goal = chain.teleport_target(), chain.autopilot_target()
     if actions.pressed("teleport") and node then send("teleport", { id = node }) end
     if actions.pressed("autopilot") and goal then send("autopilot", { id = goal }) end
+  end
+  warp.update()
+  if not busy and (actions.pressed("warp") and warp.cycle() or actions.pressed("skip") and warp.skip()) then
+    local c = chain.current()
+    feel.play(feedback.warp, { c.x, c.y, c.z }, 1, game.listener())
   end
 end
 
@@ -1188,6 +1200,12 @@ function game.draw(alpha, dt)
     fk.gfx.text(math.floor(w / 2 - #line * 4), 26, line, UI.text)
     local quest = require("story.search").objective() -- the search for the sibling, under it
     if quest then fk.gfx.text(math.floor(w / 2 - #quest * 4), 37, quest, UI.accent) end
+  end
+  if sim.speed > 1 and not title.active then -- fast-forward: the speed; skipping: the view dimmed, and where to
+    local to = chain.find(chain.current().auto or 0)
+    local line = warp.skipping and S("warp.skip", to and dolls.by_id[to.kind].name:upper() or "?") or S("warp.speed", sim.speed)
+    if warp.skipping then fk.gfx.rect(0, 0, w, h, { 0, 0, 0, 0.75 }) end
+    fk.gfx.text(math.floor(w / 2 - #line * 4), warp.skipping and math.floor(h / 2) or 48, line, UI.accent)
   end
   if net.active() then -- co-op: who is in, or whom the game waits for
     local line = net.count() < net.PLAYERS and S("coop.waiting") or S("coop.player", net.me or 0,

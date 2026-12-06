@@ -5,13 +5,14 @@ local sim = {}
 local MAX_DEPTH = 8
 
 sim.dt = 1 / 60 -- seconds of game time per tick
+sim.speed = 1 -- ticks per tick due (fast-forward, warp.lua; the engine reads it: 1 to 64)
 
 local handlers, listeners, attached
 local queue, events
 local next_id, alive, components
 
 function sim.reset()
-  sim.tick = 0
+  sim.tick, sim.speed = 0, 1
   handlers, listeners, attached = {}, {}, {}
   queue, events = {}, {}
   next_id, alive, components = 1, {}, {}

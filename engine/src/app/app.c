@@ -36,7 +36,7 @@ static struct {
     bool audio;                /* a sound device is open; otherwise the mixer runs on frame time, silently */
     double audio_carry;        /* fraction of a sample frame not yet mixed (silent runs) */
     uint64_t last_poll_ns;
-    int game_ref, step_ref, co_ref;
+    int game_ref, step_ref, sim_ref, co_ref;
     double acc; /* real time not yet simulated, in seconds */
     lua_State *co;
     int frames_left, frame, max_frames;
@@ -71,6 +71,15 @@ int fk_ticks_due(double *acc, double dt, double *alpha) {
     }
     *alpha = *acc / FK_TICK;
     return n;
+}
+
+/* fk.sim.speed: how many ticks run per tick due (fast-forward, warp.lua); 1 to 64. */
+static int sim_speed(void) {
+    lua_rawgeti(app.L, LUA_REGISTRYINDEX, app.sim_ref);
+    lua_getfield(app.L, -1, "speed");
+    lua_Integer n = lua_tointeger(app.L, -1);
+    lua_pop(app.L, 2);
+    return n < 1 ? 1 : n > 64 ? 64 : (int)n;
 }
 
 static bool sim_step(void) {
@@ -294,7 +303,7 @@ static fk_status hot_reload(void) {
     fk_mixer_reset();
     fk_platform_audio_unlock();
     app.L = fk_script_open(true, app.opt.seed, false);
-    app.game_ref = app.step_ref = LUA_NOREF;
+    app.game_ref = app.step_ref = app.sim_ref = LUA_NOREF;
     app.acc = 0;
     fk_gfx_configure(); /* shaders may have changed too; main.lua applies its settings again */
     return start_game();
@@ -307,7 +316,7 @@ fk_status fk_app_init(int argc, char **argv, const char *base) {
     fk_frame_reset();
     fk_particles_reset();
     fk_mixer_reset();
-    app.game_ref = app.step_ref = app.co_ref = LUA_NOREF;
+    app.game_ref = app.step_ref = app.sim_ref = app.co_ref = LUA_NOREF;
     if (!fk_cli_parse(argc, argv, &app.opt)) return finish(1);
     fk_vfs_init(base);
     /* scenarios: no workers, a fixed number of jobs per frame (below), so what is ready when is the same everywhere */
@@ -363,8 +372,8 @@ static fk_status start_game(void) {
     lua_pushliteral(app.L, "fk.sim");
     if (!fk_script_call(app.L, 1, 1)) return fail();
     lua_getfield(app.L, -1, "step");
-    lua_remove(app.L, -2);
     app.step_ref = luaL_ref(app.L, LUA_REGISTRYINDEX);
+    app.sim_ref = luaL_ref(app.L, LUA_REGISTRYINDEX);
     if (app.opt.coop) { /* co-op: the relay's address, for net.lua (fk.coop) */
         fk_script_push_env(app.L);
         lua_getfield(app.L, -1, "fk");
@@ -404,8 +413,12 @@ fk_status fk_app_iterate(void) {
     if (app.opt.scenario) fk_jobs_run(FK_SCENARIO_JOBS);
     else if (!app.workers) fk_jobs_update(2000000); /* no worker threads (the web): 2 ms of background work per frame */
     if (!call_game("input", -1, -1)) return fail();
+    uint64_t start = fk_platform_ticks_ns();
     for (int i = 0; i < ticks; i++)
-        if (!sim_step()) return fail();
+        for (int k = 0; k < sim_speed(); k++) { /* fast-forward: extra ticks while a windowed frame has time (12 ms) */
+            if (k > 0 && app.interactive && fk_platform_ticks_ns() - start > 12000000u) break;
+            if (!sim_step()) return fail();
+        }
     double frame_dt = dt < 0.25 ? dt : 0.25; /* presentation time: a long hitch (loading, a hidden tab) is not replayed */
     if (!call_game("draw", alpha, frame_dt)) return fail();
     if (app.window) {

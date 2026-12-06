@@ -52,6 +52,8 @@ return {
   teleport = { light = { color = { 0.8, 0.9, 1 }, intensity = 40, radius = 30, duration = 0.4, offset = { 0, 2, 0 } },
     trauma = 0.45, rumble = { 0.5, 0.8, 0.4 }, sound = "jump" },
   -- The autopilot takes over: a soft confirming chime and a light buzz in the sticks.
+  -- Fast-forward or skip changed (warp.lua): a click and a nudge, no shake.
+  warp = { trauma = 0, rumble = { 0.1, 0.1, 0.1 }, sound = "ui_confirm" },
   autopilot = { trauma = 0.04, rumble = { 0.1, 0.3, 0.2 }, sound = "ui_confirm" },
   -- The autopilot has arrived: a scan-like ping and a nudge.
   arrived = { trauma = 0.1, rumble = { 0.2, 0.4, 0.2 }, sound = "scan" },
