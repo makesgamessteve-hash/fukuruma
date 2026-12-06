@@ -10,5 +10,5 @@
 
 ## 3. Proof
 
-- [ ] 3.1 `tools/qa.sh fast_forward`
-- [ ] 3.2 Push, CI green, archive
+- [x] 3.1 `tools/qa.sh fast_forward`
+- [x] 3.2 Push, CI green, archive
