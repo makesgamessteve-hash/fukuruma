@@ -178,8 +178,27 @@ void fk_platform_message(const char *title, const char *text) {
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, text, window);
 }
 
+#ifdef __EMSCRIPTEN__
+/* Browsers grant pointer lock only inside a click or key handler, and SDL asks once, from the frame. While the game wants
+   the mouse, a click on the canvas asks again from inside the click. */
+EM_JS(void, web_want_lock, (int on), {
+    const c = Module['canvas'];
+    if (!c) return;
+    if (!c.fkLock) {
+        c.fkLock = true;
+        c.addEventListener('mousedown', () => {
+            if (c.fkWant && document.pointerLockElement !== c) c.requestPointerLock();
+        });
+    }
+    c.fkWant = !!on;
+});
+#endif
+
 void fk_platform_capture_mouse(bool on) {
     if (window) SDL_SetWindowRelativeMouseMode(window, on);
+#ifdef __EMSCRIPTEN__
+    web_want_lock(on);
+#endif
 }
 
 void *fk_platform_thread_start(fk_thread_fn fn, void *arg, const char *name) {

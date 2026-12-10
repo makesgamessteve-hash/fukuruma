@@ -564,7 +564,7 @@ end
 -- while shut (saved: the doors' deltas).
 local interior = require("interior")
 
-chain.WALK = 0.55 -- the human's speed against the suit's move command (a 1.4 m/s walk)
+chain.WALK = 1.1 -- the human's speed against the suit's move command (a 2.9 m/s walk, 6.9 m/s sprinting)
 
 function chain.walking() return chain.state().walk end
 
