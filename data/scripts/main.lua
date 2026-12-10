@@ -39,6 +39,8 @@ local scatter = require("scatter")
 local dig = require("dig")
 local chain = require("chain")
 local warp = require("warp")
+local panels = require("panels")
+local help = require("help")
 local cockpit = require("dolls.cockpit")
 local interior = require("interior")
 local sensors = require("sensors")
@@ -288,6 +290,8 @@ function game.init()
   actions.define("autopilot", { kind = "button", keys = { "O" }, touch = "autopilot" })
   actions.define("warp", { kind = "button", keys = { "U" }, touch = "warp" }) -- fast-forward on autopilot (warp.lua)
   actions.define("skip", { kind = "button", keys = { "J" }, touch = "skip" }) -- skip to the autopilot's arrival
+  actions.define("help", { kind = "button", keys = { "F1" }, touch = "help" }) -- the help screen (help.lua)
+  actions.define("hud", { kind = "button", keys = { "I" } }) -- the visor's panels on and off (panels.lua)
   actions.define("use", { kind = "button", keys = { "F" }, gamepad = { "b" }, touch = "use" }) -- sit, doors, ramps, suit
   actions.define("stun", { kind = "button", keys = { "Q" }, gamepad = { "leftshoulder" }, touch = "stun" }) -- defensive tools
   actions.define("flare", { kind = "button", keys = { "C" }, gamepad = { "leftstick" }, touch = "flare" })
@@ -323,6 +327,7 @@ function game.init()
   actions.touch_button("codex", 0.94, 0.57, 0.05)
   for i = 1, 4 do actions.touch_button("choice" .. i, 0.19 + i * 0.12, 0.42, 0.05) end
   actions.touch_button("menu", 0.94, 0.1, 0.06)
+  actions.touch_button("help", 0.82, 0.1, 0.05)
   actions.touch_button("view", 0.94, 0.27, 0.05)
   actions.touch_button("map", 0.94, 0.42, 0.05)
   -- at a doll's controls (touch-controls spec: a layout per doll, chosen each frame in game.input)
@@ -450,7 +455,7 @@ end
 -- doll's controls up and down the chain, deploy and recall what there is, autopilot and teleport where they lead,
 -- climb and dive in flying dolls. Menu, view and map always.
 function game.touch_layout()
-  local names = { "menu", "view", "map", "codex" }
+  local names = { "menu", "view", "map", "codex", "help" }
   local function add(name, ok) if ok then names[#names + 1] = name end end
   add("board_up", chain.up() ~= nil)
   add("use", chain.use_hint() ~= nil)
@@ -500,7 +505,10 @@ function game.input()
     look()
     return
   end
-  if navmap.open then -- the maps take the controls; the suit holds still
+  if help.open or (actions.pressed("help") and not menu.open) then -- the help screen takes the keys it uses
+    if help.open then help.update(actions.pressed("help"), actions.pressed("menu"))
+    elseif help.toggle() then feel.play(feedback.help, game.listener().position, 1, game.listener()) end
+  elseif navmap.open then -- the maps take the controls; the suit holds still
     local target = navmap.update(game.frame_dt)
     if target and target.survey then send("survey", { place = target.survey })
     elseif target then send("jump", target) end
@@ -520,7 +528,7 @@ function game.input()
     fk.input.capture(capture)
     game.captured = capture
   end
-  local busy = menu.open or navmap.open or dialogue.open() -- (in a talk or menu the suit holds still; its options are keys 1 to 4, and to 9 in long menus)
+  local busy = menu.open or navmap.open or dialogue.open() or help.open -- (in a talk or menu the suit holds still; its options are keys 1 to 4, and to 9 in long menus)
   if not busy then look() end
   local x, y = actions.value("move_x"), actions.value("move_y")
   local len = math.sqrt(x * x + y * y)
@@ -553,6 +561,7 @@ function game.input()
       if actions.pressed("choice" .. i) then send("choose", { option = i }) end
     end
   end
+  if actions.pressed("hud") and not busy then panels.shown = not panels.shown end
   if actions.pressed("flare") and not busy then send("flare", {}) end
   if actions.pressed("fire") and not busy then send("fire", {}) end
   if actions.pressed("shield") and not busy then send("shield", {}) end
@@ -1220,6 +1229,10 @@ function game.draw(alpha, dt)
       string.format("%d DRAWS  %dK TRIS", draws, triangles // 1000), string.format("%d X %d", w, h) }
     for i, line in ipairs(lines) do fk.gfx.text(w - #line * 8 - 8, 30 + i * 10, line, UI.good) end
   end
+  if game.view == "helmet" and not dialogue.open() and not menu.open and not navmap.open and not help.open and not title.active then
+    panels.draw(w, h, game.helmet.yaw) -- the status, the contract, the minimap and the keys (panels.lua)
+  end
+  help.draw(w, h, game.in_story() and contracts.objective() or nil)
   navmap.draw(feel.time)
   touch_view.draw(actions.touch_controls())
   if game.toast then

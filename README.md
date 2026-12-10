@@ -79,6 +79,7 @@ marvels, new sounds and accessibility; M14 release packaging and a [press kit](w
 | A doll down / up the chain, deploy, recall, autopilot (the journal at the top names the next one) | N / B, T, R, O | d-pad | buttons |
 | Fly a doll up and down | Space / C | – | climb and dive buttons |
 | On autopilot, alone: fast-forward 1×, 2×, 4× / skip to the arrival (back to 1× when something needs you) | U / J | – | FAST / SKIP buttons |
+| Help pages (← → turn, Escape closes) / hide the visor panels | F1 / I | – | HELP button |
 | Settings (graphics, comfort, audio) | Escape | Start | MENU button |
 | Quick save / quick load | F5 / F9 | in the settings menu | in the settings menu |
 | In the menu: choose, change, close | ↑ / ↓, ← / →, Escape (or the mouse) | d-pad or stick, A, B | tap a row, tap left or right of a value |

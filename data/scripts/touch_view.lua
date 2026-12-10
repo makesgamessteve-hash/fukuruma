@@ -33,7 +33,7 @@ end
 
 -- Labels drawn on the buttons (the action's name in capitals when it has none here).
 view.LABELS = { sprint = "RUN", scan = "SCAN", menu = "MENU", view = "VIEW", map = "MAP", dig = "DIG", board_up = "UP",
-  board_down = "DOWN", deploy = "DEPLOY", recall = "RECALL", autopilot = "AUTO", warp = "FAST", skip = "SKIP", teleport = "PORT", lift_up = "CLIMB",
+  board_down = "DOWN", deploy = "DEPLOY", recall = "RECALL", autopilot = "AUTO", warp = "FAST", skip = "SKIP", help = "HELP", teleport = "PORT", lift_up = "CLIMB",
   lift_down = "DIVE" }
 
 function view.draw(controls)

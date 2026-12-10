@@ -185,6 +185,16 @@ local function keel()
       -- the express lift to the Crown: level through the front wall to under the Crown's own lift, then straight up its
       -- glass shaft (via: the shaft's foot, in the hull's frame)
       fixture(t, { "lift", -20, z + C.d / 2 - 3, to = jsi.CROWN, via = { -20, jsi.CROWN_AT.z - 26 } })
+      -- its tunnel through the bow to the shaft's foot (drawn only: not walked), lit every 100 m
+      local z0, z1 = z + C.d / 2, jsi.CROWN_AT.z - 26 + 4
+      local n = math.ceil((z1 - z0) / 1000)
+      for k = 0, n - 1 do
+        local a, b = z0 + (z1 - z0) * k / n, z0 + (z1 - z0) * (k + 1) / n
+        local lamps = {}
+        for lz = a + 50, b, 100 do lamps[#lamps + 1] = lamp(-20, 4.5, lz, 3, 60) end
+        room(t, { name = "express lift tunnel", x0 = -22.5, z0 = a, x1 = -17.5, z1 = b, height = 5, reach = 2000, -- (seen all the way along: rooms stream round where the rider got in)
+          open = { z0 = { k == 0 and { -22, -18 } or { -22.5, -17.5 } }, z1 = k < n - 1 and { { -22.5, -17.5 } } or nil }, lamps = lamps })
+      end
       fixture(t, { "lift", 40, z + 60, to = jsi.HANGAR })
       fixture(t, { "exit", 0, z + 90 }) -- (docked at Harbour: down the ramp into its berth)
     end
