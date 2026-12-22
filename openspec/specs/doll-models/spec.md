@@ -7,12 +7,22 @@ The dolls as real 3D models: which model each doll is drawn from, how it stands,
 ## Requirements
 
 ### Requirement: Dolls drawn from models
-A doll that names a glTF model SHALL be drawn from it, at the doll's real size, both out in the world and docked. From the
-Commander's own seat the model's cab SHALL be hidden, as the cockpit stands in for it.
+Every doll of the Fukuruma chain SHALL be drawn from a jointed glTF model at the doll's real size: out in the world, docked in
+a hangar, and in the Jump Ship's racks. A doll that names no model (a mod's) SHALL be drawn from its hull parts. From the
+Commander's own seat the model's bridge SHALL be hidden, as the cockpit stands in for it. A model SHALL stay inside the
+size of its doll's hull parts, so that the dolls still fit into each other.
 
 #### Scenario: The Walker's model
 - **WHEN** the survey drone looks at the Walker
 - **THEN** its model is seen, matching the reference image
+
+#### Scenario: The models
+- **WHEN** the survey drone looks at each doll
+- **THEN** its model is seen, matching the reference image
+
+#### Scenario: Nested
+- **WHEN** a doll's model is measured, folded where it folds
+- **THEN** it fits its bay, where the doll that carries it has one (the Space Station, the Jump Ship)
 
 ### Requirement: The Walker walks on its legs
 The Walker's legs SHALL be posed from how far it has walked, without changing the simulation. A standing foot SHALL stay
@@ -26,3 +36,18 @@ under it as far as its joints reach. The joints SHALL stay within the limits of 
 #### Scenario: On a slope
 - **WHEN** the Walker stands on a gentle slope
 - **THEN** every foot is on the ground under it
+
+### Requirement: The Land Explorer walks on six legs
+The Land Explorer's legs SHALL be posed as the Walker's are, in two groups of three that take turns, inside the room its
+joints have.
+
+#### Scenario: Three feet stand
+- **WHEN** the Land Explorer walks at full speed over flat ground
+- **THEN** at least three feet are on the ground at any time, and a standing foot moves less than 1 m over it
+
+### Requirement: The Space Station's model folds
+The Space Station's rings, spokes and command arm SHALL fold towards its axis in the racks and unfold once it is deployed.
+
+#### Scenario: In a rack
+- **WHEN** a Space Station rides in the Jump Ship
+- **THEN** its model is drawn folded, lying along the ship

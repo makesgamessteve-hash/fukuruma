@@ -13,4 +13,4 @@
 
 - [x] 3.1 `tests/lua/rig_test.lua`: size, feet, joints, folding, bays
 - [x] 3.2 Scenario `tests/game/doll_models.lua`: every doll from its drone; goldens refreshed on purpose
-- [ ] 3.3 Triangles within the budget; `tools/qa.sh`; push, CI, archive
+- [x] 3.3 Triangles within the budget; `tools/qa.sh`; push, CI, archive
