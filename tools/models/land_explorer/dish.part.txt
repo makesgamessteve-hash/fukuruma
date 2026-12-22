@@ -1,0 +1,11 @@
+partdown 2
+part "Long range dish" {
+  material "7075-T6"
+  color "#8b9199"
+  made by turn
+  or made by cast then machine
+  // Pedestal, shallow reflector and feed, turned round one axis
+  sketch half on xz { outline = polygon([[0, 73000], [1700, 73000], [1000, 76000], [750, 80200], [1200, 80600], [4300, 82500], [4400, 82900], [900, 81500], [240, 81500], [240, 83800], [0, 83800]]) }
+  dish = revolve(half, axis: y)
+  frame seat = place(origin: [-15900, 20500, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

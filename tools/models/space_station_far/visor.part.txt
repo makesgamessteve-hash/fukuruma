@@ -1,0 +1,11 @@
+partdown 2
+part "Visor" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#26323d"
+  made by mold
+  or made by cast
+  // Dark glass behind the slot
+  sketch plan on xy(20000) { outline = polygon([[-1800, -38150], [1800, -38150], [3250, -35900], [3250, -35000], [-3250, -35000], [-3250, -35900]]) }
+  glass = extrude(plan, 1250)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

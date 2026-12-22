@@ -1,0 +1,19 @@
+partdown 2
+part "Shoulder shell" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Broad shell over the shoulder joint, open underneath
+  sketch side_view on yz { outline = polygon([[-285, 2890], [-290, 3040], [-190, 3190], [-90, 3240], [90, 3240], [190, 3190], [290, 3040], [285, 2890], [215, 2850], [-215, 2850]]) }
+  shell = extrude(side_view, 425, from: 602)
+  sketch front_view on xz { outline = polygon([[602, 2850], [602, 3215], [700, 3240], [860, 3215], [985, 3110], [1027, 2960], [1005, 2850]]) }
+  slope = cut(front_view, outside: true)
+  sketch well_plan on yz(590) { outline = polygon([[-190, 2800], [-190, 3010], [-120, 3115], [120, 3115], [190, 3010], [190, 2800]]) }
+  well = cut(well_plan, depth: 360, from: -370)
+  // Armour joint
+  sketch seam_plan on xz(300) { outline = polygon([[830, 2800], [838, 2800], [838, 3300], [830, 3300]]) }
+  seam = cut(seam_plan, depth: 78)
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_forearm = place(origin: [750, 0, 2400], z: [1, 0, 0], x: [0, 1, 0])
+}

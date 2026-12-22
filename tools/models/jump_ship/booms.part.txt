@@ -1,0 +1,21 @@
+partdown 2
+part "Boom cores" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast then machine
+
+  // Four booms run the whole length outside the racks
+  sketch core_plan on xz(-32600) { cores = rect(3400, 1700, center: [0, 10970]) + rect(3400, 1700, center: [0, -10970]) + repeat(rect(1500, 1200), at: [[11050, 1100], [11050, -1100], [-11050, 1100], [-11050, -1100]]) }
+  cores = extrude(core_plan, 76400)
+  // Outer rails pass through the rings and carry the cranes
+  sketch rail_plan on xz(-32600) { rails = rect(800, 1050, center: [0, 12275]) + rect(800, 1050, center: [0, -12275]) + repeat(rect(1050, 500), at: [[12275, 1000], [12275, -1000], [-12275, 1000], [-12275, -1000]]) }
+  rails = extrude(rail_plan, 76400)
+  // Bridges join each pair of side beams, away from the lounges at the rings
+  sketch bridge_plan on xy(-600) { bridges = rect(1300, 1100, center: [11050, 28300]) + rect(1300, 1100, center: [11050, 19700]) + rect(1300, 1100, center: [11050, 13300]) + rect(1300, 1100, center: [11050, 4700]) + rect(1300, 1100, center: [11050, -1700]) + rect(1300, 1100, center: [11050, -10300]) + rect(1300, 1100, center: [11050, -16700]) + rect(1300, 1100, center: [11050, -25300]) + rect(1300, 1100, center: [11050, -31700]) + rect(1300, 1100, center: [11050, -40300]) + rect(1300, 1100, center: [-11050, 28300]) + rect(1300, 1100, center: [-11050, 19700]) + rect(1300, 1100, center: [-11050, 13300]) + rect(1300, 1100, center: [-11050, 4700]) + rect(1300, 1100, center: [-11050, -1700]) + rect(1300, 1100, center: [-11050, -10300]) + rect(1300, 1100, center: [-11050, -16700]) + rect(1300, 1100, center: [-11050, -25300]) + rect(1300, 1100, center: [-11050, -31700]) + rect(1300, 1100, center: [-11050, -40300]) }
+  bridges = extrude(bridge_plan, 1200)
+  // Equipment housings between the bridges
+  sketch housing_plan on xy(-420) { housings = rect(1000, 1900, center: [11050, 25300], corner: 150) + rect(800, 1300, center: [11050, 23100]) + rect(1000, 1900, center: [11050, 10300], corner: 150) + rect(800, 1300, center: [11050, 8100]) + rect(1000, 1900, center: [11050, -4700], corner: 150) + rect(800, 1300, center: [11050, -6900]) + rect(1000, 1900, center: [11050, -19700], corner: 150) + rect(800, 1300, center: [11050, -21900]) + rect(1000, 1900, center: [11050, -34700], corner: 150) + rect(800, 1300, center: [11050, -36900]) + rect(1000, 1900, center: [-11050, 25300], corner: 150) + rect(800, 1300, center: [-11050, 23100]) + rect(1000, 1900, center: [-11050, 10300], corner: 150) + rect(800, 1300, center: [-11050, 8100]) + rect(1000, 1900, center: [-11050, -4700], corner: 150) + rect(800, 1300, center: [-11050, -6900]) + rect(1000, 1900, center: [-11050, -19700], corner: 150) + rect(800, 1300, center: [-11050, -21900]) + rect(1000, 1900, center: [-11050, -34700], corner: 150) + rect(800, 1300, center: [-11050, -36900]) }
+  housings = extrude(housing_plan, 840)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -5,7 +5,7 @@
 local sim = require("fk.sim")
 local dolls = require("dolls")
 local hull = require("dolls.hull")
-local walker_rig = require("dolls.walker_rig")
+local rig = require("dolls.rig")
 local mat4 = require("mat4")
 local bonus = require("bonus")
 local S = require("strings").t -- (text from the string tables)
@@ -1035,12 +1035,18 @@ function chain.unfolded(state, d, now)
   return def.folded + (1 - def.folded) * k * k * (3 - 2 * k)
 end
 
--- A kind's meshes (built once): its body and its lights, its folding parts and their lights (false: none).
+-- A kind's meshes (built once): its body and its lights, its folding parts and their lights (false: none). A doll with a
+-- model needs only the parts marked keep, which the model leaves to them.
 local function meshes(state, kind)
   if state.meshes[kind] == nil then
     local def = dolls.by_id[kind]
+    local parts = def.hull
+    if def.model then
+      parts = {}
+      for _, p in ipairs(def.hull) do if p.keep then parts[#parts + 1] = p end end
+    end
     local function make(which, fold)
-      local m = hull.build(def.hull, def.size_m, which, fold)
+      local m = hull.build(parts, def.size_m, which, fold)
       return #m.indices > 0 and fk.gfx.mesh(m) or false
     end
     state.meshes[kind] = { body = make(nil, false), lights = make("glow", false), fold = make(nil, true), fold_lights = make("glow", true) }
@@ -1048,14 +1054,18 @@ local function meshes(state, kind)
   return state.meshes[kind]
 end
 
--- Draws doll def's hull at matrix m (slice: its depth slice, the planetary one by default) and what rides in its open
--- bays, as many as hold says (presentation). From within (cull), its back faces are culled and it is drawn in the local
--- slice too: the planetary one starts 400 m out.
-function chain.draw_hull(state, def, m, hold, cull, slice)
+local LAID = { 1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1 } -- turn = "y_to_z": along the ship
+
+-- Draws doll def's hull, or its model in pose, at matrix m (slice: its depth slice, the planetary one by default) and
+-- what rides in its open bays, as many as hold says (presentation). From within (within: where the eye is), its back faces
+-- are culled and it is drawn in the local slice too, with the bays near the eye: the planetary one starts 400 m out.
+function chain.draw_hull(state, def, m, hold, within, slice, pose)
+  local cull = within and true or false
   state.meshes, state.stowed = state.meshes or {}, state.stowed or {}
   local ms = meshes(state, def.id)
   local slices = cull and { slice or "planetary", "local" } or { slice or "planetary" }
   for _, sl in ipairs(slices) do
+    if def.model then fk.gfx.draw(fk.gfx.model(def.model), m, { pose = pose, slice = sl, cull = cull }) end
     if ms.body then fk.gfx.draw(ms.body, m, { roughness = def.roughness or 0.6, metalness = def.metalness or 0, slice = sl, cull = cull }) end
     if ms.lights then fk.gfx.draw(ms.lights, m, { roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = sl, cull = cull }) end
   end
@@ -1066,8 +1076,9 @@ function chain.draw_hull(state, def, m, hold, cull, slice)
       local key = def.id .. "/" .. kind
       local st = state.stowed[key] or {}
       state.stowed[key], st.count = st, count
-      if not st.body then
-        local inner = dolls.by_id[kind]
+      local inner = dolls.by_id[kind]
+      if inner.model then st.rig = st.rig or rig.stowed(inner, true)
+      elseif not st.body then
         st.body = fk.gfx.mesh(hull.stowed(inner, nil, bay.turn))
         st.lights = fk.gfx.mesh(hull.stowed(inner, "glow", bay.turn))
         st.solid = { roughness = inner.roughness or 0.6, metalness = inner.metalness or 0 }
@@ -1075,9 +1086,14 @@ function chain.draw_hull(state, def, m, hold, cull, slice)
       for i = 1, count do
         local at = bay.at[i]
         local mi = mat4.multiply(m, mat4.translation(at[1] * def.size_m, at[2] * def.size_m, at[3] * def.size_m))
-        for _, sl in ipairs(slices) do -- (from within: the stations next to a platform are near)
-          fk.gfx.draw(st.body, mi, { roughness = st.solid.roughness, metalness = st.solid.metalness, slice = sl })
-          fk.gfx.draw(st.lights, mi, { roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = sl })
+        if st.rig and bay.turn then mi = mat4.multiply(mi, LAID) end
+        local near = within and (mi[13] - within[1]) ^ 2 + (mi[14] - within[2]) ^ 2 + (mi[15] - within[3]) ^ 2 < (inner.size_m * 0.75 + 400) ^ 2
+        for _, sl in ipairs(near and slices or { slices[1] }) do
+          if st.rig then fk.gfx.draw(st.rig.model, mi, { pose = st.rig.pose, slice = sl })
+          else
+            fk.gfx.draw(st.body, mi, { roughness = st.solid.roughness, metalness = st.solid.metalness, slice = sl })
+            fk.gfx.draw(st.lights, mi, { roughness = 0.3, emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, slice = sl })
+          end
         end
       end
     end
@@ -1094,7 +1110,8 @@ function chain.draw(state, eye, now)
     local d = shown(state, real, now)
     local within = walk and walk.doll == real.id -- (inside it: its rooms instead, or its hull seen from within)
     local seated = not walk and real.id == chain.state().at and dolls.by_id[real.kind].seat_within -- (a seat inside its hull)
-    local seen = within and interior.layout(real.kind).hull_true or seated
+    local closed = within and not own_decks(walk) and interior.deck(real.kind, walk.deck).closed -- (a deck with no way to see out)
+    local seen = within and interior.layout(real.kind).hull_true and not closed or seated
     if real.kind ~= "exosuit" and here(real) and (not within or seen) then
       local def, ms = dolls.by_id[real.kind], meshes(state, real.kind)
       local dx, dy, dz = d.x - eye[1], d.y - eye[2], d.z - eye[3]
@@ -1103,18 +1120,17 @@ function chain.draw(state, eye, now)
       local slice = far + def.size_m * 0.75 < 400 and "local" or far < 2e7 and "planetary" or "celestial"
       -- (a doll the eye is in, from its seat, leaves the slice alone; the drone, out at 1.8 sizes, pulls it in)
       if slice == "planetary" and (not seen or far > def.size_m * 0.75) then nearest = math.min(nearest, far - def.size_m * 0.75) end
-      local m = chain.matrix(d, -0.05)
+      local m, pose = chain.matrix(d, -0.05), nil
       if def.model then
         state.rigs = state.rigs or {}
-        state.rigs[def.id] = state.rigs[def.id] or walker_rig.new(def.model)
-        local rig, seat = state.rigs[def.id], chain.seat(real)
+        state.rigs[def.id] = state.rigs[def.id] or rig.new(def)
+        local seat = chain.seat(real)
         local in_cab = real.id == chain.state().at and math.abs(eye[1] - seat[1]) + math.abs(eye[2] - seat[2]) + math.abs(eye[3] - seat[3]) < 10
-        local pose, up = walker_rig.pose(rig, d, def.controller, in_cab, chain.ground)
+        local up
+        pose, up = rig.pose(state.rigs[def.id], d, in_cab, chain.ground, chain.unfolded(state, real, now))
         m[14] = m[14] + up
-        fk.gfx.draw(rig.model, m, { pose = pose, slice = slice })
-      else
-        chain.draw_hull(state, def, m, real.hold, seen, slice)
       end
+      chain.draw_hull(state, def, m, real.hold, seen and eye, slice, pose)
       if ms.fold then
         local k = chain.unfolded(state, real, now)
         local f = { m[1] * k, m[2] * k, m[3] * k, 0, m[5], m[6], m[7], 0, m[9] * k, m[10] * k, m[11] * k, 0, m[13], m[14], m[15], 1 }

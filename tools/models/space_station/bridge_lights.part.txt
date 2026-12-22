@@ -1,0 +1,14 @@
+partdown 2
+part "Bridge lights" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffe9bd"
+  made by mold
+  or made by cast
+  // Crew cabins behind the bridge, and a lit chin
+  sketch side_plan on yz(3000) { panes = repeat(rect(420, 260), at: row(from: [-34100, 20100], to: [-32300, 20100], count: 4)) }
+  right = extrude(side_plan, 540)
+  left = mirror(right, across: yz)
+  sketch chin_plan on xz(37600) { chin = rect(2600, 200, center: [0, 19250]) }
+  chin = extrude(chin_plan, 1330)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

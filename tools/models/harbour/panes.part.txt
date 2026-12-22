@@ -1,0 +1,20 @@
+partdown 2
+part "Deck windows" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffe9bd"
+  made by mold
+  or made by cast
+  // Long windows on the flats of the bands, drawn for the north half
+  sketch pane_a0_plan on place(origin: [44350, 0, 6250], z: [0.9679969, 0, 0.2509622], x: [0, 1, 0]) { pane = rect(3400, 300) }
+  pane_a0 = extrude(pane_a0_plan, 200, both: true)
+  sketch pane_a1_plan on place(origin: [43970.5796019, 5788.836625, 6250], z: [0.9597156, 0.1263489, 0.2509622], x: [-0.1305262, 0.9914449, 0]) { pane = rect(3400, 300) }
+  pane_a1 = extrude(pane_a1_plan, 200, both: true)
+  sketch pane_b0_plan on place(origin: [42250, 0, 13350], z: [0.9304084, 0, 0.3665245], x: [0, 1, 0]) { pane = rect(3200, 300) }
+  pane_b0 = extrude(pane_b0_plan, 200, both: true)
+  sketch pane_b1_plan on place(origin: [41888.545393, 5514.7316213, 13350], z: [0.9224486, 0.1214427, 0.3665245], x: [-0.1305262, 0.9914449, 0]) { pane = rect(3200, 300) }
+  pane_b1 = extrude(pane_b1_plan, 200, both: true)
+  sketch pane_d0_plan on place(origin: [31675, 0, 30550], z: [0.6877446, 0, 0.7259527], x: [0, 1, 0]) { pane = rect(2000, 300) }
+  pane_d0 = extrude(pane_d0_plan, 200, both: true)
+  panes = spin(pane_a0 + pane_a1 + pane_b0 + pane_b1 + pane_d0, count: 24, about: z)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

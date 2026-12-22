@@ -1,0 +1,26 @@
+partdown 2
+part "Pelvis frame" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine
+  or made by cast then machine
+  // Keel between the hips and the belt beam above them
+  sketch core_plan on xz(-150) { outline = polygon([[105, 1720], [125, 1790], [125, 2030], [300, 2060], [300, 2100], [240, 2120], [-240, 2120], [-300, 2100], [-300, 2060], [-125, 2030], [-125, 1790], [-105, 1720]]) }
+  core = extrude(core_plan, 300)
+  // Belt ring that carries the hip guards
+  sketch belt_plan on xy(2040) { outline = polygon([[-370, -235], [370, -235], [480, -125], [480, 125], [370, 235], [-370, 235], [-480, 125], [-480, -125]]) }
+  belt = extrude(belt_plan, 75)
+  // Hip axles
+  sketch axles_plan on yz(-262) { outline = move(ngon(12, across: 150), by: [0, 1850]) }
+  axles = extrude(axles_plan, 524)
+  // Seat of the waist bearing
+  sketch socket_plan on xy(2100) { outline = polygon([[-160, -200], [160, -200], [260, -100], [260, 100], [160, 200], [-160, 200], [-260, 100], [-260, -100]]) }
+  socket = extrude(socket_plan, 30)
+  // Tool boxes on the back of the belt
+  sketch pouches_plan on xy(2030) { outline = polygon([[-205, 210], [-95, 210], [-75, 230], [-75, 280], [-95, 300], [-205, 300], [-225, 280], [-225, 230]]) + polygon([[95, 210], [205, 210], [225, 230], [225, 280], [205, 300], [95, 300], [75, 280], [75, 230]]) }
+  pouches = extrude(pouches_plan, 95)
+  frame at_hips = place(origin: [0, 0, 1900], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_spine = place(origin: [0, 0, 2150], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_thigh = place(origin: [300, 0, 1850], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_thigh_r = place(origin: [-300, 0, 1850], z: [-1, 0, 0], x: [0, 1, 0])
+}

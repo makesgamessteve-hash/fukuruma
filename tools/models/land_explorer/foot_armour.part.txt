@@ -1,0 +1,12 @@
+partdown 2
+part "Toe armour" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // One plate over each toe
+  sketch plate_side on xz { plate = polygon([[3300, 2150], [4700, 1900], [6250, 1100], [6350, 1350], [4900, 2450], [3300, 2800]]) }
+  plate = extrude(plate_side, 3000, both: true)
+  plates = spin(plate, count: 4, about: z)
+  frame ankle = place(origin: [0, 0, 5500], z: [0, 1, 0], x: [1, 0, 0])
+}

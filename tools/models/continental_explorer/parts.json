@@ -1,0 +1,186 @@
+{
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "cockpit",
+   "parent": "body",
+   "at": [
+    0,
+    -30000,
+    24700
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "file": "hull.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "rock.stl",
+   "bone": "body",
+   "color": "#857a6e",
+   "material": "paint"
+  },
+  {
+   "file": "crag_r.stl",
+   "bone": "body",
+   "color": "#6c645b",
+   "material": "paint"
+  },
+  {
+   "file": "crag_l.stl",
+   "bone": "body",
+   "color": "#6c645b",
+   "material": "paint"
+  },
+  {
+   "file": "cliff_stations.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "cliff_windows.stl",
+   "bone": "body",
+   "color": "#ffe9c4",
+   "material": "window"
+  },
+  {
+   "file": "skeleton.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "towers.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "city_light.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "city_mid.stl",
+   "bone": "body",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "city_dark.stl",
+   "bone": "body",
+   "color": "#8b9199",
+   "material": "paint"
+  },
+  {
+   "file": "windows.stl",
+   "bone": "body",
+   "color": "#ffe9c4",
+   "material": "window"
+  },
+  {
+   "file": "doors.stl",
+   "bone": "body",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "trim.stl",
+   "bone": "body",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "domes.stl",
+   "bone": "body",
+   "color": "#2b3d4a",
+   "material": "glass"
+  },
+  {
+   "file": "gardens.stl",
+   "bone": "body",
+   "color": "#6d8a5c",
+   "material": "paint"
+  },
+  {
+   "file": "glow.stl",
+   "bone": "body",
+   "color": "#73ccff",
+   "material": "engine"
+  },
+  {
+   "file": "beacons.stl",
+   "bone": "body",
+   "color": "#ff3326",
+   "material": "beacon"
+  },
+  {
+   "file": "thrusters.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "neck.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "dishes.stl",
+   "bone": "body",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "bridge_shell.stl",
+   "bone": "cockpit",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "bridge_glass.stl",
+   "bone": "cockpit",
+   "color": "#26323d",
+   "material": "glass"
+  },
+  {
+   "file": "bridge_frame.stl",
+   "bone": "cockpit",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "nacelle_shell.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "nacelle_core.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "nacelle_trim.stl",
+   "bone": "body",
+   "color": "#d8641c",
+   "material": "paint"
+  }
+ ]
+}

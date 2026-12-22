@@ -1,0 +1,18 @@
+partdown 2
+part "Frames" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast
+  // Braces between the rings, and the spokes
+  sketch brace_a_plan on place(origin: [0, 0, 0], z: [0.923879532511, 0.382683432365, 0], x: [-0.382683432365, 0.923879532511, 0]) { outline = polygon([[-4800, -3700], [-4000, -3700], [4800, 3700], [4000, 3700]]) }
+  brace_a = extrude(brace_a_plan, 900, from: 41800)
+  sketch brace_b_plan on place(origin: [0, 0, 0], z: [0.707106781187, 0.707106781187, 0], x: [-0.707106781187, 0.707106781187, 0]) { outline = polygon([[-4800, 3700], [-4000, 3700], [4800, -3700], [4000, -3700]]) }
+  brace_b = extrude(brace_b_plan, 900, from: 41800)
+  sketch brace_c_plan on place(origin: [0, 0, 0], z: [0.382683432365, 0.923879532511, 0], x: [-0.923879532511, 0.382683432365, 0]) { outline = polygon([[-4800, -3700], [-4000, -3700], [4800, 3700], [4000, 3700]]) }
+  brace_c = extrude(brace_c_plan, 900, from: 41800)
+  sketch spoke_plan on yz { outline = repeat(rect(2300, 1900), at: [[0, 6000], [0, -6000]]) }
+  spoke = extrude(spoke_plan, 10700, from: 29500)
+  others = spin(brace_a + brace_b + brace_c + spoke, count: 4, about: z)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

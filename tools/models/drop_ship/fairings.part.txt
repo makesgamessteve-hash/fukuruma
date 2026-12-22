@@ -1,0 +1,63 @@
+partdown 2
+part "Fairings and fins" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Pylon shells, swept fins above and below
+  sketch pylon_top_r_a_plan on xy(44800) { outline = polygon([[20500, 18000], [31500, 21200], [31500, 31500], [17500, 23800]]) }
+  sketch pylon_top_r_b_plan on xy(47000) { outline = polygon([[21265.6, 19784.9], [30000, 22325.8], [30000, 28963.1], [19504.1, 23190.4]]) }
+  pylon_top_r = loft([pylon_top_r_a_plan, pylon_top_r_b_plan])
+  sketch pylon_low_r_a_plan on xy(37000) { outline = polygon([[21265.6, 19784.9], [30000, 22325.8], [30000, 28963.1], [19504.1, 23190.4]]) }
+  sketch pylon_low_r_b_plan on xy(39200) { outline = polygon([[20500, 18000], [31500, 21200], [31500, 31500], [17500, 23800]]) }
+  pylon_low_r = loft([pylon_low_r_a_plan, pylon_low_r_b_plan])
+  sketch pylon_web_r_plan on xy(39000) { outline = polygon([[21163.5, 19546.9], [30200, 22175.7], [30200, 29301.3], [19236.9, 23271.6]]) }
+  pylon_web_r = extrude(pylon_web_r_plan, 6000)
+  sketch fin_r_a_plan on xy(62500) { outline = polygon([[12600, 9500], [14000, 9500], [14000, 21500], [12600, 21500]]) }
+  sketch fin_r_b_plan on xy(72800) { outline = polygon([[16100, 16500], [16700, 16500], [16700, 22000], [16100, 22000]]) }
+  fin_r = loft([fin_r_a_plan, fin_r_b_plan])
+  sketch low_fin_r_a_plan on xy(14600) { outline = polygon([[22600, 16200], [23200, 16200], [23200, 21800], [22600, 21800]]) }
+  sketch low_fin_r_b_plan on xy(24500) { outline = polygon([[17600, 11000], [19000, 11000], [19000, 21000], [17600, 21000]]) }
+  low_fin_r = loft([low_fin_r_a_plan, low_fin_r_b_plan])
+  // Pylon shells, swept fins above and below
+  sketch pylon_top_l_a_plan on xy(44800) { outline = polygon([[-17500, 23800], [-31500, 31500], [-31500, 21200], [-20500, 18000]]) }
+  sketch pylon_top_l_b_plan on xy(47000) { outline = polygon([[-19504.1, 23190.4], [-30000, 28963.1], [-30000, 22325.8], [-21265.6, 19784.9]]) }
+  pylon_top_l = loft([pylon_top_l_a_plan, pylon_top_l_b_plan])
+  sketch pylon_low_l_a_plan on xy(37000) { outline = polygon([[-19504.1, 23190.4], [-30000, 28963.1], [-30000, 22325.8], [-21265.6, 19784.9]]) }
+  sketch pylon_low_l_b_plan on xy(39200) { outline = polygon([[-17500, 23800], [-31500, 31500], [-31500, 21200], [-20500, 18000]]) }
+  pylon_low_l = loft([pylon_low_l_a_plan, pylon_low_l_b_plan])
+  sketch pylon_web_l_plan on xy(39000) { outline = polygon([[-19236.9, 23271.6], [-30200, 29301.3], [-30200, 22175.7], [-21163.5, 19546.9]]) }
+  pylon_web_l = extrude(pylon_web_l_plan, 6000)
+  sketch fin_l_a_plan on xy(62500) { outline = polygon([[-12600, 21500], [-14000, 21500], [-14000, 9500], [-12600, 9500]]) }
+  sketch fin_l_b_plan on xy(72800) { outline = polygon([[-16100, 22000], [-16700, 22000], [-16700, 16500], [-16100, 16500]]) }
+  fin_l = loft([fin_l_a_plan, fin_l_b_plan])
+  sketch low_fin_l_a_plan on xy(14600) { outline = polygon([[-22600, 21800], [-23200, 21800], [-23200, 16200], [-22600, 16200]]) }
+  sketch low_fin_l_b_plan on xy(24500) { outline = polygon([[-17600, 21000], [-19000, 21000], [-19000, 11000], [-17600, 11000]]) }
+  low_fin_l = loft([low_fin_l_a_plan, low_fin_l_b_plan])
+  // Armour on the legs
+  frame greave_rb_f = place(origin: [19700, 15100, 16260], z: [0.379426, 0.295109, -0.876896], x: [-0.613941, 0.789352, 0.000000])
+  sketch greave_rb_plan on greave_rb_f { outline = polygon([[-1750, -1750], [1750, -1750], [1750, 1750], [-1750, 1750]]) }
+  greave_rb = extrude(greave_rb_plan, 7590.4)
+  frame cuff_rb_f = place(origin: [22940, 17620, 8772], z: [0.379426, 0.295109, -0.876896], x: [-0.613941, 0.789352, 0.000000])
+  sketch cuff_rb_plan on cuff_rb_f { outline = polygon([[-1500, -1500], [1500, -1500], [1500, 1500], [-1500, 1500]]) }
+  cuff_rb = extrude(cuff_rb_plan, 3795.2)
+  frame greave_rf_f = place(origin: [19700, -15100, 16260], z: [0.379426, -0.295109, -0.876896], x: [0.613941, 0.789352, -0.000000])
+  sketch greave_rf_plan on greave_rf_f { outline = polygon([[-1750, -1750], [1750, -1750], [1750, 1750], [-1750, 1750]]) }
+  greave_rf = extrude(greave_rf_plan, 7590.4)
+  frame cuff_rf_f = place(origin: [22940, -17620, 8772], z: [0.379426, -0.295109, -0.876896], x: [0.613941, 0.789352, -0.000000])
+  sketch cuff_rf_plan on cuff_rf_f { outline = polygon([[-1500, -1500], [1500, -1500], [1500, 1500], [-1500, 1500]]) }
+  cuff_rf = extrude(cuff_rf_plan, 3795.2)
+  frame greave_lb_f = place(origin: [-19700, 15100, 16260], z: [-0.379426, 0.295109, -0.876896], x: [-0.613941, -0.789352, 0.000000])
+  sketch greave_lb_plan on greave_lb_f { outline = polygon([[-1750, -1750], [1750, -1750], [1750, 1750], [-1750, 1750]]) }
+  greave_lb = extrude(greave_lb_plan, 7590.4)
+  frame cuff_lb_f = place(origin: [-22940, 17620, 8772], z: [-0.379426, 0.295109, -0.876896], x: [-0.613941, -0.789352, 0.000000])
+  sketch cuff_lb_plan on cuff_lb_f { outline = polygon([[-1500, -1500], [1500, -1500], [1500, 1500], [-1500, 1500]]) }
+  cuff_lb = extrude(cuff_lb_plan, 3795.2)
+  frame greave_lf_f = place(origin: [-19700, -15100, 16260], z: [-0.379426, -0.295109, -0.876896], x: [0.613941, -0.789352, 0.000000])
+  sketch greave_lf_plan on greave_lf_f { outline = polygon([[-1750, -1750], [1750, -1750], [1750, 1750], [-1750, 1750]]) }
+  greave_lf = extrude(greave_lf_plan, 7590.4)
+  frame cuff_lf_f = place(origin: [-22940, -17620, 8772], z: [-0.379426, -0.295109, -0.876896], x: [0.613941, -0.789352, 0.000000])
+  sketch cuff_lf_plan on cuff_lf_f { outline = polygon([[-1500, -1500], [1500, -1500], [1500, 1500], [-1500, 1500]]) }
+  cuff_lf = extrude(cuff_lf_plan, 3795.2)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,17 @@
+partdown 2
+part "Valve handles" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine
+  or made by cast then machine
+  // Shut-off handles
+  sketch handles_plan on xy(2950) { outline = rect(110, 26, center: [-225, 690]) + rect(26, 90, center: [-225, 690]) + rect(110, 26, center: [225, 690]) + rect(26, 90, center: [225, 690]) }
+  handles = extrude(handles_plan, 18)
+  // Filter cap
+  sketch stripe_plan on xz(-650) { outline = move(ngon(12, across: 90), by: [0, 2870]) }
+  stripe = extrude(stripe_plan, 72, down: true)
+  frame at_chest = place(origin: [0, 0, 2450], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_head = place(origin: [0, 0, 3100], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm_r = place(origin: [-750, 0, 3000], z: [-1, 0, 0], x: [0, 1, 0])
+}

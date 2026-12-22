@@ -1,0 +1,64 @@
+partdown 2
+part "City blocks" {
+  material "7075-T6"
+  color "#a9afb6"
+  made by machine then weld
+  or made by cast then machine
+  // Housings, tanks and masts stand on the bands like city blocks
+  sketch block_b0_0_plan on place(origin: [41544.1754964, 0, 14978.0085289], z: [0.9304084, 0, 0.3665245], x: [0, 1, 0]) { blocks = rect(600, 600, center: [1612, 1401]) + rect(900, 1500, center: [-1411, 1458]) + rect(600, 600, center: [298, 2489]) + rect(1500, 800, center: [-1249, 1440]) }
+  block_b0_0 = extrude(block_b0_0_plan, 500)
+  sketch block_b0_1_plan on place(origin: [41188.7593159, 5422.6030365, 14978.0085289], z: [0.9224486, 0.1214427, 0.3665245], x: [-0.1305262, 0.9914449, 0]) { blocks = rect(900, 1500, center: [-856, 1483]) + rect(900, 1500, center: [1079, 773]) + rect(1500, 800, center: [353, 1740]) }
+  block_b0_1 = extrude(block_b0_1_plan, 1100)
+  sketch block_b1_0_plan on place(origin: [38381.8134362, 15898.2676738, 14978.0085289], z: [0.8595853, 0.3560519, 0.3665245], x: [-0.3826834, 0.9238795, 0]) { blocks = rect(900, 1500, center: [254, 1227]) + rect(1500, 800, center: [-1224, 2295]) + rect(600, 600, center: [-291, 1709]) + rect(700, 2100, center: [-670, 1679]) }
+  block_b1_0 = extrude(block_b1_0_plan, 500)
+  sketch block_b1_1_plan on place(origin: [35978.3113592, 20772.0877482, 14978.0085289], z: [0.8057573, 0.4652042, 0.3665245], x: [-0.5, 0.8660254, 0]) { blocks = rect(1500, 800, center: [-1072, 1717]) + rect(1500, 800, center: [-345, 1669]) + rect(900, 1500, center: [212, 1596]) }
+  block_b1_1 = extrude(block_b1_1_plan, 1100)
+  sketch block_b2_0_plan on place(origin: [29376.1682123, 29376.1682123, 14978.0085289], z: [0.6578981, 0.6578981, 0.3665245], x: [-0.7071068, 0.7071068, 0]) { blocks = rect(1900, 500, center: [415, 1492]) + rect(600, 600, center: [-124, 2518]) + rect(600, 600, center: [-721, 2245]) + rect(2300, 900, center: [532, 728]) }
+  block_b2_0 = extrude(block_b2_0_plan, 500)
+  sketch block_b2_1_plan on place(origin: [25290.4916422, 32959.2103997, 14978.0085289], z: [0.5663967, 0.7381426, 0.3665245], x: [-0.7933533, 0.6087614, 0]) { blocks = rect(600, 600, center: [91, 2416]) + rect(2300, 900, center: [-97, 1762]) + rect(900, 1500, center: [-1260, 1262]) }
+  block_b2_1 = extrude(block_b2_1_plan, 1100)
+  sketch block_b3_0_plan on place(origin: [15898.2676738, 38381.8134362, 14978.0085289], z: [0.3560519, 0.8595853, 0.3665245], x: [-0.9238795, 0.3826834, 0]) { blocks = rect(600, 600, center: [-1253, 1600]) + rect(900, 1500, center: [1525, 696]) + rect(700, 2100, center: [256, 1760]) + rect(600, 600, center: [-576, 1307]) }
+  block_b3_0 = extrude(block_b3_0_plan, 500)
+  sketch block_b3_1_plan on place(origin: [10752.4238316, 40128.5920439, 14978.0085289], z: [0.2408074, 0.8987055, 0.3665245], x: [-0.9659258, 0.258819, 0]) { blocks = rect(1900, 500, center: [184, 1554]) + rect(900, 1500, center: [1467, 1355]) + rect(2300, 900, center: [-827, 2002]) }
+  block_b3_1 = extrude(block_b3_1_plan, 1100)
+  sketch block_c0_0_plan on place(origin: [36091.2092451, 4751.4978381, 24813.1635632], z: [0.7825992, 0.1030311, 0.6139406], x: [-0.1305262, 0.9914449, 0]) { blocks = rect(600, 600, center: [471, 3035]) + rect(1900, 500, center: [-409, 1589]) + rect(2300, 900, center: [-229, 2768]) + rect(600, 600, center: [-1062, 921]) }
+  block_c0_0 = extrude(block_c0_0_plan, 500)
+  sketch block_c0_1_plan on place(origin: [35162.2490267, 9421.6962308, 24813.1635632], z: [0.7624557, 0.2042994, 0.6139406], x: [-0.258819, 0.9659258, 0]) { blocks = rect(900, 1500, center: [-817, -1339]) + rect(2300, 900, center: [-379, -1593]) + rect(1900, 500, center: [-797, -1778]) }
+  block_c0_1 = extrude(block_c0_1_plan, 1100)
+  sketch block_c1_0_plan on place(origin: [31525.6100236, 18201.3194335, 24813.1635632], z: [0.6835991, 0.3946761, 0.6139406], x: [-0.5, 0.8660254, 0]) { blocks = rect(700, 2100, center: [-689, 866]) + rect(1900, 500, center: [692, 1324]) + rect(1900, 500, center: [924, 2320]) + rect(1900, 500, center: [870, 1010]) }
+  block_c1_0 = extrude(block_c1_0_plan, 500)
+  sketch block_c1_1_plan on place(origin: [28880.1551405, 22160.5224563, 24813.1635632], z: [0.6262352, 0.4805272, 0.6139406], x: [-0.6087614, 0.7933533, 0]) { blocks = rect(1500, 800, center: [-802, -2061]) + rect(900, 1500, center: [-44, -1738]) + rect(600, 600, center: [-698, -1216]) }
+  block_c1_1 = extrude(block_c1_1_plan, 1100)
+  sketch block_c2_0_plan on place(origin: [22160.5224563, 28880.1551405, 24813.1635632], z: [0.4805272, 0.6262352, 0.6139406], x: [-0.7933533, 0.6087614, 0]) { blocks = rect(700, 2100, center: [-405, 1581]) + rect(1500, 800, center: [438, 1831]) + rect(700, 2100, center: [480, 1869]) + rect(1900, 500, center: [759, 2560]) }
+  block_c2_0 = extrude(block_c2_0_plan, 500)
+  sketch block_c2_1_plan on place(origin: [18201.3194335, 31525.6100236, 24813.1635632], z: [0.3946761, 0.6835991, 0.6139406], x: [-0.8660254, 0.5, 0]) { blocks = rect(2300, 900, center: [447, -1595]) + rect(1900, 500, center: [-201, -1837]) + rect(1900, 500, center: [-832, -1081]) }
+  block_c2_1 = extrude(block_c2_1_plan, 1100)
+  sketch block_c3_0_plan on place(origin: [9421.6962308, 35162.2490267, 24813.1635632], z: [0.2042994, 0.7624557, 0.6139406], x: [-0.9659258, 0.258819, 0]) { blocks = rect(1500, 800, center: [-137, 893]) + rect(700, 2100, center: [-1387, 639]) + rect(1500, 800, center: [84, 2834]) + rect(700, 2100, center: [-1471, 2093]) }
+  block_c3_0 = extrude(block_c3_0_plan, 500)
+  sketch block_c3_1_plan on place(origin: [4751.4978381, 36091.2092451, 24813.1635632], z: [0.1030311, 0.7825992, 0.6139406], x: [-0.9914449, 0.1305262, 0]) { blocks = rect(700, 2100, center: [-384, -1608]) + rect(600, 600, center: [327, -1799]) + rect(900, 1500, center: [1012, -2274]) }
+  block_c3_1 = extrude(block_c3_1_plan, 1100)
+  sketch block_d0_0_plan on place(origin: [30208.7353211, 0, 31856.442839], z: [0.6877446, 0, 0.7259527], x: [0, 1, 0]) { blocks = rect(1900, 500, center: [-22, 1383]) + rect(1500, 800, center: [-597, 1406]) + rect(600, 600, center: [-51, 2268]) + rect(700, 2100, center: [-1097, 2168]) }
+  block_d0_0 = extrude(block_d0_0_plan, 500)
+  sketch block_d0_1_plan on place(origin: [29950.2954027, 3943.0311932, 31856.442839], z: [0.6818609, 0.0897687, 0.7259527], x: [-0.1305262, 0.9914449, 0]) { blocks = rect(700, 2100, center: [-318, 1746]) + rect(900, 1500, center: [542, 1200]) + rect(2300, 900, center: [254, 2173]) }
+  block_d0_1 = extrude(block_d0_1_plan, 1100)
+  sketch block_d1_0_plan on place(origin: [27909.2322662, 11560.3825201, 31856.442839], z: [0.6353932, 0.2631885, 0.7259527], x: [-0.3826834, 0.9238795, 0]) { blocks = rect(600, 600, center: [44, 2780]) + rect(600, 600, center: [653, 1890]) + rect(700, 2100, center: [-392, 989]) + rect(1500, 800, center: [459, 2485]) }
+  block_d1_0 = extrude(block_d1_0_plan, 500)
+  sketch block_d1_1_plan on place(origin: [26161.5322043, 15104.3676606, 31856.442839], z: [0.5956043, 0.3438723, 0.7259527], x: [-0.5, 0.8660254, 0]) { blocks = rect(2300, 900, center: [212, 1072]) + rect(1900, 500, center: [-159, 698]) + rect(900, 1500, center: [609, 1535]) }
+  block_d1_1 = extrude(block_d1_1_plan, 1100)
+  sketch block_d2_0_plan on place(origin: [21360.8015966, 21360.8015966, 31856.442839], z: [0.4863089, 0.4863089, 0.7259527], x: [-0.7071068, 0.7071068, 0]) { blocks = rect(1500, 800, center: [289, 2799]) + rect(1900, 500, center: [339, 2378]) + rect(600, 600, center: [1092, 1492]) + rect(1500, 800, center: [-597, 1695]) }
+  block_d2_0 = extrude(block_d2_0_plan, 500)
+  sketch block_d2_1_plan on place(origin: [18389.9128826, 23966.201073, 31856.442839], z: [0.4186724, 0.5456245, 0.7259527], x: [-0.7933533, 0.6087614, 0]) { blocks = rect(600, 600, center: [-710, 2107]) + rect(700, 2100, center: [783, 1405]) + rect(2300, 900, center: [-109, 2056]) }
+  block_d2_1 = extrude(block_d2_1_plan, 1100)
+  sketch block_d3_0_plan on place(origin: [11560.3825201, 27909.2322662, 31856.442839], z: [0.2631885, 0.6353932, 0.7259527], x: [-0.9238795, 0.3826834, 0]) { blocks = rect(2300, 900, center: [-266, 1491]) + rect(2300, 900, center: [175, 1689]) + rect(1500, 800, center: [-99, 2071]) + rect(900, 1500, center: [632, 2493]) }
+  block_d3_0 = extrude(block_d3_0_plan, 500)
+  sketch block_d3_1_plan on place(origin: [7818.5960296, 29179.3976262, 31856.442839], z: [0.1780014, 0.6643103, 0.7259527], x: [-0.9659258, 0.258819, 0]) { blocks = rect(1900, 500, center: [-41, 2427]) + rect(900, 1500, center: [472, 954]) + rect(1500, 800, center: [-709, 1969]) }
+  block_d3_1 = extrude(block_d3_1_plan, 1100)
+  quarter_0 = spin(block_b0_0 + block_b0_1 + block_b1_0 + block_b1_1 + block_b2_0 + block_b2_1 + block_b3_0 + block_b3_1, count: 4, about: z)
+  quarter_1 = spin(block_c0_0 + block_c0_1 + block_c1_0 + block_c1_1 + block_c2_0 + block_c2_1 + block_c3_0 + block_c3_1, count: 4, about: z)
+  quarter_2 = spin(block_d0_0 + block_d0_1 + block_d1_0 + block_d1_1 + block_d2_0 + block_d2_1 + block_d3_0 + block_d3_1, count: 4, about: z)
+  // Radiator fields, eight to each half
+  sketch field_plan on place(origin: [34852.4314845, 14436.3498025, 23212], z: [0.7292664, 0.302072, 0.6139406], x: [-0.3826834, 0.9238795, 0]) { fins = repeat(rect(4300, 200), at: row(from: [0, -1250], to: [0, 1250], count: 7)) + repeat(rect(260, 2900), at: [[-2100, 0], [2100, 0]]) }
+  field = extrude(field_plan, 420)
+  fields = spin(field, count: 8, about: z)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

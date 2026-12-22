@@ -1,0 +1,153 @@
+{
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "fold",
+   "parent": "body",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "cockpit",
+   "parent": "fold",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "file": "drum.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "drum_windows.stl",
+   "bone": "body",
+   "color": "#ffe9bd",
+   "material": "window"
+  },
+  {
+   "file": "decks.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "houses.stl",
+   "bone": "body",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "mast_core.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "mast_armour.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "mast_windows.stl",
+   "bone": "body",
+   "color": "#ffe9bd",
+   "material": "window"
+  },
+  {
+   "file": "array_truss.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "gimbal.stl",
+   "bone": "body",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "solar.stl",
+   "bone": "body",
+   "color": "#2f4a80",
+   "material": "paint"
+  },
+  {
+   "file": "beacon.stl",
+   "bone": "body",
+   "color": "#ff4d26",
+   "material": "beacon"
+  },
+  {
+   "file": "low_beacon.stl",
+   "bone": "body",
+   "color": "#66d9ff",
+   "material": "engine"
+  },
+  {
+   "file": "rings.stl",
+   "bone": "fold",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "ring_windows.stl",
+   "bone": "fold",
+   "color": "#ffe9bd",
+   "material": "window"
+  },
+  {
+   "file": "towers.stl",
+   "bone": "fold",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "tower_caps.stl",
+   "bone": "fold",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "frames.stl",
+   "bone": "fold",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "arm.stl",
+   "bone": "fold",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "bridge.stl",
+   "bone": "cockpit",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "visor.stl",
+   "bone": "cockpit",
+   "color": "#26323d",
+   "material": "glass"
+  }
+ ]
+}

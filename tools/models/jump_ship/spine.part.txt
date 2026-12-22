@@ -1,0 +1,32 @@
+partdown 2
+part "Crew spine" {
+  material "7075-T6"
+  color "#e4e6e6"
+  made by machine then weld
+  or made by cast then machine
+
+  param radius: length = 2000 "Radius of the pressure hull"
+  let hull_line = formula(r, is: polygon(plot(k, from: 0, to: 11, count: 12, at: [r * cos(k * 30 deg), r * sin(k * 30 deg)])))
+  // The long pressure hull carries every other part
+  sketch mid_line on xz(-42000) { outline = hull_line(radius) }
+  barrel = extrude(mid_line, 84000)
+  // It narrows into the engine block
+  sketch tail_line on xz(-46000) { outline = hull_line(1200) }
+  tail = loft([tail_line, mid_line])
+  // It narrows into the hangar bulkhead
+  sketch front_line on xz(42000) { outline = hull_line(radius) }
+  sketch nose_line on xz(43900) { outline = hull_line(1490) }
+  nose = loft([front_line, nose_line])
+  // Shallow joints between the hull sections
+  sketch seam_line on xz(-30000) { outline = hull_line(2100) - hull_line(1965) }
+  seam = cut(seam_line, depth: 110)
+  seams = repeat(seam, count: 24, by: [0, -3000, 0])
+  // Seats of the six cradle rings
+  frame ring_0 = place(origin: [0, 31500, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame ring_1 = place(origin: [0, 16500, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame ring_2 = place(origin: [0, 1500, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame ring_3 = place(origin: [0, -13500, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame ring_4 = place(origin: [0, -28500, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame ring_5 = place(origin: [0, -43500, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

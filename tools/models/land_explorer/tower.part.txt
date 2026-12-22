@@ -1,0 +1,23 @@
+partdown 2
+part "Bridge tower" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // The tower leans out over the bow
+  sketch low on xy(72900) { outline = polygon([[-6200, -25200], [6200, -25200], [9000, -21000], [9000, -13500], [-9000, -13500], [-9000, -21000]]) }
+  sketch high on xy(87900) { outline = polygon([[-4600, -32500], [4600, -32500], [7400, -28500], [7400, -17500], [-7400, -17500], [-7400, -28500]]) }
+  tower = loft([low, high])
+  // Balcony garden in front of the tower
+  sketch balcony_plan on yz { balcony = polygon([[-27000, 78300], [-34500, 79800], [-37500, 81000], [-37500, 82000], [-27000, 82000]]) }
+  balcony = extrude(balcony_plan, 19000, both: true)
+  sketch balcony_top on xy { trim = polygon([[-4500, -38000], [4500, -38000], [9500, -33500], [9500, -20000], [9000, -13000], [-9000, -13000], [-9500, -20000], [-9500, -33500]]) }
+  trim = cut(balcony_top, outside: true)
+  sketch bed_plan on xy(82000) { bed = polygon([[-4300, -37200], [4300, -37200], [8900, -33200], [8900, -30600], [-8900, -30600], [-8900, -33200]]) }
+  bed = cut(bed_plan, depth: 450)
+  // Armour joints up the tower
+  sketch joint_plan on yz { joints = repeat(rect(30000, 200), at: [[-20000, 77000], [-20000, 85200]]) }
+  joint_r = cut(joint_plan, depth: 2200, from: -9800)
+  joint_l = cut(joint_plan, depth: 2200, from: 7600)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

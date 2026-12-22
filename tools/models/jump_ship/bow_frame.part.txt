@@ -1,0 +1,30 @@
+partdown 2
+part "Bow machinery" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast then machine
+
+  // Two armoured door leaves close the hangar
+  sketch door_plan on xz(50950) { leaves = rect(3380, 5000, center: [-1750, -500]) + rect(3380, 5000, center: [1750, -500]) }
+  doors = extrude(door_plan, 150)
+  sketch bar_plan on xz(51100) { bars = rect(2900, 420, center: [1750, -2500]) + rect(2900, 420, center: [1750, -1700]) + rect(2900, 420, center: [1750, -900]) + rect(2900, 420, center: [1750, -100]) + rect(2900, 420, center: [1750, 700]) + rect(2900, 420, center: [1750, 1500]) + rect(2900, 420, center: [-1750, -2500]) + rect(2900, 420, center: [-1750, -1700]) + rect(2900, 420, center: [-1750, -900]) + rect(2900, 420, center: [-1750, -100]) + rect(2900, 420, center: [-1750, 700]) + rect(2900, 420, center: [-1750, 1500]) }
+  bars = extrude(bar_plan, 100)
+  // Air vents beside the doors
+  sketch vent_plan on xz(50880) { vents = repeat(rect(1500, 200), at: [[5150, 500], [5150, 120], [5150, -260], [5150, -640], [5150, -1020], [5150, -1400], [5150, -1780], [-5150, 500], [-5150, 120], [-5150, -260], [-5150, -640], [-5150, -1020], [-5150, -1400], [-5150, -1780]]) }
+  vents = extrude(vent_plan, 70)
+  // Mast feet on the shoulders of the bridge
+  sketch foot_plan on xy(12000) { feet = rect(900, 700, center: [2550, -46000]) + rect(900, 700, center: [-2550, -46000]) }
+  feet = extrude(foot_plan, 500)
+  // A tall sensor spire to starboard and a shorter relay mast to port
+  sketch spire_low on xy(12500) { outline = rect(320, 320, center: [2700, -46000]) }
+  sketch spire_high on xy(17000) { outline = rect(140, 140, center: [2700, -46000]) }
+  spire = loft([spire_low, spire_high])
+  sketch arm_plan on xy(15000) { arms = rect(160, 1500, center: [2700, -46000]) + rect(1100, 130, center: [3000, -46000]) }
+  arms = extrude(arm_plan, 120)
+  arms_high = repeat(arms, count: 2, by: [0, 0, 900])
+  sketch relay_low on xy(12500) { outline = rect(320, 320, center: [-2700, -46000]) }
+  sketch relay_high on xy(15900) { outline = rect(160, 160, center: [-2700, -46000]) }
+  relay = loft([relay_low, relay_high])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

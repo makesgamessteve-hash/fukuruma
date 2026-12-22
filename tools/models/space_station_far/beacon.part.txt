@@ -1,0 +1,14 @@
+partdown 2
+part "Beacon" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ff4d26"
+  made by mold
+  or made by cast
+  // End lamp
+  sketch low_plan on xy(49300) { lens = ngon(6, across: 900) }
+  sketch mid_plan on xy(49850) { lens = ngon(6, across: 1600) }
+  sketch high_plan on xy(50800) { lens = ngon(6, across: 700) }
+  low = loft([low_plan, mid_plan])
+  high = loft([mid_plan, high_plan])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,23 @@
+partdown 2
+part "Outer armour plates" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#d3d7d9"
+  made by layup then machine
+  or made by cast then machine
+  // A second armour layer over the lower flanks, between the legs
+  sketch skirt_plan on xz(27000) { skirts = polygon([[21000, 52300], [29200, 53900], [30800, 58000], [30350, 58800], [28500, 58800], [27500, 54800], [21000, 53600]]) + polygon([[-21000, 52300], [-29200, 53900], [-30800, 58000], [-30350, 58800], [-28500, 58800], [-27500, 54800], [-21000, 53600]]) }
+  skirts_front = extrude(skirt_plan, 20000, down: true)
+  sketch skirt_plan_b on xz(-7200) { skirts = polygon([[21000, 52300], [29200, 53900], [30800, 58000], [30350, 58800], [28500, 58800], [27500, 54800], [21000, 53600]]) + polygon([[-21000, 52300], [-29200, 53900], [-30800, 58000], [-30350, 58800], [-28500, 58800], [-27500, 54800], [-21000, 53600]]) }
+  skirts_mid = extrude(skirt_plan_b, 4950, down: true)
+  // Slits split the skirts into plates
+  sketch slit_plan on yz { slits = repeat(polygon([[0, 52000], [260, 52000], [1260, 59000], [1000, 59000]]), at: [[-22600, 0], [-17600, 0], [-12600, 0]]) }
+  slits = cut(slit_plan)
+  // Hooded frames round the hangar doors
+  sketch frame_plan on yz(25000) { frames = polygon([[12000, 54300], [27550, 54300], [27550, 65200], [26600, 66200], [13400, 66200], [12200, 65200]]) - rect(14000, 9000, center: [20000, 60000]) }
+  frame_r = extrude(frame_plan, 6000)
+  frame_l = mirror(frame_r, across: yz)
+  // The hoods slope back to the roof edge
+  sketch hood_plan on xz { hood = polygon([[31500, 62800], [31500, 67000], [26000, 67000], [28600, 64800], [31000, 64500]]) + polygon([[-31500, 62800], [-31500, 67000], [-26000, 67000], [-28600, 64800], [-31000, 64500]]) }
+  hoods = cut(hood_plan)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

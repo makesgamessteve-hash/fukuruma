@@ -1,0 +1,15 @@
+partdown 2
+part "Safety markings" {
+  material "7075-T6"
+  color "#d8641c"
+  made by laser then "coating"
+  or made by machine
+  // Landing circle on the shuttle pad
+  sketch pad_plan on xy(69650) { circle_line = move(ngon(12, across: 7800) - ngon(12, across: 7000), by: [0, 41700]) + rect(500, 2600, center: [-700, 41700]) + rect(500, 2600, center: [700, 41700]) + rect(1400, 500, center: [0, 41700]) }
+  pad_marks = extrude(pad_plan, 130)
+  // Bands on the hangar frames
+  sketch band_plan on yz(29900) { bands = polygon([[12000, 56500], [13000, 56500], [13000, 60500], [12000, 59500]]) + polygon([[27550, 56500], [27000, 56500], [27000, 60500], [27550, 59800]]) }
+  bands = extrude(band_plan, 1180)
+  bands_l = mirror(bands, across: yz)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,23 @@
+partdown 2
+part "Shin" {
+  material "4340 steel" (density: 0.00785 g/mm3)
+  color "#5b6169"
+  made by forge then machine
+  or made by cast then machine
+  param reach: length = 61008 "Knee to ankle"
+  // Knee tongue, long beam and ankle tongue
+  sketch beam_plan on xz { beam = circle(d: 6400) + rect(2600, reach, center: [300, -reach / 2]) + circle(d: 4000, center: [0, -reach]) }
+  beam = extrude(beam_plan, 4400, both: true)
+  sketch side_plan on yz { sides = repeat(rect(2000, reach), at: [[2500, -reach / 2 - 4300], [-2500, -reach / 2 - 4300]]) }
+  slim = cut(side_plan, depth: 12000, both: true)
+  // Damper cylinders and their rods behind the beam
+  sketch ram_plan on xy(-17500) { rams = repeat(ngon(8, across: 1200), at: [[-3100, 900], [-3100, -900]]) }
+  rams = extrude(ram_plan, 14000, down: true)
+  sketch rod_plan on xy(-30000) { rods = repeat(ngon(8, across: 640), at: [[-2700, 900], [-2700, -900]]) }
+  rods = extrude(rod_plan, 25000, down: true)
+  sketch clamp_plan on xy(-17000) { clamps = rect(3600, 3400, center: [-2200, 0]) }
+  clamp_top = extrude(clamp_plan, 1500, down: true)
+  clamp_low = extrude(clamp_plan, 1300, from: -37600)
+  frame knee = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame ankle = place(origin: [0, 0, -reach], z: [0, 1, 0], x: [1, 0, 0])
+}

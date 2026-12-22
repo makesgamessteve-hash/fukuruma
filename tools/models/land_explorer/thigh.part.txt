@@ -1,0 +1,21 @@
+partdown 2
+part "Thigh" {
+  material "4340 steel" (density: 0.00785 g/mm3)
+  color "#5b6169"
+  made by forge then machine
+  or made by cast then machine
+  param reach: length = 19811 "Hip to knee"
+  // Tongue at the hip and the main beam
+  sketch beam_plan on xz { beam = circle(d: 4600) + polygon([[0, -1500], [10500, -1500], [16400, 900], [16400, 1700], [0, 1500]]) }
+  beam = extrude(beam_plan, 3600, both: true)
+  // Yoke round the knee
+  sketch yoke_plan on xz { yoke = slot(from: [reach - 5200, 300], to: [reach, 0], width: 3600, end_width: 6400) }
+  yoke = extrude(yoke_plan, 8200, both: true)
+  sketch gap_plan on xz { gap = circle(d: 6900, center: [reach, 0]) + rect(8000, 6900, center: [reach + 4000, 0]) + rect(10000, 7200, center: [reach - 2400, -3600]) }
+  gap = cut(gap_plan, depth: 4700, both: true)
+  // Lift cylinders under the beam
+  sketch ram_plan on yz(3600) { rams = repeat(ngon(8, across: 1000), at: [[-1100, -2000], [1100, -2000]]) }
+  rams = extrude(ram_plan, 5000)
+  frame hip = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame knee = place(origin: [reach, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

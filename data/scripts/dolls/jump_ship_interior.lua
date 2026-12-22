@@ -280,7 +280,7 @@ local function hangar()
   local cz, size = (z0 + z1) / 2, require("dolls").by_id.drop_ship.size_m
   fixture(t, { "lift", 0, z0 + 20, to = jsi.KEEL })
   fixture(t, { "ramp", 0, cz - size / 2 - 4, kind = "drop_ship" })
-  t.spawn = { 0, z0 + 30 }
+  t.spawn, t.closed = { 0, z0 + 30 }, true -- (closed: no windows, the hull round it is not drawn)
   return t
 end
 
@@ -305,7 +305,7 @@ local function district(s, k)
   local kept = {}
   for _, f in ipairs(fixtures) do if f[1] ~= "lift" or f.to then kept[#kept + 1] = f end end
   local t = interior.furnish({ free = free_, doors = doors, fixtures = kept, rooms = rooms, spawn = { 0, 2 }, length = spine,
-    deck = n, kind = "jump_ship", hull_true = true, level = jsi.LEVEL[k + 1], origin = { 30, stop.z + 110 },
+    deck = n, kind = "jump_ship", hull_true = true, closed = true, level = jsi.LEVEL[k + 1], origin = { 30, stop.z + 110 },
     theme = theme, name = stop.name:lower() .. " " .. theme .. " deck" }, catalog)
   return t
 end

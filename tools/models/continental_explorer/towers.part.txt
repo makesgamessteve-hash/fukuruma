@@ -1,0 +1,98 @@
+partdown 2
+part "Citadel towers" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // The central spire, stepped and finned
+  sketch spire_0_a_plan on xy(22900) { outline = polygon([[1720, 11700], [4300, 14280], [4300, 17720], [1720, 20300], [-1720, 20300], [-4300, 17720], [-4300, 14280], [-1720, 11700]]) }
+  sketch spire_0_b_plan on xy(31000) { outline = polygon([[1200, 13000], [3000, 14800], [3000, 17200], [1200, 19000], [-1200, 19000], [-3000, 17200], [-3000, 14800], [-1200, 13000]]) }
+  spire_0 = loft([spire_0_a_plan, spire_0_b_plan])
+  sketch spire_1_a_plan on xy(31500) { outline = polygon([[1080, 13300], [2700, 14920], [2700, 17080], [1080, 18700], [-1080, 18700], [-2700, 17080], [-2700, 14920], [-1080, 13300]]) }
+  sketch spire_1_b_plan on xy(38500) { outline = polygon([[680, 14300], [1700, 15320], [1700, 16680], [680, 17700], [-680, 17700], [-1700, 16680], [-1700, 15320], [-680, 14300]]) }
+  spire_1 = loft([spire_1_a_plan, spire_1_b_plan])
+  sketch spire_2_a_plan on xy(39000) { outline = polygon([[580, 14550], [1450, 15420], [1450, 16580], [580, 17450], [-580, 17450], [-1450, 16580], [-1450, 15420], [-580, 14550]]) }
+  sketch spire_2_b_plan on xy(43500) { outline = polygon([[200, 15500], [500, 15800], [500, 16200], [200, 16500], [-200, 16500], [-500, 16200], [-500, 15800], [-200, 15500]]) }
+  spire_2 = loft([spire_2_a_plan, spire_2_b_plan])
+  sketch spire_cores_plan on xy(30900) { outline = polygon([[900, 13900], [2100, 15100], [2100, 16900], [900, 18100], [-900, 18100], [-2100, 16900], [-2100, 15100], [-900, 13900]]) }
+  spire_cores = extrude(spire_cores_plan, 700)
+  sketch spire_core_b_plan on xy(38400) { outline = polygon([[450, 14850], [1150, 15550], [1150, 16450], [450, 17150], [-450, 17150], [-1150, 16450], [-1150, 15550], [-450, 14850]]) }
+  spire_core_b = extrude(spire_core_b_plan, 700)
+  sketch spire_gallery_plan on xy(30300) { outline = polygon([[1500, 12300], [3700, 14500], [3700, 17500], [1500, 19700], [-1500, 19700], [-3700, 17500], [-3700, 14500], [-1500, 12300]]) }
+  spire_gallery = extrude(spire_gallery_plan, 420)
+  sketch spire_gallery_b_plan on xy(38000) { outline = polygon([[850, 13850], [2150, 15150], [2150, 16850], [850, 18150], [-850, 18150], [-2150, 16850], [-2150, 15150], [-850, 13850]]) }
+  spire_gallery_b = extrude(spire_gallery_b_plan, 300)
+  sketch fins_x_plan on xz(-16000) { outline = polygon([[-6200, 22900], [6200, 22900], [5700, 24400], [2500, 35500], [1500, 37000], [-1500, 37000], [-2500, 35500], [-5700, 24400]]) }
+  fins_x = extrude(fins_x_plan, 700, both: true)
+  sketch fins_y_plan on yz(0) { outline = polygon([[9800, 22900], [22200, 22900], [21700, 24400], [18500, 35500], [17500, 37000], [14500, 37000], [13500, 35500], [10300, 24400]]) }
+  fins_y = extrude(fins_y_plan, 700, both: true)
+  // Twin towers, tied to the spire by bridges
+  sketch twin_r_0_a_plan on xy(20900) { outline = polygon([[11200, 7000], [13000, 8800], [13000, 11200], [11200, 13000], [8800, 13000], [7000, 11200], [7000, 8800], [8800, 7000]]) }
+  sketch twin_r_0_b_plan on xy(27500) { outline = polygon([[10940, 7650], [12350, 9060], [12350, 10940], [10940, 12350], [9060, 12350], [7650, 10940], [7650, 9060], [9060, 7650]]) }
+  twin_r_0 = loft([twin_r_0_a_plan, twin_r_0_b_plan])
+  sketch twin_r_1_a_plan on xy(28000) { outline = polygon([[10880, 7800], [12200, 9120], [12200, 10880], [10880, 12200], [9120, 12200], [7800, 10880], [7800, 9120], [9120, 7800]]) }
+  sketch twin_r_1_b_plan on xy(33200) { outline = polygon([[10600, 8500], [11500, 9400], [11500, 10600], [10600, 11500], [9400, 11500], [8500, 10600], [8500, 9400], [9400, 8500]]) }
+  twin_r_1 = loft([twin_r_1_a_plan, twin_r_1_b_plan])
+  sketch twin_r_2_a_plan on xy(33600) { outline = polygon([[10500, 8750], [11250, 9500], [11250, 10500], [10500, 11250], [9500, 11250], [8750, 10500], [8750, 9500], [9500, 8750]]) }
+  sketch twin_r_2_b_plan on xy(35200) { outline = polygon([[10280, 9300], [10700, 9720], [10700, 10280], [10280, 10700], [9720, 10700], [9300, 10280], [9300, 9720], [9720, 9300]]) }
+  twin_r_2 = loft([twin_r_2_a_plan, twin_r_2_b_plan])
+  sketch twin_core_r_plan on xy(27300) { outline = polygon([[10600, 8500], [11500, 9400], [11500, 10600], [10600, 11500], [9400, 11500], [8500, 10600], [8500, 9400], [9400, 8500]]) }
+  twin_core_r = extrude(twin_core_r_plan, 6500)
+  sketch twin_gallery_r_plan on xy(26900) { outline = polygon([[11150, 7250], [12750, 8850], [12750, 11150], [11150, 12750], [8850, 12750], [7250, 11150], [7250, 8850], [8850, 7250]]) }
+  twin_gallery_r = extrude(twin_gallery_r_plan, 350)
+  sketch twin_fin_r_plan on xz(-10000) { outline = polygon([[6100, 20900], [13900, 20900], [13500, 22300], [11900, 31200], [8100, 31200], [6500, 22300]]) }
+  twin_fin_r = extrude(twin_fin_r_plan, 420, both: true)
+  frame skybridge_r_f = place(origin: [8700, 10900, 25600], z: [-0.845798, 0.533503, 0.000000], x: [-0.533503, -0.845798, 0.000000])
+  sketch skybridge_r_plan on skybridge_r_f { outline = polygon([[-400, -260], [400, -260], [400, 260], [-400, 260]]) }
+  skybridge_r = extrude(skybridge_r_plan, 7685.1)
+  sketch twin_l_0_a_plan on xy(20900) { outline = polygon([[-8800, 7000], [-7000, 8800], [-7000, 11200], [-8800, 13000], [-11200, 13000], [-13000, 11200], [-13000, 8800], [-11200, 7000]]) }
+  sketch twin_l_0_b_plan on xy(27500) { outline = polygon([[-9060, 7650], [-7650, 9060], [-7650, 10940], [-9060, 12350], [-10940, 12350], [-12350, 10940], [-12350, 9060], [-10940, 7650]]) }
+  twin_l_0 = loft([twin_l_0_a_plan, twin_l_0_b_plan])
+  sketch twin_l_1_a_plan on xy(28000) { outline = polygon([[-9120, 7800], [-7800, 9120], [-7800, 10880], [-9120, 12200], [-10880, 12200], [-12200, 10880], [-12200, 9120], [-10880, 7800]]) }
+  sketch twin_l_1_b_plan on xy(33200) { outline = polygon([[-9400, 8500], [-8500, 9400], [-8500, 10600], [-9400, 11500], [-10600, 11500], [-11500, 10600], [-11500, 9400], [-10600, 8500]]) }
+  twin_l_1 = loft([twin_l_1_a_plan, twin_l_1_b_plan])
+  sketch twin_l_2_a_plan on xy(33600) { outline = polygon([[-9500, 8750], [-8750, 9500], [-8750, 10500], [-9500, 11250], [-10500, 11250], [-11250, 10500], [-11250, 9500], [-10500, 8750]]) }
+  sketch twin_l_2_b_plan on xy(35200) { outline = polygon([[-9720, 9300], [-9300, 9720], [-9300, 10280], [-9720, 10700], [-10280, 10700], [-10700, 10280], [-10700, 9720], [-10280, 9300]]) }
+  twin_l_2 = loft([twin_l_2_a_plan, twin_l_2_b_plan])
+  sketch twin_core_l_plan on xy(27300) { outline = polygon([[-9400, 8500], [-8500, 9400], [-8500, 10600], [-9400, 11500], [-10600, 11500], [-11500, 10600], [-11500, 9400], [-10600, 8500]]) }
+  twin_core_l = extrude(twin_core_l_plan, 6500)
+  sketch twin_gallery_l_plan on xy(26900) { outline = polygon([[-8850, 7250], [-7250, 8850], [-7250, 11150], [-8850, 12750], [-11150, 12750], [-12750, 11150], [-12750, 8850], [-11150, 7250]]) }
+  twin_gallery_l = extrude(twin_gallery_l_plan, 350)
+  sketch twin_fin_l_plan on xz(-10000) { outline = polygon([[-13900, 20900], [-6100, 20900], [-6500, 22300], [-8100, 31200], [-11900, 31200], [-13500, 22300]]) }
+  twin_fin_l = extrude(twin_fin_l_plan, 420, both: true)
+  frame skybridge_l_f = place(origin: [-8700, 10900, 25600], z: [0.845798, 0.533503, 0.000000], x: [-0.533503, 0.845798, 0.000000])
+  sketch skybridge_l_plan on skybridge_l_f { outline = polygon([[-400, -260], [400, -260], [400, 260], [-400, 260]]) }
+  skybridge_l = extrude(skybridge_l_plan, 7685.1)
+  // Lesser towers on the second terrace
+  sketch lesser_0_a_plan on xy(20900) { outline = polygon([[7400, 1000], [8300, 1900], [8300, 3100], [7400, 4000], [6200, 4000], [5300, 3100], [5300, 1900], [6200, 1000]]) }
+  sketch lesser_0_b_plan on xy(26500) { outline = polygon([[7235, 1420], [7880, 2065], [7880, 2935], [7235, 3580], [6365, 3580], [5720, 2935], [5720, 2065], [6365, 1420]]) }
+  lesser_0 = loft([lesser_0_a_plan, lesser_0_b_plan])
+  sketch lesser_cap_0_plan on xy(26400) { outline = polygon([[7100, 1750], [7550, 2200], [7550, 2800], [7100, 3250], [6500, 3250], [6050, 2800], [6050, 2200], [6500, 1750]]) }
+  lesser_cap_0 = extrude(lesser_cap_0_plan, 700)
+  sketch lesser_1_a_plan on xy(20900) { outline = polygon([[-6200, 1000], [-5300, 1900], [-5300, 3100], [-6200, 4000], [-7400, 4000], [-8300, 3100], [-8300, 1900], [-7400, 1000]]) }
+  sketch lesser_1_b_plan on xy(26500) { outline = polygon([[-6365, 1420], [-5720, 2065], [-5720, 2935], [-6365, 3580], [-7235, 3580], [-7880, 2935], [-7880, 2065], [-7235, 1420]]) }
+  lesser_1 = loft([lesser_1_a_plan, lesser_1_b_plan])
+  sketch lesser_cap_1_plan on xy(26400) { outline = polygon([[-6500, 1750], [-6050, 2200], [-6050, 2800], [-6500, 3250], [-7100, 3250], [-7550, 2800], [-7550, 2200], [-7100, 1750]]) }
+  lesser_cap_1 = extrude(lesser_cap_1_plan, 700)
+  sketch lesser_2_a_plan on xy(20900) { outline = polygon([[12760, 350], [13450, 1040], [13450, 1960], [12760, 2650], [11840, 2650], [11150, 1960], [11150, 1040], [11840, 350]]) }
+  sketch lesser_2_b_plan on xy(24600) { outline = polygon([[12633.5, 672], [13128, 1166.5], [13128, 1833.5], [12633.5, 2328], [11966.5, 2328], [11472, 1833.5], [11472, 1166.5], [11966.5, 672]]) }
+  lesser_2 = loft([lesser_2_a_plan, lesser_2_b_plan])
+  sketch lesser_cap_2_plan on xy(24500) { outline = polygon([[12530, 925], [12875, 1270], [12875, 1730], [12530, 2075], [12070, 2075], [11725, 1730], [11725, 1270], [12070, 925]]) }
+  lesser_cap_2 = extrude(lesser_cap_2_plan, 700)
+  sketch lesser_3_a_plan on xy(20900) { outline = polygon([[-11840, 350], [-11150, 1040], [-11150, 1960], [-11840, 2650], [-12760, 2650], [-13450, 1960], [-13450, 1040], [-12760, 350]]) }
+  sketch lesser_3_b_plan on xy(24600) { outline = polygon([[-11966.5, 672], [-11472, 1166.5], [-11472, 1833.5], [-11966.5, 2328], [-12633.5, 2328], [-13128, 1833.5], [-13128, 1166.5], [-12633.5, 672]]) }
+  lesser_3 = loft([lesser_3_a_plan, lesser_3_b_plan])
+  sketch lesser_cap_3_plan on xy(24500) { outline = polygon([[-12070, 925], [-11725, 1270], [-11725, 1730], [-12070, 2075], [-12530, 2075], [-12875, 1730], [-12875, 1270], [-12530, 925]]) }
+  lesser_cap_3 = extrude(lesser_cap_3_plan, 700)
+  sketch lesser_4_a_plan on xy(20900) { outline = polygon([[13720, 16200], [14500, 16980], [14500, 18020], [13720, 18800], [12680, 18800], [11900, 18020], [11900, 16980], [12680, 16200]]) }
+  sketch lesser_4_b_plan on xy(26100) { outline = polygon([[13577, 16564], [14136, 17123], [14136, 17877], [13577, 18436], [12823, 18436], [12264, 17877], [12264, 17123], [12823, 16564]]) }
+  lesser_4 = loft([lesser_4_a_plan, lesser_4_b_plan])
+  sketch lesser_cap_4_plan on xy(26000) { outline = polygon([[13460, 16850], [13850, 17240], [13850, 17760], [13460, 18150], [12940, 18150], [12550, 17760], [12550, 17240], [12940, 16850]]) }
+  lesser_cap_4 = extrude(lesser_cap_4_plan, 700)
+  sketch lesser_5_a_plan on xy(20900) { outline = polygon([[-12680, 16200], [-11900, 16980], [-11900, 18020], [-12680, 18800], [-13720, 18800], [-14500, 18020], [-14500, 16980], [-13720, 16200]]) }
+  sketch lesser_5_b_plan on xy(27300) { outline = polygon([[-12823, 16564], [-12264, 17123], [-12264, 17877], [-12823, 18436], [-13577, 18436], [-14136, 17877], [-14136, 17123], [-13577, 16564]]) }
+  lesser_5 = loft([lesser_5_a_plan, lesser_5_b_plan])
+  sketch lesser_cap_5_plan on xy(27200) { outline = polygon([[-12940, 16850], [-12550, 17240], [-12550, 17760], [-12940, 18150], [-13460, 18150], [-13850, 17760], [-13850, 17240], [-13460, 16850]]) }
+  lesser_cap_5 = extrude(lesser_cap_5_plan, 700)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

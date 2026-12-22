@@ -1,0 +1,24 @@
+partdown 2
+part "Spokes" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast then machine
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // Each spoke is two lift tubes with a braced web between them
+  sketch web_plan on xz { web = repeat(rect(10700, 1900), at: [[34850, 6000], [34850, -6000]]) + stroke([[30300, 5600], [34900, -5600], [39500, 5600]], width: 620) + stroke([[30300, -5600], [34900, 5600], [39500, -5600]], width: 620) + rect(600, 12000, center: [34900, 0]) }
+  web = extrude(web_plan, 700, both: true)
+  sketch tube_plan on xz { tubes = repeat(rect(10700, 1900), at: [[34850, 6000], [34850, -6000]]) }
+  tubes = extrude(tube_plan, 2200, both: true)
+  // Spreaders brace each tube sideways against the ring
+  sketch spread_plan on xy(6400) { spreaders = stroke([[33500, 0], [40300, 6800]], width: 700) + stroke([[33500, 0], [40300, -6800]], width: 700) }
+  spread_high = extrude(spread_plan, 700, both: true)
+  sketch spread_low_plan on xy(-6400) { spreaders = stroke([[33500, 0], [40300, 6800]], width: 700) + stroke([[33500, 0], [40300, -6800]], width: 700) }
+  spread_low = extrude(spread_low_plan, 700, both: true)
+  // Collars along the tubes
+  sketch collar_plan on yz { collars = repeat(cham(2900, 2600, 180, 0, 0), at: [[0, 6000], [0, -6000]]) }
+  collar_in = extrude(collar_plan, 700, from: 32000)
+  collar_out = extrude(collar_plan, 700, from: 37200)
+  others = spin(web + tubes + spread_high + spread_low + collar_in + collar_out, count: 4, about: z)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,17 @@
+partdown 2
+part "Gripper fingers" {
+  material "7075-T6"
+  color "#8f969e"
+  made by machine
+  or made by cast then machine
+  // Two broad blunt fingers outside and one thumb inside, half closed
+  sketch fingers_plan on xz(49) { outline = polygon([[810, 1690], [878, 1690], [900, 1590], [878, 1490], [812, 1432], [780, 1432], [780, 1462], [828, 1510], [846, 1590], [830, 1640], [810, 1650]]) }
+  fingers = extrude(fingers_plan, 66)
+  second = repeat(fingers, count: 2, by: [0, 124, 0])
+  sketch thumb_plan on xz(-20) { outline = polygon([[690, 1690], [622, 1690], [600, 1590], [628, 1500], [684, 1448], [710, 1448], [710, 1478], [674, 1520], [656, 1590], [670, 1640], [690, 1650]]) }
+  thumb = extrude(thumb_plan, 80)
+  // Knuckle pins
+  sketch knuckles_plan on xz(-65) { outline = move(ngon(10, across: 62), by: [850, 1665]) + move(ngon(10, across: 62), by: [650, 1665]) }
+  knuckles = extrude(knuckles_plan, 170)
+  frame at_forearm = place(origin: [750, 0, 2400], z: [1, 0, 0], x: [0, 1, 0])
+}

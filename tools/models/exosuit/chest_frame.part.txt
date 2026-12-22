@@ -1,0 +1,29 @@
+partdown 2
+part "Chest frame" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine
+  or made by cast then machine
+  // Shoulder axles
+  sketch axles_plan on yz(-655) { outline = move(ngon(16, across: 190), by: [0, 3000]) }
+  axles = extrude(axles_plan, 1310)
+  // Shoulder yoke across the top of the chest
+  sketch yokes_plan on yz(-588) { outline = polygon([[-190, 2880], [190, 2880], [190, 3060], [110, 3125], [-110, 3125], [-190, 3060]]) }
+  yokes = extrude(yokes_plan, 1176)
+  sketch yoke_gap_plan on xy(3080) { outline = polygon([[-170, -270], [170, -270], [280, -160], [280, 140], [170, 250], [-170, 250], [-280, 140], [-280, -160]]) }
+  yoke_gap = cut(yoke_gap_plan, depth: 45)
+  // Collar ring round the neck
+  sketch collar_plan on xy(3010) { outline = polygon([[-160, -310], [160, -310], [310, -160], [310, 140], [160, 290], [-160, 290], [-310, 140], [-310, -160]]) - polygon([[-130, -250], [130, -250], [250, -130], [250, 110], [130, 230], [-130, 230], [-250, 110], [-250, -130]]) }
+  collar = extrude(collar_plan, 78)
+  // Floor of the chest panel
+  sketch panel_plan on xz(345) { outline = polygon([[232, 2483], [296, 2640], [296, 2697], [225, 2697], [-225, 2697], [-296, 2697], [-296, 2640], [-232, 2483]]) }
+  panel = extrude(panel_plan, 40)
+  // Lifting eyes for the cradle crane
+  sketch lift_eyes_plan on xz(-60) { outline = polygon([[400, 3080], [400, 3150], [440, 3180], [500, 3180], [540, 3150], [540, 3080]]) - polygon([[430, 3100], [430, 3140], [450, 3155], [490, 3155], [510, 3140], [510, 3100]]) }
+  lift_eyes = extrude(lift_eyes_plan, 50)
+  lift_eyes_r = mirror(lift_eyes, across: yz)
+  frame at_chest = place(origin: [0, 0, 2450], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_head = place(origin: [0, 0, 3100], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm_r = place(origin: [-750, 0, 3000], z: [-1, 0, 0], x: [0, 1, 0])
+}

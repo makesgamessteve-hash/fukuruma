@@ -1,0 +1,12 @@
+partdown 2
+part "Ring clamps" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine then weld
+  or made by cast then machine
+
+  // Four clamps hold each ring to the booms from outside
+  sketch clamp_plan on xz(-650) { clamps = polygon([[-1000, 12880], [1000, 12880], [1000, 13150], [700, 13400], [-700, 13400], [-1000, 13150]]) + polygon([[-1000, -12880], [1000, -12880], [1000, -13150], [700, -13400], [-700, -13400], [-1000, -13150]]) + polygon([[12880, -1500], [12880, 1500], [13300, 1500], [13700, 1100], [13700, -1100], [13300, -1500]]) + polygon([[-12880, -1500], [-12880, 1500], [-13300, 1500], [-13700, 1100], [-13700, -1100], [-13300, -1500]]) }
+  clamps = extrude(clamp_plan, 1300)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,11 @@
+partdown 2
+part "Forearm light" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffb066"
+  made by mold
+  or made by cast then machine
+  // Light bar on the gauntlet
+  sketch lamp_plan on xz(182) { outline = rect(50, 176, center: [750, 2075], corner: 10) }
+  lamp = extrude(lamp_plan, 22)
+  frame at_forearm = place(origin: [750, 0, 2400], z: [1, 0, 0], x: [0, 1, 0])
+}

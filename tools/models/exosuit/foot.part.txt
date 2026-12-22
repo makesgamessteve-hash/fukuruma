@@ -1,0 +1,17 @@
+partdown 2
+part "Boot sole" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine
+  or made by cast then machine
+  // Broad flat sole
+  sketch sole_plan on xy(0) { outline = polygon([[150, -455], [450, -455], [490, -380], [490, -90], [465, 0], [475, 170], [430, 255], [170, 255], [125, 170], [135, 0], [110, -90], [110, -380]]) }
+  sole = extrude(sole_plan, 62)
+  // Tread grooves
+  sketch grooves_plan on yz(600) { outline = repeat(rect(26, 24), at: row(from: [-340, 6], to: [180, 6], count: 6)) }
+  grooves = cut(grooves_plan, depth: 700)
+  // Ankle tongue
+  sketch tongue_plan on yz(242) { outline = move(ngon(14, across: 170), by: [0, 200]) + polygon([[-120, 40], [110, 40], [84, 200], [-84, 200]]) }
+  tongue = extrude(tongue_plan, 116)
+  frame at_foot = place(origin: [300, 0, 200], z: [1, 0, 0], x: [0, 1, 0])
+}

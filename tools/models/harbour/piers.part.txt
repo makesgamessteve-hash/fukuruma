@@ -1,0 +1,18 @@
+partdown 2
+part "Berth piers" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast then machine
+  // Twelve piers part the berths
+  sketch pier_plan on place(origin: [42307.5511915, 11336.2741755, 0], z: [0.9659258, 0.258819, 0], x: [-0.258819, 0.9659258, 0]) { pier = rect(3600, 6000) }
+  pier = extrude(pier_plan, 4600)
+  sketch mast_plan on place(origin: [42307.5511915, 11336.2741755, 0], z: [0.9659258, 0.258819, 0], x: [-0.258819, 0.9659258, 0]) { rails = repeat(rect(900, 7400), at: [[-1200, 0], [1200, 0]]) }
+  rails = extrude(mast_plan, 5250)
+  piers = spin(pier + rails, count: 12, about: z)
+  // Brackets that hold the parallels off the decks
+  sketch bracket_plan on xz { brackets = polygon([[38000, 19700], [41800, 19700], [41800, 20300], [38000, 20300]]) + polygon([[38000, -19700], [41800, -19700], [41800, -20300], [38000, -20300]]) }
+  bracket = extrude(bracket_plan, 900, both: true)
+  brackets = spin(bracket, count: 24, about: z)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

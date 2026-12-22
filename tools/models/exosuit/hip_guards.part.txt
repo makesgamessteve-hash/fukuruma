@@ -1,0 +1,23 @@
+partdown 2
+part "Hip guards" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Plates outside the hip joints, clear of the thighs
+  sketch guard_plan on yz(496) { outline = polygon([[-175, 1800], [-90, 1730], [90, 1730], [175, 1800], [215, 1960], [215, 2105], [150, 2150], [-150, 2150], [-225, 2105], [-225, 1960]]) }
+  guard = extrude(guard_plan, 48)
+  other_guard = mirror(guard, across: yz)
+  // Front and rear plates on the keel
+  sketch cod_plan on xz(150) { outline = polygon([[90, 1760], [112, 1880], [112, 2035], [60, 2035], [-60, 2035], [-112, 2035], [-112, 1880], [-90, 1760]]) }
+  cod = extrude(cod_plan, 62)
+  sketch tail_plan on xz(-215) { outline = polygon([[90, 1760], [112, 1880], [112, 2035], [60, 2035], [-60, 2035], [-112, 2035], [-112, 1880], [-90, 1760]]) }
+  tail = extrude(tail_plan, 65)
+  // Belt buckle plate
+  sketch buckle_plan on xz(225) { outline = polygon([[190, 2045], [230, 2075], [190, 2135], [60, 2135], [-60, 2135], [-190, 2135], [-230, 2075], [-190, 2045]]) }
+  buckle = extrude(buckle_plan, 45)
+  frame at_hips = place(origin: [0, 0, 1900], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_spine = place(origin: [0, 0, 2150], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_thigh = place(origin: [300, 0, 1850], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_thigh_r = place(origin: [-300, 0, 1850], z: [-1, 0, 0], x: [0, 1, 0])
+}

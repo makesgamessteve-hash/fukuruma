@@ -1,0 +1,12 @@
+partdown 2
+part "Bridge mullions" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast then machine
+
+  // Mullions divide the bridge glass
+  sketch post_plan on xy(12340) { posts = rect(110, 700, center: [-800, -48480]) + rect(110, 700, center: [800, -48480]) + rect(110, 700, center: [0, -48480]) + rect(700, 110, center: [2000, -45200]) + rect(700, 110, center: [-2000, -45200]) + rect(700, 110, center: [2000, -46300]) + rect(700, 110, center: [-2000, -46300]) }
+  posts = extrude(post_plan, 920)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

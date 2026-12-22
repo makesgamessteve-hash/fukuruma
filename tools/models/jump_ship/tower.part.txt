@@ -1,0 +1,36 @@
+partdown 2
+part "Bridge tower" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+
+  // The tower narrows to a neck, then widens into the bridge
+  sketch root_line on xy(3000) { outline = polygon([[-3100, -44150], [3100, -44150], [3100, -47800], [1800, -49700], [-1800, -49700], [-3100, -47800]]) }
+  sketch neck_line on xy(10300) { outline = polygon([[-1700, -44150], [1700, -44150], [1700, -46700], [1000, -47700], [-1000, -47700], [-1700, -46700]]) }
+  sketch chin_line on xy(11600) { outline = polygon([[-2350, -44150], [2350, -44150], [2350, -47500], [1250, -49000], [-1250, -49000], [-2350, -47500]]) }
+  sketch sill_line on xy(12350) { outline = polygon([[-2240.6, -44181.2], [2240.6, -44181.2], [2240.6, -47484.4], [1203.1, -48921.9], [-1203.1, -48921.9], [-2240.6, -47484.4]]) }
+  sketch lintel_line on xy(13250) { outline = polygon([[-2109.4, -44218.8], [2109.4, -44218.8], [2109.4, -47465.6], [1146.9, -48828.1], [-1146.9, -48828.1], [-2109.4, -47465.6]]) }
+  sketch roof_line on xy(14000) { outline = polygon([[-2000, -44250], [2000, -44250], [2000, -47450], [1100, -48750], [-1100, -48750], [-2000, -47450]]) }
+  trunk = loft([root_line, neck_line])
+  flare = loft([neck_line, chin_line])
+  sill = loft([chin_line, sill_line])
+  roof = loft([lintel_line, roof_line])
+  // The bridge deck stands behind the glass
+  sketch core_low on xy(12350) { outline = polygon([[-1890.6, -44531.2], [1890.6, -44531.2], [1890.6, -47134.4], [853.1, -48571.9], [-853.1, -48571.9], [-1890.6, -47134.4]]) }
+  sketch core_high on xy(13250) { outline = polygon([[-1759.4, -44568.8], [1759.4, -44568.8], [1759.4, -47115.6], [796.9, -48478.1], [-796.9, -48478.1], [-1759.4, -47115.6]]) }
+  core = loft([core_low, core_high])
+  // Fins brace the tower against the hull
+  sketch fin_plan on yz(1700) { fin = polygon([[-44400, 4300], [-48600, 3400], [-47300, 6800], [-46000, 10900], [-44400, 10900]]) }
+  fin_r = extrude(fin_plan, 900)
+  fin_l = mirror(fin_r, across: yz)
+  // The lower pylon carries the ventral boom and the forward dish
+  sketch keel_root on xy(-5300) { outline = polygon([[-2700, -43900], [2700, -43900], [2700, -47600], [1500, -49300], [-1500, -49300], [-2700, -47600]]) }
+  sketch keel_neck on xy(-9600) { outline = polygon([[-1500, -43900], [1500, -43900], [1500, -46100], [900, -47000], [-900, -47000], [-1500, -46100]]) }
+  sketch keel_chin on xy(-10300) { outline = polygon([[-2300, -43900], [2300, -43900], [2300, -46400], [1400, -47600], [-1400, -47600], [-2300, -46400]]) }
+  sketch keel_foot on xy(-11850) { outline = polygon([[-1700, -43900], [1700, -43900], [1700, -46000], [1000, -46900], [-1000, -46900], [-1700, -46000]]) }
+  keel_trunk = loft([keel_neck, keel_root])
+  keel_flare = loft([keel_chin, keel_neck])
+  keel_base = loft([keel_foot, keel_chin])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,25 @@
+partdown 2
+part "Garden domes" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#26323d"
+  made by form then "tempering"
+  or made by cast then machine
+  // Faceted glass over the biomes: two astern and one on the city roof
+  let ring14 = formula(d, x, y, is: move(ngon(14, across: d), by: [x, y]))
+  sketch p0 on xy(73100) { a = ring14(14000, 12200, 23500) }
+  sketch p1 on xy(76000) { a = ring14(12700, 12200, 23500) }
+  sketch p2 on xy(78300) { a = ring14(9300, 12200, 23500) }
+  sketch p3 on xy(79800) { a = ring14(4300, 12200, 23500) }
+  lower = loft([p0, p1])
+  middle = loft([p1, p2])
+  crown = loft([p2, p3])
+  other = mirror(lower + middle + crown, across: yz)
+  sketch q0 on xy(79900) { a = ring14(9600, 0, 9500) }
+  sketch q1 on xy(82300) { a = ring14(8500, 0, 9500) }
+  sketch q2 on xy(84000) { a = ring14(5900, 0, 9500) }
+  sketch q3 on xy(84900) { a = ring14(2600, 0, 9500) }
+  roof_low = loft([q0, q1])
+  roof_mid = loft([q1, q2])
+  roof_crown = loft([q2, q3])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

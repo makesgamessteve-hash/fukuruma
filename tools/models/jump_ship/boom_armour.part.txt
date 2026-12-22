@@ -1,0 +1,26 @@
+partdown 2
+part "Boom armour" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+
+  let shell_half = formula(way, is: polygon([[1720 * way, 10140], [2700 * way, 10450], [2700 * way, 11150], [1850 * way, 12050], [560 * way, 12050], [560 * way, 11830], [1720 * way, 11830]]))
+  // Three armour panels cover each boom between two rings
+  sketch panel_plan on xz(-30300) {
+    upper = shell_half(1) + shell_half(-1)
+    lower = mirror(upper, across: x)
+    high_side = polygon([[10320, 1720], [10320, 2350], [10950, 2600], [12000, 1750], [12000, 1290], [11820, 1290], [11820, 1720]])
+    east = high_side + mirror(high_side, across: x)
+    west = mirror(east, across: y)
+    outline = upper + lower + east + west
+  }
+  panel = extrude(panel_plan, 4000)
+  more_panels = repeat(panel, count: 3, by: [0, -4300, 0])
+  all_panels = repeat(panel + more_panels, count: 5, by: [0, -15000, 0])
+  // Service vents in the first panel of each bay
+  sketch vent_plan on yz { vents = repeat(rect(180, 420), at: [[29400, 10800], [29400, -10800], [29000, 10800], [29000, -10800], [28600, 10800], [28600, -10800], [28200, 10800], [28200, -10800], [27800, 10800], [27800, -10800], [27400, 10800], [27400, -10800], [14400, 10800], [14400, -10800], [14000, 10800], [14000, -10800], [13600, 10800], [13600, -10800], [13200, 10800], [13200, -10800], [12800, 10800], [12800, -10800], [12400, 10800], [12400, -10800], [-600, 10800], [-600, -10800], [-1000, 10800], [-1000, -10800], [-1400, 10800], [-1400, -10800], [-1800, 10800], [-1800, -10800], [-2200, 10800], [-2200, -10800], [-2600, 10800], [-2600, -10800], [-15600, 10800], [-15600, -10800], [-16000, 10800], [-16000, -10800], [-16400, 10800], [-16400, -10800], [-16800, 10800], [-16800, -10800], [-17200, 10800], [-17200, -10800], [-17600, 10800], [-17600, -10800], [-30600, 10800], [-30600, -10800], [-31000, 10800], [-31000, -10800], [-31400, 10800], [-31400, -10800], [-31800, 10800], [-31800, -10800], [-32200, 10800], [-32200, -10800], [-32600, 10800], [-32600, -10800]]) }
+  vents_r = cut(vent_plan, depth: 180, from: -2700)
+  vents_l = cut(vent_plan, depth: 180, from: 2520)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

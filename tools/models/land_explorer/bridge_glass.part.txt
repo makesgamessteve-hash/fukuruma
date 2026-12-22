@@ -1,0 +1,15 @@
+partdown 2
+part "Bridge glass" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#26323d"
+  made by form then "tempering"
+  or made by cast then machine
+  // The same wedge, set back inside the window slot
+  sketch side_view on yz { outline = polygon([[-23300, 91700], [-36700, 91700], [-34880, 94700], [-23300, 94700]]) }
+  body = extrude(side_view, 20000, both: true)
+  sketch front_view on xz { outline = polygon([[-8700, 91700], [8700, 91700], [7740, 94700], [-7740, 94700]]) }
+  flanks = cut(front_view, outside: true)
+  sketch plan on xy { outline = polygon([[-5200, -37000], [5200, -37000], [8750, -31900], [8750, -23300], [-8750, -23300], [-8750, -31900]]) }
+  bow = cut(plan, outside: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

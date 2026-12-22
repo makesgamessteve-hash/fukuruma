@@ -1,0 +1,27 @@
+partdown 2
+part "Bridge" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Wedge silhouette, leaning over the bow
+  sketch side_view on yz { outline = polygon([[-16500, 88000], [-33000, 88000], [-38000, 90400], [-34800, 95600], [-32600, 96600], [-21000, 96600], [-16500, 92600]]) }
+  body = extrude(side_view, 20000, both: true)
+  sketch front_view on xz { outline = polygon([[-7800, 88000], [7800, 88000], [9600, 90400], [8000, 95400], [6400, 96600], [-6400, 96600], [-8000, 95400], [-9600, 90400]]) }
+  flanks = cut(front_view, outside: true)
+  sketch plan on xy { outline = polygon([[-5400, -38000], [5400, -38000], [9600, -32000], [9600, -16000], [-9600, -16000], [-9600, -32000]]) }
+  bow = cut(plan, outside: true)
+  // The window slot wraps round the front and sides
+  sketch slot_plan on xy(94700) { slot = rect(22000, 15500, center: [0, -31000]) }
+  slot = cut(slot_plan, depth: 3000)
+  // Bridge wings for looking down the flanks
+  sketch wing_plan on xz(29500) { wings = polygon([[8600, 88600], [12600, 89800], [12900, 91000], [12600, 91300], [8600, 91300]]) + polygon([[-8600, 88600], [-12600, 89800], [-12900, 91000], [-12600, 91300], [-8600, 91300]]) }
+  wings = extrude(wing_plan, 6500, down: true)
+  // Roof hatch and side doors
+  sketch hatch_plan on body.top { hatch = rect(2600, 2200, center: [0, -29500]) - rect(2200, 1800, center: [0, -29500]) }
+  roof_hatch = cut(hatch_plan, depth: 200)
+  // The mast passes through
+  sketch mast_plan on xy(96600) { mast = move(ngon(8, across: 1800), by: [0, -24000]) }
+  mast_hole = cut(mast_plan, depth: 9000)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

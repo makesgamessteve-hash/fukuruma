@@ -1,0 +1,10 @@
+partdown 2
+part "Dark crags" {
+  material "Basalt" (density: 0.0029 g/mm3)
+  color "#6c645b"
+  made by "quarrying"
+  or made by carve
+  // The hanging rock: ridges, gullies and ledges as a sculpted surface
+  body = import("crag_r.stl")
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

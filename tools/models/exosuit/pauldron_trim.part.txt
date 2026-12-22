@@ -1,0 +1,14 @@
+partdown 2
+part "Shoulder band" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine
+  or made by cast then machine
+  // Orange band round the shell's lower edge
+  sketch side_view on yz { outline = polygon([[-292, 2895], [-296, 2945], [296, 2945], [292, 2895]]) - polygon([[-262, 2880], [-262, 2960], [262, 2960], [262, 2880]]) }
+  band = extrude(side_view, 330, from: 660)
+  sketch outer_plan on yz(1004) { outline = rect(300, 50, center: [0, 2920]) }
+  outer = extrude(outer_plan, 24)
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_forearm = place(origin: [750, 0, 2400], z: [1, 0, 0], x: [0, 1, 0])
+}

@@ -1,0 +1,52 @@
+partdown 2
+part "Cliff windows" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffe9c4"
+  made by cast then "tempering"
+  or made by cast then machine
+  sketch row_0_plan on xy(-4080) { outline = polygon([[-10179.2, -32966.4], [-10311.2, -33459], [-7799.8, -34131.9], [-7667.8, -33639.3]]) }
+  row_0 = extrude(row_0_plan, 210)
+  sketch row_1_plan on xy(-3280) { outline = polygon([[-9399.5, -32761.2], [-9479.7, -33060.6], [-8320.6, -33371.2], [-8240.4, -33071.8]]) }
+  row_1 = extrude(row_1_plan, 210)
+  sketch row_2_plan on xy(-11080) { outline = polygon([[6454.9, -30465.3], [6586.9, -30957.9], [9774.5, -30103.8], [9642.5, -29611.2]]) }
+  row_2 = extrude(row_2_plan, 210)
+  sketch row_3_plan on xy(-10280) { outline = polygon([[7230.4, -29843.4], [7310.6, -30142.8], [8740.2, -29759.8], [8660, -29460.3]]) }
+  row_3 = extrude(row_3_plan, 210)
+  sketch row_4_plan on xy(-3080) { outline = polygon([[15686.9, -31170.6], [15941.9, -31612.3], [19406, -29612.3], [19151, -29170.6]]) }
+  row_4 = extrude(row_4_plan, 210)
+  sketch row_5_plan on xy(-2280) { outline = polygon([[16456.9, -30264.2], [16611.9, -30532.6], [18136.1, -29652.6], [17981.1, -29384.2]]) }
+  row_5 = extrude(row_5_plan, 210)
+  sketch row_6_plan on xy(-5580) { outline = polygon([[37184.9, -6538.8], [37689.9, -6609.7], [38051.8, -4035.1], [37546.7, -3964.1]]) }
+  row_6 = extrude(row_6_plan, 210)
+  sketch row_7_plan on xy(-4780) { outline = polygon([[36886.2, -5789.9], [37193.2, -5833.1], [37360.2, -4644.7], [37053.2, -4601.6]]) }
+  row_7 = extrude(row_7_plan, 210)
+  sketch row_8_plan on xy(-12080) { outline = polygon([[24077.1, 3430.9], [24576, 3536.9], [23889.9, 6764.8], [23391, 6658.8]]) }
+  row_8 = extrude(row_8_plan, 210)
+  sketch row_9_plan on xy(-11280) { outline = polygon([[23496.7, 4237.8], [23799.9, 4302.3], [23492.2, 5749.9], [23189, 5685.5]]) }
+  row_9 = extrude(row_9_plan, 210)
+  sketch row_10_plan on xy(-4580) { outline = polygon([[17509.3, 28670.1], [17748.7, 29120.4], [14217, 30998.3], [13977.5, 30548]]) }
+  row_10 = extrude(row_10_plan, 210)
+  sketch row_11_plan on xy(-3780) { outline = polygon([[16332.6, 28842.7], [16478.2, 29116.5], [14924.2, 29942.7], [14778.6, 29669]]) }
+  row_11 = extrude(row_11_plan, 210)
+  sketch row_12_plan on xy(-8580) { outline = polygon([[-4037.8, 30385.9], [-4126.4, 30888.1], [-6686.9, 30436.6], [-6598.3, 29934.4]]) }
+  row_12 = extrude(row_12_plan, 210)
+  sketch row_13_plan on xy(-7780) { outline = polygon([[-4657.7, 29870.4], [-4711.5, 30175.7], [-5893.3, 29967.3], [-5839.5, 29662]]) }
+  row_13 = extrude(row_13_plan, 210)
+  sketch row_14_plan on xy(-3580) { outline = polygon([[-22297.4, 31219.4], [-22611.4, 31621.3], [-25211.8, 29589.6], [-24897.8, 29187.7]]) }
+  row_14 = extrude(row_14_plan, 210)
+  sketch row_15_plan on xy(-2780) { outline = polygon([[-22768.2, 30344], [-22959.1, 30588.3], [-24125.3, 29677.1], [-23934.5, 29432.8]]) }
+  row_15 = extrude(row_15_plan, 210)
+  sketch row_16_plan on xy(-7080) { outline = polygon([[-29714.7, 2000], [-30224.7, 2000], [-30224.7, -2000], [-29714.7, -2000]]) }
+  row_16 = extrude(row_16_plan, 210)
+  sketch row_17_plan on xy(-6280) { outline = polygon([[-29314.7, 880], [-29624.7, 880], [-29624.7, -880], [-29314.7, -880]]) }
+  row_17 = extrude(row_17_plan, 210)
+  sketch row_18_plan on xy(-3080) { outline = polygon([[-38050.9, -8147.3], [-38545.7, -8270.7], [-37916.7, -10793.5], [-37421.9, -10670.1]]) }
+  row_18 = extrude(row_18_plan, 210)
+  sketch row_19_plan on xy(-2280) { outline = polygon([[-37493.4, -8729.8], [-37794.2, -8804.8], [-37503.9, -9969.1], [-37203.1, -9894.1]]) }
+  row_19 = extrude(row_19_plan, 210)
+  sketch row_20_plan on xy(-10080) { outline = polygon([[-18296.6, -23253.6], [-18589.2, -23671.4], [-15886, -25564.2], [-15593.4, -25146.4]]) }
+  row_20 = extrude(row_20_plan, 210)
+  sketch row_21_plan on xy(-9280) { outline = polygon([[-17321.8, -23447.9], [-17499.6, -23701.9], [-16287.2, -24550.7], [-16109.4, -24296.8]]) }
+  row_21 = extrude(row_21_plan, 210)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

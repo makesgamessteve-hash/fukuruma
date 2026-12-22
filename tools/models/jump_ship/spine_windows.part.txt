@@ -1,0 +1,12 @@
+partdown 2
+part "Spine windows" {
+  material "Lamp glass" (density: 0.0025 g/mm3)
+  color "#ffe8c0"
+  made by cast
+  or made by layup then machine
+
+  // Four lit strips of windows run along the spine between the keel webs
+  sketch strip_plan on xz(-31000) { strips = repeat(rect(120, 120), at: [[1410, 1410], [-1410, 1410], [1410, -1410], [-1410, -1410]]) }
+  strips = extrude(strip_plan, 72000)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

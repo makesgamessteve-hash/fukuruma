@@ -1,0 +1,11 @@
+partdown 2
+part "Hip bearing caps" {
+  material "4340 steel" (density: 0.00785 g/mm3)
+  color "#d8641c"
+  made by machine
+  or made by cast then machine
+  // Bearing caps over the six yaw axes
+  sketch cap_plan on xy(56100) { outline = repeat(ngon(12, across: 3600), at: [[23500, 0], [23956, 32500], [23956, -32500], [-23500, 0], [-23956, 32500], [-23956, -32500]]) }
+  caps = extrude(cap_plan, 450)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

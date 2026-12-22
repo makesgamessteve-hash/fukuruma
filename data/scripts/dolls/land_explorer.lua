@@ -2,13 +2,18 @@
 local HULL, DECK, DARK, GLASS = { 0.86, 0.87, 0.88 }, { 0.68, 0.76, 0.56 }, { 0.4, 0.42, 0.45 }, { 0.2, 0.3, 0.38 } -- (white, a green deck)
 local WINDOW, BEACON = { 1, 0.94, 0.82 }, { 1, 0.3, 0.15 }
 return {
-  id = "land_explorer", name = "Land Explorer", size_m = 1440, place = "ground", offset = { 900, 0, 4200 },
+  id = "land_explorer", model = "models/land_explorer.glb", name = "Land Explorer", size_m = 1440, place = "ground", offset = { 900, 0, 4200 },
   carries = { walker = 2 }, seat = { 0, 0.93, 0.34 }, roughness = 0.65, metalness = 0.35,
   sensors = { range = 3e4, resolution = 5, kinds = { "thermal", "bio", "seismic", "EM" } }, -- (sensor-system spec: how far, how small, which signatures)
   cockpit = { width = 16, height = 6, depth = 12, posts = 4, screens = 5, color = { 0.78, 0.8, 0.82 },
     instruments = require("dolls.cockpits.land_explorer") },
   controller = { kind = "legged", speed = 5, accel = 0.6, turn = 0.06, stride = 320, grade = 0.5 },
   style = { livery = 0.3 }, -- (interior/style.lua: the Makers' shell with people's fittings)
+  gait = { lift = 55, stand = 0, highest = 40, low = -60, high = 60, -- (dolls/rig.lua)
+    legs = { leg_r1 = 0, leg_l2 = 0, leg_r3 = 0, leg_l1 = 0.5, leg_r2 = 0.5, leg_l3 = 0.5 }, -- (three and three take turns)
+    room = { hip = { -18, 18 }, thigh = { -17, 33 }, shin = { -39, 26 }, foot = { -25, 15 } } }, -- (degrees from rest: the CAD's limits)
+  feet = { { 633.6, 529.9, 120, 957 }, { 633.6, 0, 120, 957 }, { 633.6, -529.9, 120, 957 }, -- (as hull.feet)
+    { -633.6, 529.9, 120, 957 }, { -633.6, 0, 120, 957 }, { -633.6, -529.9, 120, 957 } },
   hull = {
     { "legs", count = 6, at = { 0, 0.52, 0 }, spread = { 0.44, 0.32 }, length = 0.52, thick = 0.07, color = HULL, joint = DARK },
     { "box", at = { 0.27, 0.53, 0 }, size = { 0.1, 0.1, 0.78 }, color = DARK, mirror = true },

@@ -1,0 +1,33 @@
+partdown 2
+part "City tiers" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#dfe2e1"
+  made by layup then machine
+  or made by cast then machine
+  let plan = formula(w, f, b, c, is: polygon([[-w + c, f], [w - c, f], [w, f + c], [w, b - c], [w - c, b], [-w + c, b], [-w, b - c], [-w, f + c]]))
+  // First tier, with sloped walls and a parapet that leaves a garden behind it
+  sketch a_low on xy(66900) { outline = plan(24400, -30500, 38000, 6000) }
+  sketch a_high on xy(70000) { outline = plan(23200, -29000, 36500, 6000) }
+  tier_a = loft([a_low, a_high])
+  sketch b_low on xy(69900) { outline = plan(20600, -26500, 33500, 5000) }
+  sketch b_high on xy(73200) { outline = plan(19600, -25500, 32500, 5000) }
+  tier_b = loft([b_low, b_high])
+  // The upper tiers narrow astern to leave the domes room
+  sketch c_low on xy(73100) { outline = polygon([[-13000, -22000], [13000, -22000], [16800, -17000], [16800, 9500], [6300, 20500], [-6300, 20500], [-16800, 9500], [-16800, -17000]]) }
+  sketch c_high on xy(76500) { outline = polygon([[-12500, -21200], [12500, -21200], [16000, -16500], [16000, 9200], [6000, 19700], [-6000, 19700], [-16000, 9200], [-16000, -16500]]) }
+  tier_c = loft([c_low, c_high])
+  sketch d_low on xy(76400) { outline = polygon([[-10500, -19000], [10500, -19000], [13800, -15000], [13800, 8300], [5800, 17500], [-5800, 17500], [-13800, 8300], [-13800, -15000]]) }
+  sketch d_high on xy(80000) { outline = polygon([[-10000, -18500], [10000, -18500], [13200, -14500], [13200, 8000], [5500, 17000], [-5500, 17000], [-13200, 8000], [-13200, -14500]]) }
+  tier_d = loft([d_low, d_high])
+  // Beds sunk into the terraces for the gardens
+  sketch bed_a on xy(70000) { beds = plan(22700, -28500, 36000, 5800) - plan(20900, -26800, 33800, 5000) }
+  beds_a = cut(bed_a, depth: 500)
+  sketch bed_b on xy(73200) { beds = plan(19100, -25000, 32000, 4800) - polygon([[-13400, -22600], [13400, -22600], [17300, -17400], [17300, 9700], [6500, 21000], [-6500, 21000], [-17300, 9700], [-17300, -17400]]) - circle(d: 16400, center: [12200, 23500]) - circle(d: 16400, center: [-12200, 23500]) }
+  beds_b = cut(bed_b, depth: 500)
+  sketch bed_c on xy(76500) { beds = polygon([[-12200, -20700], [12200, -20700], [15500, -16300], [15500, 9000], [5800, 19200], [-5800, 19200], [-15500, 9000], [-15500, -16300]]) - polygon([[-10700, -19300], [10700, -19300], [14100, -15100], [14100, 8500], [5900, 17900], [-5900, 17900], [-14100, 8500], [-14100, -15100]]) }
+  beds_c = cut(bed_c, depth: 500)
+  // Stairs of buttresses break up the long walls
+  sketch buttress_plan on xy(66900) { buttresses = repeat(rect(47600, 900), at: row(from: [0, -20000], to: [0, 28000], count: 7)) - rect(39000, 90000) }
+  buttresses = extrude(buttress_plan, 3500)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

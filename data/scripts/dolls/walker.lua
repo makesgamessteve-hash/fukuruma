@@ -10,6 +10,9 @@ return {
   controller = { kind = "legged", speed = 9, accel = 2.5, turn = 0.35, stride = 22, grade = 0.8 }, -- (grade: the steepest it climbs, rise over run)
   style = { livery = 0.08 }, -- (interior/style.lua: the Makers' shell with people's fittings; its livery is orange)
   model = "models/walker.glb", -- (doll-models spec: drawn in place of the hull below, which the wreck in the search still uses)
+  gait = { lift = 4, stand = 3, highest = 5, low = -6, high = 1.2, -- (dolls/rig.lua)
+    legs = { leg_fr = 0, leg_bl = 0, leg_fl = 0.5, leg_br = 0.5 }, -- (diagonal pairs take turns)
+    room = { hip = { -20, 20 }, thigh = { -35, 20 }, shin = { -13, 39 }, foot = { -20, 20 } } }, -- (degrees from rest: the CAD's limits)
   feet = { { 28.98, 27.97, 5.5, 55 }, { -28.98, 27.97, 5.5, 55 }, { 28.98, -27.97, 5.5, 55 }, { -28.98, -27.97, 5.5, 55 } }, -- (as hull.feet)
   hull = {
     { "legs", count = 4, at = { 0, 0.64, 0 }, spread = { 0.34, 0.22 }, length = 0.64, thick = 0.055, color = PANEL, joint = DARK },

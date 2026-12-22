@@ -2,7 +2,7 @@
 -- tower stops the suit; the resulting state is the same on every platform (the recorded hash).
 local sim = require("fk.sim")
 
-local RECORDED_HASH = "2778f45d2b44e9c9"
+local RECORDED_HASH = "b1e3c59e1238bdaf"
 
 return scenario {
   seed = 1,

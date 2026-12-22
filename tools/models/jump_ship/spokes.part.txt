@@ -1,0 +1,15 @@
+partdown 2
+part "Ring spokes" {
+  material "7075-T6"
+  color "#a9afb6"
+  made by machine then weld
+  or made by cast then machine
+
+  // Eight spokes stand in the gaps between the racks and leave the spine windows clear
+  sketch spoke_plan on xz(-120) { spokes = stroke([[1720, 876], [10763, 5484]], width: 380) + stroke([[876, 1720], [5484, 10763]], width: 380) + stroke([[-876, 1720], [-5484, 10763]], width: 380) + stroke([[-1720, 876], [-10763, 5484]], width: 380) + stroke([[-1720, -876], [-10763, -5484]], width: 380) + stroke([[-876, -1720], [-5484, -10763]], width: 380) + stroke([[876, -1720], [5484, -10763]], width: 380) + stroke([[1720, -876], [10763, -5484]], width: 380) }
+  spokes = extrude(spoke_plan, 240)
+  // Collars where two spokes meet the ring
+  sketch tie_plan on xz(-90) { ties = stroke([[7128, 3632], [3632, 7128]], width: 260) + stroke([[-3632, 7128], [-7128, 3632]], width: 260) + stroke([[-7128, -3632], [-3632, -7128]], width: 260) + stroke([[3632, -7128], [7128, -3632]], width: 260) }
+  ties = extrude(tie_plan, 180)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

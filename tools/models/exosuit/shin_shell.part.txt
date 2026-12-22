@@ -1,0 +1,31 @@
+partdown 2
+part "Shin shell" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Calf, flared again over the ankle
+  sketch shell_0 on xy(330) { outline = polygon([[210, -155], [390, -155], [450, -95], [450, 55], [390, 115], [210, 115], [150, 55], [150, -95]]) }
+  sketch shell_1 on xy(395) { outline = polygon([[205, -165], [395, -165], [460, -100], [460, 60], [395, 125], [205, 125], [140, 60], [140, -100]]) }
+  sketch shell_2 on xy(480) { outline = polygon([[215, -170], [385, -170], [450, -105], [450, 55], [385, 120], [215, 120], [150, 55], [150, -105]]) }
+  sketch shell_3 on xy(720) { outline = polygon([[208, -220], [392, -220], [482, -130], [482, 86], [392, 176], [208, 176], [118, 86], [118, -130]]) }
+  sketch shell_4 on xy(860) { outline = polygon([[222, -190], [378, -190], [450, -118], [450, 18], [378, 90], [222, 90], [150, 18], [150, -118]]) }
+  shell_part_0 = loft([shell_0, shell_1])
+  shell_part_1 = loft([shell_1, shell_2])
+  shell_part_2 = loft([shell_2, shell_3])
+  shell_part_3 = loft([shell_3, shell_4])
+  // Open back that shows the rams
+  sketch channel_plan on xy(900) { outline = rect(210, 160, center: [300, 205]) }
+  channel = cut(channel_plan, depth: 640)
+  // Raised shin plate
+  sketch rib_plan on xz(190) { outline = polygon([[242, 500], [358, 500], [382, 720], [366, 800], [234, 800], [218, 720]]) }
+  rib = extrude(rib_plan, 42)
+  // Relief for the boot when the ankle bends
+  sketch instep_plan on yz(60) { outline = polygon([[-10, 300], [-300, 300], [-300, 610], [-190, 510], [-60, 370]]) }
+  instep = cut(instep_plan, depth: 480, from: -480)
+  // Armour joint
+  sketch seam_plan on yz(490) { outline = polygon([[-300, 600], [300, 640], [300, 648], [-300, 608]]) }
+  seam = cut(seam_plan, depth: 45, from: 0)
+  frame at_shin = place(origin: [300, 0, 1000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_foot = place(origin: [300, 0, 200], z: [1, 0, 0], x: [0, 1, 0])
+}

@@ -1,0 +1,13 @@
+partdown 2
+part "Ring field band" {
+  material "Lamp glass" (density: 0.0025 g/mm3)
+  color "#7fbfff"
+  made by cast
+  or made by layup then machine
+
+  let ring_line = formula(r, is: polygon(plot(k, from: 0, to: 39, count: 40, at: [r * cos(k * 9 deg), r * sin(k * 9 deg)])))
+  // The lit band round the outside of the ring
+  sketch band_plan on xz(-130) { band = ring_line(13150) - ring_line(12960) }
+  band = extrude(band_plan, 260)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

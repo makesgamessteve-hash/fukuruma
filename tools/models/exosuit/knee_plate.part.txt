@@ -1,0 +1,20 @@
+partdown 2
+part "Knee plate" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Kneeling pad ahead of the joint
+  sketch side_view on yz { outline = polygon([[-165, 880], [-215, 850], [-262, 920], [-262, 1040], [-205, 1115], [-170, 1100], [-205, 1025], [-200, 930]]) }
+  pad = extrude(side_view, 250, from: 175)
+  sketch front_view on xz { outline = polygon([[220, 840], [380, 840], [425, 920], [425, 1040], [380, 1120], [220, 1120], [175, 1040], [175, 920]]) }
+  trim = cut(front_view, outside: true)
+  // Joint of the rubber pad
+  sketch inset_plan on xz(300) { outline = polygon([[230, 925], [370, 925], [382, 960], [382, 1020], [360, 1048], [240, 1048], [218, 1020], [218, 960]]) - polygon([[242, 937], [358, 937], [370, 964], [370, 1014], [352, 1036], [248, 1036], [230, 1014], [230, 964]]) }
+  inset = cut(inset_plan, depth: 46)
+  // Bracket to the shin
+  sketch arms_plan on yz(208) { outline = polygon([[-215, 900], [-60, 850], [-60, 800], [-150, 810], [-215, 850]]) }
+  arms = extrude(arms_plan, 184)
+  frame at_shin = place(origin: [300, 0, 1000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_foot = place(origin: [300, 0, 200], z: [1, 0, 0], x: [0, 1, 0])
+}

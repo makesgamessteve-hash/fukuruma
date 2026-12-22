@@ -1,0 +1,16 @@
+partdown 2
+part "Belly deck" {
+  material "7075-T6"
+  color "#8b9199"
+  made by machine then weld
+  or made by cast then machine
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // Winches, tanks and radiators round the bay doors
+  sketch house_plan on xy(-18300) { houses = cham(9000, 4200, 300, 0, 14600) + cham(9000, 4200, 300, 0, -14600) + cham(2600, 9000, 240, 17800, 0) + cham(2600, 9000, 240, -17800, 0) }
+  houses = extrude(house_plan, 1300, down: true)
+  sketch slot_plan on xy(-19600) { slots = repeat(rect(380, 3400), at: row(from: [-3600, 14600], to: [3600, 14600], count: 9)) + repeat(rect(380, 3400), at: row(from: [-3600, -14600], to: [3600, -14600], count: 9)) }
+  slots = cut(slot_plan, both: true, depth: 1400)
+  sketch low_plan on xy(-18300) { lows = repeat(cham(3400, 1800, 150, 0, 0), at: [[8800, 13200], [-8800, 13200], [8800, -13200], [-8800, -13200]]) + repeat(cham(1700, 2600, 150, 0, 0), at: [[8000, 16400], [-8000, 16400], [8000, -16400], [-8000, -16400]]) + repeat(rect(1500, 1500), at: [[12800, 13000], [-12800, 13000], [12800, -13000], [-12800, -13000]]) }
+  lows = extrude(low_plan, 800, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

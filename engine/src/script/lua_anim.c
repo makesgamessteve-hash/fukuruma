@@ -179,13 +179,13 @@ static int l_rotate(lua_State *L) {
     return 1;
 }
 
-/* pose:scale(node, s): scales a node and everything below it (0 hides it, e.g. the head seen from inside). */
+/* pose:scale(node, s[, y, z]): scales a node and everything below it (0 hides it, e.g. the head seen from inside);
+   with y and z, s is along x. */
 static int l_scale(lua_State *L) {
     fk_model *m = NULL;
     lua_pose *p = pose_arg(L, 1, &m);
     int n = node_arg(L, 2, m);
-    float s = finite_arg(L, 3);
-    for (int k = 0; k < 3; k++) p->trs[n].s[k] = s;
+    for (int k = 0; k < 3; k++) p->trs[n].s[k] = finite_arg(L, lua_isnoneornil(L, 3 + k) ? 3 : 3 + k);
     lua_settop(L, 1);
     return 1;
 }

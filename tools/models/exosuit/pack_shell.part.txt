@@ -1,0 +1,18 @@
+partdown 2
+part "Pack armour" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Side plates
+  sketch shell_plan on yz(348) { outline = polygon([[345, 2470], [560, 2430], [630, 2490], [630, 2990], [570, 3090], [420, 3090], [345, 3030]]) }
+  shell = extrude(shell_plan, 40)
+  shell_l = mirror(shell, across: yz)
+  // Rain hood over the pack
+  sketch cap_plan on yz(-250) { outline = polygon([[400, 3150], [610, 3150], [680, 3060], [690, 2990], [720, 2990], [715, 3080], [630, 3200], [400, 3200]]) }
+  cap = extrude(cap_plan, 500)
+  frame at_chest = place(origin: [0, 0, 2450], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_head = place(origin: [0, 0, 3100], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm_r = place(origin: [-750, 0, 3000], z: [-1, 0, 0], x: [0, 1, 0])
+}

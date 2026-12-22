@@ -1,0 +1,24 @@
+partdown 2
+part "Bridge neck" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // A prow that reaches out over the rim: side view, then plan, then flanks
+  sketch body_plan on yz { outline = polygon([[-17000, 14800], [-31500, 14800], [-37500, 17200], [-45300, 20300], [-46000, 21600], [-44200, 23400], [-38000, 24600], [-21000, 24600], [-15500, 20900]]) }
+  body = extrude(body_plan, 24000, both: true)
+  sketch plan_plan on xy { outline = polygon([[-4600, -46000], [4600, -46000], [9600, -39500], [9600, -34500], [7200, -30500], [7200, -15000], [-7200, -15000], [-7200, -30500], [-9600, -34500], [-9600, -39500]]) }
+  plan = cut(plan_plan, outside: true)
+  sketch flank_plan on xz { outline = polygon([[-7600, 14000], [7600, 14000], [9700, 20500], [9700, 21700], [6700, 24700], [-6700, 24700], [-9700, 21700], [-9700, 20500]]) }
+  flank = cut(flank_plan, outside: true)
+  // Armour joints
+  sketch joint_0_plan on xy(26000) { outline = polygon([[-12000, -41500], [12000, -41500], [12000, -41330], [-12000, -41330]]) }
+  joint_0 = cut(joint_0_plan, depth: 3800)
+  sketch joint_1_plan on xy(26000) { outline = polygon([[-12000, -36500], [12000, -36500], [12000, -36330], [-12000, -36330]]) }
+  joint_1 = cut(joint_1_plan, depth: 1650)
+  sketch joint_2_plan on xy(26000) { outline = polygon([[-12000, -28500], [12000, -28500], [12000, -28330], [-12000, -28330]]) }
+  joint_2 = cut(joint_2_plan, depth: 1650)
+  sketch chin_slot_plan on xz(46500) { outline = polygon([[-3800, 18900], [3800, 18900], [3800, 19300], [-3800, 19300]]) }
+  chin_slot = cut(chin_slot_plan, depth: 7000)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

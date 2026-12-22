@@ -1,0 +1,19 @@
+partdown 2
+part "Berth markings" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine then coat
+  or made by cast then coat
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // Orange pier caps and rim plates show a pilot the way in
+  sketch cap_plan on place(origin: [46654.2174098, 12500.9598785, 0], z: [0.9659258, 0.258819, 0], x: [-0.258819, 0.9659258, 0]) { cap = rect(1300, 3600) }
+  cap = extrude(cap_plan, 420)
+  sketch rim_plan on yz(48700) { plates = repeat(rect(5200, 420), at: [[0, 3500], [0, -3500]]) }
+  plates = extrude(rim_plan, 260)
+  marks = spin(cap + plates, count: 12, about: z)
+  // Rings on the polar nodes
+  sketch node_plan on xy(49900) { rim = cham(3400, 3400, 900, 0, 0) - cham(2500, 2500, 650, 0, 0) }
+  node_mark = extrude(node_plan, 280)
+  node_mark_south = mirror(node_mark, across: xy)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

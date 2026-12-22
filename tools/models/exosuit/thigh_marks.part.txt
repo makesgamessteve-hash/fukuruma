@@ -1,0 +1,17 @@
+partdown 2
+part "Thigh bands" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine
+  or made by cast then machine
+  // Marking plate
+  sketch band_plan on yz(476) { outline = polygon([[-90, 1560], [90, 1560], [80, 1600], [-80, 1600]]) }
+  band = extrude(band_plan, 6)
+  // Knee bearing caps
+  sketch cap_plan on yz(134) { outline = move(ngon(16, across: 140), by: [0, 1000]) }
+  cap = extrude(cap_plan, 16)
+  sketch cap_out_plan on yz(450) { outline = move(ngon(16, across: 140), by: [0, 1000]) }
+  cap_out = extrude(cap_out_plan, 16)
+  frame at_thigh = place(origin: [300, 0, 1850], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_shin = place(origin: [300, 0, 1000], z: [1, 0, 0], x: [0, 1, 0])
+}

@@ -1,0 +1,18 @@
+partdown 2
+part "Sensor mast" {
+  material "7075-T6"
+  color "#5b6169"
+  made by turn then weld
+  or made by cast then machine
+  // Stepped mast through the bridge roof
+  sketch m1 on xy(87800) { mast = ngon(8, across: 1700) }
+  lower = extrude(m1, 11200)
+  sketch m2 on xy(98900) { mast = ngon(8, across: 800) }
+  upper = extrude(m2, 6900)
+  // Yards with sensor domes
+  sketch yard_plan on xy(99600) { yards = rect(9600, 500) + rect(500, 3600) + repeat(ngon(8, across: 1300), at: [[-4700, 0], [4700, 0]]) }
+  yards = extrude(yard_plan, 500)
+  sketch yard_upper on xy(102400) { yards = rect(5200, 380) + repeat(ngon(8, across: 900), at: [[-2600, 0], [2600, 0]]) }
+  upper_yard = extrude(yard_upper, 420)
+  frame seat = place(origin: [0, 24000, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

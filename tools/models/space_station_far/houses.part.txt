@@ -1,0 +1,21 @@
+partdown 2
+part "Houses" {
+  material "7075-T6"
+  color "#a9afb6"
+  made by machine then weld
+  or made by cast
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // The big housings, bay doors, corner docks and spoke sockets
+  sketch house_plan on xy(18600) { outline = repeat(rect(6200, 9000), at: [[12500, 2500], [-12500, 2500]]) + rect(9000, 5000, center: [0, 13800]) }
+  house = extrude(house_plan, 1700)
+  sketch doors_plan on xy(-18600) { outline = repeat(rect(7200, 19000), at: [[10900, 0], [-10900, 0]]) }
+  doors = extrude(doors_plan, 900, down: true)
+  sketch dock_0_plan on place(origin: [0, 0, 0], z: [0.707106781187, 0.707106781187, 0], x: [-0.707106781187, 0.707106781187, 0]) { outline = cham(5600, 5200, 1300, 0, 12900) }
+  dock_0 = extrude(dock_0_plan, 3400, from: 29000)
+  sketch dock_1_plan on place(origin: [0, 0, 0], z: [0.707106781187, 0.707106781187, 0], x: [-0.707106781187, 0.707106781187, 0]) { outline = cham(5600, 5200, 1300, 0, -12900) }
+  dock_1 = extrude(dock_1_plan, 3400, from: 29000)
+  sketch socket_plan on yz { outline = repeat(rect(5800, 5200), at: [[0, 6000], [0, -6000]]) }
+  socket = extrude(socket_plan, 1600, from: 28000)
+  corners = spin(dock_0 + dock_1 + socket, count: 4, about: z)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

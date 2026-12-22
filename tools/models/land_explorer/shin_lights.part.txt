@@ -1,0 +1,11 @@
+partdown 2
+part "Leg lift windows" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#fff1c9"
+  made by form
+  or made by cast then machine
+  // One lit window for each group of floors, up the leg's lift shaft
+  sketch side_view on yz(2000) { lights = repeat(rect(760, 900), at: row(from: [0, -12500], to: [0, -40500], count: 15)) }
+  lights = extrude(side_view, 1150)
+  frame seat = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

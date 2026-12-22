@@ -1,0 +1,13 @@
+partdown 2
+part "Solar blankets" {
+  material "Silicon" (density: 0.00233 g/mm3)
+  color "#2f4a80"
+  bought
+  // Three blankets on each side of the truss, ruled into cells
+  sketch blanket_plan on xy(35950) { blankets = repeat(rect(4900, 9800), at: [[14667, 6000], [20000, 6000], [25333, 6000], [14667, -6000], [20000, -6000], [25333, -6000]]) }
+  right = extrude(blanket_plan, 260)
+  left = mirror(right, across: yz)
+  sketch cell_plan on xy(36210) { lines = repeat(rect(60000, 140), at: [[0, 2700], [0, 4350], [0, 6000], [0, 7650], [0, 9300], [0, -2700], [0, -4350], [0, -6000], [0, -7650], [0, -9300]]) }
+  cells = cut(cell_plan, depth: 90)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

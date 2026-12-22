@@ -1,0 +1,22 @@
+partdown 2
+part "Bridge" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // A wedge that leans out over the rings
+  sketch side_view on yz { outline = polygon([[-31500, 18900], [-34500, 18500], [-37400, 18500], [-38900, 19300], [-37700, 21400], [-36500, 22100], [-33000, 22100], [-31500, 21400]]) }
+  body = extrude(side_view, 7000, both: true)
+  sketch plan on xy { outline = polygon([[-2000, -38900], [2000, -38900], [3500, -36200], [3500, -32800], [2600, -31500], [-2600, -31500], [-3500, -32800], [-3500, -36200]]) }
+  ends = cut(plan, outside: true)
+  sketch front_view on xz { outline = polygon([[-2700, 18500], [2700, 18500], [3500, 19400], [3500, 20600], [2500, 22100], [-2500, 22100], [-3500, 20600], [-3500, 19400]]) }
+  flanks = cut(front_view, outside: true)
+  // A slot for the wrap-round visor
+  sketch visor_plan on xy(21150) { visor = rect(9000, 4600, center: [0, -37500]) }
+  visor = cut(visor_plan, depth: 1050)
+  // Armour joints and side windows
+  sketch joint_plan on yz { joints = rect(140, 6000, center: [-34600, 20000]) }
+  joint_r = cut(joint_plan, depth: 160, from: -3500)
+  joint_l = cut(joint_plan, depth: 160, from: 3340)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

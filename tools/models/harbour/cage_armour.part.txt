@@ -1,0 +1,25 @@
+partdown 2
+part "Cage armour" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // White shoes over the trusses where a strut or a parallel meets them
+  sketch shoe_0_plan on place(origin: [44481.0964481, 0, 20553.1520399], z: [0.9077775, 0, 0.4194521], x: [0, 1, 0]) { shoe = cham(3000, 4300, 700, 0, 0) }
+  shoe_0 = extrude(shoe_0_plan, 2300, both: true)
+  sketch shoe_1_plan on place(origin: [32787.3997116, 0, 36414.0964484], z: [0.6691306, 0, 0.7431448], x: [0, 1, 0]) { shoe = cham(3000, 4300, 700, 0, 0) }
+  shoe_1 = extrude(shoe_1_plan, 2300, both: true)
+  sketch shoe_2_plan on place(origin: [19930.0955107, 0, 44763.7274245], z: [0.4067366, 0, 0.9135455], x: [0, 1, 0]) { shoe = cham(3000, 4300, 700, 0, 0) }
+  shoe_2 = extrude(shoe_2_plan, 2300, both: true)
+  // Feet on the girdle
+  sketch foot_plan on xz { foot = polygon([[46800, 4200], [49900, 4200], [50100, 5200], [49700, 7400], [47600, 7400]]) }
+  foot = extrude(foot_plan, 3400, both: true)
+  quarter = spin(shoe_0 + shoe_1 + shoe_2 + foot, count: 4, about: z)
+  south = mirror(shoe_0 + shoe_1 + shoe_2 + foot + quarter, across: xy)
+  // Nodes where the two rings cross over the poles
+  sketch node_plan on xy(47400) { node = cham(5600, 5600, 1500, 0, 0) }
+  node = extrude(node_plan, 2550)
+  node_south = mirror(node, across: xy)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

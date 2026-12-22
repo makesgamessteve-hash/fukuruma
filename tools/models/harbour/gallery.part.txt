@@ -1,0 +1,15 @@
+partdown 2
+part "Concourse gallery" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffe9bd"
+  made by mold
+  or made by cast
+  // The concourse gallery looks out over the front berth
+  sketch gallery_0_plan on place(origin: [-5693.813557, -43248.8077428, 9058], z: [-0.1263489, -0.9597156, 0.2509622], x: [0.9914449, -0.1305262, 0]) { pane = rect(4700, 1300) }
+  gallery_0 = extrude(gallery_0_plan, 420, both: true)
+  sketch gallery_1_plan on place(origin: [0, -43622, 9058], z: [0, -0.9679969, 0.2509622], x: [1, 0, 0]) { pane = rect(4700, 1300) }
+  gallery_1 = extrude(gallery_1_plan, 420, both: true)
+  sketch gallery_2_plan on place(origin: [5693.813557, -43248.8077428, 9058], z: [0.1263489, -0.9597156, 0.2509622], x: [0.9914449, 0.1305262, 0]) { pane = rect(4700, 1300) }
+  gallery_2 = extrude(gallery_2_plan, 420, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

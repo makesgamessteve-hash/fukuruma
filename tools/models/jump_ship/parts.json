@@ -1,0 +1,204 @@
+{
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "cockpit",
+   "parent": "body",
+   "at": [
+    0,
+    -44250,
+    14000
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "file": "spine.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "keel.stl",
+   "bone": "body",
+   "color": "#8b9199",
+   "material": "paint"
+  },
+  {
+   "file": "ring.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "ring_windows.stl",
+   "bone": "body",
+   "color": "#ffe8c0",
+   "material": "window"
+  },
+  {
+   "file": "ring_light.stl",
+   "bone": "body",
+   "color": "#7fbfff",
+   "material": "engine"
+  },
+  {
+   "file": "spokes.stl",
+   "bone": "body",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "clamps.stl",
+   "bone": "body",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "spine_windows.stl",
+   "bone": "body",
+   "color": "#ffe8c0",
+   "material": "window"
+  },
+  {
+   "file": "booms.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "boom_armour.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "boom_windows.stl",
+   "bone": "body",
+   "color": "#ffe8c0",
+   "material": "window"
+  },
+  {
+   "file": "bow.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "tower.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "bridge_glass.stl",
+   "bone": "cockpit",
+   "color": "#26323d",
+   "material": "glass"
+  },
+  {
+   "file": "bow_windows.stl",
+   "bone": "body",
+   "color": "#ffe8c0",
+   "material": "window"
+  },
+  {
+   "file": "bow_frame.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "bridge_posts.stl",
+   "bone": "cockpit",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "dishes.stl",
+   "bone": "body",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "trim.stl",
+   "bone": "body",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "beacons.stl",
+   "bone": "body",
+   "color": "#ff4026",
+   "material": "beacon"
+  },
+  {
+   "file": "jump_ring.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "jump_armour.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "jump_light.stl",
+   "bone": "body",
+   "color": "#ff9a3c",
+   "material": "ring"
+  },
+  {
+   "file": "stern_frames.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "engines.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "engine_light.stl",
+   "bone": "body",
+   "color": "#7fbfff",
+   "material": "engine"
+  },
+  {
+   "file": "tanks.stl",
+   "bone": "body",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "radiator_frames.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "radiators.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "radiator_light.stl",
+   "bone": "body",
+   "color": "#ff9a3c",
+   "material": "ring"
+  }
+ ]
+}

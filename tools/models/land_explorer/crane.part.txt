@@ -1,0 +1,18 @@
+partdown 2
+part "Cargo crane" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine then weld
+  or made by cast then machine
+  // Column, slewing head, lattice jib and counterweight, drawn along the jib
+  sketch column_plan on xy(73000) { column = ngon(8, across: 1900) }
+  column = extrude(column_plan, 12500)
+  sketch foot_plan on xy(73000) { foot = ngon(8, across: 3200) }
+  foot = extrude(foot_plan, 900)
+  sketch jib_plan on xz { jib = polygon([[-5200, 85200], [15500, 87400], [15500, 88100], [2000, 88600], [0, 90500], [-1200, 88300], [-5200, 87300]]) - polygon([[1600, 86700], [3200, 87950], [4600, 87000]]) - polygon([[4900, 87950], [7600, 87800], [6200, 87100]]) - polygon([[8100, 87750], [10600, 87650], [9300, 87350]]) }
+  jib = extrude(jib_plan, 1200, both: true)
+  // Trolley with its hook block, at rest near the head
+  sketch trolley_plan on xz { trolley = rect(1100, 700, center: [13500, 86700]) + rect(220, 5000, center: [13500, 84500]) + rect(900, 1100, center: [13500, 81800]) }
+  trolley = extrude(trolley_plan, 800, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

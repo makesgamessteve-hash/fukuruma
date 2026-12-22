@@ -1,0 +1,40 @@
+partdown 2
+part "Bow windows" {
+  material "Lamp glass" (density: 0.0025 g/mm3)
+  color "#ffe8c0"
+  made by cast
+  or made by layup then machine
+
+  // Lit decks round the tower
+  sketch belt_0a on xy(5600) { outline = polygon([[-2626.4, -44125], [2626.4, -44125], [2626.4, -47433.2], [1540.1, -49012.7], [-1540.1, -49012.7], [-2626.4, -47433.2]]) }
+  sketch belt_0b on xy(5770) { outline = polygon([[-2593.8, -44125], [2593.8, -44125], [2593.8, -47407.6], [1521.4, -48966.1], [-1521.4, -48966.1], [-2593.8, -47407.6]]) }
+  belt_0 = loft([belt_0a, belt_0b])
+  sketch belt_1a on xy(6400) { outline = polygon([[-2472.9, -44125], [2472.9, -44125], [2472.9, -47312.7], [1452.4, -48793.5], [-1452.4, -48793.5], [-2472.9, -47312.7]]) }
+  sketch belt_1b on xy(6570) { outline = polygon([[-2440.3, -44125], [2440.3, -44125], [2440.3, -47287.1], [1433.8, -48746.9], [-1433.8, -48746.9], [-2440.3, -47287.1]]) }
+  belt_1 = loft([belt_1a, belt_1b])
+  sketch belt_2a on xy(7200) { outline = polygon([[-2319.5, -44125], [2319.5, -44125], [2319.5, -47192.1], [1364.7, -48574.3], [-1364.7, -48574.3], [-2319.5, -47192.1]]) }
+  sketch belt_2b on xy(7370) { outline = polygon([[-2286.9, -44125], [2286.9, -44125], [2286.9, -47166.5], [1346.1, -48527.7], [-1346.1, -48527.7], [-2286.9, -47166.5]]) }
+  belt_2 = loft([belt_2a, belt_2b])
+  sketch belt_3a on xy(8000) { outline = polygon([[-2166.1, -44125], [2166.1, -44125], [2166.1, -47071.6], [1277.1, -48355.1], [-1277.1, -48355.1], [-2166.1, -47071.6]]) }
+  sketch belt_3b on xy(8170) { outline = polygon([[-2133.5, -44125], [2133.5, -44125], [2133.5, -47046], [1258.4, -48308.6], [-1258.4, -48308.6], [-2133.5, -47046]]) }
+  belt_3 = loft([belt_3a, belt_3b])
+  sketch belt_4a on xy(8800) { outline = polygon([[-2012.7, -44125], [2012.7, -44125], [2012.7, -46951], [1189.4, -48136], [-1189.4, -48136], [-2012.7, -46951]]) }
+  sketch belt_4b on xy(8970) { outline = polygon([[-1980.1, -44125], [1980.1, -44125], [1980.1, -46925.4], [1170.8, -48089.4], [-1170.8, -48089.4], [-1980.1, -46925.4]]) }
+  belt_4 = loft([belt_4a, belt_4b])
+  // Rows of windows along the hangar's flanks
+  sketch flank_plan on yz { windows = rect(1500, 110, center: [-46200, -2350]) }
+  flank_windows = extrude(flank_plan, 18450, both: true)
+  sketch tip_plan on yz { windows = repeat(rect(850, 130), at: [[-44500, -500], [-44500, -170], [-44500, 170], [-44500, 500]]) }
+  tip_windows_r = extrude(tip_plan, 100, from: 11720)
+  tip_windows_l = extrude(tip_plan, 100, from: -11820)
+  // Docking lights beside the doors
+  sketch dock_plan on xz(50880) { lights = repeat(rect(500, 160, corner: 0), at: [[5150, 1350], [-5150, 1350], [5150, 1050], [-5150, 1050]]) }
+  dock_lights = extrude(dock_plan, 70)
+  // A row of cabins looks out under the hangar roof
+  sketch brow_plan on xz(50880) { windows = repeat(rect(300, 160), at: [[-3000, 2660], [-2500, 2660], [-2000, 2660], [-1500, 2660], [-1000, 2660], [-500, 2660], [0, 2660], [500, 2660], [1000, 2660], [1500, 2660], [2000, 2660], [2500, 2660], [3000, 2660]]) }
+  brow_windows = extrude(brow_plan, 60)
+  // The lit seam between the hangar doors
+  sketch seam_plan on xz(51190) { seam = rect(200, 4800, center: [0, -500]) }
+  seam = extrude(seam_plan, 105)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

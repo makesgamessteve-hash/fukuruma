@@ -1,0 +1,144 @@
+{
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "cockpit",
+   "parent": "body",
+   "at": [
+    0,
+    -25500,
+    45800
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "file": "armour_upper.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "armour_lower.stl",
+   "bone": "body",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "plates.stl",
+   "bone": "body",
+   "color": "#8b9199",
+   "material": "paint"
+  },
+  {
+   "file": "skeleton.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "belt.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "portals.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "doors.stl",
+   "bone": "body",
+   "color": "#8b9199",
+   "material": "paint"
+  },
+  {
+   "file": "belly.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "cowls.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "engines.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "glow.stl",
+   "bone": "body",
+   "color": "#73ccff",
+   "material": "engine"
+  },
+  {
+   "file": "windows.stl",
+   "bone": "body",
+   "color": "#ffe9c4",
+   "material": "window"
+  },
+  {
+   "file": "fairings.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "crown.stl",
+   "bone": "body",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "trim.stl",
+   "bone": "body",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "beacons.stl",
+   "bone": "body",
+   "color": "#ff3326",
+   "material": "beacon"
+  },
+  {
+   "file": "bridge_base.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "bridge_shell.stl",
+   "bone": "cockpit",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "bridge_glass.stl",
+   "bone": "cockpit",
+   "color": "#26323d",
+   "material": "glass"
+  },
+  {
+   "file": "bridge_frame.stl",
+   "bone": "cockpit",
+   "color": "#5b6169",
+   "material": "paint"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+partdown 2
+part "Hangar doors" {
+  material "7075-T6"
+  color "#4c525a"
+  made by machine then weld
+  or made by cast then machine
+  // Sectional doors, set back in the flank, with stiffening ribs
+  sketch door_plan on yz(26300) { door = rect(13980, 8980, center: [20000, 60000]) }
+  door = extrude(door_plan, 1500)
+  sketch rib_plan on yz(27700) { ribs = repeat(rect(13600, 420), at: row(from: [20000, 56300], to: [20000, 63700], count: 6)) + repeat(rect(500, 8600), at: [[13600, 60000], [20000, 60000], [26400, 60000]]) }
+  ribs = extrude(rib_plan, 600)
+  // Landing ledge for the walkers that step out
+  sketch ledge_plan on xz(-12500) { ledge = polygon([[28000, 53200], [31000, 54200], [33800, 54500], [33800, 55200], [28000, 55200]]) }
+  ledge = extrude(ledge_plan, 15000, down: true)
+  left_side = mirror(door + ribs + ledge, across: yz)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

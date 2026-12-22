@@ -1,0 +1,12 @@
+partdown 2
+part "Knee bearing caps" {
+  material "4340 steel" (density: 0.00785 g/mm3)
+  color "#d8641c"
+  made by machine
+  or made by cast then machine
+  // Bearing caps at both ends of the knee pin
+  sketch cap_plan on xz { cap = ngon(12, across: 4000) }
+  cap = extrude(cap_plan, 450, from: 4100)
+  other = mirror(cap, across: xz)
+  frame seat = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

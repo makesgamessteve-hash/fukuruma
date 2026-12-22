@@ -1,0 +1,24 @@
+partdown 2
+part "Forearm shell" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Gauntlet, widest below the elbow
+  sketch shell_0 on xy(1845) { outline = polygon([[675, -160], [825, -160], [885, -100], [885, 60], [825, 120], [675, 120], [615, 60], [615, -100]]) }
+  sketch shell_1 on xy(1960) { outline = polygon([[665, -195], [835, -195], [915, -115], [915, 75], [835, 155], [665, 155], [585, 75], [585, -115]]) }
+  sketch shell_2 on xy(2170) { outline = polygon([[660, -200], [840, -200], [930, -110], [930, 90], [840, 180], [660, 180], [570, 90], [570, -110]]) }
+  sketch shell_3 on xy(2270) { outline = polygon([[685, -140], [815, -140], [885, -70], [885, 70], [815, 140], [685, 140], [615, 70], [615, -70]]) }
+  shell_part_0 = loft([shell_0, shell_1])
+  shell_part_1 = loft([shell_1, shell_2])
+  shell_part_2 = loft([shell_2, shell_3])
+  // Slot for the ram
+  sketch channel_plan on xy(2300) { outline = rect(80, 120, center: [750, 190]) }
+  channel = cut(channel_plan, depth: 480)
+  // Socket for the arm light
+  sketch slot_plan on xz(230) { outline = rect(70, 200, center: [750, 2075], corner: 14) }
+  slot = cut(slot_plan, depth: 60)
+  sketch seam_plan on yz(940) { outline = polygon([[-300, 1968], [300, 1968], [300, 1976], [-300, 1976]]) }
+  seam = cut(seam_plan, depth: 45, from: 0)
+  frame at_forearm = place(origin: [750, 0, 2400], z: [1, 0, 0], x: [0, 1, 0])
+}

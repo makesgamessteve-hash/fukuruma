@@ -1,0 +1,16 @@
+partdown 2
+part "Drive coil light" {
+  material "Lamp glass" (density: 0.0025 g/mm3)
+  color "#ff9a3c"
+  made by cast
+  or made by layup then machine
+
+  let ring_line = formula(r, is: polygon(plot(k, from: 0, to: 59, count: 60, at: [r * cos(k * 6 deg), r * sin(k * 6 deg)])))
+  // The coil glows inside its channel
+  sketch coil_plan on xz(-36000) { coil = ring_line(16250) - ring_line(15350) }
+  coil = extrude(coil_plan, 1250)
+  // A second lit line faces aft
+  sketch line_plan on xz(-37900) { line = ring_line(15720) - ring_line(15380) }
+  line = extrude(line_plan, 150)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

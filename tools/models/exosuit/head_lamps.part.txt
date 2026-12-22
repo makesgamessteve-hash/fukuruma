@@ -1,0 +1,15 @@
+partdown 2
+part "Helmet lights" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffb066"
+  made by mold
+  or made by cast then machine
+  // Two lights in the brow bar
+  sketch lamps_plan on xz(275) { outline = rect(56, 24, center: [-100, 3462], corner: 6) + rect(56, 24, center: [100, 3462], corner: 6) }
+  lamps = extrude(lamps_plan, 40)
+  sketch side_plan on yz(270) { outline = rect(70, 22, center: [60, 3330], corner: 6) }
+  side = extrude(side_plan, 20)
+  side_r = mirror(side, across: yz)
+  frame at_head = place(origin: [0, 0, 3100], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_antenna = place(origin: [200, 150, 3500], z: [1, 0, 0], x: [0, 1, 0])
+}

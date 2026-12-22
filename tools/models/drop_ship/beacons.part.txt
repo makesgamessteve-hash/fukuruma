@@ -1,0 +1,14 @@
+partdown 2
+part "Beacons" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ff3326"
+  made by cast then "tempering"
+  or made by cast then machine
+  sketch nav_left_plan on xy(39300) { outline = polygon([[-30577.2, -11762.7], [-30912.7, -11427.2], [-31387.3, -11427.2], [-31722.8, -11762.7], [-31722.8, -12237.3], [-31387.3, -12572.8], [-30912.7, -12572.8], [-30577.2, -12237.3]]) }
+  nav_left = extrude(nav_left_plan, 1400)
+  sketch masts_plan on xy(72500) { outline = polygon([[-4700.8, 2715], [-4900, 2830], [-5099.2, 2715], [-5099.2, 2485], [-4900, 2370], [-4700.8, 2485]]) + polygon([[-4100.8, -3185], [-4300, -3070], [-4499.2, -3185], [-4499.2, -3415], [-4300, -3530], [-4100.8, -3415]]) }
+  masts = extrude(masts_plan, 450)
+  sketch fins_plan on xy(72400) { outline = polygon([[16625.2, 21630], [16400, 21760], [16174.8, 21630], [16174.8, 21370], [16400, 21240], [16625.2, 21370]]) + polygon([[-16174.8, 21630], [-16400, 21760], [-16625.2, 21630], [-16625.2, 21370], [-16400, 21240], [-16174.8, 21370]]) }
+  fins = extrude(fins_plan, 550)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

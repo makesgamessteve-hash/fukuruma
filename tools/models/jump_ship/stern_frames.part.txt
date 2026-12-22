@@ -1,0 +1,28 @@
+partdown 2
+part "Stern fairings" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+
+  // Four fairings bring the booms in to the engine block
+  sketch fairing_plan on yz { fairing = polygon([[32650, 10150], [32650, 12050], [34300, 11800], [41200, 7300], [44600, 6700], [44600, 5000], [40300, 5000]]) }
+  fairing = extrude(fairing_plan, 1900, both: true)
+  other_fairings = spin(fairing, count: 4, about: y)
+  // Four swept pylons hold the drive ring
+  frame pylon_plane = place(origin: [0, 0, 0], z: [-0.70710678, 0, 0.70710678], x: [0.70710678, 0, 0.70710678])
+  sketch pylon_plan on pylon_plane { pylon = polygon([[5800, 45200], [5800, 41000], [8600, 40300], [13800, 36300], [15300, 36300], [15300, 37700], [14300, 38000], [9200, 43300]]) }
+  pylon = extrude(pylon_plan, 900, both: true)
+  other_pylons = spin(pylon, count: 4, about: y)
+  // The after plate closes the engine block round the nozzles
+  sketch plate_plan on xz(-46300) { plate = polygon([[-6300, -3600], [-3600, -6300], [3600, -6300], [6300, -3600], [6300, 3600], [3600, 6300], [-3600, 6300], [-6300, 3600]]) }
+  after_plate = extrude(plate_plan, 1300)
+  // Service recesses in the after plate and joints across the pylons
+  sketch recess_plan on xz(-46300) { recesses = rect(1700, 1700, corner: 200) + repeat(rect(1500, 700, corner: 100), at: [[0, 5300], [0, -5300]]) + repeat(rect(700, 1500, corner: 100), at: [[5300, 0], [-5300, 0]]) }
+  recesses = cut(recess_plan, depth: 200, from: -200)
+  sketch line_plan on pylon_plane { lines = polygon([[9900, 42900], [10050, 42750], [9150, 38500], [9000, 38600]]) + polygon([[12700, 39800], [12850, 39650], [11950, 36500], [11800, 36600]]) }
+  lines_top = cut(line_plan, depth: 80, from: -450)
+  lines_low = cut(line_plan, depth: 80, from: 370)
+  other_lines = spin(lines_top + lines_low, count: 4, about: y)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

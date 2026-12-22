@@ -1,0 +1,15 @@
+partdown 2
+part "Gripper pads" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine
+  or made by cast then machine
+  // Soft pads on the fingertips
+  sketch pads_plan on xz(54) { outline = polygon([[780, 1428], [814, 1428], [846, 1456], [822, 1462], [802, 1446], [780, 1446]]) }
+  pads = extrude(pads_plan, 56)
+  second = repeat(pads, count: 2, by: [0, 124, 0])
+  // Band round the palm
+  sketch back_plate_plan on xy(1690) { outline = polygon([[667, -141], [833, -141], [881, -93], [881, 53], [833, 101], [667, 101], [619, 53], [619, -93]]) }
+  back_plate = extrude(back_plate_plan, 26)
+  frame at_forearm = place(origin: [750, 0, 2400], z: [1, 0, 0], x: [0, 1, 0])
+}

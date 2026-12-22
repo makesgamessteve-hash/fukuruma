@@ -1,0 +1,12 @@
+partdown 2
+part "Towers" {
+  material "7075-T6"
+  color "#a9afb6"
+  made by machine then weld
+  or made by cast
+  // Four lift towers join the rings to the spokes
+  sketch tower_plan on xy { outline = polygon([[39500, -2600], [41000, -3900], [43800, -3900], [45000, -2700], [45000, 2700], [43800, 3900], [41000, 3900], [39500, 2600]]) }
+  tower = extrude(tower_plan, 18800, both: true)
+  towers = spin(tower, count: 4, about: z)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,27 @@
+partdown 2
+part "Shin frame" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine
+  or made by cast then machine
+  // Knee tongue
+  sketch tongue_plan on yz(226) { outline = move(ngon(16, across: 220), by: [0, 1000]) + rect(150, 240, center: [0, 880]) }
+  tongue = extrude(tongue_plan, 148)
+  // Shin beam
+  sketch beam_plan on xy(250) { outline = rect(150, 135, center: [300, 18]) }
+  beam = extrude(beam_plan, 600)
+  // Ankle fork
+  sketch ankle_plan on yz(180) { outline = move(ngon(12, across: 150), by: [0, 200]) + rect(130, 130, center: [0, 265]) }
+  ankle = extrude(ankle_plan, 240)
+  sketch ankle_gap_plan on yz(236) { outline = circle(d: 190, center: [0, 200]) + rect(200, 100, center: [0, 150]) }
+  ankle_gap = cut(ankle_gap_plan, depth: 128, from: -128)
+  // Calf rams
+  sketch rams_plan on xy(420) { outline = move(ngon(8, across: 56), by: [238, 185]) + move(ngon(8, across: 56), by: [362, 185]) }
+  rams = extrude(rams_plan, 400)
+  sketch ram_blocks_plan on xy(400) { outline = rect(230, 90, center: [300, 170]) }
+  ram_blocks = extrude(ram_blocks_plan, 60)
+  sketch ram_top_plan on xy(780) { outline = rect(230, 90, center: [300, 160]) }
+  ram_top = extrude(ram_top_plan, 45)
+  frame at_shin = place(origin: [300, 0, 1000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_foot = place(origin: [300, 0, 200], z: [1, 0, 0], x: [0, 1, 0])
+}

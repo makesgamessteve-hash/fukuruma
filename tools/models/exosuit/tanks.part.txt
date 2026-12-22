@@ -1,0 +1,23 @@
+partdown 2
+part "Breathing gas bottles" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Two round bottles with domed ends in open cradles
+  sketch half on yz { outline = polygon([[680, 2400], [740, 2400], [775, 2440], [775, 2860], [740, 2900], [680, 2900]]) }
+  //off bottle = revolve(half, axis: y, at: 680)
+  // Left bottle
+  sketch bottle_0 on xy(2405) { outline = move(ngon(12, across: 90), by: [225, 690]) }
+  sketch bottle_1 on xy(2440) { outline = move(ngon(12, across: 170), by: [225, 690]) }
+  sketch bottle_2 on xy(2880) { outline = move(ngon(12, across: 170), by: [225, 690]) }
+  sketch bottle_3 on xy(2915) { outline = move(ngon(12, across: 90), by: [225, 690]) }
+  bottle_part_0 = loft([bottle_0, bottle_1])
+  bottle_part_1 = loft([bottle_1, bottle_2])
+  bottle_part_2 = loft([bottle_2, bottle_3])
+  other = mirror(bottle_part_0 + bottle_part_1 + bottle_part_2, across: yz)
+  frame at_chest = place(origin: [0, 0, 2450], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_head = place(origin: [0, 0, 3100], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm_r = place(origin: [-750, 0, 3000], z: [-1, 0, 0], x: [0, 1, 0])
+}

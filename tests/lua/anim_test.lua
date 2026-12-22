@@ -54,6 +54,10 @@ return {
     assert(m[1] == 0 and m[6] == 0 and m[11] == 0, "the antenna on the head shrinks with it")
     pose:scale("head", 1)
     assert(pose:global("antenna")[6] ~= 0)
+    pose:scale("head", 0.5, 1, 0.25)
+    m = pose:global("head")
+    assert(near(m[1], 0.5) and near(m[6], 1) and near(m[11], 0.25), "an axis each")
+    fails(function() pose:scale("head", 1, "x") end, "number expected")
   end,
   ["arguments are checked"] = function()
     local pose = fk.anim.pose(suit)

@@ -1,0 +1,24 @@
+partdown 2
+part "Ring armour" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // Sixteen plates over and under each tube leave its window belt open
+  sketch shell_1_section on place(origin: [685.4483101, -2558.1279191, 0], z: [0.258819045103, -0.965925826289, 0], x: [0.965925826289, 0.258819045103, 0]) { outline = polygon([[40700, 8500], [41000, 9000], [43000, 9000], [45000, 7500], [45000, 6900], [44200, 6900], [44200, 7300], [42900, 8500]]) }
+  shell_1 = sweep(shell_1_section, along: [[42220.2588405, 8571.0910203, 0], [40805.3629827, 13851.5542489, 0], [38648.2768133, 19059.2209345, 0], [35914.9079122, 23793.5547469, 0]], bend: 0)
+  sketch shell_2_section on place(origin: [685.4483101, -2558.1279191, 0], z: [0.258819045103, -0.965925826289, 0], x: [0.965925826289, 0.258819045103, 0]) { outline = polygon([[40700, 3500], [41000, 3000], [43000, 3000], [45000, 4500], [45000, 5100], [44200, 5100], [44200, 4700], [42900, 3500]]) }
+  shell_2 = sweep(shell_2_section, along: [[42220.2588405, 8571.0910203, 0], [40805.3629827, 13851.5542489, 0], [38648.2768133, 19059.2209345, 0], [35914.9079122, 23793.5547469, 0]], bend: 0)
+  sketch shell_3_section on place(origin: [685.4483101, -2558.1279191, 0], z: [0.258819045103, -0.965925826289, 0], x: [0.965925826289, 0.258819045103, 0]) { outline = polygon([[40700, -8500], [41000, -9000], [43000, -9000], [45000, -7500], [45000, -6900], [44200, -6900], [44200, -7300], [42900, -8500]]) }
+  shell_3 = sweep(shell_3_section, along: [[42220.2588405, 8571.0910203, 0], [40805.3629827, 13851.5542489, 0], [38648.2768133, 19059.2209345, 0], [35914.9079122, 23793.5547469, 0]], bend: 0)
+  sketch shell_4_section on place(origin: [685.4483101, -2558.1279191, 0], z: [0.258819045103, -0.965925826289, 0], x: [0.965925826289, 0.258819045103, 0]) { outline = polygon([[40700, -3500], [41000, -3000], [43000, -3000], [45000, -4500], [45000, -5100], [44200, -5100], [44200, -4700], [42900, -3500]]) }
+  shell_4 = sweep(shell_4_section, along: [[42220.2588405, 8571.0910203, 0], [40805.3629827, 13851.5542489, 0], [38648.2768133, 19059.2209345, 0], [35914.9079122, 23793.5547469, 0]], bend: 0)
+  shell_all = spin(shell_1 + shell_2 + shell_3 + shell_4, count: 16, about: z)
+  // Raised roof modules, a pair on every other plate
+  sketch roof_plan on xy(8800) { modules = spin(cham(1300, 4200, 250, 41900, 0), count: 16) - rect(100000, 9000) - rect(9000, 100000) }
+  roofs = extrude(roof_plan, 420)
+  sketch keel_plan on xy(-8800) { modules = spin(cham(1300, 4200, 250, 41900, 0), count: 16) - rect(100000, 9000) - rect(9000, 100000) }
+  keels = extrude(keel_plan, 420, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -8,7 +8,8 @@ The Fukuruma chain: its dolls as data, where they stand, and how the Commander d
 
 ### Requirement: Dolls are data
 Every doll SHALL be defined in Lua: its size, what it carries docked, where it stands once deployed, its seat and its
-hull parts. Mods SHALL add dolls the same way. Each doll's hull SHALL be built from its parts at its real size.
+hull parts. Mods SHALL add dolls the same way. Each doll's hull SHALL be built from its parts at its real size, or drawn
+from the model it names.
 
 #### Scenario: The registry
 - **WHEN** the dolls are listed

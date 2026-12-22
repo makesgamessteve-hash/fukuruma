@@ -1,0 +1,17 @@
+partdown 2
+part "Mast windows" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffe9bd"
+  made by mold
+  or made by cast
+  // Lit decks in the spindle
+  sketch belt_a on xy(24450) { belt = ngon(24, across: 12160) }
+  deck_a = extrude(belt_a, 300)
+  sketch belt_b on xy(27700) { belt = ngon(24, across: 9700) }
+  deck_b = extrude(belt_b, 300)
+  sketch belt_c on xy(30700) { belt = ngon(24, across: 11060) }
+  deck_c = extrude(belt_c, 300)
+  sketch belt_d on xy(40300) { belt = ngon(24, across: 6560) }
+  deck_d = extrude(belt_d, 260)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

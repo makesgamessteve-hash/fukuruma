@@ -1,0 +1,732 @@
+{
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "cockpit",
+   "parent": "body",
+   "at": [
+    0,
+    -26000,
+    88000
+   ]
+  },
+  {
+   "name": "leg_r1.hip",
+   "parent": "body",
+   "at": [
+    23956.0,
+    -32500.0,
+    50500.0
+   ]
+  },
+  {
+   "name": "leg_r1.thigh",
+   "parent": "leg_r1.hip",
+   "at": [
+    29822.5,
+    -33758.5,
+    52000.0
+   ]
+  },
+  {
+   "name": "leg_r1.shin",
+   "parent": "leg_r1.thigh",
+   "at": [
+    43021.7,
+    -36590.1,
+    66499.7
+   ]
+  },
+  {
+   "name": "leg_r1.foot",
+   "parent": "leg_r1.shin",
+   "at": [
+    43999.4,
+    -36799.9,
+    5499.9
+   ]
+  },
+  {
+   "name": "leg_r2.hip",
+   "parent": "body",
+   "at": [
+    23500.0,
+    0.0,
+    50500.0
+   ]
+  },
+  {
+   "name": "leg_r2.thigh",
+   "parent": "leg_r2.hip",
+   "at": [
+    29500.0,
+    0.0,
+    52000.0
+   ]
+  },
+  {
+   "name": "leg_r2.shin",
+   "parent": "leg_r2.thigh",
+   "at": [
+    42999.5,
+    0.0,
+    66499.7
+   ]
+  },
+  {
+   "name": "leg_r2.foot",
+   "parent": "leg_r2.shin",
+   "at": [
+    43999.5,
+    0.0,
+    5499.9
+   ]
+  },
+  {
+   "name": "leg_r3.hip",
+   "parent": "body",
+   "at": [
+    23956.0,
+    32500.0,
+    50500.0
+   ]
+  },
+  {
+   "name": "leg_r3.thigh",
+   "parent": "leg_r3.hip",
+   "at": [
+    29822.5,
+    33758.5,
+    52000.0
+   ]
+  },
+  {
+   "name": "leg_r3.shin",
+   "parent": "leg_r3.thigh",
+   "at": [
+    43021.7,
+    36590.1,
+    66499.7
+   ]
+  },
+  {
+   "name": "leg_r3.foot",
+   "parent": "leg_r3.shin",
+   "at": [
+    43999.4,
+    36799.9,
+    5499.9
+   ]
+  },
+  {
+   "name": "leg_l1.hip",
+   "parent": "body",
+   "at": [
+    -23956.0,
+    -32500.0,
+    50500.0
+   ]
+  },
+  {
+   "name": "leg_l1.thigh",
+   "parent": "leg_l1.hip",
+   "at": [
+    -29822.5,
+    -33758.5,
+    52000.0
+   ]
+  },
+  {
+   "name": "leg_l1.shin",
+   "parent": "leg_l1.thigh",
+   "at": [
+    -43021.7,
+    -36590.1,
+    66499.7
+   ]
+  },
+  {
+   "name": "leg_l1.foot",
+   "parent": "leg_l1.shin",
+   "at": [
+    -43999.4,
+    -36799.9,
+    5499.9
+   ]
+  },
+  {
+   "name": "leg_l2.hip",
+   "parent": "body",
+   "at": [
+    -23500.0,
+    0.0,
+    50500.0
+   ]
+  },
+  {
+   "name": "leg_l2.thigh",
+   "parent": "leg_l2.hip",
+   "at": [
+    -29500.0,
+    0.0,
+    52000.0
+   ]
+  },
+  {
+   "name": "leg_l2.shin",
+   "parent": "leg_l2.thigh",
+   "at": [
+    -42999.5,
+    0.0,
+    66499.7
+   ]
+  },
+  {
+   "name": "leg_l2.foot",
+   "parent": "leg_l2.shin",
+   "at": [
+    -43999.5,
+    0.0,
+    5499.9
+   ]
+  },
+  {
+   "name": "leg_l3.hip",
+   "parent": "body",
+   "at": [
+    -23956.0,
+    32500.0,
+    50500.0
+   ]
+  },
+  {
+   "name": "leg_l3.thigh",
+   "parent": "leg_l3.hip",
+   "at": [
+    -29822.5,
+    33758.5,
+    52000.0
+   ]
+  },
+  {
+   "name": "leg_l3.shin",
+   "parent": "leg_l3.thigh",
+   "at": [
+    -43021.7,
+    36590.1,
+    66499.7
+   ]
+  },
+  {
+   "name": "leg_l3.foot",
+   "parent": "leg_l3.shin",
+   "at": [
+    -43999.4,
+    36799.9,
+    5499.9
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "file": "chassis.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "hull.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "plates.stl",
+   "bone": "body",
+   "color": "#d3d7d9",
+   "material": "paint"
+  },
+  {
+   "file": "hangar.stl",
+   "bone": "body",
+   "color": "#4c525a",
+   "material": "paint"
+  },
+  {
+   "file": "hangar_lights.stl",
+   "bone": "body",
+   "color": "#ff8a3c",
+   "material": "ring"
+  },
+  {
+   "file": "tiers.stl",
+   "bone": "body",
+   "color": "#dfe2e1",
+   "material": "paint"
+  },
+  {
+   "file": "gardens.stl",
+   "bone": "body",
+   "color": "#a7bd84",
+   "material": "paint"
+  },
+  {
+   "file": "domes.stl",
+   "bone": "body",
+   "color": "#26323d",
+   "material": "glass"
+  },
+  {
+   "file": "dome_ribs.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "city.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "plant.stl",
+   "bone": "body",
+   "color": "#8b9199",
+   "material": "paint"
+  },
+  {
+   "file": "dish.stl",
+   "bone": "body",
+   "color": "#8b9199",
+   "material": "paint"
+  },
+  {
+   "file": "crane.stl",
+   "bone": "body",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "windows.stl",
+   "bone": "body",
+   "color": "#fff1c9",
+   "material": "window"
+  },
+  {
+   "file": "tower.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "balcony_garden.stl",
+   "bone": "body",
+   "color": "#a7bd84",
+   "material": "paint"
+  },
+  {
+   "file": "mast.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "beacon.stl",
+   "bone": "body",
+   "color": "#ff4d26",
+   "material": "beacon"
+  },
+  {
+   "file": "bridge.stl",
+   "bone": "cockpit",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "bridge_glass.stl",
+   "bone": "cockpit",
+   "color": "#26323d",
+   "material": "glass"
+  },
+  {
+   "file": "caps.stl",
+   "bone": "body",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "signs.stl",
+   "bone": "body",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r1.hip.stl",
+   "bone": "leg_r1.hip",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r1.thigh.stl",
+   "bone": "leg_r1.thigh",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r1.thigh_armour.stl",
+   "bone": "leg_r1.thigh",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r1.knee_armour.stl",
+   "bone": "leg_r1.thigh",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r1.knee_caps.stl",
+   "bone": "leg_r1.thigh",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r1.shin.stl",
+   "bone": "leg_r1.shin",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r1.shin_armour.stl",
+   "bone": "leg_r1.shin",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r1.shin_lights.stl",
+   "bone": "leg_r1.shin",
+   "color": "#fff1c9",
+   "material": "window"
+  },
+  {
+   "file": "leg_r1.foot.stl",
+   "bone": "leg_r1.foot",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r1.foot_armour.stl",
+   "bone": "leg_r1.foot",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r2.hip.stl",
+   "bone": "leg_r2.hip",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r2.thigh.stl",
+   "bone": "leg_r2.thigh",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r2.thigh_armour.stl",
+   "bone": "leg_r2.thigh",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r2.knee_armour.stl",
+   "bone": "leg_r2.thigh",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r2.knee_caps.stl",
+   "bone": "leg_r2.thigh",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r2.shin.stl",
+   "bone": "leg_r2.shin",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r2.shin_armour.stl",
+   "bone": "leg_r2.shin",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r2.shin_lights.stl",
+   "bone": "leg_r2.shin",
+   "color": "#fff1c9",
+   "material": "window"
+  },
+  {
+   "file": "leg_r2.foot.stl",
+   "bone": "leg_r2.foot",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r2.foot_armour.stl",
+   "bone": "leg_r2.foot",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r3.hip.stl",
+   "bone": "leg_r3.hip",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r3.thigh.stl",
+   "bone": "leg_r3.thigh",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r3.thigh_armour.stl",
+   "bone": "leg_r3.thigh",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r3.knee_armour.stl",
+   "bone": "leg_r3.thigh",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r3.knee_caps.stl",
+   "bone": "leg_r3.thigh",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r3.shin.stl",
+   "bone": "leg_r3.shin",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r3.shin_armour.stl",
+   "bone": "leg_r3.shin",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r3.shin_lights.stl",
+   "bone": "leg_r3.shin",
+   "color": "#fff1c9",
+   "material": "window"
+  },
+  {
+   "file": "leg_r3.foot.stl",
+   "bone": "leg_r3.foot",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_r3.foot_armour.stl",
+   "bone": "leg_r3.foot",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l1.hip.stl",
+   "bone": "leg_l1.hip",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l1.thigh.stl",
+   "bone": "leg_l1.thigh",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l1.thigh_armour.stl",
+   "bone": "leg_l1.thigh",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l1.knee_armour.stl",
+   "bone": "leg_l1.thigh",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l1.knee_caps.stl",
+   "bone": "leg_l1.thigh",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l1.shin.stl",
+   "bone": "leg_l1.shin",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l1.shin_armour.stl",
+   "bone": "leg_l1.shin",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l1.shin_lights.stl",
+   "bone": "leg_l1.shin",
+   "color": "#fff1c9",
+   "material": "window"
+  },
+  {
+   "file": "leg_l1.foot.stl",
+   "bone": "leg_l1.foot",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l1.foot_armour.stl",
+   "bone": "leg_l1.foot",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l2.hip.stl",
+   "bone": "leg_l2.hip",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l2.thigh.stl",
+   "bone": "leg_l2.thigh",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l2.thigh_armour.stl",
+   "bone": "leg_l2.thigh",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l2.knee_armour.stl",
+   "bone": "leg_l2.thigh",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l2.knee_caps.stl",
+   "bone": "leg_l2.thigh",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l2.shin.stl",
+   "bone": "leg_l2.shin",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l2.shin_armour.stl",
+   "bone": "leg_l2.shin",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l2.shin_lights.stl",
+   "bone": "leg_l2.shin",
+   "color": "#fff1c9",
+   "material": "window"
+  },
+  {
+   "file": "leg_l2.foot.stl",
+   "bone": "leg_l2.foot",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l2.foot_armour.stl",
+   "bone": "leg_l2.foot",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l3.hip.stl",
+   "bone": "leg_l3.hip",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l3.thigh.stl",
+   "bone": "leg_l3.thigh",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l3.thigh_armour.stl",
+   "bone": "leg_l3.thigh",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l3.knee_armour.stl",
+   "bone": "leg_l3.thigh",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l3.knee_caps.stl",
+   "bone": "leg_l3.thigh",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l3.shin.stl",
+   "bone": "leg_l3.shin",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l3.shin_armour.stl",
+   "bone": "leg_l3.shin",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l3.shin_lights.stl",
+   "bone": "leg_l3.shin",
+   "color": "#fff1c9",
+   "material": "window"
+  },
+  {
+   "file": "leg_l3.foot.stl",
+   "bone": "leg_l3.foot",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "leg_l3.foot_armour.stl",
+   "bone": "leg_l3.foot",
+   "color": "#e4e6e6",
+   "material": "paint"
+  }
+ ]
+}

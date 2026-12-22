@@ -1,0 +1,15 @@
+partdown 2
+part "Hip bearing caps" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine
+  or made by cast then machine
+  // Bearing caps over the hip axles
+  sketch cap_plan on yz(540) { outline = move(ngon(16, across: 150), by: [0, 1850]) }
+  cap = extrude(cap_plan, 18)
+  other_cap = mirror(cap, across: yz)
+  frame at_hips = place(origin: [0, 0, 1900], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_spine = place(origin: [0, 0, 2150], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_thigh = place(origin: [300, 0, 1850], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_thigh_r = place(origin: [-300, 0, 1850], z: [-1, 0, 0], x: [0, 1, 0])
+}

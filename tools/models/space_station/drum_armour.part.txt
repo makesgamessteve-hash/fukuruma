@@ -1,0 +1,30 @@
+partdown 2
+part "Drum armour" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // Sixteen shoulder plates above and below, with a stepped face
+  sketch shoulder_1_section on place(origin: [447.9537596, -1671.7861904, 0], z: [0.258819045103, -0.965925826289, 0], x: [0.965925826289, 0.258819045103, 0]) { outline = polygon([[27900, 9800], [29300, 9800], [30300, 10700], [30300, 12500], [29900, 12700], [29900, 13500], [30200, 13700], [30200, 15300], [28700, 17000], [24200, 18800], [23900, 18200], [27900, 16300]]) }
+  shoulder_1 = sweep(shoulder_1_section, along: [[28459.802722, 5833.9661176, 0], [27519.8959651, 9341.7458888, 0], [26065.1169206, 12853.8931884, 0], [24249.3564989, 15998.882493, 0]], bend: 0)
+  sketch shoulder_2_section on place(origin: [447.9537596, -1671.7861904, 0], z: [0.258819045103, -0.965925826289, 0], x: [0.965925826289, 0.258819045103, 0]) { outline = polygon([[27900, -9800], [29300, -9800], [30300, -10700], [30300, -12500], [29900, -12700], [29900, -13500], [30200, -13700], [30200, -15300], [28700, -17000], [24200, -18800], [23900, -18200], [27900, -16300]]) }
+  shoulder_2 = sweep(shoulder_2_section, along: [[28459.802722, 5833.9661176, 0], [27519.8959651, 9341.7458888, 0], [26065.1169206, 12853.8931884, 0], [24249.3564989, 15998.882493, 0]], bend: 0)
+  shoulder_all = spin(shoulder_1 + shoulder_2, count: 16, about: z)
+  // Thinner plates behind the habitat rings, which fold in close round them
+  sketch waist_1_section on place(origin: [444.6481923, -1659.4496452, 0], z: [0.258819045103, -0.965925826289, 0], x: [0.965925826289, 0.258819045103, 0]) { outline = polygon([[27900, 1500], [28700, 1500], [29000, 1800], [29000, 5300], [28700, 5400], [28700, 5700], [29000, 5800], [29000, 8900], [28700, 9200], [27900, 9200]]) }
+  waist_1 = sweep(waist_1_section, along: [[27973.5342415, 5716.8931403, 0], [27045.4150002, 9180.6813045, 0], [25615.718353, 12632.2743403, 0], [23822.7296627, 15737.8218492, 0]], bend: 0)
+  sketch waist_2_section on place(origin: [444.6481923, -1659.4496452, 0], z: [0.258819045103, -0.965925826289, 0], x: [0.965925826289, 0.258819045103, 0]) { outline = polygon([[27900, -1500], [28700, -1500], [29000, -1800], [29000, -5300], [28700, -5400], [28700, -5700], [29000, -5800], [29000, -8900], [28700, -9200], [27900, -9200]]) }
+  waist_2 = sweep(waist_2_section, along: [[27973.5342415, 5716.8931403, 0], [27045.4150002, 9180.6813045, 0], [25615.718353, 12632.2743403, 0], [23822.7296627, 15737.8218492, 0]], bend: 0)
+  waist_all = spin(waist_1 + waist_2, count: 16, about: z)
+  // Service hatches on the sloped shoulders
+  sketch hatch_plan on xy { hatch = spin(cham(2200, 3000, 210, 26500, 5300) - cham(1850, 2650, 150, 26500, 5300), count: 8) }
+  hatches_high = cut(hatch_plan, depth: 9000, from: -18200)
+  hatches_low = cut(hatch_plan, depth: 9000, from: 9200)
+  // Openings for the spoke sockets
+  sketch socket_x on yz { openings = repeat(cham(6400, 5800, 300, 0, 0), at: [[0, 6000], [0, -6000]]) }
+  sockets_right = cut(socket_x)
+  sketch socket_y on xz { openings = repeat(cham(6400, 5800, 300, 0, 0), at: [[0, 6000], [0, -6000]]) }
+  sockets_front = cut(socket_y)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

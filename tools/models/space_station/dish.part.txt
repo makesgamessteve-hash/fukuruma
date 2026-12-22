@@ -1,0 +1,20 @@
+partdown 2
+part "Comms dish" {
+  material "7075-T6"
+  color "#e4e6e6"
+  made by machine then weld
+  or made by cast then machine
+  // A shallow dish on a post, on the after deck
+  sketch post_plan on xy(18300) { post = rect(1100, 1100, center: [-8500, 9500]) }
+  post = extrude(post_plan, 3300)
+  frame bowl_seat = place(origin: [-8500, 9500, 21300], z: [0, 0, 1], x: [1, 0, 0])
+  sketch bowl_low on bowl_seat { ring = ngon(16, across: 1400) }
+  sketch bowl_high on xy(22700) { ring = ngon(16, across: 6000, center: [-8500, 9500]) }
+  bowl = loft([bowl_low, bowl_high])
+  sketch hollow_low on xy(21700) { ring = ngon(16, across: 900, center: [-8500, 9500]) }
+  sketch hollow_high on xy(22750) { ring = ngon(16, across: 5600, center: [-8500, 9500]) }
+  hollow = cut(loft: [hollow_low, hollow_high])
+  sketch feed_plan on xy(21600) { feed = rect(260, 260, center: [-8500, 9500]) }
+  feed = extrude(feed_plan, 2300)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

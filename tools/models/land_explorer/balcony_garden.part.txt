@@ -1,0 +1,11 @@
+partdown 2
+part "Balcony garden" {
+  material "Turf" (density: 0.0012 g/mm3)
+  color "#a7bd84"
+  made by "planting"
+  or made by cast then machine
+  // Green bed just below the balcony's parapet
+  sketch bed_plan on xy(81540) { bed = polygon([[-4290, -37190], [4290, -37190], [8890, -33190], [8890, -32600], [-8890, -32600], [-8890, -33190]]) }
+  bed = extrude(bed_plan, 260)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

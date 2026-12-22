@@ -1,0 +1,26 @@
+partdown 2
+part "Waist bellows" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine
+  or made by cast then machine
+  // Folds of the flexible waist
+  sketch fold_0_plan on xy(2126) { outline = polygon([[-135, -175], [135, -175], [235, -75], [235, 75], [135, 175], [-135, 175], [-235, 75], [-235, -75]]) }
+  fold_0 = extrude(fold_0_plan, 30)
+  sketch fold_1_plan on xy(2170) { outline = polygon([[-142, -178], [142, -178], [242, -78], [242, 78], [142, 178], [-142, 178], [-242, 78], [-242, -78]]) }
+  fold_1 = extrude(fold_1_plan, 30)
+  sketch fold_2_plan on xy(2214) { outline = polygon([[-149, -181], [149, -181], [249, -81], [249, 81], [149, 181], [-149, 181], [-249, 81], [-249, -81]]) }
+  fold_2 = extrude(fold_2_plan, 30)
+  sketch fold_3_plan on xy(2258) { outline = polygon([[-156, -184], [156, -184], [256, -84], [256, 84], [156, 184], [-156, 184], [-256, 84], [-256, -84]]) }
+  fold_3 = extrude(fold_3_plan, 30)
+  sketch fold_4_plan on xy(2302) { outline = polygon([[-163, -187], [163, -187], [263, -87], [263, 87], [163, 187], [-163, 187], [-263, 87], [-263, -87]]) }
+  fold_4 = extrude(fold_4_plan, 30)
+  // Inner sleeve
+  sketch core_plan on xy(2110) { outline = polygon([[-120, -145], [120, -145], [200, -65], [200, 65], [120, 145], [-120, 145], [-200, 65], [-200, -65]]) }
+  core = extrude(core_plan, 260)
+  // Lift rods beside the bellows
+  sketch struts_plan on xy(2122) { outline = move(ngon(8, across: 46), by: [-215, -150]) + move(ngon(8, across: 46), by: [215, -150]) + move(ngon(8, across: 46), by: [-215, 150]) + move(ngon(8, across: 46), by: [215, 150]) }
+  struts = extrude(struts_plan, 238)
+  frame at_spine = place(origin: [0, 0, 2150], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_chest = place(origin: [0, 0, 2450], z: [1, 0, 0], x: [0, 1, 0])
+}

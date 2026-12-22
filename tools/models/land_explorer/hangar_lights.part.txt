@@ -1,0 +1,15 @@
+partdown 2
+part "Hangar light strips" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ff8a3c"
+  made by mold
+  or made by cast then machine
+  // One strip under each hood, over the door
+  sketch strip_plan on yz(27700) { strip = rect(12000, 600, center: [20000, 64100]) }
+  strip = extrude(strip_plan, 900)
+  // Guide lights along the ledge
+  sketch guide_plan on xy(55100) { guides = repeat(rect(500, 500), at: row(from: [33200, 13500], to: [33200, 26500], count: 6)) }
+  guides = extrude(guide_plan, 220)
+  left_side = mirror(strip + guides, across: yz)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

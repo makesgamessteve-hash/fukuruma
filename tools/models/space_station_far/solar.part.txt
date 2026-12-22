@@ -1,0 +1,11 @@
+partdown 2
+part "Solar" {
+  material "7075-T6"
+  color "#2f4a80"
+  made by machine then weld
+  or made by cast
+  // Blue wings
+  sketch wings_plan on xy(35800) { outline = repeat(rect(16200, 10100), at: [[20000, 5850], [20000, -5850], [-20000, 5850], [-20000, -5850]]) }
+  wings = extrude(wings_plan, 300)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,18 @@
+partdown 2
+part "Collarbone plates" {
+  material "7075-T6"
+  color "#8f969e"
+  made by machine
+  or made by cast then machine
+  // Raised plates that carry the load from the lifting eyes to the chest
+  sketch side_view on yz { outline = polygon([[-448, 2845], [-316, 3040], [-306, 3062], [-190, 3092], [-190, 3060], [-290, 3020], [-420, 2835]]) }
+  plate = extrude(side_view, 800, both: true)
+  sketch front_view on xz { outline = polygon([[185, 2830], [330, 2830], [365, 2900], [330, 3100], [200, 3100], [-200, 3100], [-330, 3100], [-365, 2900], [-330, 2830], [-185, 2830]]) }
+  sides = cut(front_view, outside: true)
+  sketch middle_plan on xz(480) { outline = polygon([[165, 2800], [195, 3120], [-195, 3120], [-165, 2800]]) }
+  middle = cut(middle_plan, depth: 340)
+  frame at_chest = place(origin: [0, 0, 2450], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_head = place(origin: [0, 0, 3100], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm_r = place(origin: [-750, 0, 3000], z: [-1, 0, 0], x: [0, 1, 0])
+}

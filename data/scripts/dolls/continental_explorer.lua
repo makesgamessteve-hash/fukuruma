@@ -3,7 +3,7 @@
 local ROCK, ROCK2, HULL, DARK = { 0.4, 0.37, 0.34 }, { 0.32, 0.3, 0.28 }, { 0.86, 0.87, 0.9 }, { 0.42, 0.44, 0.48 }
 local GLASS, GLOW, WINDOW = { 0.2, 0.3, 0.38 }, { 0.45, 0.8, 1 }, { 1, 0.94, 0.82 }
 return {
-  id = "continental_explorer", name = "Continental Explorer", size_m = 6700, place = "sky", offset = { 0, 3500, -14000 },
+  id = "continental_explorer", model = "models/continental_explorer.glb", name = "Continental Explorer", size_m = 6700, place = "sky", offset = { 0, 3500, -14000 },
   carries = { land_explorer = 2 }, -- (the Drop Ship that brought it down carries it: it is the bigger one)
   seat = { 0, 0.3, 0.4 }, roughness = 0.7, metalness = 0.25,
   sensors = { range = 1e6, resolution = 50, kinds = { "thermal", "EM", "seismic", "bio" } }, -- (sensor-system spec: how far, how small, which signatures)

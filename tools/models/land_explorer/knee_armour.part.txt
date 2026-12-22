@@ -1,0 +1,11 @@
+partdown 2
+part "Knee armour" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Shell over the knee, fixed to the thigh's yoke
+  sketch side_view on xz { outline = polygon([[-4300, 2300], [-1400, 4600], [1800, 4400], [4300, 2300], [4700, -900], [3500, -900], [3300, 1300], [1500, 3500], [-1300, 3560], [-3400, 1600]]) }
+  shell = extrude(side_view, 5600, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

@@ -1,0 +1,11 @@
+partdown 2
+part "Approach lights" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#66d9ff"
+  made by mold
+  or made by cast
+  // Blue guide lights beside the doors
+  sketch lamp_plan on xy(-19000) { lamps = rect(16500, 380, center: [0, 10000]) + rect(16500, 380, center: [0, -10000]) }
+  lamps = extrude(lamp_plan, 700)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

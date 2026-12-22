@@ -1,9 +1,7 @@
-"""Generates the placeholder models in data/models/ (CC BY 4.0, see data/models/CREDITS.md).
+"""Generates textures, the materials showcase and the Exosuit's joints and clips for data/models/ (CC BY 4.0, see data/models/CREDITS.md).
 
 usage: python3 tools/models/make_models.py   (from the repository root; needs numpy and Pillow)
 
-- exosuit.glb: the Exosuit (3.6 m), a rigidly skinned mech with 15 joints (the antenna sways on a spring in the game) and the clips idle, walk and run
-  (in place; the game moves the body). Painted panels, a grey frame, glowing visor.
 - ../textures/test_ground.jpg: the test range deck (1 m slabs, repeats every 4 m).
 - showcase_materials.glb: five spheres for the materials showcase (plastic, gold, painted panels with a
   normal map, brushed metal with a normal map, an emissive core).
@@ -12,7 +10,7 @@ import os
 
 import numpy as np
 
-from gltf import Gltf, box, jpeg, merge, png, quat_axis, quat_mul, quat_x, sphere
+from gltf import Gltf, jpeg, merge, png, quat_axis, quat_mul, quat_x, sphere
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "data", "models")
 rng = np.random.default_rng(1983)
@@ -78,82 +76,8 @@ JOINTS = [  # name, parent, position in model space (rest pose)
 JOINT = {name: i for i, (name, _, _) in enumerate(JOINTS)}
 
 
-def parts(side_x):
-    """(joint, material, size, centre) for one side; side_x is +1 (left) or -1 (right)."""
-    s = side_x
-    return [
-        (f"upper_arm_{'l' if s > 0 else 'r'}", "accent", (0.5, 0.3, 0.55), (0.78 * s, 3.08, 0)),
-        (f"upper_arm_{'l' if s > 0 else 'r'}", "frame", (0.24, 0.62, 0.26), (0.75 * s, 2.7, 0)),
-        (f"forearm_{'l' if s > 0 else 'r'}", "hull", (0.32, 0.55, 0.34), (0.75 * s, 2.12, 0.02)),
-        (f"forearm_{'l' if s > 0 else 'r'}", "frame", (0.24, 0.26, 0.26), (0.75 * s, 1.72, 0.04)),
-        (f"forearm_{'l' if s > 0 else 'r'}", "lamp", (0.06, 0.18, 0.04), (0.75 * s, 2.15, 0.2)),
-        (f"thigh_{'l' if s > 0 else 'r'}", "hull", (0.36, 0.8, 0.4), (0.3 * s, 1.45, 0)),
-        (f"shin_{'l' if s > 0 else 'r'}", "hull", (0.32, 0.75, 0.36), (0.3 * s, 0.62, -0.02)),
-        (f"shin_{'l' if s > 0 else 'r'}", "accent", (0.34, 0.26, 0.14), (0.3 * s, 0.98, 0.2)),
-        (f"shin_{'l' if s > 0 else 'r'}", "frame", (0.2, 0.5, 0.12), (0.3 * s, 0.6, -0.24)),
-        (f"foot_{'l' if s > 0 else 'r'}", "frame", (0.42, 0.2, 0.72), (0.3 * s, 0.1, 0.1)),
-        (f"foot_{'l' if s > 0 else 'r'}", "accent", (0.36, 0.08, 0.2), (0.3 * s, 0.24, 0.32)),
-    ]
-
-
-BODY = [
-    ("hips", "frame", (0.92, 0.38, 0.56), (0, 1.9, 0)),
-    ("spine", "frame", (0.56, 0.42, 0.44), (0, 2.22, 0)),
-    ("chest", "hull", (1.12, 0.72, 0.76), (0, 2.68, 0.02)),
-    ("chest", "accent", (0.7, 0.2, 0.1), (0, 2.55, 0.42)),
-    ("chest", "lamp", (0.5, 0.05, 0.03), (0, 2.82, 0.415)),
-    ("chest", "frame", (0.82, 0.86, 0.36), (0, 2.72, -0.54)),
-    ("chest", "accent", (0.2, 0.5, 0.1), (0.28, 2.85, -0.75)),
-    ("chest", "accent", (0.2, 0.5, 0.1), (-0.28, 2.85, -0.75)),
-    ("head", "hull", (0.52, 0.46, 0.56), (0, 3.33, 0.02)),
-    ("head", "visor", (0.44, 0.13, 0.06), (0, 3.36, 0.3)),
-    ("head", "frame", (0.12, 0.08, 0.12), (0.2, 3.54, -0.15)),
-    ("antenna", "frame", (0.04, 0.62, 0.04), (0.2, 3.85, -0.15)),
-    ("antenna", "lamp", (0.07, 0.07, 0.07), (0.2, 4.18, -0.15)),
-]
-
-
-def exosuit():
-    g = Gltf()
-    base_png, mr_png, normal_png = panel_textures()
-    base_tex, mr_tex, normal_tex = g.image(base_png), g.image(mr_png), g.image(normal_png)
-    mats = {
-        "hull": g.material("hull", base=(0.78, 0.76, 0.7, 1), metal=0.15, rough=1.0, base_tex=base_tex, mr_tex=mr_tex,
-                           normal_tex=normal_tex),
-        "accent": g.material("accent", base=(0.9, 0.3, 0.04, 1), metal=0.1, rough=1.0, base_tex=base_tex, mr_tex=mr_tex,
-                             normal_tex=normal_tex),
-        "frame": g.material("frame", base=(0.42, 0.45, 0.52, 1), metal=0.4, rough=0.8, base_tex=base_tex, mr_tex=mr_tex,
-                            normal_tex=normal_tex, normal_scale=0.6),  # (linear: the panel grey of the visual style)
-        "visor": g.material("visor", base=(0.02, 0.03, 0.04, 1), metal=0.0, rough=0.08, emission=(0.4, 2.2, 3.2)),
-        "lamp": g.material("lamp", base=(0.05, 0.04, 0.03, 1), rough=0.3, emission=(3.0, 1.4, 0.4)),
-    }
-    by_material = {}
-    for joint, mat, size, centre in BODY + parts(1) + parts(-1):
-        p = box(size, centre, uv_scale=0.5)
-        n = len(p["positions"])
-        p["joints"] = np.tile([JOINT[joint], 0, 0, 0], (n, 1))
-        p["weights"] = np.tile([1.0, 0, 0, 0], (n, 1))
-        by_material.setdefault(mat, []).append(p)
-    prims = []
-    for mat, ps in by_material.items():
-        prim = merge(ps)
-        prim["material"] = mats[mat]
-        prims.append(prim)
-    mesh = g.mesh("exosuit", prims)
-
-    root = g.node("Exosuit")
-    nodes = {}
-    for name, parent, pos in JOINTS:
-        parent_pos = np.array(JOINTS[JOINT[parent]][2] if parent else (0, 0, 0), float)
-        nodes[name] = g.node(name, parent=nodes[parent] if parent else root, translation=np.array(pos, float) - parent_pos)
-    inverse_bind = []
-    for _, _, pos in JOINTS:
-        m = np.eye(4)
-        m[:3, 3] = -np.array(pos, float)
-        inverse_bind.append(m.T.flatten())  # column-major
-    skin = g.skin([nodes[name] for name, _, _ in JOINTS], inverse_bind)
-    g.node("body", parent=root, mesh=mesh, skin=skin)
-
+def exosuit_clips(g, nodes):
+    """The clips idle, walk and run (in place) on the joints' nodes (make_dolls.py makes the model)."""
     def clip(name, duration, pose, keys=24):
         times = np.linspace(0, duration, keys + 1)
         channels = {}
@@ -208,7 +132,6 @@ def exosuit():
     clip("idle", 4.0, idle, keys=32)
     clip("walk", 1.2, walk)
     clip("run", 0.75, run)
-    return g.glb()
 
 
 def materials_showcase():
@@ -238,7 +161,7 @@ if __name__ == "__main__":
     os.makedirs(os.path.join(OUT, "..", "textures"), exist_ok=True)
     with open(os.path.join(OUT, "..", "textures", "test_ground.jpg"), "wb") as f:
         f.write(jpeg(ground_texture(), quality=88))
-    for name, data in (("exosuit.glb", exosuit()), ("showcase_materials.glb", materials_showcase())):
+    for name, data in (("showcase_materials.glb", materials_showcase()),):
         with open(os.path.join(OUT, name), "wb") as f:
             f.write(data)
         print(f"data/models/{name}: {len(data) // 1024} KiB")

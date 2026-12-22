@@ -1,0 +1,75 @@
+partdown 2
+part "Cliff stations" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Research stations let into the rock face
+  sketch deck_0_plan on xy(-4850) { outline = polygon([[-9468.1, -28187.6], [-10943.4, -33693.4], [-7369.4, -34651], [-5894.2, -29145.2]]) }
+  deck_0 = extrude(deck_0_plan, 380)
+  sketch house_0_plan on xy(-4500) { outline = polygon([[-9130, -28278.2], [-10488.8, -33349.3], [-7591.1, -34125.7], [-6232.3, -29054.6]]) }
+  house_0 = extrude(house_0_plan, 950)
+  sketch upper_0_plan on xy(-3600) { outline = polygon([[-8478, -28452.9], [-9681.5, -32944.4], [-8087.8, -33371.5], [-6884.3, -28879.9]]) }
+  upper_0 = extrude(upper_0_plan, 850)
+  sketch deck_1_plan on xy(-11850) { outline = polygon([[4681.3, -25971.2], [6156.6, -31476.9], [10406.7, -30338.1], [8931.4, -24832.4]]) }
+  deck_1 = extrude(deck_1_plan, 380)
+  sketch house_1_plan on xy(-11500) { outline = polygon([[5019.4, -25880.6], [6378.2, -30951.7], [9952.1, -29994.1], [8593.3, -24923]]) }
+  house_1 = extrude(house_1_plan, 950)
+  sketch upper_1_plan on xy(-10600) { outline = polygon([[5823.6, -25665.1], [7027.1, -30156.7], [8992.7, -29630], [7789.2, -25138.4]]) }
+  upper_1 = extrude(upper_1_plan, 850)
+  sketch deck_2_plan on xy(-3850) { outline = polygon([[12810.6, -27288.7], [15660.6, -32225], [20077.4, -29675], [17227.4, -24738.7]]) }
+  deck_2 = extrude(deck_2_plan, 380)
+  sketch house_2_plan on xy(-3500) { outline = polygon([[13113.7, -27113.7], [15738.7, -31660.3], [19549.3, -29460.3], [16924.3, -24913.7]]) }
+  house_2 = extrude(house_2_plan, 950)
+  sketch upper_2_plan on xy(-2600) { outline = polygon([[13971.1, -26618.7], [16296.1, -30645.7], [18391.9, -29435.7], [16066.9, -25408.7]]) }
+  upper_2 = extrude(upper_2_plan, 850)
+  sketch deck_3_plan on xy(-6350) { outline = polygon([[32355, -6415.4], [37999.6, -7208.7], [38514.5, -3544.7], [32870, -2751.4]]) }
+  deck_3 = extrude(deck_3_plan, 380)
+  sketch house_3_plan on xy(-6000) { outline = polygon([[32403.8, -6068.8], [37602.7, -6799.5], [38020.2, -3828.6], [32821.3, -3098]]) }
+  house_3 = extrude(house_3_plan, 950)
+  sketch upper_3_plan on xy(-5100) { outline = polygon([[32497.7, -5400.4], [37102.4, -6047.5], [37332.1, -4413.6], [32727.3, -3766.4]]) }
+  upper_3 = extrude(upper_3_plan, 850)
+  sketch deck_4_plan on xy(-12850) { outline = polygon([[19496.4, 1894.9], [25071.8, 3080], [24157, 7383.9], [18581.6, 6198.8]]) }
+  deck_4 = extrude(deck_4_plan, 380)
+  sketch house_4_plan on xy(-12500) { outline = polygon([[19423.6, 2237.3], [24558.9, 3328.8], [23789.6, 6948], [18654.3, 5856.4]]) }
+  house_4 = extrude(house_4_plan, 950)
+  sketch upper_4_plan on xy(-11600) { outline = polygon([[19250.5, 3051.6], [23798.9, 4018.4], [23375.8, 6008.9], [18827.4, 5042.1]]) }
+  upper_4 = extrude(upper_4_plan, 850)
+  sketch deck_5_plan on xy(-5350) { outline = polygon([[15741.5, 24173.8], [18417.5, 29206.6], [13914.4, 31600.9], [11238.4, 26568.1]]) }
+  deck_5 = extrude(deck_5_plan, 380)
+  sketch house_5_plan on xy(-5000) { outline = polygon([[15432.4, 24338.1], [17897.2, 28973.6], [14012.2, 31039.2], [11547.5, 26403.8]]) }
+  house_5 = extrude(house_5_plan, 950)
+  sketch upper_5_plan on xy(-4100) { outline = polygon([[14558.3, 24802.9], [16741.4, 28908.6], [14604.6, 30044.7], [12421.6, 25939]]) }
+  upper_5 = extrude(upper_5_plan, 850)
+  sketch deck_6_plan on xy(-9350) { outline = polygon([[-2662.6, 25754.3], [-3652.4, 31367.7], [-7296.2, 30725.2], [-6306.4, 25111.8]]) }
+  deck_6 = extrude(deck_6_plan, 380)
+  sketch house_6_plan on xy(-9000) { outline = polygon([[-3007.3, 25693.5], [-3919, 30863.7], [-6873.4, 30342.8], [-5961.7, 25172.6]]) }
+  house_6 = extrude(house_6_plan, 950)
+  sketch upper_6_plan on xy(-8100) { outline = polygon([[-3672.1, 25576.3], [-4479.5, 30155.6], [-6104.5, 29869.1], [-5297, 25289.8]]) }
+  upper_6 = extrude(upper_6_plan, 850)
+  sketch deck_7_plan on xy(-4350) { outline = polygon([[-18908.8, 27775.6], [-22418.1, 32267.3], [-25885.3, 29558.3], [-22376.1, 25066.7]]) }
+  deck_7 = extrude(deck_7_plan, 380)
+  sketch house_7_plan on xy(-4000) { outline = polygon([[-19184.6, 27560.1], [-22416.9, 31697.2], [-25332.5, 29419.2], [-22100.3, 25282.2]]) }
+  house_7 = extrude(house_7_plan, 950)
+  sketch upper_7_plan on xy(-3100) { outline = polygon([[-19840.7, 27047.6], [-22703.5, 30711.8], [-24307.1, 29458.9], [-21444.3, 25794.7]]) }
+  upper_7 = extrude(upper_7_plan, 850)
+  sketch deck_8_plan on xy(-7850) { outline = polygon([[-24914.7, 2550], [-30614.7, 2550], [-30614.7, -2550], [-24914.7, -2550]]) }
+  deck_8 = extrude(deck_8_plan, 380)
+  sketch house_8_plan on xy(-7500) { outline = polygon([[-24914.7, 2200], [-30164.7, 2200], [-30164.7, -2200], [-24914.7, -2200]]) }
+  house_8 = extrude(house_8_plan, 950)
+  sketch upper_8_plan on xy(-6600) { outline = polygon([[-24914.7, 1210], [-29564.7, 1210], [-29564.7, -1210], [-24914.7, -1210]]) }
+  upper_8 = extrude(upper_8_plan, 850)
+  sketch deck_9_plan on xy(-3850) { outline = polygon([[-33526.5, -6452.5], [-39057.2, -7831.4], [-38162.1, -11421.5], [-32631.4, -10042.6]]) }
+  deck_9 = extrude(deck_9_plan, 380)
+  sketch house_9_plan on xy(-3500) { outline = polygon([[-33441.8, -6792.1], [-38535.9, -8062.2], [-37810.1, -10973], [-32716.1, -9703]]) }
+  house_9 = extrude(house_9_plan, 950)
+  sketch upper_9_plan on xy(-2600) { outline = polygon([[-33278.5, -7447], [-37790.4, -8571.9], [-37391.2, -10172.9], [-32879.4, -9048]]) }
+  upper_9 = extrude(upper_9_plan, 850)
+  sketch deck_10_plan on xy(-10850) { outline = polygon([[-15994, -19006.2], [-19263.4, -23675.4], [-15659.1, -26199.1], [-12389.7, -21530]]) }
+  deck_10 = extrude(deck_10_plan, 380)
+  sketch house_10_plan on xy(-10500) { outline = polygon([[-15707.3, -19207], [-18718.6, -23507.5], [-15687.7, -25629.8], [-12676.4, -21329.2]]) }
+  house_10 = extrude(house_10_plan, 950)
+  sketch upper_10_plan on xy(-9600) { outline = polygon([[-15025.4, -19684.5], [-17692.5, -23493.5], [-16025.5, -24660.8], [-13358.4, -20851.7]]) }
+  upper_10 = extrude(upper_10_plan, 850)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

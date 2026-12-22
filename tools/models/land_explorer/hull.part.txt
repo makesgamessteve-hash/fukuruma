@@ -1,0 +1,64 @@
+partdown 2
+part "Hull armour" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  let section = [[-20000, 53000], [20000, 53000], [28600, 54500], [30000, 58000], [25500, 67000], [-25500, 67000], [-30000, 58000], [-28600, 54500]]
+  let inner = [[-19800, 53300], [19800, 53300], [28250, 54850], [29600, 58000], [25200, 66700], [-25200, 66700], [-29600, 58000], [-28250, 54850]]
+  // Side silhouette: a low wedge bow and a raked stern
+  sketch side_view on yz { outline = polygon([[-41000, 53000], [42000, 53000], [44000, 57500], [40500, 67000], [-33000, 67000], [-42500, 60500], [-44000, 57000]]) }
+  body = extrude(side_view, 62000, both: true)
+  // Sloped flanks
+  sketch front_view on xz { outline = polygon(section) }
+  flanks = cut(front_view, outside: true)
+  // Bow and stern narrow in plan
+  sketch plan on xy { outline = polygon([[-10500, -44000], [10500, -44000], [25000, -37500], [30000, -28000], [30000, 28000], [25500, 39000], [16000, 44000], [-16000, 44000], [-25500, 39000], [-30000, 28000], [-30000, -28000], [-25000, -37500]]) }
+  ends = cut(plan, outside: true)
+  // Open bays give the thighs room to rise
+  sketch well_plan on xy { wells = repeat(polygon([[24300, -5200], [32000, -6800], [32000, 6800], [24300, 5200]]), at: [[0, 0]]) + polygon([[24300, 27700], [32000, 27700], [32000, 41000], [24300, 38500]]) + polygon([[24300, -27700], [32000, -27700], [32000, -41000], [24300, -38500]]) + polygon([[-24300, -5200], [-32000, -6800], [-32000, 6800], [-24300, 5200]]) + polygon([[-24300, 27700], [-32000, 27700], [-32000, 41000], [-24300, 38500]]) + polygon([[-24300, -27700], [-32000, -27700], [-32000, -41000], [-24300, -38500]]) }
+  wells = cut(well_plan)
+  // Housings for the hip bearings
+  sketch hip_plan on xy(56900) { hips = rect(16000, 11000, center: [27000, 0]) + rect(16000, 12200, center: [27000, 33800]) + rect(16000, 12200, center: [27000, -33800]) + rect(16000, 11000, center: [-27000, 0]) + rect(16000, 12200, center: [-27000, 33800]) + rect(16000, 12200, center: [-27000, -33800]) }
+  hip_bays = cut(hip_plan, depth: 9000)
+  // Armour joints run right round the body
+  sketch ring_a on xz(24500) { line_a = polygon(section) - polygon(inner) }
+  joint_a = cut(ring_a, depth: 260)
+  sketch ring_b on xz(16500) { line_b = polygon(section) - polygon(inner) }
+  joint_b = cut(ring_b, depth: 260)
+  sketch ring_c on xz(8500) { line_c = polygon(section) - polygon(inner) }
+  joint_c = cut(ring_c, depth: 260)
+  sketch ring_d on xz(-10500) { line_d = polygon(section) - polygon(inner) }
+  joint_d = cut(ring_d, depth: 260)
+  // Three recessed window galleries along each flank
+  sketch gallery_plan on xz(27300) { galleries = repeat(polygon([[29500, 58900], [28400, 58900], [27800, 60100], [29900, 60100]]) , at: [[0, 0], [-1050, 2100], [-2100, 4200]]) + repeat(polygon([[-29900, 58900], [-28400, 58900], [-27800, 60100], [-29900, 60100]]) , at: [[0, 0], [1050, 2100], [2100, 4200]]) }
+  galleries = cut(gallery_plan, depth: 40000)
+  // Bow gallery: one long recess across the wedge
+  sketch bow_plan on xz(46000) { bow = rect(17000, 1300, center: [0, 58600]) }
+  bow_gallery = cut(bow_plan, depth: 3000)
+  // Bow anchor housings and service hatches
+  sketch hatch_plan on xz(46000) { hatches = repeat(rect(3000, 2200, corner: 300) - rect(2600, 1800, corner: 200), at: [[-6800, 55600], [0, 55600], [6800, 55600]]) }
+  bow_hatches = cut(hatch_plan, depth: 3700)
+  // Heat exchanger louvres in the stern
+  sketch louvre_plan on xz(-38300) { louvres = repeat(rect(9000, 420), at: row(from: [-9500, 56200], to: [-9500, 62700], count: 9)) + repeat(rect(9000, 420), at: row(from: [9500, 56200], to: [9500, 62700], count: 9)) }
+  louvres = cut(louvre_plan, depth: 8000)
+  // Hangar recesses in the flanks
+  sketch hangar_plan on yz { hangar = rect(14000, 9000, center: [20000, 60000]) }
+  hangar_r = cut(hangar_plan, depth: 8000, from: -34000)
+  hangar_l = cut(hangar_plan, depth: 8000, from: 26000)
+  // Raised foredeck with a lookout gallery under its lip
+  sketch fore_side on yz { fore = polygon([[-41500, 60600], [-40700, 63300], [-39300, 64100], [-33500, 68000], [-31500, 68000], [-31500, 66000]]) }
+  foredeck = extrude(fore_side, 15000, both: true)
+  sketch fore_window on xz(43000) { slot = rect(8600, 1100, center: [0, 62300]) }
+  fore_gallery = cut(fore_window, depth: 3300)
+  // Seams run fore and aft over the bow and the stern
+  let keel_line = [[-41000, 53000], [42000, 53000], [44000, 57500], [40500, 67000], [-33000, 67000], [-42500, 60500], [-44000, 57000]]
+  let keel_inner = [[-40800, 53260], [41800, 53260], [43700, 57500], [40300, 66740], [-32900, 66740], [-42250, 60300], [-43700, 57000]]
+  sketch seam_plan on yz { seam = polygon(keel_line) - polygon(keel_inner) }
+  seam_a = cut(seam_plan, depth: 240, from: -13500)
+  seam_b = cut(seam_plan, depth: 240, from: 13260)
+  // Mooring and cargo hatches on the foredeck's shoulders
+  sketch cargo_plan on xy(67000) { hatches = repeat(rect(4200, 3400, corner: 300) - rect(3700, 2900, corner: 200), at: [[18500, -32600], [-18500, -32600], [21000, 38000], [-21000, 38000]]) }
+  cargo_hatches = cut(cargo_plan, depth: 2600)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

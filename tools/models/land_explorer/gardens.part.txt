@@ -1,0 +1,16 @@
+partdown 2
+part "Terrace gardens" {
+  material "Turf" (density: 0.0012 g/mm3)
+  color "#a7bd84"
+  made by "planting"
+  or made by cast then machine
+  let plan = formula(w, f, b, c, is: polygon([[-w + c, f], [w - c, f], [w, f + c], [w, b - c], [w - c, b], [-w + c, b], [-w, b - c], [-w, f + c]]))
+  // Green beds on every terrace, just below their parapets
+  sketch bed_a on xy(69500) { beds = plan(22690, -28490, 35990, 5800) - plan(20910, -26810, 33810, 5000) - repeat(rect(47600, 1100), at: row(from: [0, -20000], to: [0, 28000], count: 7)) }
+  beds_a = extrude(bed_a, 330)
+  sketch bed_b on xy(72700) { beds = plan(19090, -24990, 31990, 4800) - polygon([[-13410, -22610], [13410, -22610], [17310, -17400], [17310, 9700], [6510, 21010], [-6510, 21010], [-17310, 9700], [-17310, -17400]]) - circle(d: 16420, center: [12200, 23500]) - circle(d: 16420, center: [-12200, 23500]) - rect(41000, 900, center: [0, -12000]) - rect(41000, 900, center: [0, 0]) }
+  beds_b = extrude(bed_b, 330)
+  sketch bed_c on xy(76000) { beds = polygon([[-12190, -20690], [12190, -20690], [15490, -16290], [15490, 9000], [5790, 19190], [-5790, 19190], [-15490, 9000], [-15490, -16290]]) - polygon([[-10710, -19310], [10710, -19310], [14110, -15100], [14110, 8510], [5910, 17910], [-5910, 17910], [-14110, 8510], [-14110, -15100]]) }
+  beds_c = extrude(bed_c, 330)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

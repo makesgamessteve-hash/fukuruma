@@ -1,0 +1,23 @@
+partdown 2
+part "Forearm frame" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine
+  or made by cast then machine
+  // Elbow tongue
+  sketch tongue_plan on yz(678) { outline = move(ngon(16, across: 210), by: [0, 2400]) + rect(150, 200, center: [0, 2310]) }
+  tongue = extrude(tongue_plan, 144)
+  // Forearm beam
+  sketch beam_plan on xy(1800) { outline = rect(150, 160, center: [750, -10]) }
+  beam = extrude(beam_plan, 480)
+  // Wrist bearing
+  sketch wrist_plan on xy(1742) { outline = move(ngon(12, across: 190), by: [750, -20]) }
+  wrist = extrude(wrist_plan, 100)
+  // Palm block
+  sketch palm_plan on xy(1640) { outline = polygon([[670, -135], [830, -135], [875, -90], [875, 50], [830, 95], [670, 95], [625, 50], [625, -90]]) }
+  palm = extrude(palm_plan, 104)
+  // Elbow ram behind the forearm
+  sketch ram_plan on xy(1850) { outline = move(ngon(8, across: 52), by: [750, 176]) }
+  ram = extrude(ram_plan, 360)
+  frame at_forearm = place(origin: [750, 0, 2400], z: [1, 0, 0], x: [0, 1, 0])
+}

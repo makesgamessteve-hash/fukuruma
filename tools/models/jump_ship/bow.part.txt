@@ -1,0 +1,63 @@
+partdown 2
+part "Bow hull" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+
+  let wide = [[-5600, -5600], [5600, -5600], [9200, -2800], [9200, 1700], [5600, 4600], [-5600, 4600], [-9200, 1700], [-9200, -2800]]
+  let narrow = [[-4600, -4000], [4600, -4000], [6600, -2400], [6600, 1300], [4600, 2900], [-4600, 2900], [-6600, 1300], [-6600, -2400]]
+  // The hangar hull is an eight-sided wedge
+  sketch aft_line on xz(43750) { outline = polygon(wide) }
+  hull = extrude(aft_line, 3250)
+  sketch break_line on xz(47000) { outline = polygon(wide) }
+  sketch fore_line on xz(50900) { outline = polygon(narrow) }
+  wedge = loft([break_line, fore_line])
+  // Shoulders carry the side booms
+  sketch starboard_a on xy(-2400) { outline = polygon([[7000, -44450], [11200, -44450], [11200, -45580], [7000, -48180]]) }
+  sketch starboard_b on xy(-1300) { outline = polygon([[7000, -43750], [11900, -43750], [11900, -45300], [7000, -49300]]) }
+  sketch starboard_c on xy(1300) { outline = polygon([[7000, -43750], [11900, -43750], [11900, -45300], [7000, -49300]]) }
+  sketch starboard_d on xy(2400) { outline = polygon([[7000, -44450], [11200, -44450], [11200, -45580], [7000, -48180]]) }
+  starboard_low = loft([starboard_a, starboard_b])
+  starboard_mid = extrude(starboard_b, 2600)
+  starboard_high = loft([starboard_c, starboard_d])
+  sketch port_a on xy(-2400) { outline = polygon([[-7000, -44450], [-11200, -44450], [-11200, -45580], [-7000, -48180]]) }
+  sketch port_b on xy(-1300) { outline = polygon([[-7000, -43750], [-11900, -43750], [-11900, -45300], [-7000, -49300]]) }
+  sketch port_c on xy(1300) { outline = polygon([[-7000, -43750], [-11900, -43750], [-11900, -45300], [-7000, -49300]]) }
+  sketch port_d on xy(2400) { outline = polygon([[-7000, -44450], [-11200, -44450], [-11200, -45580], [-7000, -48180]]) }
+  port_low = loft([port_a, port_b])
+  port_mid = extrude(port_b, 2600)
+  port_high = loft([port_c, port_d])
+  // Raised armour plates on the sloping faces of the wedge
+  sketch side_plates on yz { plates = polygon([[-47500, 900], [-48750, 750], [-48750, -2000], [-47500, -2200]], corner: 90) + polygon([[-49250, 700], [-50400, 550], [-50400, -1700], [-49250, -1900]], corner: 90) }
+  plates_r = offset(wedge.side(outline.edge[2]), by: 130, within: side_plates)
+  sketch side_plates_l on yz { plates = polygon([[-47500, 900], [-48750, 750], [-48750, -2000], [-47500, -2200]], corner: 90) + polygon([[-49250, 700], [-50400, 550], [-50400, -1700], [-49250, -1900]], corner: 90) }
+  plates_l = offset(wedge.side(outline.edge[6]), by: 130, within: side_plates_l, down: true)
+  sketch shoulder_plates on xy { plates = polygon([[5750, -47500], [8350, -47500], [7450, -48800], [5450, -48800]], corner: 90) + polygon([[5350, -49250], [7150, -49250], [6400, -50450], [5000, -50450]], corner: 90) }
+  plates_ur = offset(wedge.side(outline.edge[3]), by: 130, within: shoulder_plates)
+  plates_lr = offset(wedge.side(outline.edge[1]), by: 130, within: shoulder_plates, down: true)
+  sketch shoulder_plates_l on xy { plates = polygon([[-5750, -47500], [-8350, -47500], [-7450, -48800], [-5450, -48800]], corner: 90) + polygon([[-5350, -49250], [-7150, -49250], [-6400, -50450], [-5000, -50450]], corner: 90) }
+  plates_ul = offset(wedge.side(outline.edge[5]), by: 130, within: shoulder_plates_l)
+  plates_ll = offset(wedge.side(outline.edge[7]), by: 130, within: shoulder_plates_l, down: true)
+  // Window recesses in the shoulders' tips
+  sketch tip_plan on yz { recess = rect(1100, 1500, center: [-44500, 0], corner: 100) }
+  tip_r = cut(tip_plan, depth: 150, from: -11900)
+  tip_l = cut(tip_plan, depth: 150, from: 11750)
+  // The drop ship's hangar opens forward
+  sketch hangar_plan on xz(50900) { bay = rect(7200, 5200, center: [0, -500]) }
+  hangar = cut(hangar_plan, depth: 6900)
+  // Joints between the armour plates
+  sketch joint_a on xz(45300) { groove = polygon([[-5600, -5600], [5600, -5600], [9200, -2800], [9200, 1700], [5600, 4600], [-5600, 4600], [-9200, 1700], [-9200, -2800]]) - polygon([[-5470, -5470], [5470, -5470], [9070, -2670], [9070, 1570], [5470, 4470], [-5470, 4470], [-9070, 1570], [-9070, -2670]]) }
+  groove_a = cut(joint_a, depth: 140)
+  sketch joint_b on xz(47070) { groove = polygon([[-5600, -5600], [5600, -5600], [9200, -2800], [9200, 1700], [5600, 4600], [-5600, 4600], [-9200, 1700], [-9200, -2800]]) - polygon([[-5450, -5450], [5450, -5450], [9050, -2650], [9050, 1550], [5450, 4450], [-5450, 4450], [-9050, 1550], [-9050, -2650]]) }
+  groove_b = cut(joint_b, depth: 140)
+  sketch joint_c on xz(49000) { groove = polygon([[-5600, -5600], [5600, -5600], [9200, -2800], [9200, 1700], [5600, 4600], [-5600, 4600], [-9200, 1700], [-9200, -2800]]) - polygon([[-4957.2, -4649.5], [4957.2, -4649.5], [7736.7, -2464.9], [7736.7, 1364.9], [4957.2, 3598.2], [-4957.2, 3598.2], [-7736.7, 1364.9], [-7736.7, -2464.9]]) }
+  groove_c = cut(joint_c, depth: 140)
+  // Roof hatches and vents either side of the tower
+  sketch roof_plan on xy(4600) { hatches = (rect(1200, 1000, center: [4500, -44550], corner: 150) - rect(1000, 800, center: [4500, -44550], corner: 100)) + (rect(1200, 1000, center: [-4500, -44550], corner: 150) - rect(1000, 800, center: [-4500, -44550], corner: 100)) + rect(1300, 130, center: [4500, -45650]) + rect(1300, 130, center: [4500, -45910]) + rect(1300, 130, center: [4500, -46170]) + rect(1300, 130, center: [4500, -46430]) + rect(1300, 130, center: [4500, -46690]) + rect(1300, 130, center: [-4500, -45650]) + rect(1300, 130, center: [-4500, -45910]) + rect(1300, 130, center: [-4500, -46170]) + rect(1300, 130, center: [-4500, -46430]) + rect(1300, 130, center: [-4500, -46690]) }
+  roof_lines = cut(roof_plan, depth: 130)
+  // Belly vents
+  sketch belly_plan on xy(-5470) { vents = rect(1900, 160, center: [3900, -44300]) + rect(1900, 160, center: [3900, -44630]) + rect(1900, 160, center: [3900, -44960]) + rect(1900, 160, center: [3900, -45290]) + rect(1900, 160, center: [3900, -45620]) + rect(1900, 160, center: [3900, -45950]) + rect(1900, 160, center: [3900, -46280]) + rect(1900, 160, center: [3900, -46610]) + rect(1900, 160, center: [-3900, -44300]) + rect(1900, 160, center: [-3900, -44630]) + rect(1900, 160, center: [-3900, -44960]) + rect(1900, 160, center: [-3900, -45290]) + rect(1900, 160, center: [-3900, -45620]) + rect(1900, 160, center: [-3900, -45950]) + rect(1900, 160, center: [-3900, -46280]) + rect(1900, 160, center: [-3900, -46610]) }
+  belly_vents = cut(belly_plan, depth: 140, from: 0)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

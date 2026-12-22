@@ -1,0 +1,14 @@
+partdown 2
+part "Elbow caps" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine
+  or made by cast then machine
+  // Bearing caps
+  sketch cap_plan on yz(604) { outline = move(ngon(16, across: 140), by: [0, 2400]) }
+  cap = extrude(cap_plan, 16)
+  sketch cap_out_plan on yz(880) { outline = move(ngon(16, across: 140), by: [0, 2400]) }
+  cap_out = extrude(cap_out_plan, 16)
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_forearm = place(origin: [750, 0, 2400], z: [1, 0, 0], x: [0, 1, 0])
+}

@@ -1,0 +1,14 @@
+partdown 2
+part "Tower caps" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine then weld
+  or made by cast
+  // Orange caps
+  sketch cap_plan on xy(9200) { outline = rect(2600, 4200, center: [42200, 0]) }
+  cap = extrude(cap_plan, 400)
+  sketch cap_low_plan on xy(-9200) { outline = rect(2600, 4200, center: [42200, 0]) }
+  cap_low = extrude(cap_low_plan, 400, down: true)
+  caps = spin(cap + cap_low, count: 4, about: z)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

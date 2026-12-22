@@ -1,0 +1,14 @@
+partdown 2
+part "Shoulder top plate" {
+  material "7075-T6"
+  color "#8f969e"
+  made by machine
+  or made by cast then machine
+  sketch side_view on yz { outline = polygon([[-215, 3165], [-190, 3204], [-92, 3252], [92, 3252], [190, 3204], [215, 3165], [185, 3165], [85, 3215], [-85, 3215], [-185, 3165]]) }
+  // Bolted wear plate over the crown
+  plate = extrude(side_view, 150, from: 690)
+  sketch front_view on xz { outline = polygon([[690, 3100], [690, 3245], [705, 3254], [780, 3254], [840, 3235], [840, 3100]]) }
+  slope = cut(front_view, outside: true)
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_forearm = place(origin: [750, 0, 2400], z: [1, 0, 0], x: [0, 1, 0])
+}

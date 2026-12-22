@@ -1,0 +1,26 @@
+partdown 2
+part "Shin armour" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Calf silhouette: full below the knee, slim at the ankle
+  sketch side_view on xz { outline = polygon([[-900, -7500], [900, -4600], [2300, -4600], [4100, -8200], [4600, -16500], [3600, -33000], [2700, -53000], [2300, -56000], [-1900, -56000], [-2100, -53000], [-1950, -33000], [-2100, -16500], [-1900, -11000]]) }
+  calf = extrude(side_view, 9000, both: true)
+  sketch front_view on yz { outline = polygon([[-2200, -4600], [2200, -4600], [2250, -6500], [3700, -12000], [3900, -16500], [2900, -33000], [2350, -53000], [2000, -56000], [-2000, -56000], [-2350, -53000], [-2900, -33000], [-3900, -16500], [-3700, -12000], [-2250, -6500]]) }
+  taper = cut(front_view, outside: true)
+  // The front edges are bevelled the whole way down
+  sketch bevel_plan on xy(0) { shape = polygon([[-6000, -5000], [1600, -5000], [5000, -1500], [5000, 1500], [1600, 5000], [-6000, 5000]]) }
+  bevel = cut(bevel_plan, outside: true)
+  // Channel for the beam, open at the back to show the dampers
+  sketch channel_plan on xy(0) { channel = rect(3300, 3100) + rect(4000, 2900, center: [-3000, 0]) }
+  channel = cut(channel_plan)
+  // Armour joints, stepped like shingles
+  sketch seam_plan on xz { seams = repeat(polygon([[-6000, -300], [6000, 0], [6000, -320], [-6000, -620]]), at: [[0, -14000], [0, -24000], [0, -34000], [0, -44000]]) }
+  seam_r = cut(seam_plan, depth: 2600, from: -4400)
+  seam_l = cut(seam_plan, depth: 2600, from: 1800)
+  // Shaft for the crew lift's windows on the outer face
+  sketch slot_plan on yz(6000) { slot = polygon([[-520, -11500], [520, -11500], [520, -41500], [-520, -41500]]) }
+  lift_slot = cut(slot_plan, depth: 3200)
+  frame seat = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

@@ -1,0 +1,23 @@
+partdown 2
+part "Foot" {
+  material "4340 steel" (density: 0.00785 g/mm3)
+  color "#5b6169"
+  made by cast then machine
+  or made by cast then machine
+  // Broad pad with a sloped crown; the origin is on the ground
+  sketch pad_low on xy(700) { pad = ngon(12, across: 9200) }
+  sketch pad_high on xy(2600) { pad = ngon(12, across: 5600) }
+  crown = loft([pad_low, pad_high])
+  // Four broad toes spread the load
+  sketch toe_plan on xz { toe = polygon([[2000, 0], [6200, 0], [6500, 500], [6300, 1200], [4600, 2000], [2000, 2500]]) }
+  toe = extrude(toe_plan, 4600, both: true)
+  sketch toe_trim on xy { trim = polygon([[0, -1100], [2600, -1900], [5400, -2300], [6600, -1500], [6600, 1500], [5400, 2300], [2600, 1900], [0, 1100]]) }
+  trim = cut(toe_trim, outside: true)
+  toes = spin(toe, count: 4, about: z)
+  // Ankle fork
+  sketch fork_plan on xz { fork = circle(d: 4000, center: [0, 5500]) + polygon([[-2900, 2000], [2900, 2000], [1950, 5900], [-1950, 5900]]) }
+  fork = extrude(fork_plan, 5800, both: true)
+  sketch gap_plan on yz { gap = rect(3300, 5400, center: [0, 6000]) }
+  gap = cut(gap_plan)
+  frame ankle = place(origin: [0, 0, 5500], z: [0, 1, 0], x: [1, 0, 0])
+}

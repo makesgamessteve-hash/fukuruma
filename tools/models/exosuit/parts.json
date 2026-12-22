@@ -1,0 +1,513 @@
+{
+ "bones": [
+  {
+   "name": "hips",
+   "parent": null,
+   "at": [
+    0,
+    0,
+    1900
+   ]
+  },
+  {
+   "name": "spine",
+   "parent": "hips",
+   "at": [
+    0,
+    0,
+    2150
+   ]
+  },
+  {
+   "name": "chest",
+   "parent": "spine",
+   "at": [
+    0,
+    0,
+    2450
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "chest",
+   "at": [
+    0,
+    0,
+    3100
+   ]
+  },
+  {
+   "name": "antenna",
+   "parent": "head",
+   "at": [
+    200,
+    150,
+    3500
+   ]
+  },
+  {
+   "name": "upper_arm_l",
+   "parent": "chest",
+   "at": [
+    750,
+    0,
+    3000
+   ]
+  },
+  {
+   "name": "forearm_l",
+   "parent": "upper_arm_l",
+   "at": [
+    750,
+    0,
+    2400
+   ]
+  },
+  {
+   "name": "upper_arm_r",
+   "parent": "chest",
+   "at": [
+    -750,
+    0,
+    3000
+   ]
+  },
+  {
+   "name": "forearm_r",
+   "parent": "upper_arm_r",
+   "at": [
+    -750,
+    0,
+    2400
+   ]
+  },
+  {
+   "name": "thigh_l",
+   "parent": "hips",
+   "at": [
+    300,
+    0,
+    1850
+   ]
+  },
+  {
+   "name": "shin_l",
+   "parent": "thigh_l",
+   "at": [
+    300,
+    0,
+    1000
+   ]
+  },
+  {
+   "name": "foot_l",
+   "parent": "shin_l",
+   "at": [
+    300,
+    0,
+    200
+   ]
+  },
+  {
+   "name": "thigh_r",
+   "parent": "hips",
+   "at": [
+    -300,
+    0,
+    1850
+   ]
+  },
+  {
+   "name": "shin_r",
+   "parent": "thigh_r",
+   "at": [
+    -300,
+    0,
+    1000
+   ]
+  },
+  {
+   "name": "foot_r",
+   "parent": "shin_r",
+   "at": [
+    -300,
+    0,
+    200
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "file": "pelvis.stl",
+   "bone": "hips",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "hip_guards.stl",
+   "bone": "hips",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "hip_marks.stl",
+   "bone": "hips",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "waist.stl",
+   "bone": "spine",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "torso.stl",
+   "bone": "chest",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "chest_frame.stl",
+   "bone": "chest",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "chest_hatch.stl",
+   "bone": "chest",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "chest_lamps.stl",
+   "bone": "chest",
+   "color": "#ffb066",
+   "material": "ring"
+  },
+  {
+   "file": "chest_plates.stl",
+   "bone": "chest",
+   "color": "#8f969e",
+   "material": "paint"
+  },
+  {
+   "file": "pack.stl",
+   "bone": "chest",
+   "color": "#8f969e",
+   "material": "paint"
+  },
+  {
+   "file": "pack_shell.stl",
+   "bone": "chest",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "tanks.stl",
+   "bone": "chest",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "tank_straps.stl",
+   "bone": "chest",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "pack_marks.stl",
+   "bone": "chest",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "helmet.stl",
+   "bone": "head",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "visor.stl",
+   "bone": "head",
+   "color": "#66e6ff",
+   "material": "engine"
+  },
+  {
+   "file": "head_frame.stl",
+   "bone": "head",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "head_lamps.stl",
+   "bone": "head",
+   "color": "#ffb066",
+   "material": "ring"
+  },
+  {
+   "file": "whip.stl",
+   "bone": "antenna",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "whip_lamp.stl",
+   "bone": "antenna",
+   "color": "#ffb066",
+   "material": "ring"
+  },
+  {
+   "file": "pauldron_l.stl",
+   "bone": "upper_arm_l",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "pauldron_r.stl",
+   "bone": "upper_arm_r",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "pauldron_top_l.stl",
+   "bone": "upper_arm_l",
+   "color": "#8f969e",
+   "material": "paint"
+  },
+  {
+   "file": "pauldron_top_r.stl",
+   "bone": "upper_arm_r",
+   "color": "#8f969e",
+   "material": "paint"
+  },
+  {
+   "file": "pauldron_trim_l.stl",
+   "bone": "upper_arm_l",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "pauldron_trim_r.stl",
+   "bone": "upper_arm_r",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "upper_arm_l.stl",
+   "bone": "upper_arm_l",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "upper_arm_r.stl",
+   "bone": "upper_arm_r",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "upper_shell_l.stl",
+   "bone": "upper_arm_l",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "upper_shell_r.stl",
+   "bone": "upper_arm_r",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "elbow_caps_l.stl",
+   "bone": "upper_arm_l",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "elbow_caps_r.stl",
+   "bone": "upper_arm_r",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "forearm_l.stl",
+   "bone": "forearm_l",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "forearm_r.stl",
+   "bone": "forearm_r",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "forearm_shell_l.stl",
+   "bone": "forearm_l",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "forearm_shell_r.stl",
+   "bone": "forearm_r",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "forearm_lamp_l.stl",
+   "bone": "forearm_l",
+   "color": "#ffb066",
+   "material": "ring"
+  },
+  {
+   "file": "forearm_lamp_r.stl",
+   "bone": "forearm_r",
+   "color": "#ffb066",
+   "material": "ring"
+  },
+  {
+   "file": "gripper_l.stl",
+   "bone": "forearm_l",
+   "color": "#8f969e",
+   "material": "paint"
+  },
+  {
+   "file": "gripper_r.stl",
+   "bone": "forearm_r",
+   "color": "#8f969e",
+   "material": "paint"
+  },
+  {
+   "file": "grip_pads_l.stl",
+   "bone": "forearm_l",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "grip_pads_r.stl",
+   "bone": "forearm_r",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "thigh_l.stl",
+   "bone": "thigh_l",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "thigh_r.stl",
+   "bone": "thigh_r",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "thigh_shell_l.stl",
+   "bone": "thigh_l",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "thigh_shell_r.stl",
+   "bone": "thigh_r",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "hip_shell_l.stl",
+   "bone": "thigh_l",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "hip_shell_r.stl",
+   "bone": "thigh_r",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "thigh_marks_l.stl",
+   "bone": "thigh_l",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "thigh_marks_r.stl",
+   "bone": "thigh_r",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "shin_l.stl",
+   "bone": "shin_l",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "shin_r.stl",
+   "bone": "shin_r",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "shin_shell_l.stl",
+   "bone": "shin_l",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "shin_shell_r.stl",
+   "bone": "shin_r",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "knee_plate_l.stl",
+   "bone": "shin_l",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "knee_plate_r.stl",
+   "bone": "shin_r",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "foot_l.stl",
+   "bone": "foot_l",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "foot_r.stl",
+   "bone": "foot_r",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "boot_l.stl",
+   "bone": "foot_l",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "boot_r.stl",
+   "bone": "foot_r",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "toe_cap_l.stl",
+   "bone": "foot_l",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "toe_cap_r.stl",
+   "bone": "foot_r",
+   "color": "#d8641c",
+   "material": "paint"
+  }
+ ]
+}

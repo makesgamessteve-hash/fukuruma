@@ -1,0 +1,29 @@
+partdown 2
+part "Cradle ring" {
+  material "7075-T6"
+  color "#e4e6e6"
+  made by machine then weld
+  or made by cast then machine
+
+  let ring_line = formula(r, is: polygon(plot(k, from: 0, to: 39, count: 40, at: [r * cos(k * 9 deg), r * sin(k * 9 deg)])))
+  param middle: length = 12500 "Radius to the middle of the ring's tube"
+  param half: length = 500 "Half the thickness of the tube"
+  let flat = 207
+  // The octagonal tube holds the ring gallery
+  sketch back_line on xz(-half) { outline = ring_line(middle + flat) }
+  sketch back_edge on xz(-flat) { outline = ring_line(middle + half) }
+  sketch front_edge on xz(flat) { outline = ring_line(middle + half) }
+  sketch front_line on xz(half) { outline = ring_line(middle + flat) }
+  back = loft([back_line, back_edge])
+  waist = extrude(back_edge, 2 * flat)
+  front = loft([front_edge, front_line])
+  // Clear the middle, with the same chamfers inside
+  sketch in_a on xz(-half) { outline = ring_line(middle - flat) }
+  sketch in_b on xz(-flat) { outline = ring_line(middle - half) }
+  sketch in_c on xz(flat) { outline = ring_line(middle - half) }
+  sketch in_d on xz(half) { outline = ring_line(middle - flat) }
+  bore = cut(in_b)
+  bore_back = cut(loft: [in_a, in_b])
+  bore_front = cut(loft: [in_c, in_d])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,32 @@
+partdown 2
+part "Deck machinery" {
+  material "7075-T6"
+  color "#8b9199"
+  made by machine then weld
+  or made by cast then machine
+  // Pump houses, tanks and pipe runs on the main deck
+  sketch deck_plan on xy(66900) { boxes = repeat(rect(2600, 2000), at: [[-15000, -33000], [15000, -33000]]) + repeat(rect(3400, 1500), at: [[-5000, 39400], [5000, 39400]]) + rect(5000, 1300, center: [0, -31600]) }
+  boxes = extrude(deck_plan, 1300)
+  // Radiators over the stern
+  sketch fin_plan on yz { fin = polygon([[38400, 66900], [44000, 66900], [47000, 69000], [47000, 74500], [45500, 76000], [41000, 76000], [38400, 73400]]) }
+  fin = extrude(fin_plan, 600, from: 9700)
+  fins = repeat(fin, count: 4, by: [4000, 0, 0])
+  sketch header_plan on yz(9000) { header = rect(1500, 1300, center: [42500, 68000]) + rect(1000, 1000, center: [42500, 74300]) }
+  header = extrude(header_plan, 14000)
+  other_fins = mirror(fin + fins + header, across: yz)
+  // Rooftop plant beside the towers
+  sketch roof_plan on xy(79900) { roof = repeat(rect(1700, 1300), at: [[-2400, -14800], [2400, -14800], [-8300, -10500], [8300, -10500], [-2400, -4600], [2400, -4600], [-11000, 7000], [11000, 7000]]) + repeat(rect(900, 2600), at: [[-4900, 0], [4900, 0], [0, -10800]]) }
+  roof_plant = extrude(roof_plan, 1100)
+  // Tower lift shafts and antennas' feet
+  sketch shaft_plan on xy(79900) { shafts = repeat(rect(1100, 2000), at: [[7900, -1000], [-7900, -1000]]) }
+  shafts = extrude(shaft_plan, 7600)
+  sketch spire_plan on xy(90900) { spires = repeat(ngon(6, across: 420), at: [[11600, 600], [-11600, 600]]) }
+  spires = extrude(spire_plan, 5600)
+  // Shuttle pad cantilevered over the stern
+  sketch pad_side on xy(69000) { pad = move(ngon(12, across: 9400), by: [0, 41700]) + rect(5000, 6000, center: [0, 37500]) }
+  pad = extrude(pad_side, 700)
+  sketch strut_plan on yz { strut = polygon([[38800, 66000], [40200, 65200], [44800, 69100], [38800, 69100]]) }
+  strut = extrude(strut_plan, 700, from: 1800)
+  strut_l = extrude(strut_plan, 700, from: -2500)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

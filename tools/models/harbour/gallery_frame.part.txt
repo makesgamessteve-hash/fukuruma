@@ -1,0 +1,15 @@
+partdown 2
+part "Gallery frame" {
+  material "7075-T6"
+  color "#a9afb6"
+  made by machine then weld
+  or made by cast then machine
+  // Frame of the concourse gallery
+  sketch gallery_0_plan on place(origin: [-5693.813557, -43248.8077428, 9058], z: [-0.1263489, -0.9597156, 0.2509622], x: [0.9914449, -0.1305262, 0]) { rim = rect(5600, 2000) - rect(4500, 1200) }
+  gallery_0 = extrude(gallery_0_plan, 650)
+  sketch gallery_1_plan on place(origin: [0, -43622, 9058], z: [0, -0.9679969, 0.2509622], x: [1, 0, 0]) { rim = rect(5600, 2000) - rect(4500, 1200) }
+  gallery_1 = extrude(gallery_1_plan, 650)
+  sketch gallery_2_plan on place(origin: [5693.813557, -43248.8077428, 9058], z: [0.1263489, -0.9597156, 0.2509622], x: [0.9914449, 0.1305262, 0]) { rim = rect(5600, 2000) - rect(4500, 1200) }
+  gallery_2 = extrude(gallery_2_plan, 650)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

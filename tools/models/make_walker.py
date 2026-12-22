@@ -4,7 +4,7 @@ usage: python3 tools/models/make_walker.py DIR   (needs numpy, Pillow and fast-s
 
 DIR holds one STL per part, exported from the CAD files in millimetres and each part's own axes (Z up, front to -Y):
 chassis.stl, leg_fr.hip.stl, arm_r.upper.stl, ... The model is one mesh skinned rigidly to the moving parts, in metres,
-Y up, front to +Z. The bones have no rotation at rest and are named after the parts: walker_rig.lua poses them.
+Y up, front to +Z. The bones have no rotation at rest and are named after the parts: dolls/rig.lua poses them.
 """
 import os
 import sys
@@ -85,7 +85,7 @@ def linear(colour):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
-def primitive(points, faces, part, colour, axes, origin):
+def primitive(points, faces, part, colour, axes=np.eye(3), origin=(0, 0, 0), panel_m=PANEL_M):
     """Corners with creased normals, the panel texture projected along each face's main axis, and the part's colour."""
     corners = points[faces]
     normal = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
@@ -104,7 +104,7 @@ def primitive(points, faces, part, colour, axes, origin):
     smooth /= np.linalg.norm(smooth, axis=2, keepdims=True)
     side = np.abs(unit).argmax(1)
     uv = np.stack([corners[np.arange(len(faces)), :, (side == 0).astype(int)],
-                   corners[np.arange(len(faces)), :, np.where(side == 2, 1, 2)]], -1) / PANEL_M
+                   corners[np.arange(len(faces)), :, np.where(side == 2, 1, 2)]], -1) / panel_m
     tint = np.tile(linear(colour), (len(faces), 1))
     centre = corners.mean(1)
     if part == "thigh":  # the knee's bearing caps

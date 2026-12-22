@@ -1,0 +1,17 @@
+partdown 2
+part "Radiator frames" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+
+  // Swept wings frame the radiators
+  sketch wing_plan on xy(-200) {
+    wing = polygon([[7300, 41900], [9600, 39600], [26600, 41200], [27940, 42650], [27940, 45900], [26800, 46860], [10000, 45500], [7300, 44300]])
+    bays = polygon([[10080, 40095.2], [12920, 40362.5], [12920, 45293.3], [10080, 45056.7]]) + polygon([[13280, 40396.4], [16120, 40663.6], [16120, 45560], [13280, 45323.3]]) + polygon([[16480, 40697.5], [19320, 40964.8], [19320, 45826.7], [16480, 45590]]) + polygon([[19680, 40998.7], [22520, 41266], [22520, 46093.3], [19680, 45856.7]]) + polygon([[22880, 41299.9], [25720, 41567.2], [25720, 46360], [22880, 46123.3]])
+    frame_shape = wing - bays
+    outline = frame_shape + mirror(frame_shape, across: y)
+  }
+  wings = extrude(wing_plan, 400)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

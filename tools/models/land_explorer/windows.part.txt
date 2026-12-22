@@ -1,0 +1,43 @@
+partdown 2
+part "Windows" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#fff1c9"
+  made by form then "tempering"
+  or made by cast then machine
+  // Lit strips in the flank galleries, cut into windows
+  sketch strip_plan on xz(26800) { strips = repeat(polygon([[29000, 59050], [28000, 59050], [27500, 59950], [28550, 59950]]), at: [[0, 0], [-1050, 2100], [-2100, 4200]]) + repeat(polygon([[-29000, 59050], [-28000, 59050], [-27500, 59950], [-28550, 59950]]), at: [[0, 0], [1050, 2100], [2100, 4200]]) }
+  strips_front = extrude(strip_plan, 20600, down: true)
+  sketch strip_plan_b on xz(-6600) { strips = repeat(polygon([[29000, 59050], [28000, 59050], [27500, 59950], [28550, 59950]]), at: [[0, 0], [-1050, 2100], [-2100, 4200]]) + repeat(polygon([[-29000, 59050], [-28000, 59050], [-27500, 59950], [-28550, 59950]]), at: [[0, 0], [1050, 2100], [2100, 4200]]) }
+  strips_mid = extrude(strip_plan_b, 5200, down: true)
+  sketch mullion_plan on yz { mullions = repeat(rect(420, 7000, center: [0, 61500]), at: row(from: [-25200, 0], to: [10800, 0], count: 21)) }
+  mullions = cut(mullion_plan)
+  // Bow galleries
+  sketch bow_plan on xz(42300) { bow = repeat(rect(1500, 800), at: row(from: [-7200, 58600], to: [7200, 58600], count: 8)) }
+  bow = extrude(bow_plan, 900)
+  sketch bow_upper on xz(40300) { bow = repeat(rect(1150, 780), at: row(from: [-3500, 62300], to: [3500, 62300], count: 6)) }
+  bow_top = extrude(bow_upper, 700, down: true)
+  // Lit floors round the city tiers and towers
+  let plan = formula(w, f, b, c, is: polygon([[-w + c, f], [w - c, f], [w, f + c], [w, b - c], [w - c, b], [-w + c, b], [-w, b - c], [-w, f + c]]))
+  sketch tier_b on xy(71300) { floor = plan(20290, -26190, 33190, 5000) - plan(19500, -25500, 32500, 5000) - repeat(rect(48000, 700), at: row(from: [0, -21000], to: [0, 27000], count: 13)) - repeat(rect(700, 90000), at: row(from: [-13500, 0], to: [13500, 0], count: 7)) }
+  tier_b_floor = extrude(tier_b, 700)
+  sketch tier_c on xy(74600) { floor = polygon([[-12880, -21720], [12880, -21720], [16560, -16850], [16560, 9400], [6200, 20250], [-6200, 20250], [-16560, 9400], [-16560, -16850]]) - polygon([[-12000, -20800], [12000, -20800], [15600, -16300], [15600, 9000], [5800, 19300], [-5800, 19300], [-15600, 9000], [-15600, -16300]]) - repeat(rect(48000, 700), at: row(from: [0, -15000], to: [0, 9000], count: 7)) - repeat(rect(700, 90000), at: row(from: [-10500, 0], to: [10500, 0], count: 6)) }
+  tier_c_floor = extrude(tier_c, 700)
+  sketch tier_d on xy(78000) { floor = polygon([[-10380, -18870], [10380, -18870], [13640, -14860], [13640, 8230], [5730, 17360], [-5730, 17360], [-13640, 8230], [-13640, -14860]]) - polygon([[-9600, -17900], [9600, -17900], [12800, -14200], [12800, 7800], [5200, 16600], [-5200, 16600], [-12800, 7800], [-12800, -14200]]) - repeat(rect(48000, 700), at: row(from: [0, -13000], to: [0, 7000], count: 6)) - repeat(rect(700, 90000), at: row(from: [-7500, 0], to: [7500, 0], count: 6)) }
+  tier_d_floor = extrude(tier_d, 700)
+  sketch tower_plan on xy { floors = repeat(rect(6500, 7100, corner: 900) - rect(6000, 6600), at: [[11200, -1000], [-11200, -1000]]) - repeat(rect(400, 9000), at: [[9500, -1000], [11200, -1000], [12900, -1000], [-9500, -1000], [-11200, -1000], [-12900, -1000]]) - repeat(rect(30000, 400), at: [[0, -2800], [0, -1000], [0, 800]]) }
+  f1 = extrude(tower_plan, 420, from: 80700)
+  f2 = extrude(tower_plan, 420, from: 81800)
+  f3 = extrude(tower_plan, 420, from: 82900)
+  sketch tower_up on xy { floors = repeat(rect(4900, 5300, corner: 700) - rect(4400, 4800), at: [[11400, -600], [-11400, -600]]) - repeat(rect(400, 9000), at: [[11400, -600], [-11400, -600]]) - repeat(rect(30000, 400), at: [[0, -600]]) }
+  f4 = extrude(tower_up, 420, from: 85700)
+  f5 = extrude(tower_up, 420, from: 86900)
+  // Lit floors on the lower blocks
+  sketch block_plan on xy { floors = repeat(rect(3700, 3100) - rect(3000, 2400), at: [[-4900, -4200], [4900, -4200]]) + repeat(rect(3100, 3700) - rect(2400, 3000), at: [[-7900, 5200], [7900, 5200]]) + rect(5300, 3100, center: [0, -7200]) - rect(4600, 2400, center: [0, -7200]) - repeat(rect(300, 40000), at: row(from: [-9300, 0], to: [9300, 0], count: 13)) }
+  g1 = extrude(block_plan, 380, from: 80800)
+  g2 = extrude(block_plan, 380, from: 81700)
+  sketch block_upper on xy { floors = repeat(rect(2700, 2300) - rect(2100, 1700), at: [[-4900, -4200], [4900, -4200]]) + repeat(rect(2300, 2700) - rect(1700, 2100), at: [[-7900, 5200], [7900, 5200]]) - repeat(rect(300, 40000), at: [[4900, 0], [-4900, 0], [7900, 0], [-7900, 0]]) }
+  g3 = extrude(block_upper, 380, from: 83700)
+  g4 = extrude(block_upper, 380, from: 84700)
+  g5 = extrude(block_upper, 380, from: 85700)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -5,7 +5,7 @@
 local HULL, PANEL, DARK, SOLAR = { 0.9, 0.91, 0.93 }, { 0.72, 0.75, 0.8 }, { 0.4, 0.42, 0.47 }, { 0.12, 0.16, 0.34 }
 local GLOW, WINDOW, BEACON = { 0.4, 0.85, 1 }, { 1, 0.94, 0.82 }, { 1, 0.3, 0.15 }
 return {
-  id = "space_station", name = "Space Station", size_m = 31000, place = "orbit", offset = { 0, 4.0e5, 0 },
+  id = "space_station", model = "models/space_station.glb", far_model = "models/space_station_far.glb", name = "Space Station", size_m = 31000, place = "orbit", offset = { 0, 4.0e5, 0 },
   carries = { drop_ship = 1 }, -- (the Drop Ship holds a Continental Explorer: the station sends them down in one)
   seat = { 0, 0.2, 0.37 }, roughness = 0.4, metalness = 0.65,
   folded = 0.75, -- how far the folding parts come in for the jump (their size across, folded / open)

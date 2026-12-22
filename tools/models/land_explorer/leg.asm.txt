@@ -1,0 +1,22 @@
+partdown 2
+assembly "Leg" {
+  use hip = part("hip.part")
+  use thigh = part("thigh.part")
+  use thigh_armour = part("thigh_armour.part")
+  use knee_armour = part("knee_armour.part")
+  use knee_caps = part("knee_caps.part")
+  use shin = part("shin.part")
+  use shin_armour = part("shin_armour.part")
+  use shin_lights = part("shin_lights.part")
+  use foot = part("foot.part")
+  use foot_armour = part("foot_armour.part")
+  joint pitch = revolute(hip.pitch, thigh.hip, same_way: true, limit: -80..-30 deg, at: -47.0459 deg)
+  joint thigh_shell = fixed(thigh.hip, thigh_armour.seat, same_way: true)
+  joint knee_shell = fixed(thigh.knee, knee_armour.seat, same_way: true)
+  joint knee_pin = fixed(thigh.knee, knee_caps.seat, same_way: true)
+  joint knee = revolute(thigh.knee, shin.knee, same_way: true, limit: 20..85 deg, at: 46.1067 deg)
+  joint shin_shell = fixed(shin.knee, shin_armour.seat, same_way: true)
+  joint shin_lamps = fixed(shin.knee, shin_lights.seat, same_way: true)
+  joint ankle = revolute(shin.ankle, foot.ankle, same_way: true, limit: -14..26 deg, at: 0.9392 deg)
+  joint toe_plates = fixed(foot.ankle, foot_armour.ankle, same_way: true)
+}

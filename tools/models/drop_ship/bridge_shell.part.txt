@@ -1,0 +1,20 @@
+partdown 2
+part "Bridge head" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Sill, brow and roof round the window band
+  sketch sill_a_plan on xy(45650) { outline = polygon([[-3767.2, -31500], [3767.2, -31500], [7550, -29055], [7550, -25950], [-7550, -25950], [-7550, -29055]]) }
+  sketch sill_b_plan on xy(47100) { outline = polygon([[-3900, -31950], [3900, -31950], [8000, -29300], [8000, -25500], [-8000, -25500], [-8000, -29300]]) }
+  sill = loft([sill_a_plan, sill_b_plan])
+  sketch brow_a_plan on xy(49500) { outline = polygon([[-3876.4, -31870], [3876.4, -31870], [7920, -29256.5], [7920, -25580], [-7920, -25580], [-7920, -29256.5]]) }
+  sketch brow_b_plan on xy(50200) { outline = polygon([[-3811.5, -31650], [3811.5, -31650], [7700, -29136.7], [7700, -25800], [-7700, -25800], [-7700, -29136.7]]) }
+  brow = loft([brow_a_plan, brow_b_plan])
+  sketch roof_a_plan on xy(50200) { outline = polygon([[-3811.5, -31650], [3811.5, -31650], [7700, -29136.7], [7700, -25800], [-7700, -25800], [-7700, -29136.7]]) }
+  sketch roof_b_plan on xy(51200) { outline = polygon([[-3398.4, -30250], [3398.4, -30250], [6300, -28374.6], [6300, -27200], [-6300, -27200], [-6300, -28374.6]]) }
+  roof = loft([roof_a_plan, roof_b_plan])
+  sketch rear_plan on xy(47000) { outline = polygon([[-6900, -27300], [6900, -27300], [6900, -25800], [-6900, -25800]]) }
+  rear = extrude(rear_plan, 2600)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

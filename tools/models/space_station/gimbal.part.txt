@@ -1,0 +1,18 @@
+partdown 2
+part "Array gimbal" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine then coat
+  or made by cast then coat
+  // The joint that turns the solar wings to the sun
+  sketch hub_plan on yz { hubs = ngon(12, across: 3000, center: [0, 36000]) }
+  hubs = extrude(hub_plan, 8400, both: true)
+  // Docking rims
+  sketch rim_plan on yz(3000) { rim = ngon(8, across: 1900, center: [0, 44200]) - ngon(8, across: 1300, center: [0, 44200]) }
+  rim_right = extrude(rim_plan, 300)
+  rim_left = mirror(rim_right, across: yz)
+  sketch rim_plan_y on xz(3000) { rim = ngon(8, across: 1900, center: [0, 44200]) - ngon(8, across: 1300, center: [0, 44200]) }
+  rim_front = extrude(rim_plan_y, 300)
+  rim_back = mirror(rim_front, across: xz)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

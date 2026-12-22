@@ -1,0 +1,26 @@
+partdown 2
+part "Mast core" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast then machine
+  // The spindle runs through every sleeve up to the docking node and the spire
+  sketch spindle_section on xz { outline = polygon([[200, 17500], [7100, 17500], [7100, 19600], [6200, 20200], [4300, 20200], [4300, 34000], [3200, 34400], [3200, 37600], [2500, 38000], [2500, 42600], [1500, 43000], [1500, 45600], [700, 46000], [520, 49600], [200, 49600]]) }
+  spindle = sweep(spindle_section, along: [[4000, 0, 0], [4000, 526.6099903, 0], [3727.4066103, 1543.9423705, 0], [3200.79662, 2456.0576295, 0], [2456.0576295, 3200.79662, 0], [1543.9423705, 3727.4066103, 0], [526.6099903, 4000, 0], [-526.6099903, 4000, 0], [-1543.9423705, 3727.4066103, 0], [-2456.0576295, 3200.79662, 0], [-3200.79662, 2456.0576295, 0], [-3727.4066103, 1543.9423705, 0], [-4000, 526.6099903, 0], [-4000, -526.6099903, 0], [-3727.4066103, -1543.9423705, 0], [-3200.79662, -2456.0576295, 0], [-2456.0576295, -3200.79662, 0], [-1543.9423705, -3727.4066103, 0], [-526.6099903, -4000, 0], [526.6099903, -4000, 0], [1543.9423705, -3727.4066103, 0], [2456.0576295, -3200.79662, 0], [3200.79662, -2456.0576295, 0], [3727.4066103, -1543.9423705, 0], [4000, -526.6099903, 0], [4000, 0, 0]], bend: 0)
+  // Ring frames show in the gaps between the sleeves
+  sketch rib_plan on xy(27100) { ribs = spin(rect(1500, 500, center: [4700, 0]), count: 12) }
+  ribs = extrude(rib_plan, 1500)
+  sketch rib_plan_high on xy(37600) { ribs = spin(rect(900, 350, center: [2700, 0]), count: 8) }
+  ribs_high = extrude(rib_plan_high, 1100)
+  // Four docking ports on the node
+  sketch port_plan on yz(1000) { port = ngon(8, across: 1700, center: [0, 44200]) }
+  port_right = extrude(port_plan, 2000)
+  port_left = mirror(port_right, across: yz)
+  sketch port_plan_y on xz(1000) { port = ngon(8, across: 1700, center: [0, 44200]) }
+  port_front = extrude(port_plan_y, 2000)
+  port_back = mirror(port_front, across: xz)
+  // Cross arms for aerials near the tip
+  sketch arm_plan on xy(47200) { arms = rect(4200, 220) + rect(220, 4200) }
+  arms = extrude(arm_plan, 220)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

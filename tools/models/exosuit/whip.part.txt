@@ -1,0 +1,14 @@
+partdown 2
+part "Aerial" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine
+  or made by cast then machine
+  // Spring foot
+  sketch base_plan on xy(3490) { outline = move(ngon(8, across: 44), by: [200, 150]) }
+  base = extrude(base_plan, 90)
+  // Whip
+  sketch rod_plan on xy(3570) { outline = move(ngon(6, across: 18), by: [200, 150]) }
+  rod = extrude(rod_plan, 585)
+  frame at_antenna = place(origin: [200, 150, 3500], z: [1, 0, 0], x: [0, 1, 0])
+}

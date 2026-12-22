@@ -1,0 +1,18 @@
+partdown 2
+part "Upper arm shell" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Sleeve round the arm beam
+  sketch shell_0 on xy(2570) { outline = polygon([[675, -150], [825, -150], [895, -80], [895, 80], [825, 150], [675, 150], [605, 80], [605, -80]]) }
+  sketch shell_1 on xy(2640) { outline = polygon([[665, -170], [835, -170], [910, -95], [910, 95], [835, 170], [665, 170], [590, 95], [590, -95]]) }
+  sketch shell_2 on xy(2835) { outline = polygon([[675, -160], [825, -160], [895, -90], [895, 90], [825, 160], [675, 160], [605, 90], [605, -90]]) }
+  shell_part_0 = loft([shell_0, shell_1])
+  shell_part_1 = loft([shell_1, shell_2])
+  // Armour joint
+  sketch seam_plan on xz(200) { outline = rect(400, 8, center: [750, 2700]) }
+  seam = cut(seam_plan, depth: 60)
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_forearm = place(origin: [750, 0, 2400], z: [1, 0, 0], x: [0, 1, 0])
+}

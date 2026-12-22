@@ -1,0 +1,27 @@
+partdown 2
+part "Dome ribs" {
+  material "7075-T6"
+  color "#e4e6e6"
+  made by machine
+  or made by cast then machine
+  // Foot rings, hoops and crossed arches that carry the glass
+  let hoop = formula(d, w, x, y, is: move(ngon(14, across: d) - ngon(14, across: d - w), by: [x, y]))
+  sketch foot_plan on xy(73000) { feet = hoop(15800, 2000, 12200, 23500) + hoop(15800, 2000, -12200, 23500) }
+  feet = extrude(foot_plan, 900)
+  sketch waist_plan on xy(75750) { waists = hoop(13200, 900, 12200, 23500) + hoop(13200, 900, -12200, 23500) }
+  waists = extrude(waist_plan, 420)
+  sketch upper_plan on xy(78100) { uppers = hoop(9850, 1000, 12200, 23500) + hoop(9850, 1000, -12200, 23500) }
+  uppers = extrude(upper_plan, 420)
+  sketch cap_plan on xy(79500) { caps = move(ngon(14, across: 4700), by: [12200, 23500]) + move(ngon(14, across: 4700), by: [-12200, 23500]) }
+  caps = extrude(cap_plan, 600)
+  sketch arch_plan on xz(-23500) { arches = repeat(polygon([[-7300, 73500], [-6550, 76000], [-4850, 78400], [-2100, 80100], [2100, 80100], [4850, 78400], [6550, 76000], [7300, 73500], [6500, 73500], [5900, 75700], [4300, 77800], [1800, 79300], [-1800, 79300], [-4300, 77800], [-5900, 75700], [-6500, 73500]]), at: [[12200, 0], [-12200, 0]]) }
+  arches = extrude(arch_plan, 420, both: true)
+  sketch arch_side on yz { arch = move(polygon([[-7300, 73500], [-6550, 76000], [-4850, 78400], [-2100, 80100], [2100, 80100], [4850, 78400], [6550, 76000], [7300, 73500], [6500, 73500], [5900, 75700], [4300, 77800], [1800, 79300], [-1800, 79300], [-4300, 77800], [-5900, 75700], [-6500, 73500]]), by: [23500, 0]) }
+  arch_r = extrude(arch_side, 420, from: 11990)
+  arch_l = extrude(arch_side, 420, from: -12410)
+  sketch roof_foot on xy(79900) { foot = hoop(10800, 1600, 0, 9500) }
+  roof_ring = extrude(roof_foot, 800)
+  sketch roof_cap_plan on xy(84600) { cap = move(ngon(14, across: 2900), by: [0, 9500]) }
+  roof_cap = extrude(roof_cap_plan, 600)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

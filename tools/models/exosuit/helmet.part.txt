@@ -1,0 +1,25 @@
+partdown 2
+part "Helmet" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // A low wedge that echoes the chest
+  sketch side_view on yz { outline = polygon([[-190, 3135], [-285, 3205], [-315, 3300], [-285, 3430], [-190, 3530], [-90, 3568], [110, 3568], [225, 3480], [255, 3330], [215, 3170], [150, 3135]]) }
+  skull = extrude(side_view, 700, both: true)
+  sketch front_view on xz { outline = polygon([[150, 3135], [225, 3200], [262, 3320], [240, 3450], [160, 3568], [-160, 3568], [-240, 3450], [-262, 3320], [-225, 3200], [-150, 3135]]) }
+  cheeks = cut(front_view, outside: true)
+  sketch plan on xy { outline = polygon([[130, -330], [262, -190], [262, 130], [170, 270], [-170, 270], [-262, 130], [-262, -190], [-130, -330]]) }
+  bow = cut(plan, outside: true)
+  // The visor wraps round to the temples
+  sketch visor_slot_plan on xy(3432) { outline = rect(700, 420, center: [0, -240]) }
+  visor_slot = cut(visor_slot_plan, depth: 140)
+  // Crest rail
+  sketch crest_plan on yz(-32) { outline = polygon([[-200, 3525], [-90, 3585], [120, 3585], [238, 3480], [238, 3420], [120, 3520], [-90, 3520]]) }
+  crest = extrude(crest_plan, 64)
+  // Breather slots
+  sketch rear_vents_plan on xz(-228) { outline = repeat(rect(190, 14), at: row(from: [0, 3230], to: [0, 3340], count: 5)) }
+  rear_vents = cut(rear_vents_plan, depth: 60)
+  frame at_head = place(origin: [0, 0, 3100], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_antenna = place(origin: [200, 150, 3500], z: [1, 0, 0], x: [0, 1, 0])
+}

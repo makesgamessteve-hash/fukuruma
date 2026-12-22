@@ -1,0 +1,117 @@
+{
+ "bones": [
+  {
+   "name": "body",
+   "parent": null,
+   "at": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "file": "core.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "armour_low.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "armour_mid.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "armour_cap.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "windows.stl",
+   "bone": "body",
+   "color": "#ffe9bd",
+   "material": "window"
+  },
+  {
+   "file": "panes.stl",
+   "bone": "body",
+   "color": "#ffe9bd",
+   "material": "window"
+  },
+  {
+   "file": "gallery.stl",
+   "bone": "body",
+   "color": "#ffe9bd",
+   "material": "window"
+  },
+  {
+   "file": "city.stl",
+   "bone": "body",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "gallery_frame.stl",
+   "bone": "body",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "girdle.stl",
+   "bone": "body",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "piers.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "trim.stl",
+   "bone": "body",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "cage.stl",
+   "bone": "body",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "cage_armour.stl",
+   "bone": "body",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "guides.stl",
+   "bone": "body",
+   "color": "#66d9ff",
+   "material": "engine"
+  },
+  {
+   "file": "poles.stl",
+   "bone": "body",
+   "color": "#a9afb6",
+   "material": "paint"
+  },
+  {
+   "file": "beacons.stl",
+   "bone": "body",
+   "color": "#ff4d26",
+   "material": "beacon"
+  }
+ ]
+}

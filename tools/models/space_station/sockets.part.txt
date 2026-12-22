@@ -1,0 +1,16 @@
+partdown 2
+part "Spoke sockets" {
+  material "7075-T6"
+  color "#a9afb6"
+  made by machine then weld
+  or made by cast then machine
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // Eight collars that the spokes slide into when the rings fold in
+  sketch side_plan on yz(27000) { outline = repeat(cham(5800, 5200, 540, 0, 0) - cham(2700, 2500, 180, 0, 0), at: [[0, 6000], [0, -6000]]) }
+  right = extrude(side_plan, 2600)
+  left = mirror(right, across: yz)
+  sketch front_plan on xz(27000) { outline = repeat(cham(5800, 5200, 540, 0, 0) - cham(2700, 2500, 180, 0, 0), at: [[0, 6000], [0, -6000]]) }
+  front = extrude(front_plan, 2600)
+  back = mirror(front, across: xz)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,20 @@
+partdown 2
+part "Upper arm frame" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine
+  or made by cast then machine
+  // Shoulder drum
+  sketch drum_plan on yz(650) { outline = move(ngon(16, across: 280), by: [0, 3000]) }
+  drum = extrude(drum_plan, 210)
+  // Arm beam
+  sketch beam_plan on xy(2480) { outline = rect(170, 190, center: [750, 0]) }
+  beam = extrude(beam_plan, 460)
+  // Elbow fork
+  sketch fork_plan on yz(618) { outline = move(ngon(16, across: 230), by: [0, 2400]) + rect(200, 190, center: [0, 2490]) }
+  fork = extrude(fork_plan, 264)
+  sketch gap_plan on yz(670) { outline = circle(d: 270, center: [0, 2400]) + rect(290, 200, center: [0, 2300]) }
+  gap = cut(gap_plan, depth: 160, from: -160)
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_forearm = place(origin: [750, 0, 2400], z: [1, 0, 0], x: [0, 1, 0])
+}

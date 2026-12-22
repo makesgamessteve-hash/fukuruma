@@ -1,0 +1,14 @@
+partdown 2
+part "Chest work lights" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffb066"
+  made by mold
+  or made by cast then machine
+  // Light bars in their sockets
+  sketch lamps_plan on xz(400) { outline = rect(176, 52, center: [-215, 2790], corner: 10) + rect(176, 52, center: [215, 2790], corner: 10) }
+  lamps = extrude(lamps_plan, 28)
+  frame at_chest = place(origin: [0, 0, 2450], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_head = place(origin: [0, 0, 3100], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm_r = place(origin: [-750, 0, 3000], z: [-1, 0, 0], x: [0, 1, 0])
+}

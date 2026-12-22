@@ -1,0 +1,15 @@
+partdown 2
+part "Hip joint shell" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Round shield that turns with the thigh, always clear of the belt
+  sketch shield_plan on yz(158) { outline = move(ngon(20, across: 364), by: [0, 1850]) - move(ngon(20, across: 280), by: [0, 1850]) - polygon([[40, 1900], [260, 1760], [260, 2100], [-120, 2100]]) }
+  shield = extrude(shield_plan, 314)
+  // Armour joint
+  sketch shield_seams_plan on yz(150) { outline = polygon([[-300, 1846], [-100, 1846], [-100, 1854], [-300, 1854]]) }
+  shield_seams = cut(shield_seams_plan, depth: 330, from: -330)
+  frame at_thigh = place(origin: [300, 0, 1850], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_shin = place(origin: [300, 0, 1000], z: [1, 0, 0], x: [0, 1, 0])
+}

@@ -1,0 +1,23 @@
+partdown 2
+part "Corner docks" {
+  material "7075-T6"
+  color "#a9afb6"
+  made by machine then weld
+  or made by cast then machine
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // Small-craft docks on the four corners of the drum, above and below
+  sketch base_high on place(origin: [19799.0, 19799.0, 12900], z: [0.70710678, 0.70710678, 0], x: [-0.70710678, 0.70710678, 0]) { base = cham(6400, 5400, 780, 0, 0) }
+  dock_high = extrude(base_high, 3000)
+  sketch neck_high on place(origin: [21849.6, 21849.6, 12900], z: [0.70710678, 0.70710678, 0], x: [-0.70710678, 0.70710678, 0]) { neck = ngon(12, across: 4000) - ngon(12, across: 2500) }
+  collar_high = extrude(neck_high, 1500)
+  sketch rail_high on place(origin: [21566.8, 21566.8, 12900], z: [0.70710678, 0.70710678, 0], x: [-0.70710678, 0.70710678, 0]) { rails = repeat(rect(500, 3600), at: [[2700, 0], [-2700, 0]]) }
+  fenders_high = extrude(rail_high, 1100)
+  sketch base_low on place(origin: [19799.0, 19799.0, -12900], z: [0.70710678, 0.70710678, 0], x: [-0.70710678, 0.70710678, 0]) { base = cham(6400, 5400, 780, 0, 0) }
+  dock_low = extrude(base_low, 3000)
+  sketch neck_low on place(origin: [21849.6, 21849.6, -12900], z: [0.70710678, 0.70710678, 0], x: [-0.70710678, 0.70710678, 0]) { neck = ngon(12, across: 4000) - ngon(12, across: 2500) }
+  collar_low = extrude(neck_low, 1500)
+  sketch rail_low on place(origin: [21566.8, 21566.8, -12900], z: [0.70710678, 0.70710678, 0], x: [-0.70710678, 0.70710678, 0]) { rails = repeat(rect(500, 3600), at: [[2700, 0], [-2700, 0]]) }
+  fenders_low = extrude(rail_low, 1100)
+  docks = spin(dock_high + collar_high + fenders_high + dock_low + collar_low + fenders_low, count: 4, about: z)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

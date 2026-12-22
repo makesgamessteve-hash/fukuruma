@@ -1,0 +1,14 @@
+partdown 2
+part "Dock rims" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine then weld
+  or made by cast then machine
+  // Orange docking rims, so that a pilot finds the port
+  sketch rim_high on place(origin: [22839.5, 22839.5, 12900], z: [0.70710678, 0.70710678, 0], x: [-0.70710678, 0.70710678, 0]) { rim = ngon(12, across: 3700) - ngon(12, across: 2700) }
+  rim_high_ring = extrude(rim_high, 300)
+  sketch rim_low on place(origin: [22839.5, 22839.5, -12900], z: [0.70710678, 0.70710678, 0], x: [-0.70710678, 0.70710678, 0]) { rim = ngon(12, across: 3700) - ngon(12, across: 2700) }
+  rim_low_ring = extrude(rim_low, 300)
+  rims = spin(rim_high_ring + rim_low_ring, count: 4, about: z)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

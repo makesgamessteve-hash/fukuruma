@@ -1,0 +1,25 @@
+partdown 2
+part "Thigh frame" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine
+  or made by cast then machine
+  // Hip drum
+  sketch drum_plan on yz(150) { outline = move(ngon(16, across: 270), by: [0, 1850]) }
+  drum = extrude(drum_plan, 330)
+  sketch bore_plan on yz(120) { outline = move(ngon(12, across: 152), by: [0, 1850]) }
+  bore = cut(bore_plan, depth: 400, from: -400)
+  // Thigh beam
+  sketch beam_plan on xy(1150) { outline = rect(200, 220, center: [300, 10]) }
+  beam = extrude(beam_plan, 590)
+  // Knee fork
+  sketch fork_plan on yz(150) { outline = move(ngon(16, across: 230), by: [0, 1000]) + polygon([[-105, 1010], [105, 1010], [80, 1200], [-105, 1200]]) }
+  fork = extrude(fork_plan, 300)
+  sketch gap_plan on yz(218) { outline = circle(d: 272, center: [0, 1000]) + rect(320, 200, center: [0, 900]) }
+  gap = cut(gap_plan, depth: 164, from: -164)
+  // Leg ram behind the thigh
+  sketch ram_plan on xy(1230) { outline = move(ngon(8, across: 60), by: [300, 178]) }
+  ram = extrude(ram_plan, 330)
+  frame at_thigh = place(origin: [300, 0, 1850], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_shin = place(origin: [300, 0, 1000], z: [1, 0, 0], x: [0, 1, 0])
+}

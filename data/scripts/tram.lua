@@ -67,6 +67,10 @@ tram.SHAFT, tram.SHAFT_GLOW = {
   { "box", at = { 0, 1.66, 0 }, size = { 3.2, 0.04, 0.12 }, color = { 0.5, 0.85, 1 } }, { "box", at = { 0, -1.66, 0 }, size = { 3.2, 0.04, 0.12 }, color = { 0.5, 0.85, 1 } },
   { "box", at = { 1.66, 0, 0 }, size = { 0.04, 3.2, 0.12 }, color = { 0.5, 0.85, 1 }, mirror = true },
 }
+tram.SHAFT_WALLS = { -- (up the shaft: through the hull's own plates, which nobody should see from within)
+  { "box", at = { 1.9, 0, 50 }, size = { 0.1, 3.9, 100 }, color = { 0.42, 0.46, 0.54 }, mirror = true },
+  { "box", at = { 0, 1.9, 50 }, size = { 3.9, 0.1, 100 }, color = { 0.42, 0.46, 0.54 } }, { "box", at = { 0, -1.9, 50 }, size = { 3.9, 0.1, 100 }, color = { 0.42, 0.46, 0.54 } },
+}
 
 function tram.shaft(path, eye)
   local best, near
@@ -88,11 +92,12 @@ function tram.shaft(path, eye)
   local x = math.abs(u[2]) > 0.9 and { 1, 0, 0 } or { u[3], 0, -u[1] } -- (across: level; up the shaft, the hull's x)
   local y = { u[2] * x[3] - u[3] * x[2], u[3] * x[1] - u[1] * x[3], u[1] * x[2] - u[2] * x[1] }
   local base = math.floor(best.s / 100) * 100
-  for k = -2, 2 do
-    local z0 = base + k * 100
-    if z0 >= 0 and z0 + 100 <= best.len + 3 then -- (whole pieces only: none out past the lift's stops)
+  for i = -2, 2 do
+    local z0 = base + i * 100
+    local k = math.min(1, (best.len + 3 - z0) / 100) -- (the last piece ends at the lift's stop)
+    if z0 >= 0 and k > 0 then
       local a = best.a
-      out[#out + 1] = { x[1], x[2], x[3], 0, y[1], y[2], y[3], 0, u[1], u[2], u[3], 0,
+      out[#out + 1] = { x[1], x[2], x[3], 0, y[1], y[2], y[3], 0, u[1] * k, u[2] * k, u[3] * k, 0,
         a[1] + u[1] * z0, a[2] + u[2] * z0 - 0.15, a[3] + u[3] * z0, 1 }
     end
   end

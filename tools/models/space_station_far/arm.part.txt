@@ -1,0 +1,11 @@
+partdown 2
+part "Arm" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast
+  // The bridge arm
+  sketch arm_plan on xz(10300) { outline = rect(3000, 2050, center: [0, 20175]) }
+  arm = extrude(arm_plan, 21600)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,11 @@
+partdown 2
+part "Aerial light" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ffb066"
+  made by mold
+  or made by cast then machine
+  // Position light at the tip
+  sketch tip_plan on xy(4145) { outline = move(ngon(8, across: 52), by: [200, 150]) }
+  tip = extrude(tip_plan, 65)
+  frame at_antenna = place(origin: [200, 150, 3500], z: [1, 0, 0], x: [0, 1, 0])
+}

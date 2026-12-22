@@ -1,0 +1,24 @@
+partdown 2
+part "Top deck" {
+  material "7075-T6"
+  color "#8b9199"
+  made by machine then weld
+  or made by cast then machine
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // Rails for the bridge arm: it slides in along them
+  sketch rail_plan on xy(18300) { rails = repeat(rect(500, 15000, center: [0, -14600]), at: [[1500, 0], [-1500, 0]]) + repeat(rect(4200, 500), at: row(from: [0, -9000], to: [0, -20600], count: 6)) }
+  rails = extrude(rail_plan, 480)
+  // Radiator banks, tanks and equipment housings, clear of the arm
+  sketch house_plan on xy(18300) { houses = cham(6200, 9000, 300, 12500, 2500) + cham(6200, 9000, 300, -12500, 2500) + cham(9000, 5000, 360, 0, 13800) + cham(5200, 4200, 240, 10200, -9600) + cham(5200, 4200, 240, -10200, -9600) }
+  houses = extrude(house_plan, 1900)
+  sketch slot_plan on xy(20200) { slots = repeat(rect(5400, 380), at: row(from: [12500, -1300], to: [12500, 6300], count: 10)) + repeat(rect(5400, 380), at: row(from: [-12500, -1300], to: [-12500, 6300], count: 10)) }
+  slots = cut(slot_plan, depth: 900)
+  sketch upper_plan on xy(20200) { uppers = cham(6000, 2800, 300, 0, 14200) + cham(2600, 2200, 180, 10800, -9600) + cham(2600, 2200, 180, -10800, -9600) }
+  uppers = extrude(upper_plan, 1100)
+  sketch low_plan on xy(18300) { lows = cham(2600, 3600, 180, 7000, 9500) + cham(1800, 5200, 180, 17600, 2500) + cham(1800, 5200, 180, -17600, 2500) + cham(2400, 1800, 120, 6300, -13800) + cham(2400, 1800, 120, -6300, -13800) + cham(3000, 1500, 120, 9000, 15500) + cham(3000, 1500, 120, -9000, 15500) + rect(1500, 1500, center: [14800, -5200]) + rect(1500, 1500, center: [-14800, -5200]) }
+  lows = extrude(low_plan, 900)
+  // Pipe runs from the housings to the spindle
+  sketch pipe_plan on xy(18300) { pipes = repeat(rect(7000, 350), at: [[8000, 700], [8000, 1500], [8000, 2300], [-8000, 700], [-8000, 1500], [-8000, 2300]]) + repeat(rect(350, 8000), at: [[-900, 9000], [0, 9000], [900, 9000]]) }
+  pipes = extrude(pipe_plan, 450)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

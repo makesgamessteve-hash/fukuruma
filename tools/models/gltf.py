@@ -10,7 +10,7 @@ import struct
 
 import numpy as np
 
-FLOAT, UBYTE, USHORT, UINT = 5126, 5121, 5123, 5125
+FLOAT, BYTE, UBYTE, USHORT, UINT = 5126, 5120, 5121, 5123, 5125
 ARRAY_BUFFER, ELEMENT_ARRAY_BUFFER = 34962, 34963
 
 
@@ -32,12 +32,15 @@ class Gltf:
         self.doc["bufferViews"].append(view)
         return len(self.doc["bufferViews"]) - 1
 
-    def accessor(self, array, kind, component=FLOAT, target=None, normalized=False, minmax=False):
+    def accessor(self, array, kind, component=FLOAT, target=None, normalized=False, minmax=False, stride=None):
         array = np.ascontiguousarray(array)
-        dtype = {FLOAT: np.float32, UBYTE: np.uint8, USHORT: np.uint16, UINT: np.uint32}[component]
+        dtype = {FLOAT: np.float32, BYTE: np.int8, UBYTE: np.uint8, USHORT: np.uint16, UINT: np.uint32}[component]
         data = array.astype(dtype)
-        acc = {"bufferView": self._view(data.tobytes(), target), "componentType": component,
+        rows = data if not stride else np.pad(data, ((0, 0), (0, stride // data.itemsize - data.shape[1])))
+        acc = {"bufferView": self._view(rows.tobytes(), target), "componentType": component,
                "count": int(len(array)), "type": kind}
+        if stride:
+            self.doc["bufferViews"][-1]["byteStride"] = stride
         if normalized:
             acc["normalized"] = True
         if minmax:
@@ -78,11 +81,15 @@ class Gltf:
 
     def mesh(self, name, primitives):
         """primitives: list of dicts with positions, normals, uvs, indices, material and optionally
-        colors, joints, weights, tangents (numpy arrays)."""
+        colors, joints, weights, tangents (numpy arrays); small: normals and weights take a byte a number."""
         prims = []
         for p in primitives:
             attrs = {"POSITION": self.accessor(p["positions"], "VEC3", target=ARRAY_BUFFER, minmax=True)}
-            if "normals" in p:
+            small = p.get("small")
+            if small:  # (four bytes a normal: rows stay aligned)
+                self.doc["extensionsUsed"] = self.doc["extensionsRequired"] = ["KHR_mesh_quantization"]
+                attrs["NORMAL"] = self.accessor(np.round(p["normals"] * 127), "VEC3", BYTE, ARRAY_BUFFER, normalized=True, stride=4)
+            elif "normals" in p:
                 attrs["NORMAL"] = self.accessor(p["normals"], "VEC3", target=ARRAY_BUFFER)
             if "uvs" in p:
                 attrs["TEXCOORD_0"] = self.accessor(p["uvs"], "VEC2", target=ARRAY_BUFFER)
@@ -92,7 +99,8 @@ class Gltf:
                 attrs["COLOR_0"] = self.accessor(p["colors"], "VEC4", UBYTE, ARRAY_BUFFER, normalized=True)
             if "joints" in p:
                 attrs["JOINTS_0"] = self.accessor(p["joints"], "VEC4", UBYTE, ARRAY_BUFFER)
-                attrs["WEIGHTS_0"] = self.accessor(p["weights"], "VEC4", target=ARRAY_BUFFER)
+                attrs["WEIGHTS_0"] = (self.accessor(np.round(p["weights"] * 255), "VEC4", UBYTE, ARRAY_BUFFER, normalized=True) if small
+                                      else self.accessor(p["weights"], "VEC4", target=ARRAY_BUFFER))
             prim = {"attributes": attrs, "mode": p.get("mode", 4)}
             if "indices" in p:
                 prim["indices"] = self.accessor(p["indices"], "SCALAR", USHORT if len(p["positions"]) < 65536 else UINT,

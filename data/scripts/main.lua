@@ -866,7 +866,7 @@ function game.draw(alpha, dt)
         local o = layout.origin or { 0, 0 }
         local at = chain.frame_point(base, -o[1], -layout.level, -o[2]) -- (the docked doll's own origin)
         chain.draw_hull(game.docked_hull, def, chain.frame_matrix({ x = at[1], y = at[2], z = at[3], yaw = base.yaw }),
-          (inside.kept and inside.kept[walk.docked] or own).hold, true)
+          (inside.kept and inside.kept[walk.docked] or own).hold, game.eye)
       end
       game.walk_frame = frame
       if layout.hull_true and kind == "jump_ship" then -- the stations' cues: green while aboard, amber once out
@@ -893,6 +893,10 @@ function game.draw(alpha, dt)
           tv.shaft_glow = tv.shaft_glow or fk.gfx.mesh(hull.build(require("tram").SHAFT_GLOW, 1))
           for _, piece in ipairs(require("tram").shaft(chain.lift_path(chain.find(walk.doll), walk), game.eye)) do
             fk.gfx.draw(tv.shaft, piece, { roughness = 0.3, metalness = 0.6, indoor = true, slice = "local" })
+            if math.abs(piece[10]) > 0.09 then -- (upright: closed in; the level way has its tunnel)
+              tv.shaft_walls = tv.shaft_walls or fk.gfx.mesh(hull.build(require("tram").SHAFT_WALLS, 1))
+              fk.gfx.draw(tv.shaft_walls, piece, { roughness = 0.6, metalness = 0.3, indoor = true, slice = "local" })
+            end
             fk.gfx.draw(tv.shaft_glow, piece, { emission = { 3, 3, 3 }, emissive_colors = true, indoor = true, slice = "local" })
           end
         end
@@ -984,21 +988,26 @@ function game.draw(alpha, dt)
         end
         if r.docked and not walk.docked and (inside.hold[r.docked] or 0) > 0 then
           local def = dolls.by_id[r.docked]
-          game.docked_meshes = game.docked_meshes or {}
-          game.docked_meshes[r.docked] = game.docked_meshes[r.docked] or fk.gfx.mesh(hull.stowed(def)) -- (folded, where it folds)
           local at = chain.frame_point(frame, 0, 0, cz)
-          game.docked_lights = game.docked_lights or {}
-          if game.docked_lights[r.docked] == nil then
-            local glow = hull.stowed(def, "glow")
-            game.docked_lights[r.docked] = #glow.indices > 0 and fk.gfx.mesh(glow) or false
-          end
           local m = chain.frame_matrix({ x = at[1], y = at[2], z = at[3], yaw = frame.yaw })
-          if def.model then fk.gfx.draw(fk.gfx.model(def.model), m, { indoor = true, slice = "local" }) end
-          for _, slice in ipairs(def.model and {} or def.size_m > 200 and { "local", "planetary" } or { "local" }) do
-            fk.gfx.draw(game.docked_meshes[r.docked], m,
-              { roughness = def.roughness or 0.6, metalness = def.metalness or 0, indoor = true, slice = slice })
-            if game.docked_lights[r.docked] then
-              fk.gfx.draw(game.docked_lights[r.docked], m, { emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, indoor = true, slice = slice })
+          local slices = def.size_m > 200 and { "local", "planetary" } or { "local" }
+          game.docked = game.docked or {}
+          local docked = game.docked[r.docked]
+          if not docked then -- (folded, where it folds)
+            if def.model then docked = require("dolls.rig").stowed(def)
+            else
+              local glow = hull.stowed(def, "glow")
+              docked = { body = fk.gfx.mesh(hull.stowed(def)), lights = #glow.indices > 0 and fk.gfx.mesh(glow) }
+            end
+            game.docked[r.docked] = docked
+          end
+          for _, slice in ipairs(slices) do
+            if docked.model then fk.gfx.draw(docked.model, m, { pose = docked.pose, indoor = true, slice = slice }) end
+            if docked.body then
+              fk.gfx.draw(docked.body, m, { roughness = def.roughness or 0.6, metalness = def.metalness or 0, indoor = true, slice = slice })
+            end
+            if docked.lights then
+              fk.gfx.draw(docked.lights, m, { emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, indoor = true, slice = slice })
             end
           end
         end

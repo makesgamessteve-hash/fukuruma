@@ -1,0 +1,12 @@
+partdown 2
+part "Radiator heat lines" {
+  material "Lamp glass" (density: 0.0025 g/mm3)
+  color "#ff9a3c"
+  made by cast
+  or made by layup then machine
+
+  // Hot pipes glow in the middle of each bay
+  sketch pipe_plan on xy(-130) { pipes = rect(260, 4446, center: [11500, 42701]) + rect(260, 4446, center: [-11500, 42701]) + rect(260, 4411, center: [14700, 42985]) + rect(260, 4411, center: [-14700, 42985]) + rect(260, 4377, center: [17900, 43269]) + rect(260, 4377, center: [-17900, 43269]) + rect(260, 4342, center: [21100, 43553]) + rect(260, 4342, center: [-21100, 43553]) + rect(260, 4308, center: [24300, 43837]) + rect(260, 4308, center: [-24300, 43837]) }
+  pipes = extrude(pipe_plan, 260)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,24 @@
+partdown 2
+part "Cage trusses" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast then machine
+  // Truss ring in the xz plane; it stops at the waist, so the berths stay clear
+  sketch ring_x_plan on xz {
+    chords = (ngon(48, across: 100100) - ngon(48, across: 98800)) + (ngon(48, across: 97000) - ngon(48, across: 95700))
+    quarter = stroke([[28772.6160734, 31955.2274955], [32252.0952265, 35819.580588]], width: 800) + stroke([[17286.3073307, 38825.6819498], [19604.7061963, 44032.8910584]], width: 800) + stroke([[40800, 20000], [44400, 20600]], width: 1100) + stroke([[6200, 42600], [2300, 47800]], width: 900)
+    half = quarter + mirror(quarter, across: x)
+    outline = (chords + spin(stroke([[48000, 0], [49593.588485, 3250.5355227]], width: 380) + stroke([[49593.588485, 3250.5355227], [47589.3533459, 6265.2572266]], width: 380), count: 48) - rect(110000, 9000)) + half + mirror(half, across: y)
+  }
+  ring_x = extrude(ring_x_plan, 1800, both: true)
+  // Truss ring in the yz plane; it stops at the waist, so the berths stay clear
+  sketch ring_y_plan on yz {
+    chords = (ngon(48, across: 100100) - ngon(48, across: 98800)) + (ngon(48, across: 97000) - ngon(48, across: 95700))
+    quarter = stroke([[28772.6160734, 31955.2274955], [32252.0952265, 35819.580588]], width: 800) + stroke([[17286.3073307, 38825.6819498], [19604.7061963, 44032.8910584]], width: 800) + stroke([[40800, 20000], [44400, 20600]], width: 1100) + stroke([[6200, 42600], [2300, 47800]], width: 900)
+    half = quarter + mirror(quarter, across: x)
+    outline = (chords + spin(stroke([[48000, 0], [49593.588485, 3250.5355227]], width: 380) + stroke([[49593.588485, 3250.5355227], [47589.3533459, 6265.2572266]], width: 380), count: 48) - rect(110000, 9000)) + half + mirror(half, across: y)
+  }
+  ring_y = extrude(ring_y_plan, 1800, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

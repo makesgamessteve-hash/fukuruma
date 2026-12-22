@@ -1,0 +1,14 @@
+partdown 2
+part "Bay doors" {
+  material "7075-T6"
+  color "#a9afb6"
+  made by machine then weld
+  or made by cast then machine
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // Two leaves under the drum, each side of the spindle, and their frame
+  sketch leaf_plan on xy(-19050) { leaves = cham(29000, 19000, 480, 0, 0) - rect(260, 30000) - circle(d: 14600) }
+  leaves = extrude(leaf_plan, 900)
+  sketch panel_plan on leaves.bottom { panels = repeat(cham(3300, 16600, 240, 0, 0) - cham(2900, 16200, 180, 0, 0), at: [[12300, 0], [8700, 0], [-12300, 0], [-8700, 0]]) }
+  panel_lines = cut(panel_plan, depth: 220)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,13 @@
+partdown 2
+part "Decks" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast
+  // Dark decks on both ends
+  sketch top_plan on xy(18000) { outline = ngon(24, across: 44600) }
+  top = extrude(top_plan, 1050)
+  sketch belly_plan on xy(-18000) { outline = ngon(24, across: 44600) }
+  belly = extrude(belly_plan, 1050, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

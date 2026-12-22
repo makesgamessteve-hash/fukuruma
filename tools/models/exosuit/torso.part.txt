@@ -1,0 +1,38 @@
+partdown 2
+part "Torso shell" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Pressure hull: a wedge that leans forward at the chest
+  sketch side_view on yz { outline = polygon([[-215, 2345], [-330, 2430], [-452, 2690], [-440, 2850], [-300, 3050], [-180, 3080], [250, 3080], [330, 2990], [330, 2430], [210, 2345]]) }
+  hull = extrude(side_view, 1300, both: true)
+  sketch front_view on xz { outline = polygon([[290, 2345], [400, 2430], [560, 2720], [560, 2930], [430, 3080], [-430, 3080], [-560, 2930], [-560, 2720], [-400, 2430], [-290, 2345]]) }
+  flanks = cut(front_view, outside: true)
+  sketch plan on xy { outline = polygon([[330, -460], [560, -260], [560, 220], [440, 340], [-440, 340], [-560, 220], [-560, -260], [-330, -460]]) }
+  corners = cut(plan, outside: true)
+  // Well for the neck ring
+  sketch neck_well_plan on xy(3080) { outline = polygon([[-100, -230], [100, -230], [210, -120], [210, 100], [100, 210], [-100, 210], [-210, 100], [-210, -120]]) }
+  neck_well = cut(neck_well_plan, depth: 60)
+  // Recess for the chest panel
+  sketch panel_plan on xz(470) { outline = polygon([[235, 2480], [300, 2640], [300, 2700], [225, 2700], [-225, 2700], [-300, 2700], [-300, 2640], [-235, 2480]]) }
+  panel = cut(panel_plan, depth: 125)
+  // Sockets for the work lights
+  sketch lamp_slots_plan on xz(470) { outline = rect(190, 66, center: [-215, 2790], corner: 14) + rect(190, 66, center: [215, 2790], corner: 14) }
+  lamp_slots = cut(lamp_slots_plan, depth: 75)
+  // Chest plate joints
+  sketch front_seams_plan on xz(470) { outline = rect(8, 200, center: [-130, 2960]) + rect(8, 200, center: [130, 2960]) + rect(660, 8, center: [0, 2856]) }
+  front_seams = cut(front_seams_plan, depth: 60)
+  // Armour joints on the flanks
+  sketch seams_plan on yz(545) { outline = rect(8, 900, center: [-120, 2700]) + rect(8, 900, center: [150, 2700]) + rect(700, 8, center: [0, 2650]) }
+  seams = cut(seams_plan, depth: 40, from: -20)
+  seams_l = mirror(seams, across: yz)
+  // Cooling slots
+  sketch vents_plan on yz(545) { outline = repeat(rect(150, 16, corner: 5), at: row(from: [15, 2700], to: [15, 2860], count: 6)) }
+  vents = cut(vents_plan, depth: 45, from: -20)
+  vents_l = mirror(vents, across: yz)
+  frame at_chest = place(origin: [0, 0, 2450], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_head = place(origin: [0, 0, 3100], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm_r = place(origin: [-750, 0, 3000], z: [-1, 0, 0], x: [0, 1, 0])
+}

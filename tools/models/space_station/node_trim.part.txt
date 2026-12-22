@@ -1,0 +1,17 @@
+partdown 2
+part "Node trim" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine then coat
+  or made by cast then coat
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // Orange lips round the ring docks, and caps on the towers
+  sketch lip_plan on yz(44400) { lip = cham(3800, 3600, 420, 0, 0) - cham(3150, 2950, 288, 0, 0) }
+  lip = extrude(lip_plan, 600)
+  sketch cap_plan on xy(9300) { cap = cham(2600, 4200, 300, 42200, 0) }
+  cap = extrude(cap_plan, 300)
+  sketch cap_low_plan on xy(-9300) { cap = cham(2600, 4200, 300, 42200, 0) }
+  cap_low = extrude(cap_low_plan, 300, down: true)
+  trims = spin(lip + cap + cap_low, count: 4, about: z)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

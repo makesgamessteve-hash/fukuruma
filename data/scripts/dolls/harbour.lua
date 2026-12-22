@@ -5,7 +5,7 @@
 local HULL, PANEL, DARK = { 0.88, 0.89, 0.9 }, { 0.68, 0.7, 0.74 }, { 0.36, 0.38, 0.42 }
 local WINDOW, BEACON = { 1, 0.94, 0.82 }, { 1, 0.3, 0.15 }
 return {
-  id = "harbour", name = "Harbour", size_m = 2880000, place = "orbit", offset = { 0, 3.6e7, 0 },
+  id = "harbour", model = "models/harbour.glb", name = "Harbour", size_m = 2880000, place = "orbit", offset = { 0, 3.6e7, 0 },
   carries = { jump_ship = 1 }, seat = { 0, 0, 0 }, roughness = 0.55, metalness = 0.5,
   sensors = { range = 1, resolution = 1e12, kinds = {} }, -- (it sees nothing: its eyes are shut)
   controller = { kind = "fixed" },

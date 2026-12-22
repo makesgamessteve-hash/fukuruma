@@ -1,0 +1,12 @@
+partdown 2
+part "Door frame" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine then coat
+  or made by cast then coat
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // Orange sill with a corner break, so that a pilot finds the door
+  sketch frame_plan on xy(-19000) { sill = cham(30400, 20400, 720, 0, 0) - cham(29200, 19200, 510, 0, 0) - rect(18000, 30000) }
+  sill = extrude(frame_plan, 900)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

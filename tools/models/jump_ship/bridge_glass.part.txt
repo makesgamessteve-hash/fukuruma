@@ -1,0 +1,13 @@
+partdown 2
+part "Bridge glass" {
+  material "Lamp glass" (density: 0.0025 g/mm3)
+  color "#26323d"
+  made by cast
+  or made by layup then machine
+
+  // A band of dark glass runs round the bridge
+  sketch low_line on xy(12350) { outline = polygon([[-2150.6, -44271.2], [2150.6, -44271.2], [2150.6, -47394.4], [1113.1, -48831.9], [-1113.1, -48831.9], [-2150.6, -47394.4]]) - polygon([[-1900.6, -44521.2], [1900.6, -44521.2], [1900.6, -47144.4], [863.1, -48581.9], [-863.1, -48581.9], [-1900.6, -47144.4]]) }
+  sketch high_line on xy(13250) { outline = polygon([[-2019.4, -44308.8], [2019.4, -44308.8], [2019.4, -47375.6], [1056.9, -48738.1], [-1056.9, -48738.1], [-2019.4, -47375.6]]) - polygon([[-1769.4, -44558.8], [1769.4, -44558.8], [1769.4, -47125.6], [806.9, -48488.1], [-806.9, -48488.1], [-1769.4, -47125.6]]) }
+  glass = loft([low_line, high_line])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,12 @@
+partdown 2
+part "Array truss" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast then machine
+  // Two chords with zigzag bracing carry each wing
+  sketch truss_plan on xy(35700) { truss = repeat(rect(26200, 300), at: [[17100, 650], [17100, -650]]) + stroke([[4000, -650], [6000, 650], [8000, -650], [10000, 650], [12000, -650], [14000, 650], [16000, -650], [18000, 650], [20000, -650], [22000, 650], [24000, -650], [26000, 650], [28000, -650], [30000, 650]], width: 240) + repeat(rect(300, 21800), at: [[12000, 0], [17333, 0], [22667, 0], [28000, 0]]) + rect(400, 3000, center: [30000, 0]) }
+  right = extrude(truss_plan, 500)
+  left = mirror(right, across: yz)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

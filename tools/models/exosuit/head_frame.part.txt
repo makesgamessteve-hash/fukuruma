@@ -1,0 +1,25 @@
+partdown 2
+part "Neck and ear housings" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine
+  or made by cast then machine
+  // Neck ring
+  sketch neck_plan on xy(3030) { outline = polygon([[-70, -150], [70, -150], [150, -70], [150, 70], [70, 150], [-70, 150], [-150, 70], [-150, -70]]) }
+  neck = extrude(neck_plan, 130)
+  // Sensor housings at the temples
+  sketch ears_plan on yz(232) { outline = move(ngon(12, across: 170), by: [60, 3330]) }
+  ears = extrude(ears_plan, 52)
+  ears_r = mirror(ears, across: yz)
+  // Brow sensor bar
+  sketch brow_plan on xz(255) { outline = polygon([[160, 3438], [150, 3478], [40, 3490], [-40, 3490], [-150, 3478], [-160, 3438]]) }
+  brow = extrude(brow_plan, 52)
+  // Foot of the aerial
+  sketch aerial_base_plan on xy(3440) { outline = move(ngon(8, across: 80), by: [200, 150]) }
+  aerial_base = extrude(aerial_base_plan, 62)
+  // Voice grille
+  sketch jaw_plan on xz(262) { outline = polygon([[120, 3165], [150, 3215], [120, 3235], [-120, 3235], [-150, 3215], [-120, 3165]]) }
+  jaw = extrude(jaw_plan, 42)
+  frame at_head = place(origin: [0, 0, 3100], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_antenna = place(origin: [200, 150, 3500], z: [1, 0, 0], x: [0, 1, 0])
+}

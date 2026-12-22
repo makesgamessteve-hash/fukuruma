@@ -1,0 +1,13 @@
+partdown 2
+part "Beacons" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ff4d26"
+  made by mold
+  or made by cast then machine
+  // Red lights at the masthead and on the towers
+  sketch top_plan on xy(105800) { top = ngon(8, across: 1300) }
+  top_light = extrude(top_plan, 1200)
+  sketch side_plan on xy(96500) { sides = repeat(ngon(6, across: 800), at: [[11600, 24600], [-11600, 24600]]) }
+  side_lights = extrude(side_plan, 700)
+  frame seat = place(origin: [0, 24000, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

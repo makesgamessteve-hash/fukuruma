@@ -1,0 +1,25 @@
+partdown 2
+part "Life support pack" {
+  material "7075-T6"
+  color "#8f969e"
+  made by machine
+  or made by cast then machine
+  sketch side_view on yz { outline = polygon([[320, 2380], [560, 2330], [650, 2400], [650, 3080], [590, 3170], [420, 3170], [320, 3100]]) }
+  // Housing behind the torso
+  housing = extrude(side_view, 720, both: true)
+  sketch rear_view on xz { outline = polygon([[290, 2330], [360, 2420], [360, 3080], [280, 3170], [-280, 3170], [-360, 3080], [-360, 2420], [-290, 2330]]) }
+  trim = cut(rear_view, outside: true)
+  // Radiator slots
+  sketch fins_plan on xz(-625) { outline = repeat(rect(230, 20), at: row(from: [0, 2450], to: [0, 2690], count: 7)) }
+  fins = cut(fins_plan, depth: 70, from: 0)
+  // Side vents
+  sketch side_wells_plan on yz(330) { outline = repeat(rect(120, 16, corner: 5), at: row(from: [490, 2480], to: [490, 2640], count: 6)) }
+  side_wells = cut(side_wells_plan, depth: 50, from: -10)
+  side_wells_l = mirror(side_wells, across: yz)
+  sketch filter_plan on xz(-650) { outline = move(ngon(12, across: 170), by: [0, 2870]) }
+  filter = extrude(filter_plan, 60, down: true)
+  frame at_chest = place(origin: [0, 0, 2450], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_head = place(origin: [0, 0, 3100], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm_r = place(origin: [-750, 0, 3000], z: [-1, 0, 0], x: [0, 1, 0])
+}

@@ -1,0 +1,27 @@
+partdown 2
+part "City blocks" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Two stepped towers, tallest on the city roof
+  sketch t1 on xy(76400) { towers = repeat(rect(6400, 7000, corner: 900), at: [[11200, -1000], [-11200, -1000]]) }
+  towers_low = extrude(t1, 8200)
+  sketch t2 on xy(84500) { towers = repeat(rect(4800, 5200, corner: 700), at: [[11400, -600], [-11400, -600]]) }
+  towers_mid = extrude(t2, 4300)
+  sketch t3 on xy(88700) { towers = repeat(rect(2600, 3000, corner: 500), at: [[11600, 0], [-11600, 0]]) }
+  towers_top = extrude(t3, 2300)
+  // Lower blocks fill the roof between them
+  sketch low_plan on xy(79900) { low = repeat(rect(3600, 3000), at: [[-4900, -4200], [4900, -4200]]) + rect(4200, 2200, center: [0, 2000]) + repeat(rect(3000, 3600), at: [[7900, 5200], [-7900, 5200]]) + rect(5200, 3000, center: [0, -7200]) }
+  low_blocks = extrude(low_plan, 2600)
+  sketch mid_plan on xy(82400) { mid = repeat(rect(2600, 2200), at: [[-4900, -4200], [4900, -4200]]) + repeat(rect(2200, 2600), at: [[-7900, 5200], [7900, 5200]]) }
+  mid_blocks = extrude(mid_plan, 4600)
+  sketch hall_plan on xy(82400) { halls = rect(2400, 1300, center: [0, 2000]) + rect(3200, 1800, center: [0, -7200]) + repeat(rect(1100, 1100), at: [[-1900, -12600], [1900, -12600]]) }
+  halls = extrude(hall_plan, 1300)
+  sketch spike_plan on xy(86900) { spikes = repeat(rect(1100, 1100), at: [[-4900, -4200], [4900, -4200], [-7900, 5200], [7900, 5200]]) }
+  spikes = extrude(spike_plan, 900)
+  // Houses in rows on the lower terraces
+  sketch row_plan on xy(73000) { houses = repeat(rect(1500, 2100), at: row(from: [18300, -15000], to: [18300, -3500], count: 4)) + repeat(rect(1500, 2100), at: row(from: [-18300, -15000], to: [-18300, -3500], count: 4)) }
+  houses = extrude(row_plan, 1500)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

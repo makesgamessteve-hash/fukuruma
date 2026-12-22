@@ -1,0 +1,19 @@
+partdown 2
+part "Thigh armour" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Faceted sleeve round the beam
+  sketch side_view on xz { outline = polygon([[3900, -1700], [4900, -3000], [7000, -3000], [12200, -500], [13600, 1700], [13600, 3600], [11800, 5000], [6400, 4300], [3900, 2500]]) }
+  sleeve = extrude(side_view, 8800, both: true)
+  sketch end_view on yz { outline = polygon([[-3000, -3000], [3000, -3000], [4200, -1300], [4200, 2200], [2700, 5000], [-2700, 5000], [-4200, 2200], [-4200, -1300]]) }
+  facets = cut(end_view, outside: true)
+  sketch channel_plan on yz { channel = rect(3700, 3100) + rect(3500, 2000, center: [0, -2200]) }
+  channel = cut(channel_plan)
+  // Two armour joints
+  sketch joint_plan on xz(4200) { seams = polygon([[7600, -6000], [7800, -6000], [9000, 6000], [8800, 6000]]) + polygon([[10400, -6000], [10600, -6000], [11800, 6000], [11600, 6000]]) }
+  joint_r = cut(joint_plan, depth: 260)
+  joint_l = mirror(joint_r, across: xz)
+  frame seat = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

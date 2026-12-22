@@ -1,0 +1,20 @@
+partdown 2
+part "Bridge arm" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast then machine
+  let cham = formula(w, h, c, x, y, is: polygon([[x - w / 2 + c, y - h / 2], [x + w / 2 - c, y - h / 2], [x + w / 2, y - h / 2 + c], [x + w / 2, y + h / 2 - c], [x + w / 2 - c, y + h / 2], [x - w / 2 + c, y + h / 2], [x - w / 2, y + h / 2 - c], [x - w / 2, y - h / 2 + c]]))
+  // A lattice girder that slides on the deck rails
+  sketch side_plan on yz { girder = rect(21600, 420, center: [-21200, 21000]) + rect(21600, 480, center: [-21200, 19100]) + stroke([[-10600, 19100], [-12900, 21000], [-15200, 19100], [-17500, 21000], [-19800, 19100], [-22100, 21000], [-24400, 19100], [-26700, 21000], [-29000, 19100], [-31300, 21000]], width: 340) + repeat(rect(340, 2100), at: [[-10600, 20050], [-31700, 20050]]) }
+  side_r = extrude(side_plan, 400, from: 1100)
+  side_l = mirror(side_r, across: yz)
+  sketch rung_plan on xy(18950) { rungs = repeat(rect(2800, 380), at: row(from: [0, -10600], to: [0, -31600], count: 10)) }
+  rungs = extrude(rung_plan, 300)
+  sketch rung_high_plan on xy(20850) { rungs = repeat(rect(2800, 380), at: row(from: [0, -10600], to: [0, -31600], count: 10)) }
+  rungs_high = extrude(rung_high_plan, 300)
+  // The carriage that rides the rails
+  sketch carriage_plan on xy(18850) { carriage = cham(4600, 3000, 180, 0, -11800) }
+  carriage = extrude(carriage_plan, 1000)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

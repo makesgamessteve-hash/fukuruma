@@ -1,0 +1,17 @@
+partdown 2
+part "Chest hatch" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine
+  or made by cast then machine
+  // Entry hatch in the chest panel
+  sketch hatch_plan on xz(380) { outline = polygon([[190, 2515], [255, 2640], [255, 2680], [190, 2680], [-190, 2680], [-255, 2680], [-255, 2640], [-190, 2515]]) }
+  hatch = extrude(hatch_plan, 38)
+  // Latch and panel joints
+  sketch grooves_plan on xz(420) { outline = rect(8, 300, center: [-90, 2600]) + rect(8, 300, center: [90, 2600]) + rect(110, 60, center: [0, 2600], corner: 12) - rect(94, 44, center: [0, 2600], corner: 8) }
+  grooves = cut(grooves_plan, depth: 14)
+  frame at_chest = place(origin: [0, 0, 2450], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_head = place(origin: [0, 0, 3100], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm = place(origin: [750, 0, 3000], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_upper_arm_r = place(origin: [-750, 0, 3000], z: [-1, 0, 0], x: [0, 1, 0])
+}

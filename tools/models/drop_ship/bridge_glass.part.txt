@@ -1,0 +1,13 @@
+partdown 2
+part "Bridge windows" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#26323d"
+  made by cast then "tempering"
+  or made by cast then machine
+  sketch band_a_plan on xy(47050) { outline = polygon([[-3787.9, -31570], [3787.9, -31570], [7620, -29093.1], [7620, -25880], [-7620, -25880], [-7620, -29093.1]]) }
+  sketch band_b_plan on xy(49550) { outline = polygon([[-3767.2, -31500], [3767.2, -31500], [7550, -29055], [7550, -25950], [-7550, -25950], [-7550, -29055]]) }
+  band = loft([band_a_plan, band_b_plan])
+  sketch rear_plan on xy(52000) { outline = polygon([[-9000, -27300], [9000, -27300], [9000, -20000], [-9000, -20000]]) }
+  rear = cut(rear_plan, depth: 6000)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

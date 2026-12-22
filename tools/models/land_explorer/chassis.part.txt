@@ -1,0 +1,43 @@
+partdown 2
+part "Chassis" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast then machine
+  param hip_z: length = 50500 "Hip height"
+  param hip_mid: length = 23500 "Middle hips, sideways"
+  param hip_end: length = 23956 "End hips, sideways"
+  param hip_y: length = 32500 "End hips, fore and aft"
+  let mids = [[hip_mid, 0], [hip_end, hip_y], [hip_end, -hip_y]]
+  let mirrors = [[-hip_mid, 0], [-hip_end, hip_y], [-hip_end, -hip_y]]
+
+  // The armoured belly narrows toward the ground
+  sketch belly_low on xy(46500) { outline = polygon([[-7000, -31000], [7000, -31000], [11000, -26000], [11000, 26000], [7000, 32000], [-7000, 32000], [-11000, 26000], [-11000, -26000]]) }
+  sketch belly_high on xy(53200) { outline = polygon([[-11000, -42000], [11000, -42000], [19500, -36000], [19500, 36000], [13000, 42000], [-13000, 42000], [-19500, 36000], [-19500, -36000]]) }
+  belly = loft([belly_low, belly_high])
+  // Sponson blocks carry the hips
+  sketch block_plan on xy(45000) { outline = repeat(polygon([[-9500, -4600], [-4200, -4600], [-3300, -3400], [-3300, 3400], [-4200, 4600], [-9500, 4600]]), at: mids) + repeat(polygon([[9500, -4600], [4200, -4600], [3300, -3400], [3300, 3400], [4200, 4600], [9500, 4600]]), at: mirrors) }
+  blocks = extrude(block_plan, 11200)
+  // Lugs hold each hip drum from both ends
+  sketch lug_plan on xy(45000) { outline = repeat(polygon([[-5000, -3900], [900, -2700], [2700, -900], [2700, 900], [900, 2700], [-5000, 3900]]), at: mids) + repeat(polygon([[5000, -3900], [-900, -2700], [-2700, -900], [-2700, 900], [-900, 2700], [5000, 3900]]), at: mirrors) }
+  low_lugs = extrude(lug_plan, 1900)
+  high_lugs = extrude(lug_plan, 2100, from: 9100)
+  // Cross beams and a keel gallery under the belly
+  sketch keel_plan on xy(45300) { outline = rect(5000, 50000, corner: 1200) + rect(20000, 3200, center: [0, -20000]) + rect(20000, 3200, center: [0, 14000]) }
+  keel = extrude(keel_plan, 1800)
+  // Round freight lift under the belly, for lowering cargo to the ground
+  sketch lift_plan on xy(44200) { outline = ngon(12, across: 9000) - ngon(12, across: 6400) }
+  lift_ring = extrude(lift_plan, 2400)
+  // Service bays along the belly's sloped sides
+  sketch bay_plan on yz { bays = repeat(rect(3400, 1700, corner: 250), at: [[-24500, 50300], [-19500, 50300], [-14500, 50300], [-9500, 50300], [9500, 50300], [14500, 50300], [19500, 50300], [24500, 50300]]) }
+  bays_r = cut(bay_plan, depth: 4000, from: -18000)
+  bays_l = cut(bay_plan, depth: 4000, from: 14000)
+
+  frame hip_r1 = place(origin: [hip_end, -hip_y, hip_z], z: [0, 0, 1], x: [20044, -4300, 0])
+  frame hip_r2 = place(origin: [hip_mid, 0, hip_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame hip_r3 = place(origin: [hip_end, hip_y, hip_z], z: [0, 0, 1], x: [20044, 4300, 0])
+  frame hip_l1 = place(origin: [-hip_end, -hip_y, hip_z], z: [0, 0, 1], x: [-20044, -4300, 0])
+  frame hip_l2 = place(origin: [-hip_mid, 0, hip_z], z: [0, 0, 1], x: [-1, 0, 0])
+  frame hip_l3 = place(origin: [-hip_end, hip_y, hip_z], z: [0, 0, 1], x: [-20044, 4300, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
