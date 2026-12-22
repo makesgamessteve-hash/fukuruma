@@ -1,0 +1,19 @@
+partdown 2
+part "Foot" {
+  material "4340 steel" (density: 0.00785 g/mm3)
+  color "#5b6169"
+  made by cast then machine
+  or made by forge then machine
+  // Broad round pad with a sloped crown
+  sketch half on xz { outline = polygon([[0, 0], [3700, 0], [4000, 300], [4000, 1000], [3500, 1350], [1900, 1650], [1700, 1500], [0, 1500]]) }
+  pad = revolve(half, axis: y)
+  // Tread notches let it grip uneven ground
+  sketch notch_plan on xy { notches = spin(rect(900, 500, center: [3800, 0], turn: 0 deg), count: 12) }
+  notches = cut(notch_plan)
+  // Ankle fork
+  sketch fork_plan on xz { fork = circle(d: 2600, center: [0, 2800]) + polygon([[-1700, 1200], [1700, 1200], [1290, 2900], [-1290, 2900]]) }
+  fork = extrude(fork_plan, 3700, both: true)
+  sketch gap_plan on yz { gap = rect(1960, 4000, center: [0, 3400]) }
+  gap = cut(gap_plan)
+  frame ankle = place(origin: [0, 0, 2800], z: [0, 1, 0], x: [1, 0, 0])
+}

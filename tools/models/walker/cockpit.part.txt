@@ -1,0 +1,26 @@
+partdown 2
+part "Cockpit" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+
+  // Wedge silhouette leaning over the nose
+  sketch side_view on yz { outline = polygon([[-7000, 55500], [-21000, 55500], [-23800, 57300], [-19600, 61400], [-17800, 62200], [-10200, 62200], [-7600, 59500]]) }
+  body = extrude(side_view, 20000, both: true)
+  sketch front_view on xz { outline = polygon([[-8600, 55500], [8600, 55500], [8600, 57700], [6400, 62200], [-6400, 62200], [-8600, 57700]]) }
+  flanks = cut(front_view, outside: true)
+  sketch plan on xy { outline = polygon([[-5200, -23800], [5200, -23800], [8600, -17500], [8600, -7000], [-8600, -7000], [-8600, -17500]]) }
+  nose = cut(plan, outside: true)
+  // A visor slot wraps round the front for the glass
+  sketch visor_plan on xy(60700) { visor = rect(20000, 12000, center: [0, -18500]) }
+  visor = cut(visor_plan, depth: 2500)
+  // Roof hatch
+  sketch hatch_plan on body.top { hatch = rect(3200, 2600, center: [0, -12500], corner: 400) - rect(2950, 2350, center: [0, -12500], corner: 280) }
+  roof_hatch = cut(hatch_plan, depth: 130)
+  // Side entry doors
+  sketch door_plan on yz { door = rect(1100, 1900, center: [-10200, 56900], corner: 150) - rect(960, 1760, center: [-10200, 56900], corner: 90) }
+  doors_r = cut(door_plan, depth: 140, from: -8600)
+  doors_l = cut(door_plan, depth: 140, from: 8460)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

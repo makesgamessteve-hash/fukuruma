@@ -5,6 +5,7 @@
 local sim = require("fk.sim")
 local dolls = require("dolls")
 local hull = require("dolls.hull")
+local walker_rig = require("dolls.walker_rig")
 local mat4 = require("mat4")
 local bonus = require("bonus")
 local S = require("strings").t -- (text from the string tables)
@@ -118,7 +119,7 @@ local function solid(d)
     d.bodies = nil
     return
   end
-  local feet = hull.feet(def.hull, def.size_m)
+  local feet = def.feet or hull.feet(def.hull, def.size_m)
   local c, s = fk.math.cos(d.yaw or 0), fk.math.sin(d.yaw or 0)
   d.bodies = d.bodies or {}
   for i, f in ipairs(feet) do
@@ -1103,7 +1104,17 @@ function chain.draw(state, eye, now)
       -- (a doll the eye is in, from its seat, leaves the slice alone; the drone, out at 1.8 sizes, pulls it in)
       if slice == "planetary" and (not seen or far > def.size_m * 0.75) then nearest = math.min(nearest, far - def.size_m * 0.75) end
       local m = chain.matrix(d, -0.05)
-      chain.draw_hull(state, def, m, real.hold, seen, slice)
+      if def.model then
+        state.rigs = state.rigs or {}
+        state.rigs[def.id] = state.rigs[def.id] or walker_rig.new(def.model)
+        local rig, seat = state.rigs[def.id], chain.seat(real)
+        local in_cab = real.id == chain.state().at and math.abs(eye[1] - seat[1]) + math.abs(eye[2] - seat[2]) + math.abs(eye[3] - seat[3]) < 10
+        local pose, up = walker_rig.pose(rig, d, def.controller, in_cab, chain.ground)
+        m[14] = m[14] + up
+        fk.gfx.draw(rig.model, m, { pose = pose, slice = slice })
+      else
+        chain.draw_hull(state, def, m, real.hold, seen, slice)
+      end
       if ms.fold then
         local k = chain.unfolded(state, real, now)
         local f = { m[1] * k, m[2] * k, m[3] * k, 0, m[5], m[6], m[7], 0, m[9] * k, m[10] * k, m[11] * k, 0, m[13], m[14], m[15], 1 }

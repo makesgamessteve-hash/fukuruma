@@ -9,6 +9,8 @@ return {
     instruments = require("dolls.cockpits.walker") },
   controller = { kind = "legged", speed = 9, accel = 2.5, turn = 0.35, stride = 22, grade = 0.8 }, -- (grade: the steepest it climbs, rise over run)
   style = { livery = 0.08 }, -- (interior/style.lua: the Makers' shell with people's fittings; its livery is orange)
+  model = "models/walker.glb", -- (doll-models spec: drawn in place of the hull below, which the wreck in the search still uses)
+  feet = { { 28.98, 27.97, 5.5, 55 }, { -28.98, 27.97, 5.5, 55 }, { 28.98, -27.97, 5.5, 55 }, { -28.98, -27.97, 5.5, 55 } }, -- (as hull.feet)
   hull = {
     { "legs", count = 4, at = { 0, 0.64, 0 }, spread = { 0.34, 0.22 }, length = 0.64, thick = 0.055, color = PANEL, joint = DARK },
     { "box", at = { 0.2, 0.655, 0 }, size = { 0.1, 0.09, 0.56 }, color = DARK, mirror = true }, -- the hip rails

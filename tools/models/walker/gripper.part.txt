@@ -1,0 +1,15 @@
+partdown 2
+part "Sample gripper" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine
+  or made by cast then machine
+  // Wrist tongue, palm and two blunt sampling fingers
+  sketch tongue_plan on xz { tongue = circle(d: 1000) + rect(1100, 700, center: [550, 0]) }
+  tongue = extrude(tongue_plan, 780, both: true)
+  sketch palm_plan on xz { palm = rect(700, 1500, center: [1250, 0], corner: 150) }
+  palm = extrude(palm_plan, 1500, both: true)
+  sketch finger_plan on xz { fingers = polygon([[1400, 420], [2300, 620], [2800, 260], [2800, 480], [2300, 1000], [1400, 750]]) + polygon([[1400, -420], [2300, -620], [2800, -260], [2800, -480], [2300, -1000], [1400, -750]]) }
+  fingers = extrude(finger_plan, 1000, both: true)
+  frame wrist = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

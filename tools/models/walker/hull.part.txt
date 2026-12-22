@@ -1,0 +1,48 @@
+partdown 2
+part "Hull armour" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+
+  let octagon = [[-12500, 44000], [12500, 44000], [15000, 47000], [15000, 50500], [11800, 55500], [-11800, 55500], [-15000, 50500], [-15000, 47000]]
+  let inner = [[-12390, 44150], [12390, 44150], [14850, 47050], [14850, 50450], [11720, 55350], [-11720, 55350], [-14850, 50450], [-14850, 47050]]
+  // Side silhouette: a low wedge nose and a sloped tail
+  sketch side_view on yz { outline = polygon([[-20500, 44000], [19500, 44000], [21500, 47000], [19500, 54000], [17500, 55500], [-17500, 55500], [-21500, 52500], [-22200, 46500]]) }
+  body = extrude(side_view, 30000, both: true)
+  // Sloped flanks
+  sketch front_view on xz { outline = polygon(octagon) }
+  flanks = cut(front_view, outside: true)
+  // Tapered nose and tail in plan
+  sketch plan on xy { outline = polygon([[-9000, -22200], [9000, -22200], [15000, -13500], [15000, 14500], [10000, 21500], [-10000, 21500], [-15000, 14500], [-15000, -13500]]) }
+  ends = cut(plan, outside: true)
+  // Arches give the hips room
+  sketch arch_plan on xy(50500) { arches = repeat(rect(9000, 14000), at: [[13500, 17500], [-13500, 17500], [13500, -17500], [-13500, -17500]]) }
+  arches = cut(arch_plan, depth: 7000)
+  // Armour joints run right round the body
+  sketch joint_plan on xz(-6000) { ring_line = polygon(octagon) - polygon(inner) }
+  joint_lines = cut(joint_plan, depth: 160)
+  sketch joint_plan_b on xz(1500) { ring_line = polygon(octagon) - polygon(inner) }
+  joint_lines_b = cut(joint_plan_b, depth: 160)
+  sketch joint_plan_c on xz(9000) { ring_line = polygon(octagon) - polygon(inner) }
+  joint_lines_c = cut(joint_plan_c, depth: 160)
+  // Rows of crew windows show the scale
+  sketch window_plan on yz { windows = repeat(rect(620, 420, corner: 90), at: row(from: [-8000, 49500], to: [-2300, 49500], count: 6)) + repeat(rect(620, 420, corner: 90), at: row(from: [-600, 49500], to: [5100, 49500], count: 6)) }
+  windows_r = cut(window_plan, depth: 240, from: -15000)
+  windows_l = cut(window_plan, depth: 240, from: 14760)
+  // Side vents
+  sketch vent_plan on yz { vents = repeat(rect(2600, 200, corner: 60), at: row(from: [7900, 47600], to: [7900, 49700], count: 6)) }
+  vents_r = cut(vent_plan, depth: 350, from: -15000)
+  vents_l = cut(vent_plan, depth: 350, from: 14650)
+  // Sample pod socket in the tail
+  sketch socket_plan on xz(-17000) { socket = circle(d: 10000, center: [0, 49700]) }
+  pod_socket = cut(socket_plan, depth: 12000)
+  // Headlight pockets in the nose
+  sketch lamp_plan on xz(23000) { lamps = repeat(rect(3000, 1200, corner: 200), at: [[6200, 50300], [-6200, 50300]]) }
+  lamp_pockets = cut(lamp_plan, depth: 2100)
+  // Nose hatch and intake
+  sketch nose_plan on xz(23000) { hatch = rect(5600, 4200, center: [0, 49700], corner: 500) - rect(5350, 3950, center: [0, 49700], corner: 380) }
+  nose_hatch = cut(nose_plan, depth: 1650)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

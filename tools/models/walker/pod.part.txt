@@ -1,0 +1,14 @@
+partdown 2
+part "Sample pod" {
+  material "7075-T6"
+  color "#a9afb6"
+  made by turn then machine
+  or made by cast then machine
+  // Stepped pressure drum with a domed hatch, turned round its long axis
+  sketch half on xy { outline = polygon([[0, 17100], [4900, 17100], [4900, 22200], [5700, 22900], [5700, 24100], [5300, 24500], [5300, 25300], [5700, 25700], [5700, 27200], [4600, 28800], [3700, 28800], [3700, 28300], [3300, 28300], [2700, 29500], [0, 29500]]) }
+  drum = revolve(half, axis: y)
+  // Hatch lugs
+  sketch lug_plan on xz(-28300) { lugs = spin(rect(700, 500, center: [4150, 0]), count: 8) }
+  lugs = extrude(lug_plan, 900, down: true)
+  frame seat = place(origin: [0, 0, -49700], z: [0, 0, 1], x: [1, 0, 0])
+}

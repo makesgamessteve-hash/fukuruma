@@ -1,0 +1,11 @@
+partdown 2
+part "Sensor mast" {
+  material "7075-T6"
+  color "#5b6169"
+  made by turn then weld
+  or made by machine
+  // Tapered mast, radar dish and feed
+  sketch half on xz { outline = polygon([[0, 57300], [520, 57300], [420, 63500], [620, 63700], [620, 64300], [380, 64500], [330, 67300], [900, 67700], [3300, 69000], [3400, 69200], [3200, 69250], [500, 68300], [200, 68400], [200, 69900], [0, 69900]]) }
+  mast = revolve(half, axis: y)
+  frame seat = place(origin: [-6500, 3000, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

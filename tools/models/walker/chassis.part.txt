@@ -1,0 +1,45 @@
+partdown 2
+part "Chassis" {
+  material "7075-T6"
+  color "#5b6169"
+  made by machine then weld
+  or made by cast then machine
+
+  param hip_x: length = 16500 "Hip yaw axis, sideways"
+  param hip_y: length = 16000 "Hip yaw axis, fore and aft"
+  param hip_z: length = 46000 "Hip height"
+  param splay: angle = 43.8 "Direction of each leg from straight sideways"
+
+  // The armoured belly narrows toward the ground
+  sketch belly_low on xy(40000) { outline = polygon([[-5500, -13500], [5500, -13500], [8000, -10500], [8000, 10500], [5500, 13500], [-5500, 13500], [-8000, 10500], [-8000, -10500]]) }
+  sketch belly_high on xy(44000) { outline = polygon([[-8500, -20000], [8500, -20000], [12300, -15500], [12300, 15500], [8500, 19000], [-8500, 19000], [-12300, 15500], [-12300, -15500]]) }
+  belly = loft([belly_low, belly_high])
+  // Hip blocks fill the hull's wheel arches and carry the legs
+  sketch hip_block_plan on xy(42500) { outline = repeat(rect(4400, 8400), at: [[11300, 14800], [-11300, 14800], [11300, -14800], [-11300, -14800]]) }
+  hip_blocks = extrude(hip_block_plan, 7800)
+  // Lower and upper lugs hold each hip drum from both ends
+  sketch lug_plan on xy(42000) { outline = repeat(slot(from: [0, 0], to: [4400, 0], width: 6000), at: [[12100, hip_y], [12100, -hip_y]]) + repeat(slot(from: [0, 0], to: [-4400, 0], width: 6000), at: [[-12100, hip_y], [-12100, -hip_y]]) }
+  low_lugs = extrude(lug_plan, 1300)
+  sketch high_lug_plan on xy(48700) { outline = repeat(slot(from: [0, 0], to: [4400, 0], width: 6000), at: [[12100, hip_y], [12100, -hip_y]]) + repeat(slot(from: [0, 0], to: [-4400, 0], width: 6000), at: [[-12100, hip_y], [-12100, -hip_y]]) }
+  high_lugs = extrude(high_lug_plan, 1300)
+  // Bearing caps over the yaw axes
+  sketch cap_plan on xy(50000) { outline = repeat(circle(d: 3600), at: [[hip_x, hip_y], [-hip_x, hip_y], [hip_x, -hip_y], [-hip_x, -hip_y]]) }
+  bearing_caps = extrude(cap_plan, 350)
+  color bearing_caps "#d8641c"
+  // Shoulder brackets for the two manipulators
+  sketch bracket_plan on yz(5700) { outline = polygon([[-21400, 44000], [-14000, 44000], [-14000, 42200], [-19700, 41000], [-21600, 41300], [-21800, 42600]], corner: [1, 1, 1, 400, 600, 400]) }
+  inner_lug = extrude(bracket_plan, 800)
+  outer_lug = extrude(bracket_plan, 800, from: 2800)
+  lugs_left = mirror(inner_lug + outer_lug, across: yz)
+  // Belly service hatches and keel lines
+  sketch hatch_plan on belly.bottom { hatches = repeat(rect(5200, 4200, corner: 500) - rect(4900, 3900, corner: 350), at: [[-3600, -9000], [3600, -9000], [-3600, -3500], [3600, -3500], [-4900, 3500], [4900, 3500]]) }
+  hatches = cut(hatch_plan, depth: 140)
+
+  frame hip_fr = place(origin: [hip_x, -hip_y, hip_z], z: [0, 0, 1], x: [cos(splay), -sin(splay), 0])
+  frame hip_fl = place(origin: [-hip_x, -hip_y, hip_z], z: [0, 0, 1], x: [-cos(splay), -sin(splay), 0])
+  frame hip_br = place(origin: [hip_x, hip_y, hip_z], z: [0, 0, 1], x: [cos(splay), sin(splay), 0])
+  frame hip_bl = place(origin: [-hip_x, hip_y, hip_z], z: [0, 0, 1], x: [-cos(splay), sin(splay), 0])
+  frame shoulder_r = place(origin: [7500, -20600, 42200], z: [1, 0, 0], x: [0, -1, 0])
+  frame shoulder_l = place(origin: [-7500, -20600, 42200], z: [1, 0, 0], x: [0, -1, 0])
+  frame origin_seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

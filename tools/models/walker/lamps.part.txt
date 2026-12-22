@@ -1,0 +1,11 @@
+partdown 2
+part "Headlights" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#fff1c9"
+  made by mold
+  or made by cast
+  // Two light bars, just inside their pockets
+  sketch bar_plan on xz(20900) { outline = repeat(rect(2800, 1000, corner: 150), at: [[6200, 50300], [-6200, 50300]]) }
+  bars = extrude(bar_plan, 550)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

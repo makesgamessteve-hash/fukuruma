@@ -1,0 +1,17 @@
+partdown 2
+part "Upper arm" {
+  material "7075-T6"
+  color "#a9afb6"
+  made by machine
+  or made by cast then machine
+  param reach: length = 7000 "Shoulder to elbow"
+  sketch arm_plan on xz { arm = circle(d: 1900) + polygon([[0, -800], [reach - 1100, -550], [reach - 1100, 550], [0, 800]]) }
+  arm = extrude(arm_plan, 1200, both: true)
+  // Elbow fork
+  sketch fork_plan on xz { fork = slot(from: [reach - 2000, 0], to: [reach, 0], width: 1500) }
+  fork = extrude(fork_plan, 1900, both: true)
+  sketch gap_plan on xz { gap = circle(d: 1700, center: [reach, 0]) + rect(2000, 1700, center: [reach + 1000, 0]) }
+  gap = cut(gap_plan, depth: 1060, both: true)
+  frame shoulder = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame elbow = place(origin: [reach, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

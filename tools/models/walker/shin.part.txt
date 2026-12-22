@@ -1,0 +1,19 @@
+partdown 2
+part "Shin" {
+  material "4340 steel" (density: 0.00785 g/mm3)
+  color "#5b6169"
+  made by forge then machine
+  or made by cast then machine
+  param reach: length = 52489 "Knee to ankle"
+  // Knee tongue, long beam and ankle tongue
+  sketch beam_plan on xz { beam = circle(d: 4100) + rect(1700, reach, center: [0, -reach / 2]) + circle(d: 2500, center: [0, -reach]) }
+  beam = extrude(beam_plan, 2700, both: true)
+  // Slim the beam and the ankle tongue below the knee
+  sketch side_plan on yz { sides = repeat(rect(1000, reach), at: [[1350, -reach / 2 - 3300], [-1350, -reach / 2 - 3300]]) }
+  slim = cut(side_plan, depth: 8000, both: true)
+  // Damper rods behind the beam
+  sketch rod_plan on xy(-9000) { rods = repeat(circle(d: 520), at: [[-950, 420], [-950, -420]]) }
+  rods = extrude(rod_plan, 36000, down: true)
+  frame knee = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame ankle = place(origin: [0, 0, -reach], z: [0, 1, 0], x: [1, 0, 0])
+}

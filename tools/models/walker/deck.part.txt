@@ -1,0 +1,29 @@
+partdown 2
+part "Top deck" {
+  material "7075-T6"
+  color "#8b9199"
+  made by machine then weld
+  or made by cast then machine
+  // Raised machinery deck behind the cockpit
+  sketch deck_plan on xy(55500) { outline = rect(20000, 22600, center: [0, 5200], corner: 1200) }
+  deck = extrude(deck_plan, 700)
+  // Radiators, tanks and equipment housings
+  sketch housing_plan on xy(56200) { housings = rect(5200, 7600, center: [-5200, 4000], corner: 300) + rect(4200, 4200, center: [5900, 9000], corner: 300) + rect(3000, 2200, center: [0, 13200], corner: 200) }
+  housings = extrude(housing_plan, 1500)
+  sketch low_plan on xy(56200) { low = rect(2600, 3400, center: [0, 2000], corner: 200) + rect(1800, 1800, center: [0, 7600], corner: 200) + rect(3400, 1500, center: [-5200, 11300], corner: 200) + rect(1500, 5000, center: [8600, 2600], corner: 200) + rect(1200, 1200, center: [2700, 10900]) + rect(900, 1600, center: [2800, 5600]) }
+  low_boxes = extrude(low_plan, 750)
+  sketch fin_plan on xy(57300) { fins = repeat(rect(4500, 260), at: row(from: [-5200, 900], to: [-5200, 7100], count: 12)) }
+  radiator_slots = cut(fin_plan, depth: 1300, from: -400)
+  // Fan wells
+  sketch fan_plan on xy(57700) { fans = repeat(circle(d: 1500) - circle(d: 500), at: [[4900, 8000], [6900, 8000], [4900, 10000], [6900, 10000]]) }
+  fans = cut(fan_plan, depth: 700)
+  // Mast foot
+  sketch mast_plan on xy(56200) { feet = circle(d: 1800, center: [6500, -3000]) + circle(d: 1100, center: [-7000, -4000]) }
+  mast_feet = extrude(mast_plan, 1100)
+  // Handrail for a crew of ordinary height
+  sketch post_plan on xy(56200) { posts = repeat(rect(110, 110), at: row(from: [9600, -4800], to: [9600, 15200], count: 11)) + repeat(rect(110, 110), at: row(from: [-9600, -4800], to: [-9600, 15200], count: 11)) + repeat(rect(110, 110), at: row(from: [-7680, 16150], to: [7680, 16150], count: 9)) }
+  posts = extrude(post_plan, 1150)
+  sketch rail_plan on xy(57250) { rails = rect(140, 20600, center: [9600, 5200]) + rect(140, 20600, center: [-9600, 5200]) + rect(16000, 140, center: [0, 16150]) }
+  rails = extrude(rail_plan, 140)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

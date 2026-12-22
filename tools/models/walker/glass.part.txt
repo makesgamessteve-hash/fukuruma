@@ -1,0 +1,16 @@
+partdown 2
+part "Cockpit glass" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#26323d"
+  made by form then "tempering"
+  or made by cast
+
+  // The same wedge, set 300 behind the armour, inside the visor slot
+  sketch side_view on yz { outline = polygon([[-12500, 58200], [-22500, 58200], [-19900, 60700], [-12500, 60700]]) }
+  body = extrude(side_view, 20000, both: true)
+  sketch front_view on xz { outline = polygon([[-8020, 58200], [8020, 58200], [6800, 60700], [-6800, 60700]]) }
+  flanks = cut(front_view, outside: true)
+  sketch plan on xy { outline = polygon([[-5000, -23400], [5000, -23400], [8250, -17400], [8250, -12500], [-8250, -12500], [-8250, -17400]]) }
+  nose = cut(plan, outside: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

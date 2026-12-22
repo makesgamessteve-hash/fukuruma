@@ -1,0 +1,8 @@
+partdown 2
+assembly "Manipulator" {
+  use upper = part("upper_arm.part")
+  use fore = part("forearm.part")
+  use grip = part("gripper.part")
+  joint elbow = revolute(upper.elbow, fore.elbow, same_way: true, limit: -45..60 deg, at: 10 deg)
+  joint wrist = revolute(fore.wrist, grip.wrist, same_way: true, limit: -45..60 deg, at: 25 deg)
+}

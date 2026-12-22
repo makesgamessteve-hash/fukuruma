@@ -1,0 +1,22 @@
+partdown 2
+part "Exosuit dock" {
+  material "7075-T6"
+  color "#a9afb6"
+  made by machine then weld
+  or made by cast then machine
+  param bay_w: length = 2800 "Clear width"
+  param bay_d: length = 2400 "Clear depth"
+  param bay_h: length = 4200 "Clear height"
+  param wall: length = 400 "Wall"
+  // Housing under the belly
+  sketch outer on xy(34960) { outline = rect(bay_w + 2 * wall, bay_d + 2 * wall, center: [0, 8000], corner: 350) }
+  housing = extrude(outer, 5040)
+  // The clear bay, open at the bottom
+  sketch bay_plan on xy(35400 + bay_h) { bay = rect(bay_w, bay_d, center: [0, 8000]) }
+  bay = cut(bay_plan, depth: bay_h + 440)
+  // Stiffening ribs outside
+  sketch rib_plan on xy(35600) { ribs = rect(bay_w + 2 * wall + 300, 260, center: [0, 7000]) + rect(bay_w + 2 * wall + 300, 260, center: [0, 9000]) - rect(bay_w + 200, bay_d + 200, center: [0, 8000]) }
+  ribs = extrude(rib_plan, 4400)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame hinge = place(origin: [0, 8000 + bay_d / 2 + 100, 34900], z: [1, 0, 0], x: [0, -1, 0])
+}

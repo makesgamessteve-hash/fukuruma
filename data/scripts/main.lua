@@ -993,7 +993,8 @@ function game.draw(alpha, dt)
             game.docked_lights[r.docked] = #glow.indices > 0 and fk.gfx.mesh(glow) or false
           end
           local m = chain.frame_matrix({ x = at[1], y = at[2], z = at[3], yaw = frame.yaw })
-          for _, slice in ipairs(def.size_m > 200 and { "local", "planetary" } or { "local" }) do
+          if def.model then fk.gfx.draw(fk.gfx.model(def.model), m, { indoor = true, slice = "local" }) end
+          for _, slice in ipairs(def.model and {} or def.size_m > 200 and { "local", "planetary" } or { "local" }) do
             fk.gfx.draw(game.docked_meshes[r.docked], m,
               { roughness = def.roughness or 0.6, metalness = def.metalness or 0, indoor = true, slice = slice })
             if game.docked_lights[r.docked] then

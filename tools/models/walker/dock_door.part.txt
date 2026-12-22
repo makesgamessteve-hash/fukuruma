@@ -1,0 +1,11 @@
+partdown 2
+part "Dock door" {
+  material "7075-T6"
+  color "#d8641c"
+  made by machine
+  or made by laser then bend
+  // Drop-down door that becomes the step to the ground hoist
+  sketch plate_plan on xy(-140) { plate = rect(2600, 3000, center: [1400, 0], corner: 200) }
+  plate = extrude(plate_plan, 120)
+  frame hinge = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

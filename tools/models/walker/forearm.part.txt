@@ -1,0 +1,19 @@
+partdown 2
+part "Forearm" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  param reach: length = 5000 "Elbow to wrist"
+  sketch tongue_plan on xz { tongue = circle(d: 1500) + rect(2400, 1000, center: [1200, 0]) }
+  tongue = extrude(tongue_plan, 960, both: true)
+  sketch shell_plan on xz { shell = polygon([[1100, -600], [1500, -850], [3600, -650], [4100, -450], [4100, 450], [3600, 650], [1500, 850], [1100, 600]]) }
+  casing = extrude(shell_plan, 1700, both: true)
+  // Wrist fork
+  sketch fork_plan on xz { fork = slot(from: [3900, 0], to: [reach, 0], width: 900) }
+  fork = extrude(fork_plan, 1500, both: true)
+  sketch gap_plan on xz { gap = circle(d: 1200, center: [reach, 0]) + rect(1500, 1200, center: [reach + 750, 0]) }
+  gap = cut(gap_plan, depth: 860, both: true)
+  frame elbow = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame wrist = place(origin: [reach, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

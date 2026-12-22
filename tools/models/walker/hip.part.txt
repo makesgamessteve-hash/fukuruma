@@ -1,0 +1,17 @@
+partdown 2
+part "Hip" {
+  material "4340 steel" (density: 0.00785 g/mm3)
+  color "#5b6169"
+  made by forge then machine
+  or made by cast then machine
+  // Yaw drum between the chassis lugs
+  sketch drum_plan on xy(-2600) { drum = circle(d: 5000) }
+  drum = extrude(drum_plan, 5200)
+  // Fork for the thigh
+  sketch fork_plan on xz { fork = slot(from: [800, 300], to: [3300, 500], width: 3500) }
+  fork = extrude(fork_plan, 4400, both: true)
+  sketch gap_plan on xz { gap = circle(d: 3800, center: [3300, 500]) + rect(4000, 3800, center: [5300, 500]) }
+  gap = cut(gap_plan, depth: 2700, both: true)
+  frame yaw = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame pitch = place(origin: [3300, 0, 500], z: [0, 1, 0], x: [1, 0, 0])
+}

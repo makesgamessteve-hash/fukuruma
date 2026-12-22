@@ -1,0 +1,24 @@
+partdown 2
+part "Shin armour" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Calf silhouette: full below the knee, slim at the ankle
+  sketch side_view on xz { outline = polygon([[-1200, -4500], [1700, -4300], [2700, -7000], [2900, -14000], [2000, -30000], [1400, -47500], [1200, -49000], [-1200, -49000], [-1350, -47500], [-1700, -30000], [-2100, -14000], [-1900, -7500]]) }
+  calf = extrude(side_view, 6000, both: true)
+  sketch front_view on yz { outline = polygon([[-1300, -4300], [1300, -4300], [2300, -7500], [2400, -14000], [1700, -30000], [1250, -47500], [1150, -49000], [-1150, -49000], [-1250, -47500], [-1700, -30000], [-2400, -14000], [-2300, -7500]]) }
+  taper = cut(front_view, outside: true)
+  // Channel for the beam, with a slot at the back that shows the dampers
+  sketch channel_plan on xy(0) { channel = rect(1760, 1760) + rect(3000, 1560, center: [-1900, 0]) }
+  channel = cut(channel_plan)
+  // Armour joints and an inspection hatch on the shin's face
+  sketch seam_a on xz(5000) { line_a = rect(9000, 150, center: [0, -14000]) }
+  cut_a = cut(seam_a, depth: 2740)
+  sketch seam_b on xz(5000) { line_b = rect(9000, 150, center: [0, -26000]) }
+  cut_b = cut(seam_b, depth: 3265)
+  sketch seam_c on xz(5000) { line_c = rect(9000, 150, center: [0, -38000]) }
+  cut_c = cut(seam_c, depth: 3615)
+  back_seams = mirror(cut_a + cut_b + cut_c, across: xz)
+  frame seat = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

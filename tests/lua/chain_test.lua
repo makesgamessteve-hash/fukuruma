@@ -256,7 +256,7 @@ return {
     start()
     local w = find("walker")
     assert(w.bodies and #w.bodies == 4, "four leg columns")
-    local foot = hull.feet(dolls.by_id.walker.hull, 72)[1]
+    local foot = dolls.by_id.walker.feet[1]
     local fx, fz = w.x + foot[1], w.z + foot[2]
     local suit = sim.get(game.suit, "suit")
     local h = game.world:height(fx, fz + 12) or chain.ground(fx, fz + 12)
