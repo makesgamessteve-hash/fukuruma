@@ -25,6 +25,8 @@ DOLLS = {
 }
 FOLDED = 0.75  # how far the bone "fold" comes in (space_station.lua)
 BAYS = {"space_station": (0.709, 1.036, 0.709), "space_station_far": (0.709, 1.036, 0.709), "drop_ship": (1.136, 0.775, 0.826)}  # the room each has in its carrier, in its own sizes
+HOLD = 3395  # m: the ball the Drop Ship keeps clear inside, and that holds the Continental Explorer
+HOLDS = {"drop_ship": (0, 4800, 0), "continental_explorer": (0, 244, 0)}  # the middle of that ball, in each one's own metres
 PANELS = 40  # how often the panel texture repeats along a doll
 SMALL = 150  # parts of fewer triangles are kept whole
 WHOLE = {"ring.stl", "ring_windows.stl", "spine.stl", "spine_windows.stl", "tower.stl"}  # the Jump Ship's: people walk inside, and look out over the tower
@@ -81,6 +83,12 @@ def model(directory, doll, triangles):
         folds = np.concatenate([np.isin(p["joints"][:, 0], folding) for ps in prims.values() for p in ps])
         extent = np.ptp(np.where(folds[:, None], points * (FOLDED, 1, FOLDED), points), axis=0) / size
         assert (extent <= BAYS[doll]).all(), f"{doll} does not fit its bay: {extent}"
+    if doll in HOLDS:
+        corners = [p["positions"][p["indices"].reshape(-1, 3)] - HOLDS[doll] for ps in prims.values() for p in ps]
+        steps = [(i / 8, j / 8, 1 - (i + j) / 8) for i in range(9) for j in range(9 - i)]  # (points all over each triangle)
+        away = np.linalg.norm(np.einsum("sc,tcx->stx", steps, np.concatenate(corners)), axis=-1)
+        near, far = away.min(), away.max()
+        assert near >= HOLD if doll == "drop_ship" else far <= HOLD, f"{doll}: the hold is {HOLD} m, not {near:.0f} or {far:.0f}"
     count = sum(len(p["indices"]) for ps in prims.values() for p in ps) // 3
     print(f"{doll}: {count} of {sum(len(f) for _, _, f in loaded)} triangles, {len(points)} vertices, "
           f"from {(points.min(0) / size).round(3)} to {(points.max(0) / size).round(3)} sizes")

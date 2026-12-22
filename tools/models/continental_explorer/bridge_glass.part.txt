@@ -4,10 +4,10 @@ part "Bridge windows" {
   color "#26323d"
   made by cast then "tempering"
   or made by cast then machine
-  sketch band_a_plan on xy(28350) { outline = polygon([[-3296.6, -43150], [3296.6, -43150], [6650, -38074.6], [6650, -31672.8], [5130.8, -28550], [-5130.8, -28550], [-6650, -31672.8], [-6650, -38074.6]]) }
-  sketch band_b_plan on xy(31350) { outline = polygon([[-3242.8, -43050], [3242.8, -43050], [6550, -38044.6], [6550, -31695.8], [5068.3, -28650], [-5068.3, -28650], [-6550, -31695.8], [-6550, -38044.6]]) }
+  sketch band_a_plan on xy(28350) { outline = polygon([[-3296.6, -41650], [3296.6, -41650], [6650, -36574.6], [6650, -30172.8], [5130.8, -27050], [-5130.8, -27050], [-6650, -30172.8], [-6650, -36574.6]]) }
+  sketch band_b_plan on xy(31350) { outline = polygon([[-3242.8, -41550], [3242.8, -41550], [6550, -36544.6], [6550, -30195.8], [5068.3, -27150], [-5068.3, -27150], [-6550, -30195.8], [-6550, -36544.6]]) }
   band = loft([band_a_plan, band_b_plan])
-  sketch rear_clear_plan on xy(32000) { outline = polygon([[-9000, -33000], [9000, -33000], [9000, -20000], [-9000, -20000]]) }
+  sketch rear_clear_plan on xy(32000) { outline = polygon([[-9000, -31500], [9000, -31500], [9000, -20000], [-9000, -20000]]) }
   rear_clear = cut(rear_clear_plan, depth: 4000)
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }
