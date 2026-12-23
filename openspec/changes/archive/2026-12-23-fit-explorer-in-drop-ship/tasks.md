@@ -6,4 +6,4 @@
 
 ## 2. Verification
 
-- [ ] 2.1 Goldens refreshed on purpose; `tools/qa.sh`; push, CI, archive
+- [x] 2.1 Goldens refreshed on purpose; `tools/qa.sh`; push, CI, archive

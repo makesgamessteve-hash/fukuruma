@@ -24,6 +24,10 @@ size of its doll's hull parts, so that the dolls still fit into each other.
 - **WHEN** a doll's model is measured, folded where it folds
 - **THEN** it fits its bay, where the doll that carries it has one (the Space Station, the Jump Ship)
 
+#### Scenario: The Drop Ship's hold
+- **WHEN** the models of the Drop Ship and the Continental Explorer are built
+- **THEN** the Drop Ship keeps a ball of 3,395 m radius clear inside, and the Continental Explorer fits into that ball
+
 ### Requirement: The Walker walks on its legs
 The Walker's legs SHALL be posed from how far it has walked, without changing the simulation. A standing foot SHALL stay
 where it is on the ground while the hull moves on, feet SHALL be lifted to step, and each foot SHALL stand on the ground
