@@ -7,4 +7,4 @@
 
 ## 2. Close
 
-- [ ] 2.1 CI green and deployed; archive
+- [x] 2.1 CI green and deployed; archive

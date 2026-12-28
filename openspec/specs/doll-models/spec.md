@@ -26,7 +26,7 @@ size of its doll's hull parts, so that the dolls still fit into each other.
 
 #### Scenario: The Drop Ship's hold
 - **WHEN** the models of the Drop Ship and the Continental Explorer are built
-- **THEN** the Drop Ship keeps a ball of 3,395 m radius clear inside, and the Continental Explorer fits into that ball
+- **THEN** the Drop Ship keeps a ball of 3,390 m radius clear inside, and the Continental Explorer fits into that ball
 
 ### Requirement: The Walker walks on its legs
 The Walker's legs SHALL be posed from how far it has walked, without changing the simulation. A standing foot SHALL stay
@@ -55,3 +55,19 @@ The Space Station's rings, spokes and command arm SHALL fold towards its axis in
 #### Scenario: In a rack
 - **WHEN** a Space Station rides in the Jump Ship
 - **THEN** its model is drawn folded, lying along the ship
+
+### Requirement: The Drop Ship opens at its belt
+The Drop Ship's upper half SHALL lift off at the belt for its Continental Explorer, high enough for it to leave over the
+engines, and shut again behind it. The engines and the bridge SHALL stay on the lower hull. This SHALL be presentation only.
+
+#### Scenario: Out
+- **WHEN** a Continental Explorer is deployed from a Drop Ship
+- **THEN** the lid lifts with it, it leaves over the engines to its place, and the lid shuts
+
+#### Scenario: Back aboard
+- **WHEN** a Drop Ship takes a Continental Explorer in
+- **THEN** it is seen to fly under the lifted lid and down into the hold, and the lid shuts over it
+
+#### Scenario: Called back on the way
+- **WHEN** it is taken in again while it is still on its way out
+- **THEN** it turns round where it is, and the lid with it
