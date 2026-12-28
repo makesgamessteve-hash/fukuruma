@@ -1,0 +1,11 @@
+partdown 3
+part "Lift ring" {
+  material "Quartz glass" (density: 0.0022 g/mm3)
+  color "#73ccff"
+  made by cast then "tempering"
+  or made by cast then machine
+  // The lid hovers on this ring, open or shut
+  sketch ring_plan on xy(40650 mm) { outline = ngon(36, across: 59400 mm) - ngon(36, across: 57300 mm) - polygon([[-19100 mm, 24050 mm], [19100 mm, 24050 mm], [19100 mm, 60400 mm], [-19100 mm, 60400 mm]]) - polygon([[-9200 mm, -60400 mm], [9200 mm, -60400 mm], [9200 mm, -24200 mm], [-9200 mm, -24200 mm]]) - polygon([[16900 mm, 17600 mm], [60400 mm, 17600 mm], [60400 mm, 60400 mm], [16900 mm, 60400 mm]]) - polygon([[-60400 mm, 17600 mm], [-16900 mm, 17600 mm], [-16900 mm, 60400 mm], [-60400 mm, 60400 mm]]) - polygon([[25100 mm, 14100 mm], [60400 mm, 14100 mm], [60400 mm, 60400 mm], [25100 mm, 60400 mm]]) - polygon([[-60400 mm, 14100 mm], [-25100 mm, 14100 mm], [-25100 mm, 60400 mm], [-60400 mm, 60400 mm]]) }
+  ring = extrude(ring_plan, 700 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

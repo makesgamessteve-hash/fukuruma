@@ -219,7 +219,7 @@ function chain.install(suit, move_suit, world, story)
       c.damaged = c.damaged or {}
       c.damaged[d.kind] = math.max(c.damaged[d.kind] or 0, d.damage)
     end
-    sim.emit("recall", { position = { d.x, d.y, d.z }, kind = d.kind, id = d.id, strength = 0.8 })
+    sim.emit("recall", { position = { d.x, d.y, d.z }, kind = d.kind, id = d.id, into = c.id, yaw = d.yaw, strength = 0.8 })
   end)
 
   sim.on("board", function(args) -- the Commander goes to the controls of a parent or child doll nearby
@@ -1009,14 +1009,68 @@ end
 
 chain.EMERGE = 3 -- seconds a newly deployed doll takes to ease out of its parent (presentation)
 
+-- A carrier whose upper half lifts for its cargo (def.lid; presentation). The way out, in seconds: the lid lifts with
+-- the cargo under it (LID), the cargo leaves over the engines (OVER), and goes to its place while the lid shuts (LID).
+-- Coming aboard is the same way back.
+chain.LID, chain.OVER = 4, 4
+local PASSING = 2 * chain.LID + chain.OVER
+
+local function eased(k)
+  k = math.max(0, math.min(1, k))
+  return k * k * (3 - 2 * k)
+end
+
+-- How far along the way out (0 in the hold, PASSING out and shut) what passes carrier p's lid is, or nil.
+local function passing(state, p, now)
+  local w = state.passing and state.passing[p.id]
+  if not w then return nil end
+  local t = math.max(0, math.min(PASSING, now - w.at))
+  return w.back and PASSING - t or t, w
+end
+
+-- Cargo d starts on its way out of carrier p, or back into it: from where it is, if it was still on its way.
+local function pass(state, p, d, back, now)
+  local t = passing(state, p, now)
+  if not t or t <= 0 or t >= PASSING then t = back and PASSING or 0 end
+  state.passing = state.passing or {}
+  state.passing[p.id] = { doll = d, back = back, at = now - (back and PASSING - t or t) }
+end
+
+-- A doll was taken aboard at presentation time now (the recall event): it is seen to fly in, if its carrier has a lid.
+function chain.taken(state, e, now)
+  local p = chain.find(e.into)
+  if not p or not dolls.by_id[p.kind].lid then return end
+  pass(state, p, { id = e.id, kind = e.kind, x = e.position[1], y = e.position[2], z = e.position[3], yaw = e.yaw, hold = {}, system = p.system }, true, now)
+end
+
+-- How far carrier p's lid is up (0 to 1).
+function chain.lid(state, p, now)
+  local t = passing(state, p, now)
+  return t and eased(math.min(t, PASSING - t) / chain.LID) or 0
+end
+
+-- Where cargo d is, t seconds along its way out of carrier p.
+local function lifted(p, d, t)
+  local lid = dolls.by_id[p.kind].lid
+  local up, over, down = eased(t / chain.LID), eased((t - chain.LID) / chain.OVER), eased((t - chain.LID - chain.OVER) / chain.LID)
+  local y, turn = p.y + lid.hold + (lid.over - lid.hold) * up, ((d.yaw or 0) - (p.yaw or 0) + math.pi) % (2 * math.pi) - math.pi
+  return { x = p.x + (d.x - p.x) * over, y = y + (d.y - y) * down, z = p.z + (d.z - p.z) * over, yaw = (p.yaw or 0) + turn * over }
+end
+
 -- Where doll d is drawn at presentation time now: easing out of its parent for chain.EMERGE seconds after it first
--- appears (a deploy), else where it is.
+-- appears (a deploy), or through its carrier's lid, else where it is.
 local function shown(state, d, now)
   local e = state.emerging[d.id]
   if not e then
     local p = state.started and d.parent and chain.find(d.parent)
     e = { from = p and { p.x, p.y, p.z } or false, at = now }
     state.emerging[d.id] = e
+    if e.from and dolls.by_id[p.kind].lid and dolls.by_id[p.kind].carries[d.kind] then pass(state, p, d, false, now) end
+  end
+  for id, w in pairs(state.passing or {}) do
+    local p = w.doll.id == d.id and chain.find(id)
+    local t = p and passing(state, p, now)
+    if t and t < PASSING and d.id ~= chain.state().at then return lifted(p, d, t) end -- (the Commander in it sees it out)
   end
   local k = e.from and math.min(1, (now - e.at) / chain.EMERGE) or 1
   if k >= 1 then return d end
@@ -1106,7 +1160,13 @@ end
 function chain.draw(state, eye, now)
   state.meshes, state.emerging, state.stowed, now = state.meshes or {}, state.emerging or {}, state.stowed or {}, now or 0
   local n, walk, nearest = 0, chain.state().walk, math.huge
-  for _, real in ipairs(chain.state().dolls) do
+  local list = {}
+  for i, d in ipairs(chain.state().dolls) do list[i] = d end
+  for id, w in pairs(state.passing or {}) do -- (what is still on its way back into its carrier is no doll out any more)
+    local p = w.back and chain.find(id)
+    if p and passing(state, p, now) > 0 and not chain.find(w.doll.id) then list[#list + 1] = w.doll end
+  end
+  for _, real in ipairs(list) do
     local d = shown(state, real, now)
     local within = walk and walk.doll == real.id -- (inside it: its rooms instead, or its hull seen from within)
     local seated = not walk and real.id == chain.state().at and dolls.by_id[real.kind].seat_within -- (a seat inside its hull)
@@ -1127,7 +1187,7 @@ function chain.draw(state, eye, now)
         local seat = chain.seat(real)
         local in_cab = real.id == chain.state().at and math.abs(eye[1] - seat[1]) + math.abs(eye[2] - seat[2]) + math.abs(eye[3] - seat[3]) < 10
         local up
-        pose, up = rig.pose(state.rigs[def.id], d, in_cab, chain.ground, chain.unfolded(state, real, now))
+        pose, up = rig.pose(state.rigs[def.id], d, in_cab, chain.ground, chain.unfolded(state, real, now), chain.lid(state, real, now))
         m[14] = m[14] + up
       end
       chain.draw_hull(state, def, m, real.hold, seen and eye, slice, pose)

@@ -111,4 +111,15 @@ return {
     assert(math.abs(far.pose:global("fold")[1] - def.folded) < 1e-5)
     assert(rig.stowed(dolls.by_id.drop_ship, true).model, "no plainer model: its own")
   end,
+  ["the Drop Ship's lid lifts high enough for its cargo to leave under it"] = function()
+    local def = dolls.by_id.drop_ship
+    local r = rig.new(def)
+    local function lid(k) return rig.pose(r, {}, false, flat, 1, k):global("lid")[14] end
+    local shut, open = lid(0), lid(1)
+    assert(math.abs(shut - 4884) < 5, "shut on the belt: " .. shut)
+    local top = def.lid.over + 3451 -- (the Continental Explorer's mast over its own origin)
+    assert(open - 10 > top, "open: " .. open .. " over " .. top)
+    assert(def.lid.over - 2138 > 7033, "and its keel is over the engines' tops")
+    assert(math.abs(lid(0.5) - (shut + open) / 2) < 1)
+  end,
 }

@@ -84,9 +84,10 @@ end
 
 -- Poses rig r for doll d over ground(x, z). Returns the pose and how many metres the hull stands above its place at
 -- rest. seated: the Commander looks out of its bridge, whose own walls (dolls/cockpit.lua) stand in for the model's.
--- open: how far its folding parts are out (1: all the way; they fold towards the y axis).
-function rig.pose(r, d, seated, ground, open)
+-- open: how far its folding parts are out (1: all the way; they fold towards the y axis). lid: how far its lid is up (0 to 1).
+function rig.pose(r, d, seated, ground, open, lid)
   r.pose:rest()
+  if r.def.lid and lid then r.pose:sample("open", lid) end
   local hull = r.def.gait and walk(r, d, ground) or 0
   if r.fold and open then r.pose:scale("fold", open, 1, open) end
   if r.cockpit and seated then r.pose:scale("cockpit", 0) end

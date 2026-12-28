@@ -25,8 +25,9 @@ DOLLS = {
 }
 FOLDED = 0.75  # how far the bone "fold" comes in (space_station.lua)
 BAYS = {"space_station": (0.709, 1.036, 0.709), "space_station_far": (0.709, 1.036, 0.709), "drop_ship": (1.136, 0.775, 0.826)}  # the room each has in its carrier, in its own sizes
-HOLD = 3395  # m: the ball the Drop Ship keeps clear inside, and that holds the Continental Explorer
+HOLD = 3390  # m: the ball the Drop Ship keeps clear inside, and that holds the Continental Explorer
 HOLDS = {"drop_ship": (0, 4800, 0), "continental_explorer": (0, 244, 0)}  # the middle of that ball, in each one's own metres
+LIFT = 7980  # m: how far the Drop Ship's bone "lid" rises in its clip "open" (1 s; dolls/rig.lua)
 PANELS = 40  # how often the panel texture repeats along a doll
 SMALL = 150  # parts of fewer triangles are kept whole
 WHOLE = {"ring.stl", "ring_windows.stl", "spine.stl", "spine_windows.stl", "tower.stl"}  # the Jump Ship's: people walk inside, and look out over the tower
@@ -77,6 +78,9 @@ def model(directory, doll, triangles):
     g.node("hull", parent=root, mesh=mesh, skin=g.skin([nodes[name] for name, _ in bones], inverse_bind))
     if doll == "exosuit":
         exosuit_clips(g, nodes)
+    if "lid" in nodes:
+        shut = at["lid"] - at[dict(bones)["lid"]]
+        g.animation("open", [(nodes["lid"], "translation", np.array([0.0, 1.0]), np.array([shut, shut + (0, LIFT, 0)]), "LINEAR")])
     points = np.concatenate([p["positions"] for ps in prims.values() for p in ps])
     if doll in BAYS:
         folding = [index[name] for name, parent in bones if "fold" in (name, parent)]

@@ -357,4 +357,32 @@ return {
     local w = find("walker")
     assert(math.abs(w.y - chain.ground(w.x, w.z)) < 1e-6, "on another world, on its ground")
   end,
+  ["the Continental Explorer goes out of the Drop Ship under its lid, and back"] = function()
+    start()
+    local drop, ce, state = find("drop_ship"), find("continental_explorer"), {}
+    chain.state().at = drop.id
+    for i = #chain.state().dolls, 1, -1 do if chain.state().dolls[i] == ce then table.remove(chain.state().dolls, i) end end
+    drop.hold.continental_explorer = 1
+    local eye, out = { 0, 2, 0 }, chain.draw(state, { 0, 2, 0 }, 0)
+    assert(chain.lid(state, drop, 0) == 0, "shut")
+    sim.send("deploy", { kind = "continental_explorer" })
+    step()
+    local new = find("continental_explorer")
+    assert(chain.draw(state, eye, 10) == out + 1 and chain.lid(state, drop, 10) == 0)
+    assert(chain.lid(state, drop, 10 + chain.LID) == 1 and chain.lid(state, drop, 10 + chain.LID + chain.OVER) == 1, "open while it leaves")
+    assert(chain.lid(state, drop, 10 + 2 * chain.LID + chain.OVER) == 0, "shut again")
+    chain.draw(state, eye, 13)
+    local taken = {}
+    sim.listen("recall", function(e) taken[1] = e end)
+    sim.send("recall", { id = new.id })
+    step()
+    local before = chain.lid(state, drop, 13)
+    chain.taken(state, taken[1], 13)
+    assert(math.abs(chain.lid(state, drop, 13) - before) < 1e-9 and chain.lid(state, drop, 14) < before, "called back halfway: it turns round")
+    assert(chain.draw(state, eye, 14) == out + 1 and chain.draw(state, eye, 17) == out, "seen until it is in")
+    chain.taken(state, taken[1], 100)
+    assert(chain.lid(state, drop, 100) == 0 and chain.lid(state, drop, 100 + chain.LID) == 1 and chain.lid(state, drop, 200) == 0)
+    chain.taken(state, { into = find("land_explorer").id }, 100) -- (a carrier without a lid)
+    assert(state.passing[find("land_explorer").id] == nil)
+  end,
 }

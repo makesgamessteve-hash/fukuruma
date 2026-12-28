@@ -17,6 +17,15 @@
     -25500,
     45800
    ]
+  },
+  {
+   "name": "lid",
+   "parent": "body",
+   "at": [
+    0,
+    0,
+    40700
+   ]
   }
  ],
  "parts": [
@@ -34,7 +43,7 @@
   },
   {
    "file": "plates.stl",
-   "bone": "body",
+   "bone": "lid",
    "color": "#8b9199",
    "material": "paint"
   },
@@ -100,7 +109,7 @@
   },
   {
    "file": "crown.stl",
-   "bone": "body",
+   "bone": "lid",
    "color": "#a9afb6",
    "material": "paint"
   },
@@ -139,6 +148,72 @@
    "bone": "cockpit",
    "color": "#5b6169",
    "material": "paint"
+  },
+  {
+   "file": "armour_upper_lid.stl",
+   "bone": "lid",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "skeleton_lid.stl",
+   "bone": "lid",
+   "color": "#5b6169",
+   "material": "paint"
+  },
+  {
+   "file": "belt_lid.stl",
+   "bone": "lid",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "portals_lid.stl",
+   "bone": "lid",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "doors_lid.stl",
+   "bone": "lid",
+   "color": "#8b9199",
+   "material": "paint"
+  },
+  {
+   "file": "glow_lid.stl",
+   "bone": "lid",
+   "color": "#73ccff",
+   "material": "engine"
+  },
+  {
+   "file": "windows_lid.stl",
+   "bone": "lid",
+   "color": "#ffe9c4",
+   "material": "window"
+  },
+  {
+   "file": "fairings_lid.stl",
+   "bone": "lid",
+   "color": "#e4e6e6",
+   "material": "paint"
+  },
+  {
+   "file": "trim_lid.stl",
+   "bone": "lid",
+   "color": "#d8641c",
+   "material": "paint"
+  },
+  {
+   "file": "beacons_lid.stl",
+   "bone": "lid",
+   "color": "#ff3326",
+   "material": "beacon"
+  },
+  {
+   "file": "lift_ring.stl",
+   "bone": "lid",
+   "color": "#73ccff",
+   "material": "engine"
   }
  ]
 }

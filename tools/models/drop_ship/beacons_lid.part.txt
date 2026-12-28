@@ -1,0 +1,16 @@
+partdown 3
+part "Beacons, lid" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#ff3326"
+  made by cast then "tempering"
+  or made by cast then machine
+  sketch nav_left_plan on xy(39300 mm) { outline = polygon([[-30577.2 mm, -11762.7 mm], [-30912.7 mm, -11427.2 mm], [-31387.3 mm, -11427.2 mm], [-31722.8 mm, -11762.7 mm], [-31722.8 mm, -12237.3 mm], [-31387.3 mm, -12572.8 mm], [-30912.7 mm, -12572.8 mm], [-30577.2 mm, -12237.3 mm]]) }
+  nav_left = extrude(nav_left_plan, 1400 mm)
+  sketch masts_plan on xy(72500 mm) { outline = polygon([[-4700.8 mm, 2715 mm], [-4900 mm, 2830 mm], [-5099.2 mm, 2715 mm], [-5099.2 mm, 2485 mm], [-4900 mm, 2370 mm], [-4700.8 mm, 2485 mm]]) + polygon([[-4100.8 mm, -3185 mm], [-4300 mm, -3070 mm], [-4499.2 mm, -3185 mm], [-4499.2 mm, -3415 mm], [-4300 mm, -3530 mm], [-4100.8 mm, -3415 mm]]) }
+  masts = extrude(masts_plan, 450 mm)
+  sketch fins_plan on xy(72400 mm) { outline = polygon([[16625.2 mm, 21630 mm], [16400 mm, 21760 mm], [16174.8 mm, 21630 mm], [16174.8 mm, 21370 mm], [16400 mm, 21240 mm], [16625.2 mm, 21370 mm]]) + polygon([[-16174.8 mm, 21630 mm], [-16400 mm, 21760 mm], [-16625.2 mm, 21630 mm], [-16625.2 mm, 21370 mm], [-16400 mm, 21240 mm], [-16174.8 mm, 21370 mm]]) }
+  fins = extrude(fins_plan, 550 mm)
+  sketch low_plan on xy(60000 mm) { outline = polygon([[-70000 mm, -70000 mm], [70000 mm, -70000 mm], [70000 mm, 70000 mm], [-70000 mm, 70000 mm]]) }
+  low = cut(low_plan, depth: 45000 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

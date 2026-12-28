@@ -1,0 +1,31 @@
+partdown 3
+part "Engine glow, lid" {
+  material "Quartz glass" (density: 0.0022 g/mm3)
+  color "#73ccff"
+  made by cast then "tempering"
+  or made by cast then machine
+  // Discs deep in the nozzles, and light bars at the hangar doors
+  sketch nacelles_plan on xz(-43250 mm) { outline = polygon([[53095.6 mm, 43592.4 mm], [52271.3 mm, 46668.7 mm], [50678.9 mm, 49426.9 mm], [48426.9 mm, 51678.9 mm], [45668.7 mm, 53271.3 mm], [42592.4 mm, 54095.6 mm], [39407.6 mm, 54095.6 mm], [36331.3 mm, 53271.3 mm], [33573.1 mm, 51678.9 mm], [31321.1 mm, 49426.9 mm], [29728.7 mm, 46668.7 mm], [28904.4 mm, 43592.4 mm], [28904.4 mm, 40407.6 mm], [29728.7 mm, 37331.3 mm], [31321.1 mm, 34573.1 mm], [33573.1 mm, 32321.1 mm], [36331.3 mm, 30728.7 mm], [39407.6 mm, 29904.4 mm], [42592.4 mm, 29904.4 mm], [45668.7 mm, 30728.7 mm], [48426.9 mm, 32321.1 mm], [50678.9 mm, 34573.1 mm], [52271.3 mm, 37331.3 mm], [53095.6 mm, 40407.6 mm]]) + polygon([[-28904.4 mm, 43592.4 mm], [-29728.7 mm, 46668.7 mm], [-31321.1 mm, 49426.9 mm], [-33573.1 mm, 51678.9 mm], [-36331.3 mm, 53271.3 mm], [-39407.6 mm, 54095.6 mm], [-42592.4 mm, 54095.6 mm], [-45668.7 mm, 53271.3 mm], [-48426.9 mm, 51678.9 mm], [-50678.9 mm, 49426.9 mm], [-52271.3 mm, 46668.7 mm], [-53095.6 mm, 43592.4 mm], [-53095.6 mm, 40407.6 mm], [-52271.3 mm, 37331.3 mm], [-50678.9 mm, 34573.1 mm], [-48426.9 mm, 32321.1 mm], [-45668.7 mm, 30728.7 mm], [-42592.4 mm, 29904.4 mm], [-39407.6 mm, 29904.4 mm], [-36331.3 mm, 30728.7 mm], [-33573.1 mm, 32321.1 mm], [-31321.1 mm, 34573.1 mm], [-29728.7 mm, 37331.3 mm], [-28904.4 mm, 40407.6 mm]]) }
+  nacelles = extrude(nacelles_plan, 350 mm, down: true)
+  sketch centre_plan on xz(-36950 mm) { outline = polygon([[15325.8 mm, 41509.5 mm], [14736.9 mm, 44470.4 mm], [13581.6 mm, 47259.5 mm], [11904.4 mm, 49769.7 mm], [9769.7 mm, 51904.4 mm], [7259.5 mm, 53581.6 mm], [4470.4 mm, 54736.9 mm], [1509.5 mm, 55325.8 mm], [-1509.5 mm, 55325.8 mm], [-4470.4 mm, 54736.9 mm], [-7259.5 mm, 53581.6 mm], [-9769.7 mm, 51904.4 mm], [-11904.4 mm, 49769.7 mm], [-13581.6 mm, 47259.5 mm], [-14736.9 mm, 44470.4 mm], [-15325.8 mm, 41509.5 mm], [-15325.8 mm, 38490.5 mm], [-14736.9 mm, 35529.6 mm], [-13581.6 mm, 32740.5 mm], [-11904.4 mm, 30230.3 mm], [-9769.7 mm, 28095.6 mm], [-7259.5 mm, 26418.4 mm], [-4470.4 mm, 25263.1 mm], [-1509.5 mm, 24674.2 mm], [1509.5 mm, 24674.2 mm], [4470.4 mm, 25263.1 mm], [7259.5 mm, 26418.4 mm], [9769.7 mm, 28095.6 mm], [11904.4 mm, 30230.3 mm], [13581.6 mm, 32740.5 mm], [14736.9 mm, 35529.6 mm], [15325.8 mm, 38490.5 mm]]) }
+  centre = extrude(centre_plan, 350 mm, down: true)
+  sketch bars_r_plan on yz(30900 mm) { outline = polygon([[-6500 mm, 28450 mm], [10500 mm, 28450 mm], [10500 mm, 28950 mm], [-6500 mm, 28950 mm]]) + polygon([[-6500 mm, 51050 mm], [10500 mm, 51050 mm], [10500 mm, 51550 mm], [-6500 mm, 51550 mm]]) }
+  bars_r = extrude(bars_r_plan, 250 mm)
+  sketch bars_l_plan on yz(-30900 mm) { outline = polygon([[-6500 mm, 28450 mm], [10500 mm, 28450 mm], [10500 mm, 28950 mm], [-6500 mm, 28950 mm]]) + polygon([[-6500 mm, 51050 mm], [10500 mm, 51050 mm], [10500 mm, 51550 mm], [-6500 mm, 51550 mm]]) }
+  bars_l = extrude(bars_l_plan, 250 mm, down: true)
+  sketch belly_bars_plan on xy(10250 mm) { outline = polygon([[-9500 mm, -14920 mm], [9500 mm, -14920 mm], [9500 mm, -14480 mm], [-9500 mm, -14480 mm]]) + polygon([[-9500 mm, 14480 mm], [9500 mm, 14480 mm], [9500 mm, 14920 mm], [-9500 mm, 14920 mm]]) }
+  belly_bars = extrude(belly_bars_plan, 300 mm)
+  sketch nav_right_plan on xy(39300 mm) { outline = polygon([[31722.8 mm, -11762.7 mm], [31387.3 mm, -11427.2 mm], [30912.7 mm, -11427.2 mm], [30577.2 mm, -11762.7 mm], [30577.2 mm, -12237.3 mm], [30912.7 mm, -12572.8 mm], [31387.3 mm, -12572.8 mm], [31722.8 mm, -12237.3 mm]]) }
+  nav_right = extrude(nav_right_plan, 1400 mm)
+  // The lid lifts off here, at the belt
+  sketch lid_seam_plan on xy(40700 mm) { outline = polygon([[-70000 mm, -70000 mm], [70000 mm, -70000 mm], [70000 mm, 70000 mm], [-70000 mm, 70000 mm]]) }
+  lid_seam = cut(lid_seam_plan, depth: 45000 mm)
+  // Room for what stays standing: engines, their arms, the bridge
+  sketch lid_gap_0_plan on xy(58775 mm) { outline = polygon([[-18775 mm, 24375 mm], [18775 mm, 24375 mm], [18775 mm, 60075 mm], [-18775 mm, 60075 mm]]) }
+  lid_gap_0 = cut(lid_gap_0_plan, depth: 18575 mm)
+  sketch lid_gap_2_plan on xy(47225 mm) { outline = polygon([[17225 mm, 17925 mm], [60075 mm, 17925 mm], [60075 mm, 60075 mm], [17225 mm, 60075 mm]]) + polygon([[-60075 mm, 17925 mm], [-17225 mm, 17925 mm], [-17225 mm, 60075 mm], [-60075 mm, 60075 mm]]) }
+  lid_gap_2 = cut(lid_gap_2_plan, depth: 7025 mm)
+  sketch lid_gap_3_plan on xy(56525 mm) { outline = polygon([[25425 mm, 14425 mm], [60075 mm, 14425 mm], [60075 mm, 60075 mm], [25425 mm, 60075 mm]]) + polygon([[-60075 mm, 14425 mm], [-25425 mm, 14425 mm], [-25425 mm, 60075 mm], [-60075 mm, 60075 mm]]) }
+  lid_gap_3 = cut(lid_gap_3_plan, depth: 16325 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

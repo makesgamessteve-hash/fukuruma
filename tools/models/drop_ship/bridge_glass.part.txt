@@ -1,13 +1,13 @@
-partdown 2
+partdown 3
 part "Bridge windows" {
   material "Glass" (density: 0.0025 g/mm3)
   color "#26323d"
   made by cast then "tempering"
   or made by cast then machine
-  sketch band_a_plan on xy(47050) { outline = polygon([[-3787.9, -31570], [3787.9, -31570], [7620, -29093.1], [7620, -25880], [-7620, -25880], [-7620, -29093.1]]) }
-  sketch band_b_plan on xy(49550) { outline = polygon([[-3767.2, -31500], [3767.2, -31500], [7550, -29055], [7550, -25950], [-7550, -25950], [-7550, -29055]]) }
+  sketch band_a_plan on xy(47050 mm) { outline = polygon([[-3787.9 mm, -31570 mm], [3787.9 mm, -31570 mm], [7620 mm, -29093.1 mm], [7620 mm, -25880 mm], [-7620 mm, -25880 mm], [-7620 mm, -29093.1 mm]]) }
+  sketch band_b_plan on xy(49550 mm) { outline = polygon([[-3767.2 mm, -31500 mm], [3767.2 mm, -31500 mm], [7550 mm, -29055 mm], [7550 mm, -25950 mm], [-7550 mm, -25950 mm], [-7550 mm, -29055 mm]]) }
   band = loft([band_a_plan, band_b_plan])
-  sketch rear_plan on xy(52000) { outline = polygon([[-9000, -27700], [9000, -27700], [9000, -20000], [-9000, -20000]]) }
-  rear = cut(rear_plan, depth: 6000)
+  sketch rear_plan on xy(52000 mm) { outline = polygon([[-9000 mm, -27700 mm], [9000 mm, -27700 mm], [9000 mm, -20000 mm], [-9000 mm, -20000 mm]]) }
+  rear = cut(rear_plan, depth: 6000 mm)
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

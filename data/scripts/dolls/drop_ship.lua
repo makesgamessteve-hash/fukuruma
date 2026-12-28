@@ -6,6 +6,9 @@ local GLOW, WINDOW, NAV_R, NAV_G = { 0.45, 0.8, 1 }, { 1, 0.94, 0.82 }, { 1, 0.1
 return {
   id = "drop_ship", model = "models/drop_ship.glb", name = "Drop Ship", size_m = 12000, place = "sky", offset = { 16000, 0, 0 },
   carries = { continental_explorer = 1 },
+  -- its upper half lifts at the belt (the model's clip "open") for its cargo: where that stands in the hold, and how high it
+  -- goes to leave over the engines (m, both its own origin over the Drop Ship's)
+  lid = { hold = 4556, over = 9308 },
   sensors = { range = 2e5, resolution = 20, kinds = { "thermal", "EM", "seismic" } },
   seat = { 0, 0.48, 0.3 }, roughness = 0.35, metalness = 0.6, -- (just in front of the ball: nothing ahead of the eye)
   cockpit = { width = 10, height = 4.4, depth = 7, posts = 2, screens = 2, color = { 0.8, 0.82, 0.85 },

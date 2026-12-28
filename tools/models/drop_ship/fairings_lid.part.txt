@@ -1,0 +1,87 @@
+partdown 3
+part "Fairings and fins, lid" {
+  material "Ceramic composite" (density: 0.0025 g/mm3)
+  color "#e4e6e6"
+  made by layup then machine
+  or made by cast then machine
+  // Pylon shells, swept fins above and below
+  sketch pylon_top_r_a_plan on xy(44800 mm) { outline = polygon([[20500 mm, 18000 mm], [31500 mm, 21200 mm], [31500 mm, 31500 mm], [17500 mm, 23800 mm]]) }
+  sketch pylon_top_r_b_plan on xy(47000 mm) { outline = polygon([[21265.6 mm, 19784.9 mm], [30000 mm, 22325.8 mm], [30000 mm, 28963.1 mm], [19504.1 mm, 23190.4 mm]]) }
+  pylon_top_r = loft([pylon_top_r_a_plan, pylon_top_r_b_plan])
+  sketch pylon_low_r_a_plan on xy(37000 mm) { outline = polygon([[21265.6 mm, 19784.9 mm], [30000 mm, 22325.8 mm], [30000 mm, 28963.1 mm], [19504.1 mm, 23190.4 mm]]) }
+  sketch pylon_low_r_b_plan on xy(39200 mm) { outline = polygon([[20500 mm, 18000 mm], [31500 mm, 21200 mm], [31500 mm, 31500 mm], [17500 mm, 23800 mm]]) }
+  pylon_low_r = loft([pylon_low_r_a_plan, pylon_low_r_b_plan])
+  sketch pylon_web_r_plan on xy(39000 mm) { outline = polygon([[21163.5 mm, 19546.9 mm], [30200 mm, 22175.7 mm], [30200 mm, 29301.3 mm], [19236.9 mm, 23271.6 mm]]) }
+  pylon_web_r = extrude(pylon_web_r_plan, 6000 mm)
+  sketch fin_r_a_plan on xy(62500 mm) { outline = polygon([[12600 mm, 9500 mm], [14000 mm, 9500 mm], [14000 mm, 21500 mm], [12600 mm, 21500 mm]]) }
+  sketch fin_r_b_plan on xy(72800 mm) { outline = polygon([[16100 mm, 16500 mm], [16700 mm, 16500 mm], [16700 mm, 22000 mm], [16100 mm, 22000 mm]]) }
+  fin_r = loft([fin_r_a_plan, fin_r_b_plan])
+  sketch low_fin_r_a_plan on xy(14600 mm) { outline = polygon([[22600 mm, 16200 mm], [23200 mm, 16200 mm], [23200 mm, 21800 mm], [22600 mm, 21800 mm]]) }
+  sketch low_fin_r_b_plan on xy(24500 mm) { outline = polygon([[17600 mm, 11000 mm], [19000 mm, 11000 mm], [19000 mm, 21000 mm], [17600 mm, 21000 mm]]) }
+  low_fin_r = loft([low_fin_r_a_plan, low_fin_r_b_plan])
+  // Pylon shells, swept fins above and below
+  sketch pylon_top_l_a_plan on xy(44800 mm) { outline = polygon([[-17500 mm, 23800 mm], [-31500 mm, 31500 mm], [-31500 mm, 21200 mm], [-20500 mm, 18000 mm]]) }
+  sketch pylon_top_l_b_plan on xy(47000 mm) { outline = polygon([[-19504.1 mm, 23190.4 mm], [-30000 mm, 28963.1 mm], [-30000 mm, 22325.8 mm], [-21265.6 mm, 19784.9 mm]]) }
+  pylon_top_l = loft([pylon_top_l_a_plan, pylon_top_l_b_plan])
+  sketch pylon_low_l_a_plan on xy(37000 mm) { outline = polygon([[-19504.1 mm, 23190.4 mm], [-30000 mm, 28963.1 mm], [-30000 mm, 22325.8 mm], [-21265.6 mm, 19784.9 mm]]) }
+  sketch pylon_low_l_b_plan on xy(39200 mm) { outline = polygon([[-17500 mm, 23800 mm], [-31500 mm, 31500 mm], [-31500 mm, 21200 mm], [-20500 mm, 18000 mm]]) }
+  pylon_low_l = loft([pylon_low_l_a_plan, pylon_low_l_b_plan])
+  sketch pylon_web_l_plan on xy(39000 mm) { outline = polygon([[-19236.9 mm, 23271.6 mm], [-30200 mm, 29301.3 mm], [-30200 mm, 22175.7 mm], [-21163.5 mm, 19546.9 mm]]) }
+  pylon_web_l = extrude(pylon_web_l_plan, 6000 mm)
+  sketch fin_l_a_plan on xy(62500 mm) { outline = polygon([[-12600 mm, 21500 mm], [-14000 mm, 21500 mm], [-14000 mm, 9500 mm], [-12600 mm, 9500 mm]]) }
+  sketch fin_l_b_plan on xy(72800 mm) { outline = polygon([[-16100 mm, 22000 mm], [-16700 mm, 22000 mm], [-16700 mm, 16500 mm], [-16100 mm, 16500 mm]]) }
+  fin_l = loft([fin_l_a_plan, fin_l_b_plan])
+  sketch low_fin_l_a_plan on xy(14600 mm) { outline = polygon([[-22600 mm, 21800 mm], [-23200 mm, 21800 mm], [-23200 mm, 16200 mm], [-22600 mm, 16200 mm]]) }
+  sketch low_fin_l_b_plan on xy(24500 mm) { outline = polygon([[-17600 mm, 21000 mm], [-19000 mm, 21000 mm], [-19000 mm, 11000 mm], [-17600 mm, 11000 mm]]) }
+  low_fin_l = loft([low_fin_l_a_plan, low_fin_l_b_plan])
+  // Armour on the legs
+  frame greave_rb_f = place(origin: [19700 mm, 15100 mm, 16260 mm], z: [0.379426, 0.295109, -0.876896], x: [-0.613941, 0.789352, 0.000000])
+  sketch greave_rb_plan on greave_rb_f { outline = polygon([[-1750 mm, -1750 mm], [1750 mm, -1750 mm], [1750 mm, 1750 mm], [-1750 mm, 1750 mm]]) }
+  greave_rb = extrude(greave_rb_plan, 7590.4 mm)
+  frame cuff_rb_f = place(origin: [22940 mm, 17620 mm, 8772 mm], z: [0.379426, 0.295109, -0.876896], x: [-0.613941, 0.789352, 0.000000])
+  sketch cuff_rb_plan on cuff_rb_f { outline = polygon([[-1500 mm, -1500 mm], [1500 mm, -1500 mm], [1500 mm, 1500 mm], [-1500 mm, 1500 mm]]) }
+  cuff_rb = extrude(cuff_rb_plan, 3795.2 mm)
+  frame greave_rf_f = place(origin: [19700 mm, -15100 mm, 16260 mm], z: [0.379426, -0.295109, -0.876896], x: [0.613941, 0.789352, -0.000000])
+  sketch greave_rf_plan on greave_rf_f { outline = polygon([[-1750 mm, -1750 mm], [1750 mm, -1750 mm], [1750 mm, 1750 mm], [-1750 mm, 1750 mm]]) }
+  greave_rf = extrude(greave_rf_plan, 7590.4 mm)
+  frame cuff_rf_f = place(origin: [22940 mm, -17620 mm, 8772 mm], z: [0.379426, -0.295109, -0.876896], x: [0.613941, 0.789352, -0.000000])
+  sketch cuff_rf_plan on cuff_rf_f { outline = polygon([[-1500 mm, -1500 mm], [1500 mm, -1500 mm], [1500 mm, 1500 mm], [-1500 mm, 1500 mm]]) }
+  cuff_rf = extrude(cuff_rf_plan, 3795.2 mm)
+  frame greave_lb_f = place(origin: [-19700 mm, 15100 mm, 16260 mm], z: [-0.379426, 0.295109, -0.876896], x: [-0.613941, -0.789352, 0.000000])
+  sketch greave_lb_plan on greave_lb_f { outline = polygon([[-1750 mm, -1750 mm], [1750 mm, -1750 mm], [1750 mm, 1750 mm], [-1750 mm, 1750 mm]]) }
+  greave_lb = extrude(greave_lb_plan, 7590.4 mm)
+  frame cuff_lb_f = place(origin: [-22940 mm, 17620 mm, 8772 mm], z: [-0.379426, 0.295109, -0.876896], x: [-0.613941, -0.789352, 0.000000])
+  sketch cuff_lb_plan on cuff_lb_f { outline = polygon([[-1500 mm, -1500 mm], [1500 mm, -1500 mm], [1500 mm, 1500 mm], [-1500 mm, 1500 mm]]) }
+  cuff_lb = extrude(cuff_lb_plan, 3795.2 mm)
+  frame greave_lf_f = place(origin: [-19700 mm, -15100 mm, 16260 mm], z: [-0.379426, -0.295109, -0.876896], x: [0.613941, -0.789352, 0.000000])
+  sketch greave_lf_plan on greave_lf_f { outline = polygon([[-1750 mm, -1750 mm], [1750 mm, -1750 mm], [1750 mm, 1750 mm], [-1750 mm, 1750 mm]]) }
+  greave_lf = extrude(greave_lf_plan, 7590.4 mm)
+  frame cuff_lf_f = place(origin: [-22940 mm, -17620 mm, 8772 mm], z: [-0.379426, -0.295109, -0.876896], x: [0.613941, -0.789352, 0.000000])
+  sketch cuff_lf_plan on cuff_lf_f { outline = polygon([[-1500 mm, -1500 mm], [1500 mm, -1500 mm], [1500 mm, 1500 mm], [-1500 mm, 1500 mm]]) }
+  cuff_lf = extrude(cuff_lf_plan, 3795.2 mm)
+  // Room for the cargo inside
+  sketch hold_3_a_plan on xy(18671.7 mm) { outline = polygon([[19131 mm, 1673.7 mm], [18549.7 mm, 4970.4 mm], [17404.8 mm, 8116 mm], [15731 mm, 11015 mm], [13579.3 mm, 13579.3 mm], [11015 mm, 15731 mm], [8116 mm, 17404.8 mm], [4970.4 mm, 18549.7 mm], [1673.7 mm, 19131 mm], [-1673.7 mm, 19131 mm], [-4970.4 mm, 18549.7 mm], [-8116 mm, 17404.8 mm], [-11015 mm, 15731 mm], [-13579.3 mm, 13579.3 mm], [-15731 mm, 11015 mm], [-17404.8 mm, 8116 mm], [-18549.7 mm, 4970.4 mm], [-19131 mm, 1673.7 mm], [-19131 mm, -1673.7 mm], [-18549.7 mm, -4970.4 mm], [-17404.8 mm, -8116 mm], [-15731 mm, -11015 mm], [-13579.3 mm, -13579.3 mm], [-11015 mm, -15731 mm], [-8116 mm, -17404.8 mm], [-4970.4 mm, -18549.7 mm], [-1673.7 mm, -19131 mm], [1673.7 mm, -19131 mm], [4970.4 mm, -18549.7 mm], [8116 mm, -17404.8 mm], [11015 mm, -15731 mm], [13579.3 mm, -13579.3 mm], [15731 mm, -11015 mm], [17404.8 mm, -8116 mm], [18549.7 mm, -4970.4 mm], [19131 mm, -1673.7 mm]]) }
+  sketch hold_3_b_plan on xy(23130.6 mm) { outline = polygon([[23130.4 mm, 2023.7 mm], [22427.6 mm, 6009.5 mm], [21043.4 mm, 9812.7 mm], [19019.7 mm, 13317.7 mm], [16418.2 mm, 16418.2 mm], [13317.7 mm, 19019.7 mm], [9812.7 mm, 21043.4 mm], [6009.5 mm, 22427.6 mm], [2023.7 mm, 23130.4 mm], [-2023.7 mm, 23130.4 mm], [-6009.5 mm, 22427.6 mm], [-9812.7 mm, 21043.4 mm], [-13317.7 mm, 19019.7 mm], [-16418.2 mm, 16418.2 mm], [-19019.7 mm, 13317.7 mm], [-21043.4 mm, 9812.7 mm], [-22427.6 mm, 6009.5 mm], [-23130.4 mm, 2023.7 mm], [-23130.4 mm, -2023.7 mm], [-22427.6 mm, -6009.5 mm], [-21043.4 mm, -9812.7 mm], [-19019.7 mm, -13317.7 mm], [-16418.2 mm, -16418.2 mm], [-13317.7 mm, -19019.7 mm], [-9812.7 mm, -21043.4 mm], [-6009.5 mm, -22427.6 mm], [-2023.7 mm, -23130.4 mm], [2023.7 mm, -23130.4 mm], [6009.5 mm, -22427.6 mm], [9812.7 mm, -21043.4 mm], [13317.7 mm, -19019.7 mm], [16418.2 mm, -16418.2 mm], [19019.7 mm, -13317.7 mm], [21043.4 mm, -9812.7 mm], [22427.6 mm, -6009.5 mm], [23130.4 mm, -2023.7 mm]]) }
+  hold_3 = cut(loft: [hold_3_a_plan, hold_3_b_plan])
+  sketch hold_4_a_plan on xy(23130.6 mm) { outline = polygon([[23130.4 mm, 2023.7 mm], [22427.6 mm, 6009.5 mm], [21043.4 mm, 9812.7 mm], [19019.7 mm, 13317.7 mm], [16418.2 mm, 16418.2 mm], [13317.7 mm, 19019.7 mm], [9812.7 mm, 21043.4 mm], [6009.5 mm, 22427.6 mm], [2023.7 mm, 23130.4 mm], [-2023.7 mm, 23130.4 mm], [-6009.5 mm, 22427.6 mm], [-9812.7 mm, 21043.4 mm], [-13317.7 mm, 19019.7 mm], [-16418.2 mm, 16418.2 mm], [-19019.7 mm, 13317.7 mm], [-21043.4 mm, 9812.7 mm], [-22427.6 mm, 6009.5 mm], [-23130.4 mm, 2023.7 mm], [-23130.4 mm, -2023.7 mm], [-22427.6 mm, -6009.5 mm], [-21043.4 mm, -9812.7 mm], [-19019.7 mm, -13317.7 mm], [-16418.2 mm, -16418.2 mm], [-13317.7 mm, -19019.7 mm], [-9812.7 mm, -21043.4 mm], [-6009.5 mm, -22427.6 mm], [-2023.7 mm, -23130.4 mm], [2023.7 mm, -23130.4 mm], [6009.5 mm, -22427.6 mm], [9812.7 mm, -21043.4 mm], [13317.7 mm, -19019.7 mm], [16418.2 mm, -16418.2 mm], [19019.7 mm, -13317.7 mm], [21043.4 mm, -9812.7 mm], [22427.6 mm, -6009.5 mm], [23130.4 mm, -2023.7 mm]]) }
+  sketch hold_4_b_plan on xy(28326.7 mm) { outline = polygon([[26119 mm, 2285.1 mm], [25325.4 mm, 6785.9 mm], [23762.3 mm, 11080.5 mm], [21477.1 mm, 15038.5 mm], [18539.5 mm, 18539.5 mm], [15038.5 mm, 21477.1 mm], [11080.5 mm, 23762.3 mm], [6785.9 mm, 25325.4 mm], [2285.1 mm, 26119 mm], [-2285.1 mm, 26119 mm], [-6785.9 mm, 25325.4 mm], [-11080.5 mm, 23762.3 mm], [-15038.5 mm, 21477.1 mm], [-18539.5 mm, 18539.5 mm], [-21477.1 mm, 15038.5 mm], [-23762.3 mm, 11080.5 mm], [-25325.4 mm, 6785.9 mm], [-26119 mm, 2285.1 mm], [-26119 mm, -2285.1 mm], [-25325.4 mm, -6785.9 mm], [-23762.3 mm, -11080.5 mm], [-21477.1 mm, -15038.5 mm], [-18539.5 mm, -18539.5 mm], [-15038.5 mm, -21477.1 mm], [-11080.5 mm, -23762.3 mm], [-6785.9 mm, -25325.4 mm], [-2285.1 mm, -26119 mm], [2285.1 mm, -26119 mm], [6785.9 mm, -25325.4 mm], [11080.5 mm, -23762.3 mm], [15038.5 mm, -21477.1 mm], [18539.5 mm, -18539.5 mm], [21477.1 mm, -15038.5 mm], [23762.3 mm, -11080.5 mm], [25325.4 mm, -6785.9 mm], [26119 mm, -2285.1 mm]]) }
+  hold_4 = cut(loft: [hold_4_a_plan, hold_4_b_plan])
+  sketch hold_6_a_plan on xy(34032.9 mm) { outline = polygon([[27966 mm, 2446.7 mm], [27116.3 mm, 7265.8 mm], [25442.6 mm, 11864.1 mm], [22995.9 mm, 16101.9 mm], [19850.5 mm, 19850.5 mm], [16101.9 mm, 22995.9 mm], [11864.1 mm, 25442.6 mm], [7265.8 mm, 27116.3 mm], [2446.7 mm, 27966 mm], [-2446.7 mm, 27966 mm], [-7265.8 mm, 27116.3 mm], [-11864.1 mm, 25442.6 mm], [-16101.9 mm, 22995.9 mm], [-19850.5 mm, 19850.5 mm], [-22995.9 mm, 16101.9 mm], [-25442.6 mm, 11864.1 mm], [-27116.3 mm, 7265.8 mm], [-27966 mm, 2446.7 mm], [-27966 mm, -2446.7 mm], [-27116.3 mm, -7265.8 mm], [-25442.6 mm, -11864.1 mm], [-22995.9 mm, -16101.9 mm], [-19850.5 mm, -19850.5 mm], [-16101.9 mm, -22995.9 mm], [-11864.1 mm, -25442.6 mm], [-7265.8 mm, -27116.3 mm], [-2446.7 mm, -27966 mm], [2446.7 mm, -27966 mm], [7265.8 mm, -27116.3 mm], [11864.1 mm, -25442.6 mm], [16101.9 mm, -22995.9 mm], [19850.5 mm, -19850.5 mm], [22995.9 mm, -16101.9 mm], [25442.6 mm, -11864.1 mm], [27116.3 mm, -7265.8 mm], [27966 mm, -2446.7 mm]]) }
+  sketch hold_6_b_plan on xy(40000 mm) { outline = polygon([[28590.8 mm, 2501.4 mm], [27722.1 mm, 7428.1 mm], [26011 mm, 12129.1 mm], [23509.7 mm, 16461.6 mm], [20294 mm, 20294 mm], [16461.6 mm, 23509.7 mm], [12129.1 mm, 26011 mm], [7428.1 mm, 27722.1 mm], [2501.4 mm, 28590.8 mm], [-2501.4 mm, 28590.8 mm], [-7428.1 mm, 27722.1 mm], [-12129.1 mm, 26011 mm], [-16461.6 mm, 23509.7 mm], [-20294 mm, 20294 mm], [-23509.7 mm, 16461.6 mm], [-26011 mm, 12129.1 mm], [-27722.1 mm, 7428.1 mm], [-28590.8 mm, 2501.4 mm], [-28590.8 mm, -2501.4 mm], [-27722.1 mm, -7428.1 mm], [-26011 mm, -12129.1 mm], [-23509.7 mm, -16461.6 mm], [-20294 mm, -20294 mm], [-16461.6 mm, -23509.7 mm], [-12129.1 mm, -26011 mm], [-7428.1 mm, -27722.1 mm], [-2501.4 mm, -28590.8 mm], [2501.4 mm, -28590.8 mm], [7428.1 mm, -27722.1 mm], [12129.1 mm, -26011 mm], [16461.6 mm, -23509.7 mm], [20294 mm, -20294 mm], [23509.7 mm, -16461.6 mm], [26011 mm, -12129.1 mm], [27722.1 mm, -7428.1 mm], [28590.8 mm, -2501.4 mm]]) }
+  hold_6 = cut(loft: [hold_6_a_plan, hold_6_b_plan])
+  sketch hold_7_a_plan on xy(40000 mm) { outline = polygon([[28590.8 mm, 2501.4 mm], [27722.1 mm, 7428.1 mm], [26011 mm, 12129.1 mm], [23509.7 mm, 16461.6 mm], [20294 mm, 20294 mm], [16461.6 mm, 23509.7 mm], [12129.1 mm, 26011 mm], [7428.1 mm, 27722.1 mm], [2501.4 mm, 28590.8 mm], [-2501.4 mm, 28590.8 mm], [-7428.1 mm, 27722.1 mm], [-12129.1 mm, 26011 mm], [-16461.6 mm, 23509.7 mm], [-20294 mm, 20294 mm], [-23509.7 mm, 16461.6 mm], [-26011 mm, 12129.1 mm], [-27722.1 mm, 7428.1 mm], [-28590.8 mm, 2501.4 mm], [-28590.8 mm, -2501.4 mm], [-27722.1 mm, -7428.1 mm], [-26011 mm, -12129.1 mm], [-23509.7 mm, -16461.6 mm], [-20294 mm, -20294 mm], [-16461.6 mm, -23509.7 mm], [-12129.1 mm, -26011 mm], [-7428.1 mm, -27722.1 mm], [-2501.4 mm, -28590.8 mm], [2501.4 mm, -28590.8 mm], [7428.1 mm, -27722.1 mm], [12129.1 mm, -26011 mm], [16461.6 mm, -23509.7 mm], [20294 mm, -20294 mm], [23509.7 mm, -16461.6 mm], [26011 mm, -12129.1 mm], [27722.1 mm, -7428.1 mm], [28590.8 mm, -2501.4 mm]]) }
+  sketch hold_7_b_plan on xy(45967.1 mm) { outline = polygon([[27966 mm, 2446.7 mm], [27116.3 mm, 7265.8 mm], [25442.6 mm, 11864.1 mm], [22995.9 mm, 16101.9 mm], [19850.5 mm, 19850.5 mm], [16101.9 mm, 22995.9 mm], [11864.1 mm, 25442.6 mm], [7265.8 mm, 27116.3 mm], [2446.7 mm, 27966 mm], [-2446.7 mm, 27966 mm], [-7265.8 mm, 27116.3 mm], [-11864.1 mm, 25442.6 mm], [-16101.9 mm, 22995.9 mm], [-19850.5 mm, 19850.5 mm], [-22995.9 mm, 16101.9 mm], [-25442.6 mm, 11864.1 mm], [-27116.3 mm, 7265.8 mm], [-27966 mm, 2446.7 mm], [-27966 mm, -2446.7 mm], [-27116.3 mm, -7265.8 mm], [-25442.6 mm, -11864.1 mm], [-22995.9 mm, -16101.9 mm], [-19850.5 mm, -19850.5 mm], [-16101.9 mm, -22995.9 mm], [-11864.1 mm, -25442.6 mm], [-7265.8 mm, -27116.3 mm], [-2446.7 mm, -27966 mm], [2446.7 mm, -27966 mm], [7265.8 mm, -27116.3 mm], [11864.1 mm, -25442.6 mm], [16101.9 mm, -22995.9 mm], [19850.5 mm, -19850.5 mm], [22995.9 mm, -16101.9 mm], [25442.6 mm, -11864.1 mm], [27116.3 mm, -7265.8 mm], [27966 mm, -2446.7 mm]]) }
+  hold_7 = cut(loft: [hold_7_a_plan, hold_7_b_plan])
+  sketch hold_11_a_plan on xy(61328.3 mm) { outline = polygon([[19131 mm, 1673.7 mm], [18549.7 mm, 4970.4 mm], [17404.8 mm, 8116 mm], [15731 mm, 11015 mm], [13579.3 mm, 13579.3 mm], [11015 mm, 15731 mm], [8116 mm, 17404.8 mm], [4970.4 mm, 18549.7 mm], [1673.7 mm, 19131 mm], [-1673.7 mm, 19131 mm], [-4970.4 mm, 18549.7 mm], [-8116 mm, 17404.8 mm], [-11015 mm, 15731 mm], [-13579.3 mm, 13579.3 mm], [-15731 mm, 11015 mm], [-17404.8 mm, 8116 mm], [-18549.7 mm, 4970.4 mm], [-19131 mm, 1673.7 mm], [-19131 mm, -1673.7 mm], [-18549.7 mm, -4970.4 mm], [-17404.8 mm, -8116 mm], [-15731 mm, -11015 mm], [-13579.3 mm, -13579.3 mm], [-11015 mm, -15731 mm], [-8116 mm, -17404.8 mm], [-4970.4 mm, -18549.7 mm], [-1673.7 mm, -19131 mm], [1673.7 mm, -19131 mm], [4970.4 mm, -18549.7 mm], [8116 mm, -17404.8 mm], [11015 mm, -15731 mm], [13579.3 mm, -13579.3 mm], [15731 mm, -11015 mm], [17404.8 mm, -8116 mm], [18549.7 mm, -4970.4 mm], [19131 mm, -1673.7 mm]]) }
+  sketch hold_11_b_plan on xy(64854.9 mm) { outline = polygon([[14295.4 mm, 1250.7 mm], [13861 mm, 3714.1 mm], [13005.5 mm, 6064.6 mm], [11754.8 mm, 8230.8 mm], [10147 mm, 10147 mm], [8230.8 mm, 11754.8 mm], [6064.6 mm, 13005.5 mm], [3714.1 mm, 13861 mm], [1250.7 mm, 14295.4 mm], [-1250.7 mm, 14295.4 mm], [-3714.1 mm, 13861 mm], [-6064.6 mm, 13005.5 mm], [-8230.8 mm, 11754.8 mm], [-10147 mm, 10147 mm], [-11754.8 mm, 8230.8 mm], [-13005.5 mm, 6064.6 mm], [-13861 mm, 3714.1 mm], [-14295.4 mm, 1250.7 mm], [-14295.4 mm, -1250.7 mm], [-13861 mm, -3714.1 mm], [-13005.5 mm, -6064.6 mm], [-11754.8 mm, -8230.8 mm], [-10147 mm, -10147 mm], [-8230.8 mm, -11754.8 mm], [-6064.6 mm, -13005.5 mm], [-3714.1 mm, -13861 mm], [-1250.7 mm, -14295.4 mm], [1250.7 mm, -14295.4 mm], [3714.1 mm, -13861 mm], [6064.6 mm, -13005.5 mm], [8230.8 mm, -11754.8 mm], [10147 mm, -10147 mm], [11754.8 mm, -8230.8 mm], [13005.5 mm, -6064.6 mm], [13861 mm, -3714.1 mm], [14295.4 mm, -1250.7 mm]]) }
+  hold_11 = cut(loft: [hold_11_a_plan, hold_11_b_plan])
+  // The lid lifts off here, at the belt
+  sketch lid_seam_plan on xy(40700 mm) { outline = polygon([[-70000 mm, -70000 mm], [70000 mm, -70000 mm], [70000 mm, 70000 mm], [-70000 mm, 70000 mm]]) }
+  lid_seam = cut(lid_seam_plan, depth: 45000 mm)
+  // Room for what stays standing: engines, their arms, the bridge
+  sketch lid_gap_0_plan on xy(58775 mm) { outline = polygon([[-18775 mm, 24375 mm], [18775 mm, 24375 mm], [18775 mm, 60075 mm], [-18775 mm, 60075 mm]]) }
+  lid_gap_0 = cut(lid_gap_0_plan, depth: 18575 mm)
+  sketch lid_gap_2_plan on xy(47225 mm) { outline = polygon([[17225 mm, 17925 mm], [60075 mm, 17925 mm], [60075 mm, 60075 mm], [17225 mm, 60075 mm]]) + polygon([[-60075 mm, 17925 mm], [-17225 mm, 17925 mm], [-17225 mm, 60075 mm], [-60075 mm, 60075 mm]]) }
+  lid_gap_2 = cut(lid_gap_2_plan, depth: 7025 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
