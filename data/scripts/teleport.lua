@@ -1,5 +1,5 @@
 -- The teleport menu, for testing (F2): every doll out in this system, then its decks (those numbered and those its
--- lifts reach), then the places on a deck: its seat, tram stops, lifts, ramps and rooms. Choosing one puts the Commander
+-- lifts reach), then the places on a deck: its seat, tram stops, lifts and rooms. Choosing one puts the Commander
 -- there on foot; "Controls" sits them at the doll's controls, the Exosuit puts them out on foot beside it. A menu
 -- (the dialogue's open talk {tree = "teleport", node, doll, deck, page}): simulation state, so the move is a command.
 local sim = require("fk.sim")
@@ -48,7 +48,7 @@ function teleport.places(kind, n)
     if f[1] == "seat" then add("Seat", f[2], f[3])
     elseif f[1] == "tram" then add("Tram: " .. f.stop .. (f.line and f.line ~= "keel" and " (" .. f.line .. ")" or ""), f[2], f[3])
     elseif f[1] == "lift" and f.to then add("Lift to " .. (interior.deck(kind, f.to).name or "deck " .. f.to), f[2], f[3])
-    elseif f[1] == "ramp" then add("Ramp: " .. label(f.kind), f[2], f[3])
+    elseif f[1] == "ramp" then add("Boarding lift: " .. label(f.kind), f[2], f[3])
     end
   end
   for _, r in ipairs(l.rooms) do
@@ -63,6 +63,17 @@ function teleport.go(d, n, x, z)
   if d.kind == "exosuit" then s.at, s.walk = d.id, nil return end
   s.at = d.id
   s.walk = n and { doll = d.id, x = x, z = z, deck = n > 1 and n or nil } or nil
+end
+
+-- The Jump Ship docked at Harbour and the Commander in its concourse (for the tests that begin there).
+function teleport.harbour()
+  local ship, harbour
+  for _, d in ipairs(chain.state().dolls) do
+    if d.kind == "jump_ship" then ship = d elseif d.kind == "harbour" then harbour = d end
+  end
+  chain.dock(ship, harbour)
+  local at = interior.layout("harbour").concourse
+  teleport.go(harbour, 1, at[1], at[2])
 end
 
 local function dolls_here()

@@ -385,8 +385,8 @@ end
 local function star_of(seed, sector) return universe.star(sector, seed) end
 
 local function home_star()
-  local star = universe.home()
-  return star
+  local u = universe.state()
+  return universe.star(u.home_sector, u.home)
 end
 
 -- The next star on the way to target (within the drive's reach), a greedy search over the galaxy's stars.
@@ -540,7 +540,7 @@ function Bot:go_up(c)
   if c.kind == "space_station" then
     local t = chain.teleport_target()
     if p and chain.linked(c, p) then self:press("board", { id = p.id }) self.intent = "board up to jump ship" return end
-    if t then self:press("teleport", { id = t }) self.intent = "teleport to jump ship" return end
+    if t then self:press("teleport", { id = t }) self.intent = "shuttle to jump ship" return end
   end
   if p and chain.linked(c, p) then
     self.intent = "board up to " .. p.kind
@@ -773,6 +773,7 @@ function Bot:think()
   -- walking inside a doll
   if w then
     if w.ride then self.intent = "on the tram" return end
+    if w.lift then self.intent = "on the lift" return end
     local f, want = self:need_fixture()
     if f and not self.used_need then
       if self:walk_to(f, want) then self.used_need = sim.tick self:count(want) end
@@ -816,14 +817,14 @@ function Bot:think()
         return self:walk_to(find_fixture(layout, "board"), "mission board")
       end
       if w.z > -100 then return self:walk_to(find_fixture(layout, "tram"), "tram (corridor stop)") end
-      return self:walk_to(find_fixture(layout, "ramp", "jump_ship"), "Jump Ship ramp")
+      return self:walk_to(find_fixture(layout, "ramp", "jump_ship"), "Jump Ship boarding lift")
     end
     if c.kind == "harbour" and w.docked == "jump_ship" then
       local leave = (contracts.active() and contracts.active().complete) or (ending.ready() and not ending.chosen())
         or (not contracts.active() and (contracts.state().done == 0 or self.more_contracts) and not self.board_done)
       self.board_done = nil
       -- the exit is on the keel deck (1), the seat in the Crown (2): by the lift between them
-      return self:on_deck(w, leave and "exit" or "seat", leave and 1 or 2, leave and "the ramp down (exit)" or "the seat (launch)")
+      return self:on_deck(w, leave and "exit" or "seat", leave and 1 or 2, leave and "the lift down (exit)" or "the seat (launch)")
     end
     -- any other doll: back to the seat (deck 1)
     if w.deck and w.deck > 1 then
@@ -895,8 +896,8 @@ function Bot:think()
     if c.kind ~= "jump_ship" then self.intent = "up to the Jump Ship (home system)" return self:go_up(c) end
     local harbour = chain.find(c.parent)
     if harbour and chain.here(harbour) then self.intent = "dock" return self:press("board", { id = harbour.id }) end
-    local _, _, place = universe.home()
-    if universe.can_survey() and u.place ~= place then
+    local place = harbour and harbour.world
+    if place and universe.can_survey() and u.place ~= place then
       self.intent = "survey back to Harbour's world"
       return self:press("survey", { place = place })
     end

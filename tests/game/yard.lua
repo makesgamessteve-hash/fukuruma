@@ -19,6 +19,9 @@ return scenario {
     t.frames(3)
     game.new_game({ sibling = "castor" })
     t.frames(3)
+    require("teleport").harbour() -- (up the chain: the field_start scenario)
+    t.frames(2)
+    game.transit.cruise = nil
     local desk
     for _, f in ipairs(interior.layout("harbour").fixtures) do if f[1] == "yard" then desk = f end end
     local w = chain.state().walk

@@ -130,7 +130,10 @@ function contracts.objective()
   local walking = chain.walking()
   local warning = contracts.warning()
   if warning then return warning end
-  if not a then return S("journal.board") end
+  if not a then -- (up the chain to Harbour's board)
+    if at.kind == "harbour" then return S("journal.board") end
+    return (contracts.homeward():gsub("^DONE: ", S("journal.to_harbour") .. " "))
+  end
   if a.complete then return contracts.homeward() end
   if not a.arrived then
     if walking and chain.walk_kind() == "jump_ship" then return S("journal.to_seat") end -- (aboard, docked or not)
@@ -178,6 +181,10 @@ function contracts.homeward()
   for _, d in ipairs(chain.state().dolls) do if d.kind == "harbour" then harbour = d end end
   if c.kind == "harbour" then return S("journal.hand_in") end
   if c.kind == "jump_ship" and not chain.walking() then
+    local u = require("universe").state()
+    if harbour and harbour.system == u.seed and not chain.here(harbour) then -- (at another of its system's worlds)
+      return S("journal.home_world", require("universe").view().sys.bodies[harbour.world].name:upper())
+    end
     return S(harbour and chain.here(harbour) and "journal.dock" or "journal.jump_home")
   end
   if chain.walking() then return S("journal.inside_up") end
@@ -203,14 +210,18 @@ function contracts.descent()
   end
   if down then return S("journal.board_down", dolls.by_id[chain.find(down).kind].name:upper()) end
   if kind then return S("journal.deploy", dolls.by_id[kind].name:upper()) end
-  if dolls.by_id[c.kind].place == "orbit" then return S("journal.survey") end
+  if c.kind == "jump_ship" then return S("journal.survey") end
+  if dolls.by_id[c.kind].place == "orbit" then return S("journal.to_bridge") end
   return S("journal.chart")
 end
 
 -- Sets up the board's fixture (interior: "board" in Harbour's concourse) and the menu it opens.
 function contracts.install()
   local dialogue = require("dialogue")
-  chain.homeward = function() local a = state().active return a ~= nil and a.complete == true end
+  chain.homeward = function() -- (no contract: to Harbour for one)
+    local a = state().active
+    return a and a.complete == true or not a and require("story").state().sibling ~= nil
+  end
   chain.fixtures.board = {
     hint = function() return S("hint.board_menu") end,
     act = function() if not dialogue.open() then dialogue.menu("board", "board") end end,

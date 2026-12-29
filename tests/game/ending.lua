@@ -20,6 +20,9 @@ return scenario {
     t.frames(3)
     game.new_game({ sibling = "mira" })
     t.frames(3)
+    require("teleport").harbour() -- (up the chain: the field_start scenario)
+    t.frames(2)
+    game.transit.cruise = nil
     local s = chain.state()
     local hall
     for _, r in ipairs(interior.layout("harbour").rooms) do if r.name == interior.BRIDGE.name then hall = r end end

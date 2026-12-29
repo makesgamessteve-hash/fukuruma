@@ -33,6 +33,7 @@ local hud = require("hud")
 local UI = require("fk.ui").COLORS -- (one look for every screen: visual-style spec)
 local frames = require("fk.frames")
 local universe = require("universe")
+local transit = require("transit")
 local navmap = require("navmap")
 local terrain = require("terrain")
 local scatter = require("scatter")
@@ -82,10 +83,10 @@ local CRATE_SIZE, CRATE_MASS = 1.6, 400 -- kg: the suit can push them
 
 function game.init()
   -- A game started by a player (fk.story: the engine's word, and a seed for a new universe) opens on the title screen,
-  -- with Harbour behind it; scenarios, tests and --sandbox start on the range (story-start spec).
+  -- with the field behind it; scenarios, tests and --sandbox start on the range (story-start spec).
   local first = fk.story and not fk.coop and not game.titled
   if first then game.story_start = game.story_start or { sibling = "mira" } end
-  if fk.story and fk.coop and not game.titled then -- co-op: both games start at Harbour on the seed they share, no title
+  if fk.story and fk.coop and not game.titled then -- co-op: both games start in the field on the seed they share, no title
     game.titled, game.story_start = true, game.story_start or { sibling = "mira" }
   end
   game.graphics = graphics.load(fk.gfx.device())
@@ -133,7 +134,7 @@ function game.init()
   game.world = fk.physics.world({ gravity = { 0, -9.81, 0 } })
   game.world:add({ shape = "box", size = { GROUND_SIZE, 1, GROUND_SIZE }, position = { 0, -0.5, 0 }, friction = 0.8 })
   game.ground_tile, game.ground_view, game.plants, game.dug, game.weather = {}, {}, {}, {}, {}
-  local story_start = game.story_start -- (story-start spec: a new game at Harbour; nil: the sandbox, on the range)
+  local story_start = game.story_start -- (story-start spec: a new game in the field; nil: the sandbox, on the range)
   if not story_start then game.world:add({ shape = "box", size = { 0.8, 6, 0.8 }, position = { 6, 3, 4 } }) end -- the tower
   game.crates = {}
   for i, p in ipairs(story_start and {} or CRATES) do
@@ -145,7 +146,7 @@ function game.init()
     step = 0.5, slope = 40, push = 800 })
   sim.attach("physics", { state = function() return game.world:state() end, restore = function(data) game.world:restore(data) end })
   -- The range stands on a world of the current star system; its gravity is the world's.
-  universe.install(function(g) game.world:gravity({ 0, -g, 0 }) end)
+  universe.install(function(g) game.world:gravity({ 0, -g, 0 }) end, game.story_start ~= nil)
   game.sky_sphere = fk.gfx.mesh(shapes.sphere(1, 24, { 1, 1, 1 }))
 
   game.suit = sim.create()
@@ -255,6 +256,8 @@ function game.init()
   feel.listen(sim, feedback, -- every bundle plays on its event (mods add bundles to feedback)
     function() return game.listener() end)
   sim.listen("recall", function(e) chain.taken(game.chain_view or {}, e, feel.time) end) -- (seen to fly aboard)
+  game.transit = {}
+  transit.listen(game.transit, function() return feel.time end, function() return game.in_story() and not game.xr and game.view == "helmet" end)
   sim.listen("jump", function() game.jump_fx = 0 end) -- the streaks and the flash (presentation)
   for _, name in ipairs({ "dock", "arrived", "jump" }) do -- (crews spec: the crew about the Commander look out; one says a line)
     sim.listen(name, function()
@@ -396,11 +399,11 @@ function game.save()
   game.notice("Game saved")
 end
 
--- Whether this is a story game (started at Harbour), from its saved state.
+-- Whether this is a story game (started by a player), from its saved state.
 function game.in_story() return story.id ~= nil and sim.alive(story.id) and story.state().sibling ~= nil end
 
 -- A new story game (story-start spec): o = {sibling = "castor" | "mira", death = "clone" | "legacy" (kept as the
--- setting), seed (the new universe's; else the current one)}. Starts at Harbour.
+-- setting), seed (the new universe's; else the current one)}. Starts in the field (chain.field).
 function game.new_game(o)
   if o.seed then fk.seed(o.seed) end
   if o.death then
@@ -529,7 +532,7 @@ function game.input()
     fk.input.capture(capture)
     game.captured = capture
   end
-  local busy = menu.open or navmap.open or dialogue.open() or help.open -- (in a talk or menu the suit holds still; its options are keys 1 to 4, and to 9 in long menus)
+  local busy = transit.busy(game.transit) or menu.open or navmap.open or dialogue.open() or help.open -- (in a talk or menu the suit holds still; its options are keys 1 to 4, and to 9 in long menus)
   if not busy then look() end
   local x, y = actions.value("move_x"), actions.value("move_y")
   local len = math.sqrt(x * x + y * y)
@@ -781,6 +784,9 @@ function game.draw(alpha, dt)
     if walk then -- on foot inside a doll: a human's eyes in its rooms (or in a lift between two decks)
       eye, turn = chain.walk_eye(chain.find(walk.doll), walk)
     end
+    local way, way_yaw, way_pitch = transit.view(game.transit, eye, feel.time) -- (changing dolls: the shuttle's way there)
+    local level = game.helmet.pitch
+    if way then eye, walk, seated, turn, game.helmet.pitch = way, nil, nil, way_yaw - game.helmet.yaw, way_pitch end
     game.eye = eye
     local look = game.helmet.yaw -- in a seat or inside a doll, the head turns from the doll's front
     game.helmet.yaw = look + turn
@@ -798,7 +804,7 @@ function game.draw(alpha, dt)
       shake[2] = shake[2] + game.ride_push * comfort.current.head_bob
     else game.ride_v, game.ride_push = nil, nil end
     view, projection = game.helmet:matrices(eye, w / h, shake)
-    game.helmet.yaw = look
+    game.helmet.yaw, game.helmet.pitch = look, level
     local loud = seated and chain.engine(seated) or 0 -- the engines heard from the seat
     if loud > 0 and not game.engine then game.engine = fk.audio.play("engine_loop", { loop = true, bus = "ambient", volume = 0 }) end
     if game.engine then
@@ -810,13 +816,21 @@ function game.draw(alpha, dt)
   local inv_x, inv_y, inv_z = -(view[1] * view[13] + view[2] * view[14] + view[3] * view[15]),
     -(view[5] * view[13] + view[6] * view[14] + view[7] * view[15]), -(view[9] * view[13] + view[10] * view[14] + view[11] * view[15])
   local half_fov = math.rad(game.view == "drone" and game.drone.fov or comfort.current.fov) / 2
-  terrain.draw(game.ground_view, universe.ground(), { inv_x, inv_y, inv_z }, { -view[3], -view[7], -view[11] },
+  terrain.draw(game.ground_view, universe.globe(), { inv_x, inv_y, inv_z }, { -view[3], -view[7], -view[11] },
     math.atan(math.tan(half_fov) * math.sqrt(1 + (w / h) * (w / h))), h / (2 * math.tan(half_fov)), false,
     { digs = dig.nearest({ inv_x, inv_y, inv_z }), wet = game.now and game.now.look.wet, snow = game.now and game.now.look.snow,
       dust = game.now and game.now.look.dust })
   dig.draw(game.dug, universe.ground(), pdt, function(x, z) return game.world:height(x, z) end)
   dig.lamp(game.world, { inv_x, inv_y, inv_z })
   game.chain_view = game.chain_view or {}
+  if game.view ~= "helmet" then game.transit.way, game.transit.pending = nil, nil end -- (the drone's view: no way to wait for)
+  local way = game.transit.way
+  game.chain_view.outside = way -- (on the way between two dolls: both are seen from outside)
+  if way then -- the shuttle's cabin round the eye
+    game.shuttle = game.shuttle or fk.gfx.mesh(hull.build(transit.CABIN, 1))
+    fk.gfx.draw(game.shuttle, mat4.multiply(mat4.translation(game.eye[1], game.eye[2] - interior.EYE, game.eye[3]),
+      mat4.rotation_y(math.atan(-view[3], -view[11]))), { roughness = 0.4, metalness = 0.5, slice = "local" })
+  end
   chain.draw(game.chain_view, { inv_x, inv_y, inv_z }, feel.time)
   game.creature_view = game.creature_view or {}
   ecology.draw(game.creature_view, { inv_x, inv_y, inv_z }, feel.time)
@@ -842,7 +856,7 @@ function game.draw(alpha, dt)
   game.cockpit_now = nil
   local copilot = net.active() and (net.me or 1) > 1 and chain.pilot(net.me)
   local walk = not copilot and chain.walking()
-  local inside = copilot or walk and chain.find(walk.doll) or (not chain.on_foot() and chain.current())
+  local inside = not way and (copilot or walk and chain.find(walk.doll) or (not chain.on_foot() and chain.current()))
   if inside and game.view == "helmet" then -- the doll's cockpit at the seat and, on foot, its rooms (vessel-interiors spec)
     local kind = walk and chain.walk_kind(walk) or inside.kind
     local deck = walk and walk.deck or not walk and interior.layout(kind).seat_deck -- (seated: the seat's deck)
@@ -862,12 +876,25 @@ function game.draw(alpha, dt)
       if walk.docked and layout.hull_true then -- inside a hull-true doll docked in its parent: its hull around the rooms
         game.docked_hull = game.docked_hull or {}
         local def = dolls.by_id[walk.docked]
-        local own = { x = inside.x, y = inside.y, z = inside.z, yaw = inside.yaw, kind = walk.docked, hold = inside.hold }
         local base = chain.interior_frame(inside, walk.docked, deck)
         local o = layout.origin or { 0, 0 }
         local at = chain.frame_point(base, -o[1], -layout.level, -o[2]) -- (the docked doll's own origin)
         chain.draw_hull(game.docked_hull, def, chain.frame_matrix({ x = at[1], y = at[2], z = at[3], yaw = base.yaw }),
-          (inside.kept and inside.kept[walk.docked] or own).hold, game.eye)
+          chain.docked_hold(inside, walk.docked), game.eye)
+        local berth, pf = interior.layout(inside.kind), chain.interior_frame(inside) -- (and the hall it stands in round it)
+        for i, r in ipairs(berth.rooms) do
+          if r.docked == walk.docked then
+            if not game.docked_hull.hall then
+              local mesh, glow = interior.room_mesh(berth, i, function() return true end)
+              game.docked_hull.hall, game.docked_hull.hall_glow = fk.gfx.mesh(mesh), #glow.indices > 0 and fk.gfx.mesh(glow)
+            end
+            local pm = chain.frame_matrix(pf)
+            fk.gfx.draw(game.docked_hull.hall, pm, { roughness = 0.7, metalness = 0.2, indoor = true, slice = "planetary" })
+            if game.docked_hull.hall_glow then
+              fk.gfx.draw(game.docked_hull.hall_glow, pm, { emission = { 2.5, 2.5, 2.5 }, emissive_colors = true, indoor = true, slice = "planetary" })
+            end
+          end
+        end
       end
       game.walk_frame = frame
       if layout.hull_true and kind == "jump_ship" then -- the stations' cues: green while aboard, amber once out
@@ -875,7 +902,7 @@ function game.draw(alpha, dt)
         tv.cue_stand = tv.cue_stand or fk.gfx.mesh(hull.build({ { "box", at = { 0, -0.6, 0 }, size = { 0.3, 1.2, 0.3 }, color = { 0.42, 0.44, 0.48 } } }, 1))
         tv.cue_on = tv.cue_on or fk.gfx.mesh(hull.build({ { "box", at = { 0, 0, 0 }, size = { 0.8, 0.5, 0.08 }, color = { 0.3, 1, 0.5 } } }, 1))
         tv.cue_off = tv.cue_off or fk.gfx.mesh(hull.build({ { "box", at = { 0, 0, 0 }, size = { 0.8, 0.5, 0.08 }, color = { 1, 0.6, 0.15 } } }, 1))
-        for _, c in ipairs(require("dolls.jump_ship_interior").cues(layout, inside.hold.space_station or 0)) do
+        for _, c in ipairs(require("dolls.jump_ship_interior").cues(layout, (walk.docked and chain.docked_hold(inside, "jump_ship") or inside.hold).space_station or 0)) do
           local p = chain.frame_point(frame, c[1], c[3], c[2])
           local at = chain.frame_matrix({ x = p[1], y = p[2], z = p[3], yaw = frame.yaw })
           fk.gfx.draw(tv.cue_stand, at, { roughness = 0.5, metalness = 0.4, indoor = true, slice = "local" })
@@ -889,12 +916,13 @@ function game.draw(alpha, dt)
         local at = chain.frame_matrix({ x = game.eye[1], y = game.eye[2] - interior.EYE, z = game.eye[3], yaw = frame.yaw })
         fk.gfx.draw(tv.cabin, at, { roughness = 0.4, metalness = 0.5, indoor = true, slice = "local" })
         fk.gfx.draw(tv.cabin_glow, at, { emission = { 2, 2, 2 }, emissive_colors = true, indoor = true, slice = "local" })
-        if walk.lift.via then -- the express lift's glass shaft, 100 m at a time round the rider, a lit ring at each
+        if walk.lift.via or walk.lift.shaft then -- the express lift's glass shaft, 100 m at a time round the rider, a lit ring at each
           tv.shaft = tv.shaft or fk.gfx.mesh(hull.build(require("tram").SHAFT, 1))
           tv.shaft_glow = tv.shaft_glow or fk.gfx.mesh(hull.build(require("tram").SHAFT_GLOW, 1))
           for _, piece in ipairs(require("tram").shaft(chain.lift_path(chain.find(walk.doll), walk), game.eye)) do
             fk.gfx.draw(tv.shaft, piece, { roughness = 0.3, metalness = 0.6, indoor = true, slice = "local" })
-            if math.abs(piece[10]) > 0.09 then -- (upright: closed in; the level way has its tunnel)
+            local open = walk.lift.shaft and piece[14] - frame.y < math.abs(interior.dock(walk.lift.of or "jump_ship").under) -- (a boarding lift: glass, up to the hull)
+            if math.abs(piece[10]) > 0.09 and not open then -- (upright: closed in; the level way has its tunnel)
               tv.shaft_walls = tv.shaft_walls or fk.gfx.mesh(hull.build(require("tram").SHAFT_WALLS, 1))
               fk.gfx.draw(tv.shaft_walls, piece, { roughness = 0.6, metalness = 0.3, indoor = true, slice = "local" })
             end
@@ -989,7 +1017,7 @@ function game.draw(alpha, dt)
         end
         if r.docked and not walk.docked and (inside.hold[r.docked] or 0) > 0 then
           local def = dolls.by_id[r.docked]
-          local at = chain.frame_point(frame, 0, 0, cz)
+          local at = chain.frame_point(frame, 0, interior.dock(r.docked).rise, cz)
           local m = chain.frame_matrix({ x = at[1], y = at[2], z = at[3], yaw = frame.yaw })
           local slices = def.size_m > 200 and { "local", "planetary" } or { "local" }
           game.docked = game.docked or {}
@@ -1003,7 +1031,9 @@ function game.draw(alpha, dt)
             game.docked[r.docked] = docked
           end
           for _, slice in ipairs(slices) do
-            if docked.model then fk.gfx.draw(docked.model, m, { pose = docked.pose, indoor = true, slice = slice }) end
+            if def.bays then -- (what rides in its open bays is seen too: the Jump Ship's stations)
+              if slice == "planetary" then chain.draw_hull(docked, def, m, chain.docked_hold(inside, r.docked)) end
+            elseif docked.model then fk.gfx.draw(docked.model, m, { pose = docked.pose, indoor = true, slice = slice }) end
             if docked.body then
               fk.gfx.draw(docked.body, m, { roughness = def.roughness or 0.6, metalness = def.metalness or 0, indoor = true, slice = slice })
             end
@@ -1174,7 +1204,7 @@ function game.draw(alpha, dt)
     end
   end
   if dialogue.draw(w, h) then require("dialogue.crew").draw_portraits(game.officer_view or {}, w, h) end
-  local hint = game.view == "helmet" and not dialogue.open() and chain.use_hint() -- what F does here (not under a talk)
+  local hint = game.view == "helmet" and not dialogue.open() and not transit.busy(game.transit) and chain.use_hint() -- what F does here (not under a talk)
   if hint then
     local text = S("hint.prefix") .. hint
     fk.gfx.text(math.floor(w / 2 - #text * 4), h - 48, text, UI.text)
@@ -1200,6 +1230,7 @@ function game.draw(alpha, dt)
     local lines = { S("end.dead"), S("end.codex", survival.codex_size(codex), codex.commanders), S("end.again") }
     for i, line in ipairs(lines) do fk.gfx.text(math.floor(w / 2 - #line * 4), math.floor(h / 2 - 20 + i * 14), line, UI.text) end
   end
+  transit.overlay(game.transit, w, h, feel.time)
   if game.jump_fx then -- streaks racing out of the centre, then a flash that hides the arrival
     game.jump_fx = game.jump_fx + dt
     local k = game.jump_fx

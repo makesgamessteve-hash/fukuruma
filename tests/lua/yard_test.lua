@@ -43,6 +43,7 @@ return {
     local ok, err = pcall(function()
       game.new_game({ sibling = "mira" })
       step()
+      require("teleport").harbour()
       local e, s = economy.state(), yard.state()
       assert(s.drive == 0 and s.licence == 1 and universe.reach() == universe.RANGE * require("bonus").factor("jump_range"))
       for _, o in ipairs(contracts.offers()) do assert(o.tier == 1, "tier 1 only, without a licence") end

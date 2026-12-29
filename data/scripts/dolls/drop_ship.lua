@@ -5,6 +5,9 @@ local HULL, PANEL, DARK, DOOR = { 0.9, 0.91, 0.93 }, { 0.7, 0.74, 0.8 }, { 0.38,
 local GLOW, WINDOW, NAV_R, NAV_G = { 0.45, 0.8, 1 }, { 1, 0.94, 0.82 }, { 1, 0.15, 0.1 }, { 0.2, 1, 0.3 }
 return {
   id = "drop_ship", model = "models/drop_ship.glb", name = "Drop Ship", size_m = 12000, place = "sky", offset = { 16000, 0, 0 },
+  -- docked in a hangar (interior.lua): how far its origin stands over the floor, where its boarding lift goes up (z from its
+  -- centre), how high its hull starts there and its door is (m over the floor)
+  dock = { rise = 0, z = 400, under = 1307, gate = 1312 },
   carries = { continental_explorer = 1 },
   -- its upper half lifts at the belt (the model's clip "open") for its cargo: where that stands in the hold, and how high it
   -- goes to leave over the engines (m, both its own origin over the Drop Ship's)

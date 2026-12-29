@@ -42,9 +42,9 @@ fog, the sea with waves, reflections and caustics, and weather (rain, storms wit
 range, rivers run in carved channels to lakes and the sea, white where they fall. Since M6 the whole Fukuruma chain is
 there: the Jump Ship in high orbit, a Space Station going round the world, the Continental Explorer in the sky, the
 Land Explorer and the Walker on the ground and the Exosuit on foot. Every doll is steered from its own cockpit;
-Drop Ships fly between orbit and the ground on autopilot, the teleport links the Jump Ship and the stations, and
+Drop Ships fly between orbit and the ground on autopilot, a shuttle links the Jump Ship and the stations, and
 star jumps start from the Jump Ship's bridge (B and N board up and down the chain, T deploys, R recalls, O engages
-the autopilot, P teleports). M7 brought touch controls per doll and VR in the browser. Since M8 the Commander walks as a
+the autopilot, P calls the shuttle). M7 brought touch controls per doll and VR in the browser. Since M8 the Commander walks as a
 human inside every doll: corridors, doors, the suit bay where the Exosuit goes on, hangars with the next doll docked
 at full scale and a tram along them; F does what is in reach. In M9 every doll got sensors that see what is big enough
 and of a kind they cover, contacts that age, markers on the visor and the windows, and autopilots that stop for
@@ -94,10 +94,11 @@ vignette while turning.
 came back. Take survey contracts at Harbour's mission board (the journal at the top of the view says what to do next);
 after the first, the search for them begins, down the chain they left behind.
 
-A game opens on the title screen and starts at Harbour, the station where the Jump Ships berth: walk the concourse,
-take the tram to your ship, go up its ramp and launch from its bridge. `fukuruma --sandbox` (or `?sandbox` on the web)
-starts on the old test range instead, with every doll already out. From a bridge in orbit, with the chain up, the
-system map (M, then Tab) surveys another world (Enter) and offers its landing sites.
+A game opens on the title screen and starts at the controls of a Land Explorer, on a world of a nine-planet system with
+a Space Station at each planet. Go up the chain (B) to the Jump Ship and Harbour, the station where the Jump Ships berth:
+walk the concourse, take the tram to your ship, ride its boarding lift up and launch from its bridge. `fukuruma --sandbox` (or `?sandbox` on the web)
+starts on the old test range instead, with every doll already out. From the
+Jump Ship's bridge the system map (M, then Tab) takes the ship to another world (Enter) and offers its landing sites.
 
 Co-op (two players, one as the Commander and one as a co-pilot in another doll): see [docs/COOP.md](docs/COOP.md).
 

@@ -25,6 +25,9 @@ return scenario {
     press(t, "1", 2)
     press(t, "1", 12)
     t.expect(not title.active, "in the game")
+    require("teleport").harbour() -- (up the chain: the field_start scenario)
+    t.frames(2)
+    game.transit.cruise = nil
     game.helmet.yaw, game.helmet.pitch = 0, 0
     t.frames(10)
     local st = panels.status()

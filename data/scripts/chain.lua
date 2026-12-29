@@ -50,6 +50,9 @@ local function holds(kind) -- what a newly made doll carries docked
   return h
 end
 
+-- What the doll of kind docked in d holds: the one that docked (whole, at Harbour), else a new one's.
+function chain.docked_hold(d, kind) return d.kept and d.kept[kind] and d.kept[kind].hold or holds(kind) end
+
 function chain.state() return sim.get(chain.id, "chain") end
 
 function chain.find(id)
@@ -135,6 +138,58 @@ local function unsolid(d)
   d.bodies = nil
 end
 
+chain.LANDED = 16000 -- metres from the Continental Explorer to the Drop Ship that brought it
+
+-- The story's start (story-start spec), into list: Harbour over the home world, the Jump Ship out of it in high orbit, a
+-- Space Station at each of the system's planets; on the home world the station's Drop Ship landed, its Continental
+-- Explorer out, and out of that a Land Explorer (the last: the Commander sits in it).
+function chain.field(list)
+  local universe = require("universe")
+  local u = universe.state()
+  local worlds = universe.planets(universe.view().sys)
+  local function add(kind, parent, x, y, z, world, out) -- (out: {kind, how many} of its hold are out)
+    local h = holds(kind)
+    if out then h[out[1]] = h[out[1]] - out[2] end
+    list[#list + 1] = { id = #list + 1, kind = kind, parent = parent, x = x, y = y, z = z, yaw = 0, speed = 0, stride = 0, hold = h,
+      system = u.seed, world = world }
+    return #list
+  end
+  local S0 = chain.START
+  local harbour = add("harbour", nil, chain.HARBOUR[1], chain.HARBOUR[2], chain.HARBOUR[3], u.place, { "jump_ship", 1 })
+  local ship = add("jump_ship", harbour, S0[1][2], S0[1][3], S0[1][4], nil, { "space_station", #worlds })
+  local station
+  for _, w in ipairs(worlds) do
+    local id = add("space_station", ship, S0[2][2], S0[2][3], S0[2][4], w, w == u.place and { "drop_ship", 1 } or nil)
+    if w == u.place then station = id end
+  end
+  local ce, le = S0[3], S0[4]
+  local x, z, y = ce[2], ce[4]
+  for i = 0, 7 do -- (the highest ground round it: out of the sea)
+    local a = i * math.pi / 4
+    local px, pz = ce[2] + chain.LANDED * fk.math.cos(a), ce[4] + chain.LANDED * fk.math.sin(a)
+    local h = chain.ground(px, pz)
+    if not y or h > y then x, y, z = px, h, pz end
+  end
+  local drop = add("drop_ship", station, x, y, z, u.place, { "continental_explorer", 1 })
+  list[drop].landed = true
+  local explorer = add("continental_explorer", drop, ce[2], ce[3], ce[4], u.place, { "land_explorer", 1 })
+  add("land_explorer", explorer, place(le[1], le[2], le[3], le[4]))
+  list[#list].world = u.place
+end
+
+-- The Jump Ship docks at Harbour, whole; the Commander stands up from its seat in the berth.
+function chain.dock(ship, harbour)
+  local s = chain.state()
+  for i, o in ipairs(s.dolls) do
+    if o == ship then table.remove(s.dolls, i) break end
+  end
+  harbour.kept = harbour.kept or {}
+  harbour.kept.jump_ship, harbour.hold.jump_ship, ship.auto = ship, (harbour.hold.jump_ship or 0) + 1, nil
+  local seat, deck = require("interior").find("jump_ship", "seat")
+  s.at, s.walk = harbour.id, { doll = harbour.id, docked = "jump_ship", x = seat[2], z = seat[3], deck = deck }
+  sim.emit("dock", { position = { harbour.x, harbour.y, harbour.z }, kind = ship.kind, id = harbour.id, strength = 0.8 })
+end
+
 -- Sets up the component and the commands. suit(): the suit's state {x, y, z}; move_suit(x, y, z): puts the suit
 -- (feet) there; world (optional): the physics world the legged dolls stand in.
 function chain.install(suit, move_suit, world, story)
@@ -152,12 +207,9 @@ function chain.install(suit, move_suit, world, story)
   end
   -- the Drop Ship that brought the Continental Explorer down from the station waits beside it, its hold empty: the
   -- Continental Explorer is its cargo, out (the station carries Drop Ships, and each Drop Ship a Continental Explorer)
-  if story then -- the story's start (story-start spec): Harbour alone, the Jump Ship docked in it with every other doll
-    -- in its holds, the Commander on foot in the concourse
-    local at = require("interior").layout("harbour").concourse
-    list[1] = { id = 1, kind = "harbour", x = chain.HARBOUR[1], y = chain.HARBOUR[2], z = chain.HARBOUR[3], yaw = 0, speed = 0, stride = 0,
-      hold = holds("harbour"), system = require("universe").state().seed, world = require("universe").state().place }
-    sim.set(chain.id, "chain", { dolls = list, at = 1, next = 2, walk = { doll = 1, x = at[1], z = at[2] },
+  if story then
+    chain.field(list)
+    sim.set(chain.id, "chain", { dolls = list, at = #list, next = #list + 1,
       doors = { ["harbour/" .. require("interior").BRIDGE.name] = true } }) -- (the carving: shut)
   else
   local ce, station = list[3], list[2]
@@ -185,7 +237,8 @@ function chain.install(suit, move_suit, world, story)
       d.x, d.y, d.z, d.yaw, d.speed, d.system = x, y, z, c.yaw or 0, 0, c.system
     else
       d = { id = s.next, kind = kind, parent = c.id, x = x, y = y, z = z, yaw = c.yaw or 0, speed = 0, stride = 0,
-        hold = holds(kind), system = c.system, damage = c.damaged and c.damaged[kind] }
+        hold = holds(kind), system = c.system, world = kind ~= "jump_ship" and require("universe").state().place or nil,
+        site = require("universe").state().site, damage = c.damaged and c.damaged[kind] }
       s.next = s.next + 1
       if c.damaged then c.damaged[kind] = nil end
     end
@@ -228,16 +281,7 @@ function chain.install(suit, move_suit, world, story)
     if not d or not linked(c, d) then return end
     c.drive = nil -- the doll left behind stops
     if d.kind == "harbour" then -- the Jump Ship docks at Harbour, whole; the Commander stands up from its seat in the berth
-      if c.kind ~= "jump_ship" then return end
-      local s = chain.state()
-      for i, o in ipairs(s.dolls) do
-        if o == c then table.remove(s.dolls, i) break end
-      end
-      d.kept = d.kept or {}
-      d.kept.jump_ship, d.hold.jump_ship, c.auto = c, (d.hold.jump_ship or 0) + 1, nil
-      local seat, deck = require("interior").find("jump_ship", "seat")
-      s.at, s.walk = d.id, { doll = d.id, docked = "jump_ship", x = seat[2], z = seat[3], deck = deck }
-      sim.emit("dock", { position = { d.x, d.y, d.z }, kind = c.kind, id = d.id, strength = 0.8 })
+      if c.kind == "jump_ship" then chain.dock(c, d) end
       return
     end
     chain.state().at, chain.state().walk = d.id, nil -- (at its controls)
@@ -484,7 +528,8 @@ local function transfer(d, t, ctl, dt)
   d.speed = top
   local rr, floor = radial(d) -- never below its floor
   floor = floor + ctl.min_altitude
-  if rr < floor then
+  if d.landed then d.landed = rr < floor or nil -- (taking off: up to its floor first)
+  elseif rr < floor then
     local k = floor / rr
     d.x, d.y, d.z = d.x * k, (d.y + R) * k - R, d.z * k
   end
@@ -507,6 +552,7 @@ local function steer(d, dt)
     if t and dolls.by_id[t.kind].place == "orbit" then d.escort = { t.id, d.x - t.x, d.y - t.y, d.z - t.z } end
   end
   if not ctl or ctl.kind == "fixed" then return end
+  if d.landed and not d.auto and (d.drive and d.drive.lift or 0) <= 0 then return end -- (down on its legs until it climbs)
   d.yaw, d.speed, d.stride = d.yaw or 0, d.speed or 0, d.stride or 0 -- (games saved before the controllers)
   local drive = d.drive or { throttle = 0, turn = 0, lift = 0 }
   local hazard = d.auto and chain.hazard_ahead and chain.hazard_ahead(d) -- (sensors.lua: a detected hazard in the way)
@@ -551,7 +597,8 @@ local function steer(d, dt)
     d.y = d.y + drive.lift * ctl.climb * dt * top / ctl.speed -- (faster up high too)
     local r, floor = radial(d)
     floor = floor + ctl.min_altitude
-    if r < floor then -- no lower than the floor over the ground below it, measured from the world's centre
+    if d.landed then d.landed = r < floor or nil -- (taking off: it climbs to its floor)
+    elseif r < floor then -- no lower than the floor over the ground below it, measured from the world's centre
       local R = -require("universe").ground().centre[2]
       local k = floor / r
       d.x, d.y, d.z = d.x * k, (d.y + R) * k - R, d.z * k
@@ -640,6 +687,7 @@ local function walk_tick(dt)
     l.d = math.min(l.D, l.d + l.v * dt)
     if l.d >= l.D then
       w.deck, w.x, w.z, w.lift = l.to > 1 and l.to or nil, l.x, l.z, nil
+      if l.board then w.docked = l.board end -- (a boarding lift, up: out into the docked doll)
       local d = chain.find(w.doll)
       sim.emit("lift_stop", { position = { d.x, d.y, d.z }, deck = l.to, strength = 0.3 })
     end
@@ -657,7 +705,7 @@ end
 
 -- Where a doll's interior stands: {x, y, z (its floor's origin in the range's frame), yaw}. Its bridge seat is where
 -- the doll's seat is (cockpit.EYE above the floor), so the cabin seen from the seat and walked into are the same
--- place. A docked doll's interior stands at its ramp in its parent's hangar.
+-- place. A docked doll's interior stands at the top of its boarding lift in its parent's hangar.
 function chain.interior_frame(d, docked, deck)
   local cockpit = require("dolls.cockpit")
   local own = docked and interior.layout(docked).hull_true -- (a hull-true doll docked: deck is its own, not the parent's)
@@ -680,10 +728,11 @@ function chain.interior_frame(d, docked, deck)
     local L = interior.deck(docked, deck)
     local o = L.origin or { 0, 0 }
     local x, z = o[1], (hall.z0 + hall.z1) / 2 + o[2]
-    frame.x, frame.y, frame.z = frame.x + x * c + z * s, frame.y + L.level, frame.z - x * s + z * c
+    frame.x, frame.y, frame.z = frame.x + x * c + z * s, frame.y + interior.dock(docked).rise + L.level, frame.z - x * s + z * c
   elseif docked then
     local ramp, spawn = fixture(interior.deck(d.kind, at), "ramp", docked), interior.layout(docked).spawn
     local x, z = ramp[2] - spawn[1], ramp[3] + 2 - spawn[2]
+    frame.y = frame.y + ramp.gate
     frame.x, frame.z = frame.x + x * c + z * s, frame.z - x * s + z * c
   end
   return frame
@@ -729,10 +778,32 @@ function chain.walk_eye(d, w)
   return p, frame.yaw
 end
 
+-- The boarding lift at ramp f of walk w's deck, between the hangar floor and the docked doll's door: up into it, or down
+-- out of it. Either way the ride is the hangar's (w.docked nil: its hall and the doll standing in it are seen); board: the
+-- kind boarded at its end. No ride takes longer than about 10 s, the Jump Ship's 38 km 20 s.
+local function boarding(d, w, f, up)
+  local D = math.abs(f.gate)
+  local T = D > 10000 and 20 or 10
+  local top = math.max(3, D / (0.8 * T))
+  local l = { to = w.deck or 1, x = f[2], z = f[3] + 1.5, fx = w.x, fz = w.z, d = 0, D = D, v = 0, accel = top / (0.2 * T), top = top,
+    of = f.kind, shaft = { f[2], f[3], up and 0 or f.gate, up and f.gate or 0 } }
+  if up then
+    local inner = interior.layout(f.kind) -- (into it: a hull-true doll on its own main deck, else the parent's deck kept)
+    l.board, l.x, l.z = f.kind, inner.spawn[1], inner.spawn[2]
+    if inner.hull_true then l.to = 1 end
+  end
+  w.lift = l
+  sim.emit("lift", { position = { d.x, d.y, d.z }, deck = l.to, strength = 0.4 })
+end
+
 -- The way a lift carries the Commander (walk w in doll d), as eye points in the range's frame: from where they got in
 -- to where they get out, by an express lift's shaft (its via: level on the deck it leaves, then straight).
 function chain.lift_path(d, w)
   local l = w.lift
+  if l.shaft then -- (a boarding lift: straight up or down at its ramp)
+    local f, s = chain.interior_frame(d, nil, w.deck), l.shaft
+    return { chain.frame_point(f, s[1], interior.EYE + s[3], s[2]), chain.frame_point(f, s[1], interior.EYE + s[4], s[2]) }
+  end
   local fa, fb = chain.interior_frame(d, w.docked, w.deck), chain.interior_frame(d, w.docked, l.to)
   local pts = { chain.frame_point(fa, w.x, interior.EYE, w.z) }
   if l.via then
@@ -799,7 +870,7 @@ function chain.use_hint()
     return S("hint.stand")
   end
   if w.lift then -- (an express lift: how high it has carried them, over the deck it left)
-    if not w.lift.via then return S("hint.on_lift") end
+    if not w.lift.via and not w.lift.shaft then return S("hint.on_lift") end
     local d = chain.find(w.doll)
     local pts = chain.lift_path(d, w)
     local up = chain.walk_eye(d, w)[2] - math.min(pts[1][2], pts[#pts][2]) -- (over the lower deck, both ways)
@@ -919,12 +990,12 @@ function chain.use(args)
       s.walk = nil -- at the controls
     end
   elseif f[1] == "ramp" and (d.hold[f.kind] or 0) >= (f.bay or 1) and not w.docked then
-    local inner = interior.layout(f.kind) -- (into it: a hull-true doll on its own main deck, else the parent's deck kept)
-    s.walk = { doll = d.id, docked = f.kind, x = inner.spawn[1], z = inner.spawn[2], deck = not inner.hull_true and w.deck or nil }
+    boarding(d, w, f, true)
   elseif f[1] == "exit" and w.docked then
     local at = not own_decks(w) and w.deck or nil -- (the parent's deck its ramp is on)
     local ramp = fixture(interior.deck(d.kind, at), "ramp", w.docked)
     s.walk = { doll = d.id, x = ramp[2], z = ramp[3] + 1.5, deck = at }
+    boarding(d, s.walk, ramp, false)
   elseif f[1] == "tram" and not w.ride then -- (interior-transit: the hangars are kilometres long)
     if #interior.line_stops(layout, f) > 2 then require("dialogue").menu("tram", "stops", { line = f.line, from = f.stop })
     else chain.ride(f, interior.next_stop(layout, f)) end
@@ -1159,7 +1230,7 @@ end
 -- unfolds; dolls riding in open bays (the Jump Ship's racks) are drawn folded in them.
 function chain.draw(state, eye, now)
   state.meshes, state.emerging, state.stowed, now = state.meshes or {}, state.emerging or {}, state.stowed or {}, now or 0
-  local n, walk, nearest = 0, chain.state().walk, math.huge
+  local n, walk, nearest = 0, not state.outside and chain.state().walk, math.huge
   local list = {}
   for i, d in ipairs(chain.state().dolls) do list[i] = d end
   for id, w in pairs(state.passing or {}) do -- (what is still on its way back into its carrier is no doll out any more)

@@ -3,6 +3,9 @@ local HULL, PANEL, DARK, GLASS = { 0.9, 0.9, 0.89 }, { 0.74, 0.76, 0.8 }, { 0.38
 local LAMP, BEACON = { 1, 0.92, 0.7 }, { 1, 0.3, 0.15 }
 return {
   id = "walker", name = "Exploration Walker", size_m = 72, place = "ground", offset = { -260, 0, 160 },
+  -- docked in a hangar (interior.lua): how far its origin stands over the floor, where its boarding lift goes up (z from its
+  -- centre), how high its hull starts there and its door is (m over the floor)
+  dock = { rise = 0, z = 0, under = 40, gate = 42 },
   carries = { exosuit = 1 }, seat = { 0, 0.88, 0.32 }, roughness = 0.5, metalness = 0.45,
   sensors = { range = 2000, resolution = 0.5, kinds = { "thermal", "bio", "seismic", "EM" } }, -- (sensor-system spec: how far, how small, which signatures)
   cockpit = { width = 8, height = 5, depth = 7, posts = 2, screens = 3, color = { 0.8, 0.81, 0.83 },

@@ -27,6 +27,7 @@ return {
     local ok, err = pcall(function()
       game.new_game({ sibling = "mira" })
       step()
+      require("teleport").harbour()
       local s = chain.state()
       local board = fixture("harbour", "board")
       s.walk.x, s.walk.z = board[2], board[3]

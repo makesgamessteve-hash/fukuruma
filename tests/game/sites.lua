@@ -17,10 +17,14 @@ return scenario {
     t.frames(3)
     game.new_game({ sibling = "castor" })
     t.frames(3)
+    require("teleport").harbour() -- (up the chain: the field_start scenario)
+    t.frames(2)
+    game.transit.cruise = nil
     local seat, deck = interior.find("jump_ship", "seat")
     chain.state().walk = { doll = 1, docked = "jump_ship", x = seat[2], z = seat[3], deck = deck } -- (at the docked ship's seat)
     press(t, "F", 6)
     t.expect(chain.current().kind == "jump_ship", "launched")
+    game.transit.cruise = nil
     local u = universe.state()
     local home = u.place
     press(t, "M", 2)
@@ -31,6 +35,8 @@ return scenario {
     t.frames(4)
     t.screenshot("sites_map")
     press(t, "Return", 4)
+    t.expect(game.transit.cruise, "the Jump Ship cruises there")
+    game.transit.cruise = nil
     t.expect(u.place == target and dialogue.open() and dialogue.open().tree == "sites", "surveyed: its sites offered")
     local text = dialogue.text()
     t.expect(text:find("STATION'S SURVEY", 1, true) and text:find("SITE 1: ", 1, true) and text:find("FAINT", 1, true)

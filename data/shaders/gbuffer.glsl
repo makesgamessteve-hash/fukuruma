@@ -358,7 +358,8 @@ void main() {
         if (!(dot(n, n) > 0.5)) n = smooth_n; // never a NaN into the G-buffer (false for NaN as well)
         if (!(base.r + base.g + base.b >= 0.0)) base = srgb_to_linear(v_color);
     }
-    if (u_indoor > 0.5 && u_emissive_colors < 0.5 && u_terrain < 0.5) roughness = interior_surface(base, n, roughness);
+    // (a model with maps of its own, a doll docked in a hangar: its v_uv is no surface kind)
+    if (u_indoor > 0.5 && u_emissive_colors < 0.5 && u_terrain < 0.5 && u_normal_scale <= 0.0) roughness = interior_surface(base, n, roughness);
     o_base = vec4(linear_to_srgb(base), u_metalness * mr.b); // sRGB colour: better precision in 8 bits than linear
     // the normal's 2-bit alpha: 0 indoors, 1/3 indoors without ink, 2/3 outdoors without ink, 1 outdoors (lighting.glsl)
     o_normal = vec4(encode_normal(n), roughness, u_indoor > 0.5 ? u_no_ink / 3.0 : 1.0 - u_no_ink / 3.0);

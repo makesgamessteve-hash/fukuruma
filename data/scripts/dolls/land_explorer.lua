@@ -3,6 +3,9 @@ local HULL, DECK, DARK, GLASS = { 0.86, 0.87, 0.88 }, { 0.68, 0.76, 0.56 }, { 0.
 local WINDOW, BEACON = { 1, 0.94, 0.82 }, { 1, 0.3, 0.15 }
 return {
   id = "land_explorer", model = "models/land_explorer.glb", name = "Land Explorer", size_m = 1440, place = "ground", offset = { 900, 0, 4200 },
+  -- docked in a hangar (interior.lua): how far its origin stands over the floor, where its boarding lift goes up (z from its
+  -- centre), how high its hull starts there and its door is (m over the floor)
+  dock = { rise = 0, z = 0, under = 652, gate = 655 },
   carries = { walker = 2 }, seat = { 0, 0.93, 0.34 }, roughness = 0.65, metalness = 0.35,
   sensors = { range = 3e4, resolution = 5, kinds = { "thermal", "bio", "seismic", "EM" } }, -- (sensor-system spec: how far, how small, which signatures)
   cockpit = { width = 16, height = 6, depth = 12, posts = 4, screens = 5, color = { 0.78, 0.8, 0.82 },

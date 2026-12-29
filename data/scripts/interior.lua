@@ -202,6 +202,12 @@ end
 -- z0, x1, z1, type}}, spawn = {x, z}}. Fixtures: seat (the controls), ramp (into a docked doll of kind), exit (out of a
 -- docked doll), tram (a stop of the tram along the hangars: from the corridor to each hangar's ramp in turn and back),
 -- and each room's own (interior/rooms.lua: suit, clone, eat, sleep, heal, maintain, workbench, lab, harvest).
+-- How a doll stands docked in a hangar: its definition's dock, or for one without (a mod's) on the floor by its size.
+function interior.dock(kind)
+  local def = dolls.by_id[kind]
+  return def.dock or { rise = 0, z = 0, under = def.size_m * 0.3, gate = def.size_m * 0.3 + 3 }
+end
+
 function interior.layout(kind)
   if layouts[kind] then return layouts[kind] end
   local def = dolls.by_id[kind]
@@ -252,8 +258,8 @@ function interior.layout(kind)
     rooms[#rooms + 1] = { name = "hangar " .. k, x0 = -s / 2, z0 = z - 3 - s, x1 = s / 2, z1 = z - 3, docked = k,
       open = { z1 = { { -1.5, 1.5 } } } }
     if z == 0 then corridor.open.z0 = { { -1.5, 1.5 } } end
-    local near = z - 3 - s / 2 + dolls.by_id[k].size_m / 2 + 4 -- at the near end of the docked doll (drawn at the centre)
-    fixtures[#fixtures + 1] = { "ramp", 0, near, kind = k }
+    local near = z - 3 - s / 2 + interior.dock(k).z -- under the docked doll's door (it stands in the hall's middle)
+    fixtures[#fixtures + 1] = { "ramp", 0, near, kind = k, gate = interior.dock(k).gate } -- (its boarding lift)
     fixtures[#fixtures + 1] = { "tram", -4, near, stop = dolls.by_id[k].name .. " hangar" } -- (out of the ramp's reach)
     z = z - 3 - s
   end
@@ -352,9 +358,10 @@ function interior.near(layout, x, z, docked)
 end
 
 -- How high room r is: hangars as tall as what they hold, doorways to their lintel, a styled room as its type says.
+interior.HALL = 0.66 -- a hangar's height, of its width
 function interior.room_height(r, st)
   if r.low then return 2.4 end
-  local h = r.docked and math.max(interior.HEIGHT, (r.x1 - r.x0) * 0.6) or interior.HEIGHT
+  local h = r.docked and math.max(interior.HEIGHT, (r.x1 - r.x0) * interior.HALL) or interior.HEIGHT
   return st and require("interior.style").height(r) or r.height or h
 end
 
@@ -570,7 +577,7 @@ function interior.room_mesh(layout, i, closed)
 end
 
 -- What stands at room i's fixtures (fix-jump-ship-scale: the lifts and ramps seen): in a hull-true doll's rooms a
--- lift's car (a frame open to the room, its doorway lit), and at a hangar's ramp the ramp up to its docked doll. Each
+-- lift's car (a frame open to the room, its doorway lit), and at a hangar's ramp the boarding lift up to its docked doll. Each
 -- fixture in the first room that holds it; parts in the doll's frame.
 local CAR_STEEL, CAR_DARK, CAR_LIT = { 0.68, 0.7, 0.73 }, { 0.42, 0.44, 0.48 }, { 0.4, 0.85, 1 }
 function interior.fixture_parts(layout, i)
@@ -595,15 +602,26 @@ function interior.fixture_parts(layout, i)
         out[#out + 1] = { "box", at = at(1.4, 2.75, 0), size = size(0.06, 0.08, 2.4), color = CAR_LIT, glow = true }
         out[#out + 1] = { "box", at = at(1.4, 1.4, 1.2), size = size(0.06, 2.7, 0.06), color = CAR_LIT, glow = true }
         out[#out + 1] = { "box", at = at(1.4, 1.4, -1.2), size = size(0.06, 2.7, 0.06), color = CAR_LIT, glow = true }
-      elseif first then -- the ramp: from the floor up towards the docked doll, rails and lit edges either side
-        local dz = (r.z0 + r.z1) / 2 > f[3] and 1 or -1 -- (towards the hall's middle, where the doll is)
-        local z0, z1 = f[3] - dz * 1.5, f[3] + dz * 8
-        out[#out + 1] = { "strut", from = { f[2], 0.05, z0 }, to = { f[2], 2.2, z1 }, size = { 2.4, 0.12 }, color = CAR_DARK, ends = false }
-        for _, x in ipairs({ -1.25, 1.25 }) do
-          out[#out + 1] = { "strut", from = { f[2] + x, 1.0, z0 }, to = { f[2] + x, 3.2, z1 }, size = { 0.07, 0.07 }, color = CAR_STEEL }
-          out[#out + 1] = { "strut", from = { f[2] + x, 0.13, z0 }, to = { f[2] + x, 2.28, z1 }, size = { 0.05, 0.05 }, color = CAR_LIT, glow = true }
-          out[#out + 1] = { "box", at = { f[2] + x, 0.5, z0 }, size = { 0.08, 1.0, 0.08 }, color = CAR_STEEL }
-          out[#out + 1] = { "box", at = { f[2] + x, 1.6, z1 }, size = { 0.08, 3.2, 0.08 }, color = CAR_STEEL }
+      elseif first then -- the boarding lift: its car on the floor, four rails up to the docked doll's hull and the lock there
+        local x, z, dir = f[2], f[3], f.gate < 0 and -1 or 1
+        local top = f.bay and f.gate - 4 * dir or interior.dock(f.kind).under
+        out[#out + 1] = { "box", at = { x, 0.04, z }, size = { 2.6, 0.08, 2.6 }, color = CAR_DARK }
+        for _, c in ipairs({ { 1.6, 1.6 }, { 1.6, -1.6 }, { -1.6, 1.6 }, { -1.6, -1.6 } }) do
+          out[#out + 1] = { "strut", from = { x + c[1], 0, z + c[2] }, to = { x + c[1], top, z + c[2] }, size = { 0.22, 0.22 }, color = CAR_STEEL }
+          out[#out + 1] = { "strut", from = { x + c[1] * 1.08, 0, z + c[2] * 1.08 }, to = { x + c[1] * 1.08, top, z + c[2] * 1.08 }, size = { 0.06, 0.06 }, color = CAR_LIT, glow = true }
+        end
+        local rings = math.min(40, math.max(1, math.floor(math.abs(top) / 12)))
+        for k = 1, rings do
+          local y = 3.4 * dir + (top - 3.4 * dir) * (k - 1) / rings
+          for side = -1, 1, 2 do
+            out[#out + 1] = { "box", at = { x + side * 1.6, y, z }, size = { 0.2, 0.25, 3.4 }, color = CAR_STEEL }
+            out[#out + 1] = { "box", at = { x, y, z + side * 1.6 }, size = { 3.4, 0.25, 0.2 }, color = CAR_STEEL }
+          end
+        end
+        for side = -1, 1, 2 do -- (the lock: closed round the car at its door, from the hull's skin on)
+          local mid, tall = f.gate + 1.5, 9
+          out[#out + 1] = { "box", at = { x + side * 2, mid, z }, size = { 0.2, tall, 4.2 }, color = CAR_DARK }
+          out[#out + 1] = { "box", at = { x, mid, z + side * 2 }, size = { 4.2, tall, 0.2 }, color = CAR_DARK }
         end
       end
     end

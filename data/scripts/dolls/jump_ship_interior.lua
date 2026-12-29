@@ -196,7 +196,7 @@ local function keel()
           open = { z0 = { k == 0 and { -22, -18 } or { -22.5, -17.5 } }, z1 = k < n - 1 and { { -22.5, -17.5 } } or nil }, lamps = lamps })
       end
       fixture(t, { "lift", 40, z + 60, to = jsi.HANGAR })
-      fixture(t, { "exit", 0, z + 90 }) -- (docked at Harbour: down the ramp into its berth)
+      fixture(t, { "exit", 0, z + 90 }) -- (docked at Harbour: the boarding lift down into its berth)
     end
     local nxt = jsi.STOPS[s + 1]
     if nxt then -- the keel line's tube to the next stop: a walkway beside the rails, glass above and to the sides
@@ -277,9 +277,9 @@ local function hangar()
   local x0, x1, z0, z1 = -0.035 * L, 0.035 * L, 0.44 * L, 0.5 * L
   room(t, { name = "Drop Ship hangar", x0 = x0, z0 = z0, x1 = x1, z1 = z1, docked = "drop_ship" })
   free(t, x0 + 0.3, z0 + 0.3, x1 - 0.3, z1 - 0.3)
-  local cz, size = (z0 + z1) / 2, require("dolls").by_id.drop_ship.size_m
+  local cz, dock = (z0 + z1) / 2, require("dolls").by_id.drop_ship.dock
   fixture(t, { "lift", 0, z0 + 20, to = jsi.KEEL })
-  fixture(t, { "ramp", 0, cz - size / 2 - 4, kind = "drop_ship" })
+  fixture(t, { "ramp", 0, cz + dock.z, kind = "drop_ship", gate = dock.gate })
   t.spawn, t.closed = { 0, z0 + 30 }, true -- (closed: no windows, the hull round it is not drawn)
   return t
 end
@@ -338,14 +338,14 @@ local function platform(i)
   free(t, x0 + 0.3, z0 + 0.3, x1 - 0.3, z1 - 0.3)
   fixture(t, { "lift", b.x - 12, z0 + 3, to = jsi.KEEL })
   fixture(t, { "status", b.x + 12, z0 + 3, bay = i })
-  fixture(t, { "ramp", b.x, z1 - 4, kind = "space_station", bay = i })
+  fixture(t, { "ramp", b.x, z1 - 4, kind = "space_station", bay = i, gate = b.up and 24 or -18 })
   t.spawn = { b.x - 12, z0 + 5 }
   t.length = 40
   return t
 end
 
 -- Where the visor points aboard (tram.waypoint), or nil: walk on its deck; contract (contracts.active()). Docked at
--- Harbour with no contract or a finished one, the ramp; otherwise the seat in the Crown. The way there: a deck's lift
+-- Harbour with no contract or a finished one, the boarding lift; otherwise the seat in the Crown. The way there: a deck's lift
 -- up to the keel deck, the keel line to the Bow, the Bow's lift up to the Crown. {x, z, label} on the walk's deck.
 function jsi.waypoint(walk, contract)
   if walk.lift or walk.ride then return nil end
@@ -374,7 +374,7 @@ function jsi.waypoint(walk, contract)
     end
     return { best[2], best[3], gallery and "TRAM" or "KEEL LINE" }
   end
-  if out then local f = find("exit") return { f[2], f[3], "RAMP" } end
+  if out then local f = find("exit") return { f[2], f[3], "LIFT" } end
   local f = find("lift", function(g) return g.to == jsi.CROWN end)
   return { f[2], f[3], "CROWN LIFT" }
 end

@@ -1,4 +1,4 @@
--- story-start spec: the title screen, a new game at Harbour, launching and docking the Jump Ship whole, the crews.
+-- story-start spec: the title screen, a new game in the field, launching and docking the Jump Ship whole, the crews.
 local game = require("main")
 local sim = require("fk.sim")
 local actions = require("fk.actions")
@@ -49,14 +49,38 @@ return {
     assert(title.draw(480, 270) == true)
     title.close()
   end,
-  ["a new game starts at Harbour: on foot in the concourse, the Jump Ship in its berth, no test pad"] = function()
+  ["a new game starts in the field: nine planets, a station at each, the chain down to a Land Explorer; the journal leads up it to Harbour"] = function()
+    local universe, contracts = require("universe"), require("contracts")
     new_game({ sibling = "mira", death = "clone" })
-    local s = chain.state()
+    local s, v = chain.state(), universe.view()
     assert(game.in_story() and story.state().sibling == "mira", "the story remembers the sister")
-    assert(#s.dolls == 1 and s.dolls[1].kind == "harbour" and s.dolls[1].hold.jump_ship == 1, "Harbour alone, the ship docked")
-    local hall = interior.layout("harbour").concourse
-    assert(s.walk and s.walk.doll == 1 and s.walk.x == hall[1] and s.walk.z == hall[2], "on foot in the concourse")
-    assert(#game.crates == 0 and not chain.suit_out() and not require("universe").can_jump(), "no crates, no suit out, no jump from here")
+    local worlds, by = universe.planets(v.sys), {}
+    assert(#worlds == 9 and universe.landable(v.sys, v.place) and universe.tier_here() == 1, "nine planets, the home world one to walk on")
+    for _, d in ipairs(s.dolls) do by[d.kind] = by[d.kind] or {} table.insert(by[d.kind], d) end
+    assert(#by.space_station == 9 and by.jump_ship[1].hold.space_station == 11, "nine of the twenty stations out")
+    for i, p in ipairs(worlds) do assert(by.space_station[i].world == p, "one at each planet") end
+    local drop, ce, explorer = by.drop_ship[1], by.continental_explorer[1], by.land_explorer[1]
+    assert(chain.find(drop.parent).world == v.place and drop.landed and chain.find(drop.parent).hold.drop_ship == 0, "its Drop Ship down")
+    assert(ce.parent == drop.id and drop.hold.continental_explorer == 0 and explorer.parent == ce.id and ce.hold.land_explorer == 1)
+    assert(chain.current() == explorer and not s.walk and explorer.hold.walker == 2, "at the Land Explorer's controls, its Walkers aboard")
+    assert(#game.crates == 0 and not chain.suit_out() and not universe.can_jump(), "no crates, no suit out, no jump from here")
+    local x, y, z = drop.x, drop.y, drop.z
+    for _ = 1, 60 do sim.step(game) end
+    assert(drop.x == x and drop.y == y and drop.z == z and math.abs(y - chain.ground(x, z)) < 1, "the Drop Ship stays on the ground")
+    local seen = {}
+    for _ = 1, 12 do -- up the chain, by the journal alone
+      local line = contracts.objective()
+      if line:find("MISSION BOARD", 1, true) then break end
+      seen[#seen + 1] = chain.current().kind
+      if line:find("O, AUTOPILOT", 1, true) then
+        sim.send("autopilot", { id = chain.autopilot_target() })
+        sim.step(game)
+        for _ = 1, 60 * 120 do if chain.current().auto then sim.step(game) end end
+      else sim.send("board", { id = chain.up() }) end
+      sim.step(game)
+    end
+    assert(table.concat(seen, " ") == "land_explorer continental_explorer drop_ship drop_ship space_station jump_ship", table.concat(seen, " "))
+    assert(chain.current().kind == "harbour" and s.walk.docked == "jump_ship" and not drop.landed, "docked at Harbour")
     new_game({ sibling = "nobody" })
     assert(story.state().sibling == "mira", "any other word is the sister")
     sandbox()
@@ -65,7 +89,7 @@ return {
   ["Harbour's main deck: a concourse instead of a bridge, a short corridor, the berth"] = function()
     local l = interior.layout("harbour")
     assert(l.concourse and not fixture("harbour", "seat"), "no seat to take")
-    assert(fixture("harbour", "ramp").kind == "jump_ship" and fixture("harbour", "tram"), "a tram to the Jump Ship's ramp")
+    assert(fixture("harbour", "ramp").kind == "jump_ship" and fixture("harbour", "tram"), "a tram to the Jump Ship's boarding lift")
     local hall
     for _, r in ipairs(l.rooms) do if r.name == "concourse" then hall = r end end
     assert(hall and hall.x1 - hall.x0 == 36 and hall.height == 9 and interior.free(l, l.concourse[1], l.concourse[2], function() return true end))
@@ -73,6 +97,7 @@ return {
   end,
   ["the Jump Ship launches from its berth and docks again, the same ship"] = function()
     new_game()
+    require("teleport").harbour()
     local s = chain.state()
     local harbour = s.dolls[1]
     local seat, deck = require("interior").find("jump_ship", "seat")
@@ -109,16 +134,16 @@ return {
     assert(chain.current().kind == "space_station")
     sandbox()
   end,
-  ["a player's game opens on the title; a co-op game starts at Harbour without one"] = function()
+  ["a player's game opens on the title; a co-op game starts without one"] = function()
     local story_flag, coop_flag = fk.story, fk.coop
     local ok, err = pcall(function()
       fk.story, fk.coop, game.titled = 5, nil, nil
       sim.reset() actions.reset() game.init()
-      assert(title.active and game.in_story(), "the title, over Harbour")
+      assert(title.active and game.in_story(), "the title, over the field")
       title.close()
       fk.story, fk.coop, game.titled, game.story_start = 5, "127.0.0.1:1", nil, nil
       sim.reset() actions.reset() game.init()
-      assert(not title.active and chain.state().dolls[1].kind == "harbour", "co-op: at Harbour, no title")
+      assert(not title.active and chain.state().dolls[1].kind == "harbour", "co-op: in the field, no title")
     end)
     fk.story, fk.coop, game.titled = story_flag, coop_flag, nil
     require("net").stop()

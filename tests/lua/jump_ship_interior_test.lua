@@ -11,6 +11,11 @@ local jsi = require("dolls.jump_ship_interior")
 
 local L = 220000 -- (the hull's unit)
 
+local function carried(s) -- until the boarding lift stops
+  for _ = 1, 60 * 60 do if s.walk.lift then sim.step(game) end end
+  assert(not s.walk.lift, "the lift arrives")
+end
+
 return {
   ["every room of every deck lies inside the hull, and every tram line is a round of its stops"] = function()
     local function inside(r, l)
@@ -121,7 +126,7 @@ return {
     local crown = interior.deck("jump_ship", jsi.CROWN)
     local seat, eye = chain.seat(ship), chain.frame_point(chain.interior_frame(ship, nil, jsi.CROWN), crown.seat[1], require("dolls.cockpit").EYE, crown.seat[2])
     for k = 1, 3 do assert(math.abs(seat[k] - eye[k]) < 0.1, "the Crown's seat is the hull's seat: " .. k) end
-    -- on a platform: the station's status, up its ramp into it, and back down onto the platform
+    -- on a platform: the station's status, up x, and back down onto the platform
     local s = chain.state()
     s.at = ship.id
     local p = platforms[1]
@@ -131,13 +136,15 @@ return {
     assert(chain.use_hint() == "BOARD THE SPACE STATION", tostring(chain.use_hint()))
     sim.send("use", {})
     sim.step(game)
+    carried(s)
     assert(s.walk.docked == "space_station" and s.walk.deck == p.deck, "inside it, the platform's deck kept")
     local f = chain.interior_frame(ship, "space_station", p.deck)
-    assert(math.abs(f.y - chain.interior_frame(ship, nil, p.deck).y) < 1e-6, "its rooms at the platform's level")
+    assert(math.abs(f.y - chain.interior_frame(ship, nil, p.deck).y - ramp.gate) < 1e-6, "its rooms at the top of the lift")
     s.walk.x, s.walk.z = interior.layout("space_station").spawn[1], interior.layout("space_station").spawn[2]
     sim.send("use", {})
     sim.step(game)
-    assert(not s.walk.docked and s.walk.deck == p.deck and math.abs(s.walk.z - (ramp[3] + 1.5)) < 1e-9, "back on the platform")
+    carried(s)
+    assert(not s.walk.docked and s.walk.deck == p.deck and math.abs(s.walk.z - ramp[3]) < 3, "back on the platform")
     local status
     for _, g in ipairs(p.fixtures) do if g[1] == "status" then status = g end end
     s.walk.x, s.walk.z = status[2], status[3]
@@ -154,7 +161,7 @@ return {
     assert(math.abs((a.y - b.y) - (crown.level - main.level)) < 1e-6, "the Crown over the keel deck by its height")
     s.walk = nil
   end,
-  ["every lift has its car, lit doorway towards the room, and the hangars' ramps are drawn (each once)"] = function()
+  ["every lift has its car, lit doorway towards the room, and the hangars' boarding lifts are drawn"] = function()
     local function count(t, test)
       local n, glow = 0, 0
       for i = 1, #t.rooms do
@@ -170,8 +177,8 @@ return {
     local n, glow = count(keel, function(p) return p[1] == "box" end)
     assert(n == lifts * 9 and glow == lifts * 3, "a car of nine parts at each of the keel deck's " .. lifts .. " lifts: " .. n)
     local _, ramp_glow = count(interior.deck("jump_ship", jsi.HANGAR), function(p) return p[1] == "strut" end)
-    assert(ramp_glow == 2, "the Drop Ship's ramp, its edges lit")
-    assert(count(interior.layout("harbour"), function(p) return p[1] == "strut" end) == 5, "Harbour's ramp up into the Jump Ship")
+    assert(ramp_glow == 4, "the Drop Ship's boarding lift, its rails lit")
+    assert(count(interior.layout("harbour"), function(p) return p[1] == "strut" end) == 8, "Harbour's boarding lift up into the Jump Ship")
     assert(count(interior.layout("walker"), function() return true end) == 0, "a doll's own lift rooms keep their catalog's car")
     assert(count(interior.deck("jump_ship", jsi.district(7, 1)), function() return true end) == 0, "as do the districts' lift rooms")
   end,
@@ -250,7 +257,7 @@ return {
     assert(math.abs(eye[2] - (ship.y - 0.05 + jsi.CROWN_AT.y + interior.EYE)) < 1e-6, "at the Crown's floor")
     s.walk = nil
   end,
-  ["aboard, the visor leads to the Crown's seat (or down to the ramp), the cues show which stations are out, and an old save's walk is put on the floor"] = function()
+  ["aboard, the visor leads to the Crown's seat (or down to the boarding lift), the cues show which stations are out, and an old save's walk is put on the floor"] = function()
     local jsi = require("dolls.jump_ship_interior")
     local tram = require("tram")
     local function way(deck, x, z, docked, contract)
@@ -265,7 +272,7 @@ return {
     assert(way(nil, 0, jsi.STOPS[4].z, nil, job) == "KEEL LINE", "at a frame's concourse: the keel line")
     assert(way(nil, 0, jsi.STOPS[7].z + 40, nil, job) == "CROWN LIFT", "at the Bow: the Crown's lift")
     assert(way(jsi.CROWN, 0, jsi.CROWN_AT.z - 60, nil, job) == "SEAT", "in the Crown: the seat")
-    assert(way(nil, 0, jsi.STOPS[7].z + 40, "jump_ship", nil) == "RAMP", "docked, no contract: down the ramp")
+    assert(way(nil, 0, jsi.STOPS[7].z + 40, "jump_ship", nil) == "LIFT", "docked, no contract: the boarding lift down")
     assert(way(jsi.CROWN, 0, jsi.CROWN_AT.z - 60, "jump_ship", { complete = true }) == "LIFT", "a contract done: down again")
     assert(way(nil, 0, jsi.STOPS[7].z + 40, "jump_ship", job) == "CROWN LIFT", "docked with a contract: up to the seat")
     assert(tram.waypoint(interior.layout("jump_ship"), { x = 0, z = 0, ride = { 0, 0, 0 } }, "jump_ship", job) == nil, "not while riding")

@@ -28,6 +28,7 @@ return {
       for _, choice in ipairs({ { 1, "take" }, { 2, "wake" }, { 3, "free" } }) do
         game.new_game({ sibling = "mira" })
         sim.step(game)
+        require("teleport").harbour()
         local s = chain.state()
         local hall
         for _, r in ipairs(interior.layout("harbour").rooms) do if r.name == interior.BRIDGE.name then hall = r end end

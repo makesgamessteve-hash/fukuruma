@@ -19,13 +19,13 @@ return {
       "riding: one left with the Commander, the other waits at the berth")
     assert(tram.draw({}, interior.layout("walker"), { x = 0, y = 0, z = 0, yaw = 0 }, { x = 0, z = 0 }) == 0)
   end,
-  ["the visor points to the board, then the tram, then the ramp"] = function()
+  ["the visor points to the board, then the tram, then the boarding lift"] = function()
     local layout = interior.layout("harbour")
     local w = { x = 0, z = 90 }
     assert(tram.waypoint(layout, w, "harbour", nil)[3] == "MISSION BOARD", "no contract yet")
     assert(tram.waypoint(layout, w, "harbour", { name = "x" })[3] == "TRAM", "a contract: to the tram")
     w.z = -32997
-    assert(tram.waypoint(layout, w, "harbour", { name = "x" })[3] == "RAMP", "at the berth: the ramp")
+    assert(tram.waypoint(layout, w, "harbour", { name = "x" })[3] == "BOARDING LIFT", "at the berth: the boarding lift")
     assert(tram.waypoint(layout, w, "jump_ship", { name = "x" }) == nil, "only at Harbour")
     assert(tram.waypoint(layout, { x = 0, z = 0, ride = {} }, "harbour", {}) == nil, "not while riding")
     assert(tram.waypoint(layout, nil, "harbour", {}) == nil)

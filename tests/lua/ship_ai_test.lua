@@ -11,7 +11,7 @@ return {
     assert(ship_ai.line("deploy", { kind = "walker" }, kind) == "EXPLORATION WALKER DEPLOYED.")
     assert(ship_ai.line("recall", { kind = "exosuit" }, kind):find("RECOVERED", 1, true))
     assert(ship_ai.line("board", { kind = "walker" }, kind):find("WELCOME ABOARD", 1, true))
-    assert(ship_ai.line("teleport", { kind = "jump_ship" }, kind) == "TELEPORT COMPLETE. JUMP SHIP.")
+    assert(ship_ai.line("teleport", { kind = "jump_ship" }, kind) == "SHUTTLE DOCKED. JUMP SHIP.")
     assert(ship_ai.line("autopilot", { id = 7 }, kind) == "AUTOPILOT ENGAGED: SPACE STATION.")
     assert(ship_ai.line("arrived", { id = 99 }, kind) == "AUTOPILOT: ARRIVED AT THE TARGET.")
     assert(ship_ai.line("deploy", { kind = "nope" }, kind) == "UNKNOWN DEPLOYED.")

@@ -289,7 +289,7 @@ end
 -- crates, drums and a catwalk.
 function style.hangar(r)
   local s, zn, p = r.x1 - r.x0, r.z1, {}
-  local h, t = math.max(3.2, s * 0.6), math.max(0.3, s * 0.012)
+  local h, t = math.max(3.2, s * require("interior").HALL), math.max(0.3, s * 0.012)
   for i = 1, 7 do -- arches and pylons, sized with the hall
     local z = zn - s * i / 8
     add(p, { "box", at = { s / 2 - t / 2, h / 2, z }, size = { t, h, t * 1.6 }, color = BRONZE, mirror = true },

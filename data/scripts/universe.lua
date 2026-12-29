@@ -53,8 +53,32 @@ function universe.gravity(body)
   return math.max(0.5, math.min(30, g))
 end
 
+-- The planets of a system: their places among its bodies, in order.
+function universe.planets(sys)
+  local out = {}
+  for i, b in ipairs(sys.bodies) do if b.kind == "planet" then out[#out + 1] = i end end
+  return out
+end
+
 -- Where a new game starts: the nearest Sun-like star with a terran or ocean world (else the galaxy's home star).
-function universe.home()
+-- A story's home (nine: story-start spec) has nine planets, one of them such a world: the first there is, from the galaxy's
+-- home outwards.
+universe.NINE = 9
+function universe.home(nine)
+  if nine then
+    local seen = {}
+    for _, reach in ipairs({ 30, 60, 120, 240 }) do
+      for _, star in ipairs(galaxy.near(fk.galaxy.HOME, reach, function(s) return s.kind == "star" and s.mass >= 0.5 and s.mass <= 1.5 end)) do
+        if not seen[star.seed] then
+          seen[star.seed] = true
+          local sys = systems.generate(star)
+          local p = universe.place_for(sys)
+          local class = p and sys.bodies[p].kind == "planet" and sys.bodies[p].class
+          if (class == "terran" or class == "ocean") and #universe.planets(sys) == universe.NINE and universe.landable(sys, p) then return star, sys, p end
+        end
+      end
+    end
+  end
   local sunlike = function(s) return s.kind == "star" and s.mass >= 0.7 and s.mass <= 1.3 end
   for _, star in ipairs(galaxy.near(fk.galaxy.HOME, 60, sunlike)) do
     local sys = systems.generate(star)
@@ -69,12 +93,16 @@ end
 -- Tiers (distance-difficulty spec): the farther a star from Harbour's, the harsher its worlds and the better its pay.
 -- The bands are light-years; the drive reaches 20 at first, so tiers 4 and 5 wait on its research.
 universe.TIERS = { 8, 16, 28, 42 }
-local home_position -- (Harbour's star never moves: found once)
+local home = {} -- (Harbour's star never moves: found once a game)
 
 -- Star s's tier, 1 to 5, from its distance to Harbour's star.
 function universe.tier(s)
-  home_position = home_position or universe.home().position
-  local d, tier = galaxy.distance(home_position, s.position), 1
+  local u = universe.id and sim.alive(universe.id) and universe.state() or {} -- (a story's home is in its state)
+  if not home.position or home.seed ~= u.home or home.galaxy ~= fk.seed() then
+    local star = u.home and universe.star(u.home_sector, u.home) or universe.home()
+    home = { seed = u.home, galaxy = fk.seed(), position = star.position }
+  end
+  local d, tier = galaxy.distance(home.position, s.position), 1
   for _, band in ipairs(universe.TIERS) do if d >= band then tier = tier + 1 end end
   return tier
 end
@@ -88,11 +116,11 @@ end
 -- Simulation ------------------------------------------------------------------------------------------------------
 
 -- Sets up the universe component at the home star and the jump command. on_gravity(g) is told the surface gravity.
-function universe.install(on_gravity)
-  local home, sys, place = universe.home()
+function universe.install(on_gravity, story)
+  local home, sys, place = universe.home(story)
   universe.id = sim.create()
   sim.set(universe.id, "universe", { seed = home.seed, sector = { home.sector[1], home.sector[2], home.sector[3] },
-    place = place or 0, jumps = 0 })
+    place = place or 0, jumps = 0, home = story and home.seed or nil, home_sector = story and { home.sector[1], home.sector[2], home.sector[3] } or nil })
   universe.on_gravity = on_gravity
   on_gravity(universe.gravity(sys.bodies[place]))
   sim.on("jump", function(args)
@@ -101,15 +129,16 @@ function universe.install(on_gravity)
     local from, to = universe.star(u.sector, u.seed), universe.star(args.sector, args.seed)
     if not to or galaxy.distance(from.position, to.position) > universe.reach() or to.seed == u.seed then return end
     local target = systems.generate(to)
-    local p = universe.place_for(target)
+    local p, site = universe.left(to.seed, nil) -- (back where dolls were left: over their world)
+    p = p or universe.place_for(target)
     u.seed, u.sector, u.place, u.jumps = to.seed, { args.sector[1], args.sector[2], args.sector[3] }, p or 0, u.jumps + 1
     universe.on_gravity(universe.gravity(target.bodies[p]))
-    u.site = nil
+    u.site = site
     require("crews").deed("tier", universe.tier(to)) -- (a new tier reached: a deed for the officers' threads)
     sim.emit("jump", { seed = to.seed })
   end)
   sim.on("survey", function(args) -- another world of this system (landing-sites spec); then its sites are offered
-    if universe.survey(tonumber(args.place), 1) and universe.on_survey then universe.on_survey() end
+    if universe.survey(tonumber(args.place), 1) and universe.on_survey and universe.ground() and universe.can_survey(universe.state().place) then universe.on_survey() end
   end)
 end
 
@@ -122,14 +151,31 @@ function universe.key()
   return u.seed .. "/" .. u.place .. ((u.site or 1) > 1 and ("/" .. u.site) or "")
 end
 
--- Whether the Commander may survey another world or site now (the survey command): from the controls of a doll in
--- orbit, with nothing of the chain down on the ground or in the sky of this system (its ground is built round the site).
-function universe.can_survey()
+-- Where dolls were left in the system of star seed: the world (place, or the first found) and the site of those down on
+-- its ground, or nil. The Jump Ship leaves the others where they are; back there, the range is built where they stand.
+function universe.left(seed, place)
+  local chain, dolls = require("chain"), require("dolls")
+  if not (chain.id and sim.alive(chain.id)) then return nil end
+  local world, site
+  for _, d in ipairs(chain.state().dolls) do
+    if d.system == seed and d.world and (not place or d.world == place) then
+      world = world or d.world
+      if d.world == world and dolls.by_id[d.kind].place ~= "orbit" then site = site or d.site end
+    end
+  end
+  return world, site
+end
+
+-- Whether the Commander may go to world place now (nil: to any; the survey command), or choose a site on the world here
+-- (place: this one). To another world the Jump Ship goes, and what it deployed stays; the site is chosen from the controls
+-- of a doll in orbit, with nothing of the chain down on the ground or in the sky here (its ground is built round the site).
+function universe.can_survey(place)
   local chain = require("chain")
   if not (chain.id and sim.alive(chain.id)) then return true end
   local dolls = require("dolls")
   local c = chain.current()
   if chain.walking() or dolls.by_id[c.kind].place ~= "orbit" then return false end
+  if place ~= universe.state().place then return c.kind == "jump_ship" end
   for _, d in ipairs(chain.state().dolls) do
     if chain.here(d) and dolls.by_id[d.kind].place ~= "orbit" then return false end
   end
@@ -367,14 +413,17 @@ function universe.survey(place, site)
   local u = sim.get(universe.id, "universe")
   local sys = systems.generate(universe.star(u.sector, u.seed))
   place, site = place or u.place, math.floor(site or 1)
-  if not universe.landable(sys, place) or site < 1 or site > universe.SITES or not universe.can_survey() then
+  local body = sys.bodies[place]
+  if place ~= u.place then site = select(2, universe.left(u.seed, place)) or site end
+  if not body or not (body.kind == "planet" or universe.landable(sys, place)) or site < 1 or site > universe.SITES or not universe.can_survey(place) then
     sim.emit("survey_refused", {})
     return false
   end
   if place == u.place and site == (u.site or 1) then return true end
+  local moved = place ~= u.place
   u.place, u.site = place, site > 1 and site or nil
   universe.on_gravity(universe.gravity(sys.bodies[place]))
-  sim.emit("survey", { place = place, site = site })
+  sim.emit("survey", { place = place, site = site, moved = moved })
   return true
 end
 
@@ -398,6 +447,15 @@ end
 
 -- The range's ground (see ground above), or nil where there is none to stand on (gas giants, no world).
 function universe.ground() return universe.view().ground or nil end
+
+-- What to draw below the range (terrain.draw): its ground, or the globe of a world with none to stand on (a giant).
+function universe.globe()
+  local v = universe.view()
+  local b = v.place and v.sys.bodies[v.place]
+  if v.ground or not b then return v.ground or nil end
+  v.globe = v.globe or { desc = planets.describe(b), centre = { 0, -b.radius, 0 }, radius = b.radius, to_local = frames.IDENTITY }
+  return v.globe
+end
 
 -- The range's orientation at time t: local axes (y up) into system axes.
 local function orientation(v, t)

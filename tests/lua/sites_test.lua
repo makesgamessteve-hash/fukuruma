@@ -30,27 +30,34 @@ return {
       assert(refused, "refused, and the game says so")
       game.new_game({ sibling = "mira" })
       step()
+      local down, explorer = {}, chain.current() -- (what stands on the ground and in the sky of the home world)
+      for _, d in ipairs(chain.state().dolls) do if d.world and d.kind ~= "space_station" and d.kind ~= "harbour" then down[#down + 1] = d end end
+      local x, y, z = explorer.x, explorer.y, explorer.z
+      require("teleport").harbour()
       assert(not universe.can_survey(), "on foot at Harbour: not from here")
       local seat, deck = interior.find("jump_ship", "seat")
       chain.state().walk = { doll = 1, docked = "jump_ship", x = seat[2], z = seat[3], deck = deck }
       sim.send("use")
       step()
-      assert(chain.current().kind == "jump_ship" and universe.can_survey(), "at the Jump Ship's controls, the chain up")
+      assert(chain.current().kind == "jump_ship" and universe.can_survey() and not universe.can_survey(universe.state().place),
+        "at the Jump Ship's controls: to another world, not to another site here, with the chain down")
       local u = universe.state()
       local home, key = u.place, universe.key()
       local sites = universe.sites()
       assert(#sites >= 1 and #sites <= universe.SITES and sites[1].label, "the home world's sites")
       local sys = universe.view().sys
       local other
-      for i in ipairs(sys.bodies) do if i ~= home and universe.landable(sys, i) then other = i end end
+      for i in ipairs(sys.bodies) do if i ~= home and sys.bodies[i].kind == "planet" and universe.landable(sys, i) then other = i end end
       assert(other, "another world with ground in the home system")
-      for i in ipairs(sys.bodies) do
-        if not universe.landable(sys, i) then assert(not universe.survey(i, 1), "no ground: refused") break end
+      for i, body in ipairs(sys.bodies) do
+        if body.kind == "belt" then assert(not universe.survey(i, 1), "no planet and no ground: refused") break end
       end
       sim.send("survey", { place = other })
       step()
       assert(u.place == other and u.site == nil and universe.key() ~= key, "on the other world")
       assert(not chain.here(chain.state().dolls[1]) and chain.up() == nil, "Harbour stays at its own world")
+      for _, d in ipairs(down) do assert(not chain.here(d), "and so do the dolls down there: " .. d.kind) end
+      assert(chain.find(chain.down()).kind == "space_station" and chain.find(chain.down()).world == other, "that world's station")
       assert(dialogue.open() and dialogue.open().tree == "sites", "its sites are offered")
       local options = dialogue.options()
       assert(#options == #universe.sites() + 1 and options[#options][1]:find("Stay", 1, true))
@@ -61,11 +68,20 @@ return {
       else
         dialogue.state().open = nil
       end
-      assert(universe.survey(home, 1) and u.place == home and u.site == nil and universe.key() == key, "and home again")
-      assert(not universe.survey(home, 9) and not universe.survey(999, 1), "no such site or world")
-      sim.send("deploy", { kind = "space_station" })
+      dialogue.state().open = nil
+      sim.send("survey", { place = home })
       step()
-      assert(universe.can_survey(), "a station in orbit is no hindrance")
+      assert(u.place == home and u.site == nil and universe.key() == key, "and home again")
+      assert(not dialogue.open() and chain.here(explorer) and explorer.x == x and explorer.y == y and explorer.z == z,
+        "the dolls stand where they stood, and no other site is offered")
+      assert(not universe.survey(home, 9) and not universe.survey(999, 1), "no such site or world")
+      for i, body in ipairs(sys.bodies) do -- a planet without ground: the globe below, nobody to set down
+        if body.kind == "planet" and not universe.landable(sys, i) then
+          assert(universe.survey(i, 1) and not universe.ground() and universe.globe().radius == body.radius)
+          step(3)
+          assert(chain.down(), "its station")
+        end
+      end
     end)
     dialogue.state().open = nil
     sandbox()

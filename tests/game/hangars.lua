@@ -1,6 +1,6 @@
 -- vessel-interiors and jump-ship-interior specs (hangar boarding, interior transit): up from the Jump Ship's seat in
 -- the Crown, its lift down to the Bow; the keel line aft to Frame 3; the gallery's tram out to a station's collar; the
--- clamp lift up to the platform under the folded station; up its ramp, to its bridge, and out of its cradle at its
+-- clamp lift up to the platform under the folded station; up its boarding lift, to its bridge, and out of its cradle at its
 -- controls.
 local sim = require("fk.sim")
 
@@ -99,8 +99,9 @@ return scenario {
     stand(ramp)
     w.z = ramp[3]
     t.frames(2)
-    t.expect(chain.use_hint() == "BOARD THE SPACE STATION", "its ramp: " .. tostring(chain.use_hint()))
+    t.expect(chain.use_hint() == "BOARD THE SPACE STATION", "its boarding lift: " .. tostring(chain.use_hint()))
     press(t, "F", 2)
+    carried()
     w = chain.walking()
     t.expect(w.docked == "space_station", "inside the folded station")
     local seat

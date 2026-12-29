@@ -63,6 +63,9 @@ local hull = {
 
 return {
   id = "jump_ship", model = "models/jump_ship.glb", name = "Jump Ship", size_m = 220000, place = "orbit", offset = { 0, 3.0e7, 0 },
+  -- docked in a hangar (interior.lua): how far its origin stands over the floor, where its boarding lift goes up (z from its
+  -- centre), how high its hull starts there and its door is (m over the floor)
+  dock = { rise = 37600, z = 95790, under = 8200, gate = 37670 },
   carries = { space_station = 20, drop_ship = 1 }, seat = { 0, 0.14 + (0.3 + 2.7) / 220000, 0.4425 }, -- (in the Crown: the seat point, cockpit.FLOOR over its floor)
   seat_within = true, -- (seated, its hull is drawn from within: chain.draw) roughness = 0.45, metalness = 0.55,
   bays = { space_station = { size = { 0.1, 0.1, 0.146 }, turn = "y_to_z", at = bays, shown = true }, -- (shown: the racks are open)

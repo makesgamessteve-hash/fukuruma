@@ -73,7 +73,7 @@ Every size is Lua data (`data/scripts/dolls/*.lua`), so retuning the chain chang
   It carries twenty Space Stations, one for each world it may survey in a system, folded in four open
   racks of five round its keel, and a Drop Ship in its bow hangar (decided 2026-11-29: decision 22).
 - **Space Station (31 km).** It is deployed into orbit around one planet and becomes that planet's
-  base: scanning, teleport node, trade port, workshop. From the surface it is a bright fast "star".
+  base: scanning, shuttle dock, trade port, workshop. From the surface it is a bright fast "star".
   It holds one Drop Ship in the hangar drum at its middle, carrying a Continental Explorer down to the planet (decided 2026-11-28: a
   Continental Explorer leaves a station only inside a Drop Ship).
 - **Continental Explorer (6.7 km).** A flying mountain that cruises low through the atmosphere and
@@ -86,7 +86,7 @@ Every size is Lua data (`data/scripts/dolls/*.lua`), so retuning the chain chang
   It is the Commander's life.
 - **Drop Ship (≈ 12 km).** A ball big enough to hold a Continental Explorer: it carries one from a station down to
   the sky of its planet and sets it down there ("board a drop ship to the planet"), takes one back aboard, and flies
-  the Commander between any two dolls where there is no teleporter. (Owner's decision, 2026-11-28: it was 100 m,
+  the Commander between any two dolls the shuttle does not serve. (Owner's decision, 2026-11-28: it was 100 m,
   which looked absurd next to what it carries.)
 
 ### 2.3 Scale is level of detail, made into gameplay
@@ -111,8 +111,10 @@ window or on the bridge screens.
 Every doll is steered by the Commander in person, from the seat at its controls (§2.6). Autopilot lets
 the Commander leave the seat and walk around inside while the doll travels.
 
-- **Jump Ship:** jumps between systems; moves on rails inside a system.
-- **Teleport network:** the Commander teleports between the Jump Ship and every deployed station.
+- **No teleportation** (owner's decision, 2026-12-29): every way is walked or ridden. A boarding lift carries the
+  Commander up into a docked doll, a shuttle between dolls out in the world.
+- **Jump Ship:** jumps between systems; cruises between the worlds of a system, and leaves what it deployed behind.
+- **Shuttle:** carries the Commander between the Jump Ship and every deployed station.
 - **Space Station:** fixed in orbit once deployed; can be recalled.
 - **Drop Ship:** flies from station to surface and between dolls.
 - **Continental Explorer:** flies across the planet; autopilot with time compression.
@@ -145,7 +147,7 @@ Hull (shape, zones)            e.g. Jump Ship: hangars, foundries, engineering, 
   bigger than a city.
 - Changes (opened doors, damage, items, intruders) are stored as **deltas** per sector, so a
   144 km ship costs only what the player changed.
-- Trams, lifts and teleport pads connect zones. The bridge and other key rooms are hand-authored in Lua.
+- Trams and lifts connect zones. The bridge and other key rooms are hand-authored in Lua.
 - **Crews (decision 26).** Every doll but the Exosuit has a crew of people: officers on its bridge, each with a
   name, a face, a role, a bonus and a story thread, and everyone else with a job, a cabin, a mess and a day of their
   own; families with children live aboard the Jump Ship and the Space Stations. The ship AI still speaks where no
@@ -223,10 +225,11 @@ The game is seen **only through the Commander's eyes**. There is no chase camera
 ## 3. Core Loop
 
 ```
+ Start in a Land Explorer on the home world, the chain out above; go up it, doll by doll
  At Harbour: take a survey contract from the board, walk aboard the Jump Ship
  Jump into a system
    → survey from the Jump Ship (marvels and signals flagged)
-   → deploy a Space Station to a planet, teleport there
+   → deploy a Space Station to a planet, take the shuttle there
    → orbital scan (biomes, weather, settlements, anomalies)
    → deploy a Continental Explorer, take the Drop Ship down
    → cross the continent, scan, pick a site → deploy a Land Explorer
@@ -264,9 +267,14 @@ them. Nobody knows who the **Makers** were or what the chains were for.
 shapes in the ruins. Eighteen months ago they jumped out with a full chain and never came back, and the Survey closed
 the file. The player takes a Commander's licence to find them. The survey contracts are the cover and the income.
 
-**Harbour.** The game starts at Harbour, the moon-sized station where the Jump Ships berth (§2.1). It is a busy
+**The start.** (Owner's decision, 2026-12-29: the game starts at the other end of the chain; it was Harbour's
+concourse.) The home system has nine planets, and the Commander's Jump Ship has set out a Space Station at each. On the
+home world that station's Drop Ship has landed and sent out its Continental Explorer, and that a Land Explorer: there
+the player begins, and sees the chain grow doll by doll on the way up to Harbour for the first contract.
+
+**Harbour.** The moon-sized station over the home world, where the Jump Ships berth (§2.1). It is a busy
 place: suited, helmeted crews walk its docks (generated figures in the style of the Exosuit, no faces). The
-Commander walks the dock, reads the mission board, walks up the gangway into their own Jump Ship, sits down on the
+Commander walks the dock, reads the mission board, rides the boarding lift up into their own Jump Ship, sits down on the
 bridge and jumps, in first person and without a cut, as between all the dolls.
 
 **Contracts.** The board offers three survey contracts at a time, each a star system with an unusual signature:
@@ -467,7 +475,7 @@ volumetric fog, lava shimmers with heat haze, a dust storm swallows the light. O
 ### 5.3 Survival-first answers to danger
 
 - **Avoid:** passive scanning, stealth, route planning around signatures, the autopilot's hazard stops.
-- **Escape:** recall to the doll above, emergency teleport from a station, jump jets, sealing sectors.
+- **Escape:** recall to the doll above, emergency shuttle from a station, jump jets, sealing sectors.
 - **Deter and defend:** Exosuit sidearm and stun tools, Walker countermeasures (flares, decoys,
   sonic and EMP pulses), shields on the big dolls, security drones inside them.
 - **Negotiate:** trade, gifts and reputation with natives and factions.
@@ -740,7 +748,7 @@ Voice acting beyond the ship AI and the sibling's logs (§3.2) · VR on native d
 | 12 | View | **First person from the Commander's perspective, always** (follow-up, 2026-11-26): from the Exosuit's helmet on foot, from the seat at the controls in every doll. All walking and steering happens from inside. An outside view exists only for orientation and allows no movement or actions (§2.6). |
 | 13 | Story | **The Eighth Doll** (2026-11-28; replaces the working proposal of #5): the search for the Commander's missing sibling, an alien archaeologist, down their abandoned chain; an **ending, then free play** (§3.2). |
 | 14 | The sibling | **Found alive, with a hard choice** at Harbour's bridge. The player **chooses brother or sister** at the start (Castor or Mira, fixed names, two voices). |
-| 15 | The hub | The game starts at **Harbour**, a **busy station**: suited crews with helmets (generated figures, no faces). This amends #7: no human crew aboard the Commander's own dolls. (Amended by #26: the dolls have crews.) |
+| 15 | The hub | (The start moved to the field on 2026-12-29, §3.2.) The game starts at **Harbour**, a **busy station**: suited crews with helmets (generated figures, no faces). This amends #7: no human crew aboard the Commander's own dolls. (Amended by #26: the dolls have crews.) |
 | 16 | Voices | **The sibling's logs and the ship AI's story lines** are spoken; everything else is text. |
 | 17 | Content after 1.0 | All four: **marvels on the ground**, **choosing the planet and the landing site**, **more danger and variety**, **secrets and deeper progression**. |
 | 18 | Order | **Story spine first** (Harbour, the board, a title and new-game screen, the first contract as the tutorial, a journal), then the rest (plan, "1.1"). |

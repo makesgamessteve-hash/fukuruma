@@ -1,4 +1,4 @@
--- The title screen (story-start spec): shown when a player starts the game (fk.story), over Harbour's concourse.
+-- The title screen (story-start spec): shown when a player starts the game (fk.story), over the field.
 -- Continue a saved game, or start a new one: whom the Commander is looking for (a sister, Mira, or a brother,
 -- Castor), what happens when the suit fails (a clone wakes, or the run ends), and then a new universe. Choices are the
 -- numbers 1 to 4 (the talk's choice buttons). Presentation: it holds the simulation still while it is open.

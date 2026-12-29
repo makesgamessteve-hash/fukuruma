@@ -140,7 +140,7 @@ function tram.waypoint(layout, walk, kind, contract)
   end
   local ramp, to_ramp = nearest("ramp")
   local stop, to_stop = nearest("tram")
-  if ramp and (not stop or to_ramp < to_stop + 300) then return { ramp[2], ramp[3], "RAMP" } end
+  if ramp and (not stop or to_ramp < to_stop + 300) then return { ramp[2], ramp[3], "BOARDING LIFT" } end
   return stop and { stop[2], stop[3], "TRAM" }
 end
 

@@ -21,11 +21,13 @@ local steps = {}
 steps[#steps + 1] = { "the board: three offers, the first a tutorial to the nearest star; the same until one is handed in", function()
     game.new_game({ sibling = "mira" })
     step()
+    assert(contracts.objective():find("TO HARBOUR: B, UP TO THE CONTINENTAL EXPLORER", 1, true), "the journal: up the chain to Harbour")
+    require("teleport").harbour()
     local offers = contracts.offers()
     assert(#offers == 3 and offers[1].tutorial and offers[1].kind == "chart")
     for _, o in ipairs(offers) do
       assert(o.tier == universe.tier(universe.star(o.sector, o.seed)) and o.tier <= 3, "a star within the first reach: tier 1 to 3")
-      assert(o.pay == math.floor(contracts.PAY[o.kind] * (1 + contracts.TIER_PAY * (o.tier - 1))), "paid by its tier")
+      assert(o.pay == math.floor(contracts.PAY[o.kind] * (1 + contracts.TIER_PAY * (o.tier - 1)) * require("bonus").factor("pay")), "paid by its tier")
     end
     assert(contracts.offers() == offers, "the same offers until something changes")
     local home = universe.state().seed
@@ -33,7 +35,7 @@ steps[#steps + 1] = { "the board: three offers, the first a tutorial to the near
     assert(contracts.objective():find("MISSION BOARD", 1, true), "the journal: take a contract")
   end }
 steps[#steps + 1] = { "tiers: Harbour's star is the first; the bands; the board shows each offer's tier and risk", function()
-    local home = universe.home()
+    local home = universe.star(universe.state().home_sector, universe.state().home)
     assert(universe.tier(home) == 1 and universe.tier_here() == 1)
     local function at(ly) return universe.tier({ position = { home.position[1] + ly, home.position[2], home.position[3] } }) end
     assert(at(7.9) == 1 and at(8) == 2 and at(16) == 3 and at(28) == 4 and at(42) == 5 and at(500) == 5)

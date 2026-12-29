@@ -36,6 +36,15 @@ end
 
 local open = function() return true end
 
+local function carried(each) -- until the lift stops; returns how many ticks it took
+  for i = 0, 60 * 60 do
+    if not chain.walking().lift then return i end
+    if each then each(i) end
+    sim.step(game)
+  end
+  error("the lift never stops")
+end
+
 return {
   ["every doll has rooms: a corridor, its bridge seat, side rooms and a hangar per carried kind"] = function()
     for _, def in ipairs(dolls.list) do
@@ -54,7 +63,7 @@ return {
       for k in pairs(def.carries) do
         if k ~= "exosuit" then
           local r, at = has("ramp", k)
-          assert(r and interior.free(at, r[2], r[3], open), def.id .. ": a free ramp to " .. k)
+          assert(r and interior.free(at, r[2], r[3], open), def.id .. ": a free boarding lift to " .. k)
         end
       end
       assert((has("suit") ~= nil) == (def.carries.exosuit ~= nil), def.id .. ": a suit bay where the suit is carried")
@@ -182,7 +191,7 @@ return {
     use()
     assert(w.ride == r, "the hand does nothing on the tram")
   end,
-  ["up a ramp into a docked doll, down again, and out at its controls"] = function()
+  ["a boarding lift up into a docked doll, down again, and out at its controls"] = function()
     start()
     local ship = find("space_station")
     ship.hold.drop_ship = 1
@@ -194,15 +203,21 @@ return {
     w.x, w.z = ramp[2], ramp[3]
     assert(chain.use_hint() == "BOARD THE DROP SHIP")
     use()
+    local up = carried(function(k) assert(not chain.walking().docked, "not aboard before the lift is up") end)
+    assert(up > 60 * 5 and up <= 60 * 20, "a ride of seconds: " .. up / 60)
     w = chain.walking()
     assert(w.docked == "drop_ship" and chain.walk_kind() == "drop_ship", "inside the docked Drop Ship")
     local f, g = chain.interior_frame(ship, "drop_ship"), chain.interior_frame(ship)
     assert(f.x ~= g.x or f.z ~= g.z, "its rooms stand in the hangar")
-    assert(chain.use_hint() == "DOWN THE RAMP")
+    assert(chain.use_hint() == "LIFT DOWN TO THE HANGAR")
     use()
     w = chain.walking()
-    assert(w.docked == nil and math.abs(w.z - (ramp[3] + 1.5)) < 1e-9, "back down in the hangar")
+    assert(w.docked == nil and w.lift, "the lift, in the hangar")
+    carried()
+    assert(math.abs(w.x - ramp[2]) < 3 and math.abs(w.z - ramp[3]) < 3, "down on its floor, beside the lift")
+    w.x, w.z = ramp[2], ramp[3]
     use()
+    carried()
     w = chain.walking()
     local seat = fixture(interior.layout("drop_ship"), "seat")
     w.x, w.z = seat[2], seat[3]

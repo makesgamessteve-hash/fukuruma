@@ -235,6 +235,10 @@ function View:draw(rel, q, focal, wait, opts)
   end
   local chosen = self:select(cam, focal, wait, look)
   local slice, at, s = frames.place_in_slices(rel, self.d.radius + (self.d.relief or 0))
+  if slice == "celestial" and opts and opts.eye then -- (a giant below the eye: drawn nearer along the eye's own sight lines)
+    slice, at, s = frames.place_in_slices({ rel[1] - eye[1], rel[2] - eye[2], rel[3] - eye[3] }, self.d.radius)
+    for k = 1, 3 do at[k] = at[k] + eye[k] end
+  end
   local scale = s
   local material = { roughness = self.d.bands and 0.6 or 0.85, slice = slice, one_sided = true, clouds = 1 }
   if opts then for k, v in pairs(opts) do if k ~= "sun" and k ~= "air" and k ~= "eye" and k ~= "look" and k ~= "weather" then material[k] = v end end end

@@ -154,7 +154,7 @@ const tap = async (page, key, ms = 150) => {
   await page.keyboard.up(key);
 };
 
-await test('a player\'s game opens on the title, and a new game starts at Harbour', async (page) => {
+await test('a player\'s game opens on the title, and a new game starts in the field', async (page) => {
   const dialogs = [];
   page.on('dialog', (d) => { dialogs.push(d.message()); d.dismiss(); }); // script errors would show a message box
   await page.goto(base); // (no ?sandbox: the title screen)
@@ -166,8 +166,8 @@ await test('a player\'s game opens on the title, and a new game starts at Harbou
     await page.waitForTimeout(400);
   }
   await page.waitForTimeout(1500);
-  const harbour = await page.locator('canvas').screenshot({ timeout: 120000 });
-  assert(!title.equals(harbour), 'the picture did not change: the title is still up');
+  const field = await page.locator('canvas').screenshot({ timeout: 120000 });
+  assert(!title.equals(field), 'the picture did not change: the title is still up');
   assert(dialogs.length === 0, `errors: ${dialogs.join(' | ')}`);
 });
 
