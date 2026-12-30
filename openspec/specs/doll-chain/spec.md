@@ -43,7 +43,7 @@ Commands that break these rules SHALL change nothing. Away from the Exosuit, the
 
 ### Requirement: Watching the chain
 At a doll's controls, the survey drone SHALL circle that doll at a distance scaled to its size, and SHALL see it and
-what rides in its open bays. The ship AI SHALL name each deploy, recall, boarding, teleport and autopilot event in a
+what rides in its open bays. The ship AI SHALL name each deploy, recall, boarding, shuttle and autopilot event in a
 line of text. A deployed doll SHALL be seen easing out of its parent. Dolls SHALL be drawn at any distance.
 
 #### Scenario: From the Walker and the Land Explorer
@@ -117,7 +117,7 @@ cannot be steered, and is walked like the others.
 
 #### Scenario: The berth
 - **WHEN** a story game starts
-- **THEN** Harbour holds one Jump Ship and no other doll is out
+- **THEN** Harbour is in orbit of the home world, its berth empty: the Jump Ship is out
 
 ### Requirement: A doll docked whole
 A doll docked at Harbour SHALL be kept as it is and put back as the same doll when it is launched again.
@@ -164,3 +164,11 @@ deployed again, until the Harbour yard repairs it.
 #### Scenario: A damaged Walker
 - **WHEN** a Walker 60 % damaged is recalled and deployed again
 - **THEN** it is still 60 % damaged, moving and seeing at 70 %
+
+### Requirement: Dolls stay at their world
+What the Jump Ship deployed at a world SHALL stay there when it goes to another world or another star, and SHALL be
+where it stood when the Jump Ship comes back. A landed Drop Ship SHALL stay on the ground until it climbs.
+
+#### Scenario: To another planet and back
+- **WHEN** the Jump Ship cruises to another planet of the system and back
+- **THEN** there it finds that planet's station, and back home the dolls on the ground stand where they stood

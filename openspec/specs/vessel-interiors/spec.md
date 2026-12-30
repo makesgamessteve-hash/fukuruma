@@ -7,12 +7,12 @@ The dolls' insides, made for people: rooms, doors, the suit bay and hangars walk
 ## Requirements
 
 ### Requirement: Trams along the hangars
-A doll with hangars SHALL have a tram stop at the end of its corridor and one beside each docked doll's ramp. Using a
+A doll with hangars SHALL have a tram stop at the end of its corridor and one beside each docked doll's boarding lift. Using a
 stop SHALL ride to the next stop, wrapping round, in at most a few seconds.
 
 #### Scenario: To the Space Station's hangar
 - **WHEN** the Commander takes the tram twice from the Jump Ship's corridor
-- **THEN** the Commander gets off beside the Space Station's ramp and can board it
+- **THEN** the Commander gets off beside the Space Station's boarding lift and can board it
 
 ### Requirement: Ambient drones
 Drone bays and hangars SHALL have drones flying about. They SHALL be presentation only.
@@ -25,7 +25,7 @@ Drone bays and hangars SHALL have drones flying about. They SHALL be presentatio
 Every doll SHALL have a fixed interior at human scale:
 - a corridor from its bridge, where the doll's seat is;
 - side rooms behind doors: a suit bay where the doll carries the Exosuit, the Jump Ship's clone bay, and quarters;
-- one hangar per kind of doll it carries, holding that doll at full scale with a ramp up into it.
+- one hangar per kind of doll it carries, holding that doll at full scale with a boarding lift up into it.
 
 #### Scenario: The Walker's rooms
 - **WHEN** the Walker's interior is built
@@ -45,7 +45,7 @@ F, the gamepad's B or the touch use button SHALL do what is in reach, and the vi
 - stand up from the seat;
 - take the controls;
 - open or close a door;
-- walk up a ramp into a docked doll, and down it again;
+- ride the boarding lift up into a docked doll, and down again;
 - launch a docked doll from its bridge;
 - suit up in the suit bay and go out.
 
@@ -55,7 +55,7 @@ F, the gamepad's B or the touch use button SHALL do what is in reach, and the vi
 - **THEN** the Commander is first inside on foot, then at the Walker's controls, and finally outside in the Exosuit
 
 #### Scenario: Boarding a docked Drop Ship
-- **WHEN** the Commander walks up the Drop Ship's ramp in the Jump Ship's hangar and uses its seat
+- **WHEN** the Commander rides the Drop Ship's boarding lift up in the Jump Ship's hangar and uses its seat
 - **THEN** the Drop Ship launches from the hold with the Commander at its controls
 
 ### Requirement: Rooms for living in every doll
